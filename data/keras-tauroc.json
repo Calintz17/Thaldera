@@ -10686,15 +10686,13 @@
     "id": "le-passeur",
     "type": "pnj",
     "nom": "Le Passeur",
-    "titre": "Seul homme à bord du Balam Kaal",
+    "titre": "Homme à bord du Balam Kaal",
     "parent": "azuren-kai",
     "lieu": "balam-kaal",
     "statut": "vivant",
-    "resume": "Seul homme visible à bord du Balam Kaal, masqué de cuir, qui encaisse les passagers au quai d'Azuren Kai.",
+    "resume": "Homme masqué de cuir qui descend du Balam Kaal sur le quai d'Azuren Kai et encaisse les passagers. Le groupe ne sait rien d'autre de lui.",
     "connu": [
       "Il descend seul sur le quai d'Azuren Kai. Robe sombre et lourde, plaques de jade aux épaules, masque de cuir lacé qui lui couvre toute la tête, sans ouverture pour la bouche. Sa voix reste parfaitement audible.",
-      "Il appartient au Balam Kaal, surnommé la baleine morte, navire rare qui relie Balamor à Azuren Kai tous les deux mois, ce que très peu de bateaux peuvent faire.",
-      "On ignore l'identité du capitaine, dont les marins font des légendes. Le Passeur est le seul homme visible à bord.",
       "Il réclame mille pièces d'or par tête. Le groupe n'obtient aucune négociation.",
       "Olyssane, Ink et les Rakh restent sur le quai, et le groupe s'apprête à embarquer. Quelque chose chez lui est étrange."
     ],

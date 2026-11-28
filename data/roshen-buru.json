@@ -5560,8 +5560,10 @@
       "Ankou Urameï indique au groupe de traverser via le Balam Kaal jusqu'à Uruzal, première étape vers Tzakar et les Enfers.",
       "Après la visite chez les Tsuren, il reste trois jours avant son départ d'Azuren Kai.",
       "Le groupe retrouve le navire à quai à Azuren Kai, où des caisses sont déchargées. Jane enquête rapidement : ce semble être des matériaux ordinaires.",
-      "Philippa cherche des fioles de Balamor à bord et n'en trouve pas."
-    ]
+      "Philippa cherche des fioles de Balamor à bord et n'en trouve pas.",
+      "Sur le quai, un homme masqué descend du navire : le Passeur, qui réclame mille pièces d'or par tête aux passagers."
+    ],
+    "nofusion": true
   },
   {
     "id": "ina",
