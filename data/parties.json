@@ -747,6 +747,92 @@
         "Rysei porte un Miren Tenrai, un léviathan aux yeux jaunes, alors que le registre dit Hikari. Ses yeux sont jaunes, comme le liquide des trois fioles.",
         "Le rêve de Philippa montre l'équilibre du monde menacé, et la mort d'Ink et d'Olyssane en présage."
       ]
+    },
+    {
+      "titre": "Roshen Buru : Le conseil de la Gardienne",
+      "date": "Philippa + Jane + Harfang",
+      "resume": "• La partie reprend à la sortie du domaine Tsuren, après le combat contre Rysei.\n• Chez Saori Velmaka, l'apothicaire, le groupe fait analyser les fioles ambrées. Elle verse quelques gouttes sur la table : l'acide ronge le bois. Elle y reconnaît du venin de serpent et un extrait de divinité, interdit de le consommer, et dit que ça vient de Balamor.\n• À l'Académie Tenraku, Maître Mishta refuse de livrer les secrets de ses élèves. Jane le force par Suggestion à écrire quels Mirens pourraient être contaminés. Il désigne Rysei : arrivée avec un Miren mineur, elle s'est remplie de poison, et le sien a évolué, ce que les Mirens ne font pas. Serpent plus dieu, cela donne Balamor, et il rappelle les quatre visages du dieu Balam, dont le Serpent.\n• À la garçonnière, Philippa contacte Yureï. C'est Havoc, le père, qui fait importer les fioles de Balamor. Rysei est née avec un Miren minuscule dans une famille qui se vante de ses guerriers. Havoc lui fait prendre la mixture pour la doper : elle a corrompu le Miren et l'a fait grandir jusqu'à un Tenrai. On ignore comment il l'a trouvée.\n• Harfang espionne son père par Scry : en pleine conversation, loin de la ville, dans la tour de la Longue Vue au nord de Roshen Buru.\n• Dîner au domaine Tsuren. Rysei est absente, soi-disant malade. Kynn accueille Philippa et Harfang avec chaleur. Philippa chante une chanson qui retrace en secret l'histoire de Rysei : aucun effet, Kynn ne sait rien. Elle dit seulement que sa fille est parfois malade après les entraînements avec son père.\n• Pendant ce temps, Jane s'infiltre dans la chambre de Rysei : un lieu spartiate, une poche de goutte-à-goutte près du lit, des sangles de cuir. Rysei est victime autant que bourreau, devenue quelqu'un de mauvais, peut-être sans que ce soit sa faute.\n• La Gardienne vient en personne interrompre le dîner et invite le groupe au conseil du lendemain, en invités d'honneur.\n• Conseil des clans. Anadori veut débarquer à Thaldera pour la gloire, Siharen rappelle les ennemis intérieurs et Balamor, Urameï pique Rysei sur sa proximité avec ce continent. Rysei plante les mains dans le bois et en détruit une partie. La Protectrice la rappelle à l'ordre. La Gardienne coupe court aux querelles et félicite les protecteurs de la cité d'avoir mis fin au péril né au cœur du sacré.\n• Vision de Mélora : Vassago a profité du chaos au temple du Tenraku pour s'emparer d'un rituel puissant et veut atteindre la divinité. Il a bâti des tours noires en terres lointaines et compte déverser un cycle infini de ténèbres sur Thaldera, puis sur Istra Belig. La Gardienne y a vu la flétrissure de la Grisombre, des abominations sans nom qui frapperont les villes et la vie elle-même. Elle demande officiellement à tous les clans d'œuvrer contre ce plan, et de ne jamais laisser la mélodie noire corrompre leurs cœurs.\n• Ce que ça change : fin des querelles internes et des guerres, un ennemi commun, et la recherche d'alliés. Neryn Yosa, la Protectrice, quitte Roshen Buru pour Thaldera, où elle rencontrera l'Impératrice Eryndel afin de bâtir un partenariat commercial, militaire et stratégique. Le clan Tsuren garde les côtes et les campagnes, Dame Teshima protège la population, Caspian et la Gardienne préparent une avant-garde, Brodek est remercié de son soutien. Urameï annonce qu'il accompagne le groupe dans sa quête jusque dans les Enfers.\n• La Gardienne bénit les armes dégainées par les joueurs : elles porteront chance et pourront transpercer la chair infernale. Elle les remercie au nom d'un peuple entier et étend à Harfang l'avis de Sehanine Hanaré, qui voit dans le groupe le futur de l'histoire à écrire.\n• Le lendemain, le groupe récupère les racks et rejoint Azuren Kai par la craie de téléportation. Le Balam Kaal est arrivé : des caisses sont déchargées, et Jane y voit des matériaux ordinaires. Philippa ne trouve aucune fiole de Balamor à bord.\n• Le Passeur réclame mille pièces d'or par tête et ne négocie pas. Olyssane, Ink et les Rakh restent sur le quai, et le groupe s'apprête à embarquer. Le Passeur est étrange.",
+      "liens": [
+        {
+          "id": "roshen-buru"
+        },
+        {
+          "id": "saori-velmaka"
+        },
+        {
+          "id": "apothicaire"
+        },
+        {
+          "id": "fioles-ambrees"
+        },
+        {
+          "id": "kaoren-mishta"
+        },
+        {
+          "id": "academie-tenraku"
+        },
+        {
+          "id": "yurei-poison"
+        },
+        {
+          "id": "havoc-tsuren"
+        },
+        {
+          "id": "longue-vue"
+        },
+        {
+          "id": "kynn-tsuren"
+        },
+        {
+          "id": "rysei-tsuren"
+        },
+        {
+          "id": "domaine-tsuren"
+        },
+        {
+          "id": "anaru-miren-buru"
+        },
+        {
+          "id": "neryn-yosa"
+        },
+        {
+          "id": "caspian-anadori"
+        },
+        {
+          "id": "maitre-siharen"
+        },
+        {
+          "id": "dame-teshima"
+        },
+        {
+          "id": "ankou-uramei"
+        },
+        {
+          "id": "vassago"
+        },
+        {
+          "id": "eryndel"
+        },
+        {
+          "id": "balamor"
+        },
+        {
+          "id": "azuren-kai"
+        },
+        {
+          "id": "balam-kaal"
+        },
+        {
+          "id": "le-passeur"
+        }
+      ],
+      "secrets": [
+        "Les fioles ambrées contiennent du venin de serpent et un extrait de divinité, importés de Balamor.",
+        "Selon Yureï, Havoc Tsuren fait prendre la mixture à Rysei pour doper son Miren, qui a grandi jusqu'à un Tenrai. Rysei est une victime autant qu'une tortionnaire.",
+        "Vassago bâtit des tours noires pour déverser un cycle infini de ténèbres sur Thaldera puis Istra Belig, et en tirer la Grisombre.",
+        "La Gardienne a béni les armes des joueurs : elles peuvent transpercer la chair infernale.",
+        "Neryn Yosa est partie pour Thaldera négocier un partenariat avec l'Impératrice Eryndel."
+      ]
     }
   ]
 }

@@ -6069,7 +6069,10 @@
       "x": 0.689,
       "y": 0.252
     },
-    "chapeau": "Une tour de surveillance de Roshen Buru tournée vers l'océan, qui guette les passages maritimes."
+    "chapeau": "Une tour de surveillance de Roshen Buru tournée vers l'océan, qui guette les passages maritimes.",
+    "connu": [
+      "Harfang y repère son père Havoc par Scry, en pleine conversation loin de la ville. On ignore avec qui."
+    ]
   },
   {
     "id": "port-gorash",
@@ -10684,12 +10687,45 @@
     "type": "pnj",
     "nom": "Le Passeur",
     "titre": "Seul homme à bord du Balam Kaal",
+    "parent": "azuren-kai",
+    "lieu": "balam-kaal",
+    "statut": "vivant",
+    "resume": "Seul homme visible à bord du Balam Kaal, masqué de cuir, qui encaisse les passagers au quai d'Azuren Kai.",
+    "connu": [
+      "Il descend seul sur le quai d'Azuren Kai. Robe sombre et lourde, plaques de jade aux épaules, masque de cuir lacé qui lui couvre toute la tête, sans ouverture pour la bouche. Sa voix reste parfaitement audible.",
+      "Il réclame mille pièces d'or par tête. Le groupe n'obtient aucune négociation.",
+      "Olyssane, Ink et les Rakh restent sur le quai, et le groupe s'apprête à embarquer. Quelque chose chez lui est étrange."
+    ],
+    "alias": [
+      "passeur de Balam",
+      "Passeur du Balam Kaal"
+    ],
+    "relations": [
+      {
+        "cible": "balam-kaal",
+        "type": "Barre le",
+        "ton": "neutre"
+      }
+    ],
+    "img": "img/pnj/le-passeur-de-balam.webp",
+    "attitude": "neutre",
+    "teinte": "#3d4a3a",
+    "citation": {
+      "texte": "Mille pièces d'or par tête.",
+      "qui": "Le Passeur, sur le quai d'Azuren Kai"
+    },
+    "histoire": []
+  },
+  {
+    "id": "le-passeur-traversee",
+    "type": "pnj",
+    "nom": "Le Passeur (traversée)",
+    "titre": "Seul homme à bord du Balam Kaal",
     "parent": "balam-kaal",
     "lieu": "balam-kaal",
     "statut": "vivant",
     "resume": "Seul homme visible à bord du Balam Kaal, il barre le navire et encaisse les passagers.",
     "connu": [
-      "Il descend seul sur le quai d'Azuren Kai. Robe sombre et lourde, plaques de jade aux épaules, masque de cuir lacé qui lui couvre toute la tête, sans ouverture pour la bouche. Sa voix reste parfaitement audible.",
       "Il demande trois mille pièces pour le groupe et accepte l'or, les gemmes et le jade brut. Il ne demande ni nom, ni raison, ni destination.",
       "Pendant les vingt et un jours de traversée, il reste à la barre, une main à plat sur le bois. On ne le voit jamais dormir.",
       "Il dit tenir la barre et écouter ce qui est gravé dans les os, plus gardien que capitaine.",
@@ -10698,10 +10734,7 @@
       "Quand Ahalkun attaque, il ne quitte pas la barre et ne combat pas. Il indique de frapper ce qui tient, pas ce qui bouge.",
       "À Uruzal, il amarre, indique le ponton, ne redescend pas et ne dit pas au revoir."
     ],
-    "alias": [
-      "Passeur",
-      "passeur de Balam"
-    ],
+    "alias": [],
     "relations": [
       {
         "cible": "balam-kaal",

@@ -1247,7 +1247,8 @@
       "Le groupe arrive par le port, juste après Cap Cornes, avec l'accusation du meurtre d'Otoba sur le dos.",
       "Il choisit de passer par la forêt d'Azuren plutôt que par Seiran Vale pour rester discret.",
       "Au Ryokan de Noshka, il affronte Kirin Anadori et le tue dans une ruelle.",
-      "Le groupe y attend le Balam Kaal, qui part dans trois jours après la visite chez les Tsuren."
+      "Le groupe y attend le Balam Kaal, qui part dans trois jours après la visite chez les Tsuren.",
+      "Le lendemain du conseil, le groupe reprend les racks, utilise la craie de téléportation de Philippa pour rejoindre Azuren Kai et y retrouve le Balam Kaal, arrivé à quai."
     ],
     "histoire": [],
     "cartes": [
@@ -1798,7 +1799,8 @@
     "resume": "L'apothicaire de la ville basse, où officie Saori Velmaka.",
     "connu": [
       "Saori y prépare ses remèdes et fait aussi office de médecin légiste.",
-      "Le groupe y achète quelques potions pendant sa tournée des marchands."
+      "Le groupe y achète quelques potions pendant sa tournée des marchands.",
+      "Le groupe y revient avec les fioles ambrées des Tsuren : Saori les analyse sur place. Venin de serpent et extrait de divinité, venus de Balamor, à ne surtout pas consommer."
     ],
     "chapeau": "La boutique est coincée entre deux maisons plus hautes qu'elle, dans une rue qui remonte vers l'Académie. Des bocaux par centaines, étiquetés à la main, des herbes pendues au plafond en bouquets serrés. Ça sent le vinaigre, la menthe froissée et une odeur de sirop. Une jeune femme à cornes, perchée sur un tabouret, la queue enroulée autour d'un montant, sourit avant d'avoir vu qui entre.",
     "galerie": [
@@ -2029,7 +2031,9 @@
       "Les apparences comptent beaucoup pour lui.",
       "Il s'arrête à quelques pas, sans saluer : « Tu es rentré. » Il regarde son fils, puis les deux étrangères, et attend qu'on lui explique.",
       "Il ignore la vraie mission de Harfang et croit qu'il fait de la paperasse : « Tu ne devrais pas être en train de rédiger quelque chose ? »",
-      "Harfang est le fils qu'on cite en contre-exemple, Rysei est l'étalon."
+      "Harfang est le fils qu'on cite en contre-exemple, Rysei est l'étalon.",
+      "Selon Yureï, il fait importer de Balamor les fioles ambrées et les administre à Rysei pour renforcer son Miren.",
+      "Harfang l'espionne par Scry : il parle avec quelqu'un, loin de la ville, dans la tour de la Longue Vue, au nord de Roshen Buru."
     ],
     "relations": [
       {
@@ -2065,7 +2069,7 @@
     "titre": "Sœur de Harfang, dont le Miren est un Tenrai",
     "parent": "clan-tsuren",
     "statut": "vivant",
-    "resume": "Sœur de Harfang, infâme avec lui et ses compagnons, dont le Miren est un immense Tenrai.",
+    "resume": "Sœur de Harfang, infâme avec lui et ses compagnons, dont le Miren est un immense Tenrai, probablement dopé par la mixture de son père.",
     "connu": [
       "La légende des Tsuren, que la ville répète, la dit porteuse d'un Tenrai lors du Tenraku, preuve que le sang des Tsuren portait encore quelque chose de grand. Le registre des Mirenaï, ouvert par Ankou, indique pourtant un Miren Hikari, un petit Miren animal en forme de serpent. Les deux versions ne concordent pas.",
       "Elle parle peu aux gens qui ne sont pas à sa hauteur, et peu à Harfang.",
@@ -2077,7 +2081,11 @@
       "Elle explique de manière très supérieure qu'un entraînement, c'est ce que font les gens dotés d'un potentiel pour rester à haut niveau. Aux provocations du groupe, elle répond : « Parfait, vous me servirez de mannequin, nos gardes ne tiennent de toute façon pas le rythme, et deux sont déjà morts. »",
       "Elle se bat avec violence et force. Son Miren surgit vite : un immense léviathan couvert d'yeux jaunes sur tout le corps, qui remplit la pièce. C'est clairement un Miren Tenrai, et non le petit serpent Hikari du registre.",
       "Le combat s'arrête alors qu'elle est plutôt en bonne forme. Elle a les yeux jaunes, peut-être du même jaune que le liquide des fioles trouvées dans le domaine.",
-      "Quand Kynn arrête le combat, elle tourne les talons et quitte la pièce. On ignore si elle assistera au dîner du soir."
+      "Quand Kynn arrête le combat, elle tourne les talons et quitte la pièce. On ignore si elle assistera au dîner du soir.",
+      "Au dîner qui suit le combat, elle est absente et plaide une maladie.",
+      "Dans sa chambre, Jane trouve un lieu spartiate, une poche de goutte-à-goutte près du lit et des sangles de cuir. Le groupe comprend qu'elle est victime autant que bourreau : elle est devenue quelqu'un de mauvais, peut-être sans que ce soit sa faute.",
+      "Au conseil, Urameï la provoque sur sa proximité avec Balamor. Elle plante les mains dans le bois devant elle, en détruit une partie du garde-corps, et menace de lui envoyer sa carcasse là-bas. La Protectrice la rappelle à l'ordre.",
+      "La Gardienne lui confie, avec le clan Tsuren, la garde arrière : sécuriser les côtes et les campagnes."
     ],
     "relations": [
       {
@@ -2122,7 +2130,7 @@
     ],
     "attitude": "negatif",
     "teinte": "#752519",
-    "question": "Le registre s'est-il trompé sur le Miren de Rysei, ou a-t-elle fait évoluer son Miren, ce qui est censé être impossible ? Les trois fioles ambrées y sont-elles pour quelque chose ?",
+    "question": "Rysei sait-elle ce que son père lui fait prendre, et peut-on la sauver ?",
     "lieux": [
       "terrain-d-entrainement-tsuren"
     ],
@@ -2145,7 +2153,10 @@
       "Elle lui reproche de ne pas écrire : « Ta sœur écrit à ton père. Ce n'est pas pareil. »",
       "Elle arrête le combat entre Rysei et le groupe : « Oh, vous allez blesser mon enfant. »",
       "Elle protège ses enfants quoi qu'il en coûte, aussi bien Rysei que Harfang, à qui elle reproche de ne pas avoir écrit. Elle est douce et semble ne pas voir la dureté de Rysei.",
-      "Elle invite le groupe à dîner le soir même avec Rysei, parce qu'elle n'a pas vu Harfang depuis longtemps."
+      "Elle invite le groupe à dîner le soir même avec Rysei, parce qu'elle n'a pas vu Harfang depuis longtemps.",
+      "Au dîner, elle accueille Philippa et Harfang avec chaleur, pour des retrouvailles en famille. Rysei est absente, soi-disant malade.",
+      "Philippa chante une chanson censée parler d'elle, qui retrace en réalité l'histoire de Rysei, pour voir si elle réagit. Aucun effet : Kynn ne sait rien.",
+      "Elle dit seulement que sa fille est parfois malade après les entraînements avec son père."
     ],
     "relations": [
       {
@@ -2464,7 +2475,9 @@
       "Itinéraire à suivre : gagner Azuren Kai, traverser la mer via le Balam Kaal jusqu'à Uruzal, remonter le Nahur jusqu'à Tzakar, au pied des monts Kar-Balam, puis ouvrir le temple du Visage de l'Aigle, qui offrira un trou de souris vers Minauros.",
       "Il réclame le Codex des Mirenaï. Le groupe le lui rend, après lui avoir demandé le Miren de la sœur de Harfang : Ankou ouvre le livre, et le registre indique que Rysei a un Miren Hikari, un petit Miren animal en forme de serpent.",
       "Le contrat, le Pacte du Crépuscule Patient, le désigne comme Créancier : il choisira le service dans les douze mois suivant la signature. Il ne peut pas commander de porter la main contre un être cher ni de trahir l'un des leurs, et ne garantit pas leur survie.",
-      "Il montre au groupe une illusion de la silhouette d'Ajaw Tzobal, le Grand Prêtre de Balamor."
+      "Il montre au groupe une illusion de la silhouette d'Ajaw Tzobal, le Grand Prêtre de Balamor.",
+      "Au conseil, il pique Rysei sur Balamor et laisse entendre que certains démons sont très sympathiques et pactisables.",
+      "Il annonce que le clan Urameï a déjà pris les devants : il accompagne les visiteurs pour traquer les suppôts de Vassago jusque dans les Enfers. La Gardienne le remercie, en soulignant que Roshen Buru compte toujours sur les Urameï pour avoir un coup d'avance."
     ],
     "histoire": [],
     "relations": [
@@ -2581,7 +2594,9 @@
       "Le groupe, envoyé par Ankou, la trouve dans sa planque. Elle cherche Tobiya, un de ses hommes disparu depuis plusieurs jours, dont l'appartement a été saccagé, maculé d'une substance étrange et de symboles gravés. Elle confie à Philippa l'adresse de sa chaumière et demande au groupe de le retrouver.",
       "Elle a refusé de parler jusqu'à ce que le groupe revienne avec un nom. Elle ne connaît pas Darrek. Elle connaît celui qui vient chercher les doses : Bruska, visage bandé, régulier, qui paie bien. Elle supposait qu'il achetait pour un noble.",
       "Elle paie 2 000 pièces d'or au groupe pour avoir retrouvé Tobiya.",
-      "Elle assiste à la première cérémonie pour accompagner et protéger Ankou, mais n'est pas à la seconde."
+      "Elle assiste à la première cérémonie pour accompagner et protéger Ankou, mais n'est pas à la seconde.",
+      "Philippa la contacte au sujet des fioles ambrées. Elle raconte que Havoc Tsuren, père de Rysei, les fait importer de Balamor.",
+      "Rysei est née avec un Miren minuscule, alors que la famille Tsuren se targue de ses puissants guerriers. Havoc a trouvé cette mixture, on ignore comment, et la lui fait prendre pour la doper : elle a corrompu le Miren et l'a fait grandir jusqu'à un Tenrai."
     ],
     "histoire": [],
     "relations": [
@@ -2717,7 +2732,16 @@
       "Quand Carnage apparaît, elle se détourne de Gran Brijit et ne protège plus que son peuple. Carnage tombe, et elle s'adresse à Harfang, à ses pieds : sa vie ne valait pas grand-chose avant qu'il décide d'agir lui-même, et c'est désormais à lui de prendre son destin en main.",
       "Jane lui demande si elle connaît le parchemin PSA-84. Elle répond que son peuple l'étudie depuis des centaines d'années, et que le groupe ferait mieux d'interroger Gran Brijit.",
       "Sur le sort de Neryn Yosa, elle reconnaît à demi-mot que « l'amour fait parfois faire des choses étranges » et hésite : elle l'enverrait loin de la ville pour un temps, à Balamor ou à Thaldera.",
-      "Gran Brijit parle de la faiblesse d'Anaru : la Gardienne n'a pas su protéger le parchemin PSA-84, que Vassago s'est approprié. Elle ajoute que le monde en paye le prix alors qu'il chante les louanges de sa bonté."
+      "Gran Brijit parle de la faiblesse d'Anaru : la Gardienne n'a pas su protéger le parchemin PSA-84, que Vassago s'est approprié. Elle ajoute que le monde en paye le prix alors qu'il chante les louanges de sa bonté.",
+      "Elle se présente en personne chez les Tsuren, en plein dîner, pour inviter le groupe au conseil du lendemain. Les joueurs sont invités d'honneur.",
+      "Au conseil, elle ordonne aux clans de cesser leurs querelles : l'ennemi est commun, trop vaste pour qu'on se prive d'alliés. Elle ne veut plus entendre parler de guerre sur ce continent ni en face, et seule l'union prévaudra.",
+      "Elle félicite les protecteurs de la cité d'avoir mis fin au péril né au cœur du sacré, puis partage une vision de Mélora : Vassago, que le groupe connaît, a profité du chaos au temple du Tenraku pour s'emparer d'un rituel puissant et veut s'en servir pour atteindre la divinité.",
+      "Selon la vision, Vassago a bâti des tours noires en terres lointaines et compte déverser un cycle infini de ténèbres, qui recouvrira Thaldera puis Istra Belig. Elle y a vu la flétrissure de la Grisombre, des abominations sans nom qui déferleront sur les villes et empêcheront le commerce, les arts, la politique et la vie.",
+      "Elle demande officiellement à tous les clans d'œuvrer, chacun selon son influence, à mettre ce plan en déroute, et de ne jamais laisser la mélodie noire corrompre leurs cœurs.",
+      "Elle envoie Neryn Yosa à Thaldera, auprès de l'Impératrice Eryndel, pour dessiner un partenariat commercial, militaire et stratégique, et soutenir autant que possible un empire païen mais comparable à Roshen Buru.",
+      "Répartition : le clan Tsuren garde les côtes et les campagnes, Dame Teshima protège la population, Caspian Anadori monte avec elle une avant-garde pour préparer l'assaut s'il vient, et Brodek Kovacz, qui en a déjà assez fait, est remercié de son soutien.",
+      "Aux héros, elle ne donne pas de consigne. Elle les exhorte à rester liés, patients et certains : leur œuvre s'élève au-dessus des Dieux, c'est la survie de tout leur peuple.",
+      "Elle bénit les armes que les joueurs dégainent : sa main passe sur chacune, ses yeux se révulsent, elle entonne une mélodie. Elles porteront chance et pourront transpercer la chair infernale. Elle transmet les remerciements d'un peuple entier, et étend à Harfang l'avis de Sehanine Hanaré, qui voit dans le groupe le futur de l'histoire à écrire."
     ],
     "histoire": [],
     "relations": [
@@ -2790,7 +2814,9 @@
       "Le lendemain du mariage, elle se déplace en personne chez les deux familles pour présenter les excuses de la Gardienne, et ouvre le Temple du Tenraku pour une seconde cérémonie.",
       "Elle est mise KO par l'explosion du Temple du Tenraku.",
       "La Gardienne reconnaît à demi-mot que « l'amour fait parfois faire des choses étranges » et hésite sur son sort : elle l'enverrait loin de la ville pour un temps, à Balamor ou à Thaldera.",
-      "Dans les registres du pavillon des Diplomates, le nom de Harfang et de ses compagnons apparaît jusqu'à Cap Cornes, puis plus rien jusqu'à Roshen Buru. Harfang ignore si l'espionnage s'est arrêté, si les espions de la Protectrice ont perdu leur trace ou si elle a volé ou dissimulé les rapports."
+      "Dans les registres du pavillon des Diplomates, le nom de Harfang et de ses compagnons apparaît jusqu'à Cap Cornes, puis plus rien jusqu'à Roshen Buru. Harfang ignore si l'espionnage s'est arrêté, si les espions de la Protectrice ont perdu leur trace ou si elle a volé ou dissimulé les rapports.",
+      "Au conseil, elle reprend Rysei sur son langage et Caspian sur ses écarts, au nom du décorum.",
+      "La Gardienne la nomme émissaire à Thaldera : elle partira rencontrer l'Impératrice Eryndel pour poser les bases d'un partenariat commercial, militaire et stratégique. Elle quitte donc Roshen Buru."
     ],
     "histoire": [],
     "relations": [
@@ -2976,16 +3002,18 @@
     "titre": "Apothicaire et médecin légiste",
     "parent": "apothicaire",
     "lieu": "apothicaire",
-    "statut": "inconnu",
-    "question": "Saori a-t-elle survécu à l'arrivée de Carnage au Temple du Tenraku ?",
-    "resume": "Jeune tieffeline chaleureuse et rieuse.",
+    "statut": "vivant",
+    "resume": "Jeune tieffeline chaleureuse et rieuse, qui analyse les fioles ambrées pour le groupe.",
     "connu": [
       "Apothicaire de la ville, elle est médecin légiste par défaut, faute de volontaire.",
       "Sa boutique est dans une rue étroite qui remonte vers l'Académie : des centaines de bocaux étiquetés à la main, des herbes en bouquets au plafond, une odeur de vinaigre, de menthe et de sirop. Sa queue s'enroule autour d'un montant quand elle grimpe sur son tabouret.",
       "Elle vend surtout des onguents pour les brûlures, des remèdes pour dormir ou ne pas dormir, et garde derrière les potions plus sérieuses.",
       "Le groupe lui achète quelques potions. Accueil sympathique.",
       "Invitée au mariage, elle a servi de médecin légiste lors de la première cérémonie. Elle conclut que le chef cuisinier Kabo est mort d'une overdose de vésine d'une pureté trop élevée pour de la drogue de rue : une dose qu'on offre, pas qu'on achète.",
-      "Invitée à la seconde cérémonie, elle était dans la foule du Temple du Tenraku."
+      "Invitée à la seconde cérémonie, elle était dans la foule du Temple du Tenraku.",
+      "Elle est bien vivante après la seconde cérémonie. Le groupe lui apporte les fioles ambrées trouvées chez les Tsuren.",
+      "Elle verse quelques gouttes sur sa table : le liquide siffle et ronge le bois, un vrai acide. Elle l'analyse et en tire deux informations : c'est du venin de serpent, mêlé à un extrait de divinité.",
+      "Elle déconseille formellement d'en consommer, sous aucun prétexte, et indique que cette préparation vient de Balamor."
     ],
     "citation": {
       "texte": "Yaaaaa, Bonjour ! Attendez deux secondes, je pose ça et je suis à vous. Vous avez mal quelque part, ou vous entrez juste parce que ça sentait bon dehors ?",
@@ -3442,7 +3470,10 @@
       "Il finit sa série avant de saluer Harfang. Il se demande sincèrement si la nouvelle génération est bête ou si c'est lui qui vieillit.",
       "Il demande à Harfang comment se passe la cohabitation avec Stryge.",
       "Rysei s'entraîne seule deux ou trois fois par semaine, à une force qui dépasse déjà son enseignement. Il affirme qu'il n'a plus rien à lui apprendre et se contente de la regarder depuis deux ans.",
-      "Il ne sait rien de l'enquête."
+      "Au premier abord, il ne sait rien de l'enquête.",
+      "Le groupe le questionne à l'Académie. Il refuse de livrer les secrets de ses élèves, jusqu'à ce que Jane le force par Suggestion à écrire quels Mirens pourraient être contaminés ou pervertis par une étrange magie.",
+      "Sur son papier : « Rysei est étrange. Elle a débuté à l'académie avec un Miren mineur, et je l'ai vu évoluer étrangement. Elle s'est remplie de poison, dans son cœur et dans son corps. Les Mirens ne font pas ça, et le sien a eu l'air d'évoluer avec le temps. »",
+      "Il en déduit : serpent plus dieu, cela donne Balamor. Il rappelle l'histoire des visages de Balam : quatre incarnations du même dieu, dont le Serpent."
     ],
     "citation": {
       "texte": "Rien de neuf ici. Ils arrivent, ils sont mauvais, on les corrige, ils repartent, et on recommence l'année suivante avec les mêmes gestes.",
@@ -3601,7 +3632,8 @@
       "Il remarque aussitôt la lame que porte Jane et défie le groupe en duel : si le groupe gagne, il garde les lames ; s'il perd, Caspian prend une de leurs épées pour l'offrir à son mari.",
       "Il frappe très fort. Le duel s'arrête sur un match nul : Caspian juge qu'on a assez combattu et remercie le groupe.",
       "Il respecte leur puissance : les Anadori leur devront un service dans le futur.",
-      "Il fournit au groupe des potions pour se soigner après la visite."
+      "Il fournit au groupe des potions pour se soigner après la visite.",
+      "Au conseil, il propose de débarquer sur Thaldera pour se couvrir de gloire, et n'a pas suivi que la Gardienne parlait de la menace. La Protectrice le reprend. La Gardienne lui demande de bâtir avec elle une avant-garde."
     ],
     "relations": [
       {
@@ -4200,7 +4232,8 @@
     "img": "img/pnj/maitre-siharen.webp",
     "attitude": "neutre",
     "connu": [
-      "Il porte soie et métal précieux, casque ailé et visage lisse comme de la cire. On ne voit pas ses yeux sous le heaume, ni un cil ni un souffle. Harfang n'obtient l'audience qu'en jouant de son rang et de son galon."
+      "Il porte soie et métal précieux, casque ailé et visage lisse comme de la cire. On ne voit pas ses yeux sous le heaume, ni un cil ni un souffle. Harfang n'obtient l'audience qu'en jouant de son rang et de son galon.",
+      "Au conseil, le clan Siharen rappelle que Roshen Buru a aussi des ennemis intérieurs, par exemple l'histoire de Balamor."
     ],
     "teinte": "#753c19"
   },
@@ -4231,7 +4264,8 @@
     "attitude": "neutre",
     "connu": [
       "Elle se tient en retrait derrière son époux, tête inclinée, mais c'est elle qui lève le menton quand on entre et qui mène l'audience d'un ton autoritaire.",
-      "Elle avertit que le clan a congédié des hommes plus titrés avec moins de patience."
+      "Elle avertit que le clan a congédié des hommes plus titrés avec moins de patience.",
+      "La Gardienne lui confie la protection de la population."
     ],
     "citation": {
       "texte": "Approchez. Nous vous recevons. Soyez bref.",
@@ -5523,7 +5557,9 @@
       "On ignore l'identité de son capitaine. Les marins en font des légendes et le surnomment la baleine morte.",
       "Harfang en a entendu parler, mais ne l'a jamais vu. Le groupe ignore pourquoi on l'appelle ainsi.",
       "Ankou Urameï indique au groupe de traverser via le Balam Kaal jusqu'à Uruzal, première étape vers Tzakar et les Enfers.",
-      "Après la visite chez les Tsuren, il reste trois jours avant son départ d'Azuren Kai."
+      "Après la visite chez les Tsuren, il reste trois jours avant son départ d'Azuren Kai.",
+      "Le groupe retrouve le navire à quai à Azuren Kai, où des caisses sont déchargées. Jane enquête rapidement : ce semble être des matériaux ordinaires.",
+      "Philippa cherche des fioles de Balamor à bord et n'en trouve pas."
     ]
   },
   {
@@ -5588,12 +5624,16 @@
       "fioles ambrées",
       "fioles jaunes"
     ],
-    "resume": "Trois petites fioles d'un liquide jaune ambré qui semble vivant, emportées par Jane.",
+    "resume": "Trois petites fioles d'un liquide jaune ambré qui semble vivant : du venin de serpent mêlé à un extrait de divinité, venu de Balamor.",
     "connu": [
       "Dans une pièce fermée du domaine Tsuren, Jane fait sauter le verrou et découvre trois petites fioles.",
       "Le liquide qu'elles contiennent est jaune, ambré, et paraît vivant et mouvant à l'intérieur de la fiole.",
       "Jane les emporte, sans savoir ce que c'est.",
-      "Rysei a les yeux jaunes, peut-être du même jaune que ce liquide."
+      "Rysei a les yeux jaunes, peut-être du même jaune que ce liquide.",
+      "Saori Velmaka en fait tomber quelques gouttes sur sa table : le liquide ronge le bois comme un acide. Elle y reconnaît du venin de serpent et un extrait de divinité, et interdit de le consommer. Il vient de Balamor.",
+      "Yureï apprend à Philippa que Havoc Tsuren fait importer ces fioles de Balamor. Il les fait prendre à Rysei pour la doter d'une force que son Miren n'avait pas.",
+      "La mixture semble avoir corrompu le Miren de Rysei et l'avoir fait grandir, d'un Miren minuscule jusqu'à un Tenrai. On ignore comment Havoc l'a trouvée.",
+      "Dans la chambre de Rysei, Jane découvre une poche de goutte-à-goutte près du lit et des sangles de cuir."
     ],
     "relations": [
       {
