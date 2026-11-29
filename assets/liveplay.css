@@ -1388,6 +1388,11 @@ body>.lp-tip p {margin:5px 0;}
 .lp-combatrow .lp-chargeart{flex:none}
 
 /* v184 : PV maximum perdus et bibliotheque d'objets */
-.lp-hploss{margin-left:.35em;color:#e07a6a;font-size:.72em;font-weight:700}
+.lp-hploss{margin-left:.45em;color:#b7bcc6;font-size:.72em;font-weight:700}
+.lp-hpbar{position:relative}
+.lp-hpbar .lp-lostseg{display:block;height:100%;margin-left:auto;background:repeating-linear-gradient(135deg,#4a4d56 0 3px,#a9adb7 3px 5px);opacity:.85}
+.lp-restoremax{display:block;width:100%;margin:2px 0 6px;padding:5px 8px;border:1px solid #6d7280;border-radius:4px;background:rgba(140,146,160,.14);color:#d4d7de;font-size:.78em;cursor:pointer}
+.lp-restoremax:hover{background:rgba(140,146,160,.26)}
 .lp-libres .lp-empty{opacity:.65}
 .lp-cast.sm.on{background:var(--rarity,#a979e4);color:#12101a}
+.lp-vend{display:block;margin-top:2px;opacity:.7;font-size:.72em}

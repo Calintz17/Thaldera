@@ -376,12 +376,12 @@
         const lb = st.items.find(it => (st.libeq || []).includes(it.id) && it.qty > 0 && it.used < it.max && ((libOf(it) || {}).fx || {}).lastbreath);
         if (lb) {
           const loss = roll(libOf(lb).fx.lastbreath.loss); lb.used++; st.hpLoss = (st.hpLoss || 0) + loss; st.hp = 1;
-          return say(id, `Subit ${amt} dégâts et tombe à 0 PV : ${lb.n} le ramène à 1 PV (perd ${loss} PV maximum, max ${mhp(c, st)})`, 'hp');
+          return say(id, `Subit ${amt} dégâts et tombe à 0 PV : ${lb.n} le ramène à 1 PV (perd ${loss} PV, total perdu ${st.hpLoss})`, 'hp');
         }
       }
-      return say(id, `Subit ${amt} dégâts (${st.hp}/${mhp(c, st)} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
+      return say(id, `Subit ${amt} dégâts (${st.hp}/${c.hp} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
     }
-    if (type === 'heal') { st.hp = Math.min(mhp(c, st), st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${mhp(c, st)})`, 'hp'); }
+    if (type === 'heal') { st.hp = Math.min(mhp(c, st), st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${c.hp})`, 'hp'); }
     st.tmp = Math.max(st.tmp, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
   }
   function coinDebit(id,key,val){const st=S(id),amt=Number(val);if(!coinsDef.some(x=>x[0]===key)||!Number.isSafeInteger(amt)||amt<=0)return toast('Montant invalide');if(amt>(st.coins[key]||0))return toast('Solde insuffisant');return coinAct(id,key,st.coins[key]-amt);}
@@ -486,7 +486,7 @@
     }
     const it = st.items.find(x => x.id === d.id); if (!it) return;
     if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
-    if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV maximum restaurés${g ? ' (+' + g + ')' : ''} (reste ${it.qty})`, 'item'); }
+    if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV perdus restaurés${g ? ' (+' + g + ' PV)' : ''} (reste ${it.qty})`, 'item'); }
     if (a === 'use') { if (it.max) { if (it.used >= it.max) return; it.used++; return say(id, `Utilise ${it.n} (${it.max - it.used}/${it.max})`, 'item'); } if (it.qty <= 0) return; it.qty--; return say(id, `Utilise ${it.n} (reste ${it.qty})`, 'item'); }
     if (a === 'qty') { it.qty = Math.max(0, it.qty + d.d); return say(id, `${it.n} : ${it.qty}`, 'item'); }
     if (a === 'chg') { if(isConsumable(c,it)&&d.d<0)return; it.used = Math.max(0, Math.min(it.max, it.used + d.d)); return say(id, `${it.n} : ${it.max - it.used}/${it.max} charges`, 'item'); }
@@ -517,8 +517,8 @@
   };
 
   function hpBar(c, st) {
-    const p = Math.max(0, Math.min(100, st.hp / mhp(c, st) * 100));
-    return `<div class="lp-hpbar ${p > 50 ? 'ok' : p > 25 ? 'mid' : 'low'}"><i style="width:${p}%"></i></div>`;
+    const p = Math.max(0, Math.min(100, st.hp / c.hp * 100)), q = Math.max(0, Math.min(100 - p, (st.hpLoss || 0) / c.hp * 100));
+    return `<div class="lp-hpbar ${p > 50 ? 'ok' : p > 25 ? 'mid' : 'low'}"><i style="width:${p}%"></i>${q ? `<s class="lp-lostseg" style="width:${q}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>`;
   }
   function tmpBar(c, st) {
     const t = Math.max(0, Math.min(100, st.tmp / Math.max(10, mhp(c, st) / 3) * 100));
@@ -786,9 +786,9 @@
       const jet = (L && L.eq ? `<button type="button" class="lp-cast sm ${eqd ? 'on' : ''}" data-act="libeq" data-id="${esc(it.id)}">${eqd ? 'Équipé' : 'Équiper'}</button>` : '') + (L && L.fx && L.fx.restoreMax ? `<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty <= 0 ? 'disabled' : ''}>Boire</button>` : '');
       return `<li class="lp-item rarity-${rarityOf(cat||it,c)} ${(it.max ? l <= 0 : it.qty <= 0) ? 'spent' : ''}"><span class="lp-nm">${esc(it.n)}<small class="lp-rarityname">${rarityLabel(rarityOf(cat||it,c))}</small>${(cat && cat.d) || (L && L.d) || it.note ? `<small class="nt">${esc((cat && cat.d) || (L && L.d) || it.note)}</small>` : ''}</span><span class="lp-iq">${ctl}${use}${jet}<button type="button" class="lp-del" data-act="itdel" data-id="${esc(it.id)}" aria-label="Supprimer">×</button></span></li>`;
     }).join('');
-    const lq = nrm(String(view.libq || '').trim()), hits = lq.length >= 2 ? LIBS.filter(x => nrm([x.n].concat(x.alias || [], [x.src || '', x.type || '']).join(' ')).includes(lq)).slice(0, 8) : [];
+    const lq = nrm(String(view.libq || '').trim()), hits = lq.length >= 2 ? LIBS.filter(x => { const h = nrm([x.n].concat(x.alias || [], (x.vendors || []).map(v => v.n), [x.type || '']).join(' ')); return lq.split(/\s+/).every(t => h.includes(t)); }).slice(0, 12) : [];
     const lib = LIBS.length ? `<h4 class="lp-lvh">Bibliothèque d'objets<small>${LIBS.length}</small></h4><div class="lp-hudfilters lp-searchbar"><input type="search" id="lp-libq" value="${esc(view.libq || '')}" placeholder="Chercher un objet à ajouter" aria-label="Chercher dans la bibliothèque"></div>
-      <ul class="lp-items lp-libres">${hits.map(x => `<li class="lp-item rarity-${esc(x.rarity)}"><span class="lp-nm">${esc(x.n)}<small class="lp-rarityname">${rarityLabel(x.rarity)}${x.type ? ' · ' + esc(x.type) : ''}${x.src ? ' · ' + esc(x.src) : ''}</small><small class="nt">${esc(x.d)}</small></span><span class="lp-iq"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button></span></li>`).join('') || `<li class="lp-empty">${lq.length >= 2 ? 'Aucun objet trouvé.' : 'Tape au moins deux lettres du nom.'}</li>`}</ul>` : '';
+      <ul class="lp-items lp-libres">${hits.map(x => `<li class="lp-item rarity-${esc(x.rarity)}"><span class="lp-nm">${esc(x.n)}<small class="lp-rarityname">${rarityLabel(x.rarity)}${x.type ? ' · ' + esc(x.type) : ''}</small><small class="nt">${x.flavor ? `<em>${esc(x.flavor)}</em> ` : ''}${esc(x.d)}</small>${(x.vendors || []).length ? `<small class="lp-vend">${(x.vendors || []).map(v => esc(v.n) + (v.prix ? ' : ' + esc(v.prix) : '')).join(' · ')}</small>` : ''}</span><span class="lp-iq"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button></span></li>`).join('') || `<li class="lp-empty">${lq.length >= 2 ? 'Aucun objet trouvé.' : 'Tape au moins deux lettres du nom.'}</li>`}</ul>` : '';
     return `${searchBar(view.q)}${lib}
       <h4 class="lp-lvh">Objets et consommables<small>${st.items.filter(it=>!inventoryGear(c,it.n)).length}</small></h4>
       <ul class="lp-items">${items || '<li class="lp-empty">Aucun objet.</li>'}</ul>
@@ -864,12 +864,12 @@
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court">${bg3('rest')}Repos court</button><button type="button" data-act="rest" data-type="long">${im('rest-long')}Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
     const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
-    const pct = Math.max(0, Math.min(100, st.hp / mhp(c, st) * 100));
+    const pct = Math.max(0, Math.min(100, st.hp / c.hp * 100)), lostPct = Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
     return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol"><img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async"></aside>
     <div class="lp-body">
       <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}</p></div>
-        <div class="lp-hpc"><div class="lp-hpline"><span class="l">PV</span><b>${st.hp}</b><span>/ ${mhp(c, st)}</span>${st.hpLoss ? `<small class="lp-hploss" title="PV maximum perdus définitivement">−${st.hpLoss}</small>` : ''}</div>
-          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i></div>
+        <div class="lp-hpc"><div class="lp-hpline"><span class="l">PV</span><b>${st.hp}</b><span>/ ${c.hp}</span>${st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
+          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
           <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>
         ${rests}${undoBtn}</header>
@@ -895,7 +895,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3><p>${esc(c.classe)}</p></div>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}</div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${mhp(c, st)}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>
@@ -974,6 +974,7 @@
     if (a === 'pwuse') { const cf = cfgOf(c), w = cf.weapons.find(x => x.n === b.dataset.key), o = w.pw[+b.dataset.i], st = S(c); if (left(cf, st, o.res) < o.cost) return toast('Plus de charges'); st.res[o.res] = (st.res[o.res] || 0) + o.cost; return say(c, `Utilise ${w.n} : ${o.n} (${o.cost} charge${o.cost > 1 ? 's' : ''}, reste ${left(cf, st, o.res)})`, 'res'); }
     if (a === 'itjet') return jetItem(c, b.dataset.id);
     if (a === 'ituse') return itemAct(c, 'use', { id: b.dataset.id });
+    if (a === 'restoremax') { const st = S(c), g = st.hpLoss || 0; if (!g) return; st.hpLoss = 0; return say(c, `Restauration supérieure : ${g} PV perdus rendus (max ${cfgOf(c).hp})`, 'hp'); }
     if (a === 'libadd') return itemAct(c, 'libadd', { key: b.dataset.key });
     if (a === 'libeq' || a === 'libdrink') return itemAct(c, a, { id: b.dataset.id });
     if (a === 'open') { view.open = view.open === b.dataset.key ? null : b.dataset.key; return render(); }

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "items": [
   {
    "id": "os-du-souffle-noye",
@@ -9,9 +9,13 @@
    "flavor": "Vertèbre gravée d'une vague qui se referme",
    "d": "1/jour : vous respirez sous l'eau pendant 1 heure. Contrepartie : à l'activation, vous subissez 1d6 dégâts nécrotiques (l'eau noire emplit vos poumons un instant).",
    "max": 1,
-   "prix": 400,
-   "stock": 2,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
   },
   {
    "id": "os-du-silence-des-grands-fonds",
@@ -21,9 +25,13 @@
    "flavor": "Os long strié de rainures profondes",
    "d": "1/jour : vous lancez Silence centré sur vous. Contrepartie : vous êtes assourdi pendant 1 minute après la fin du sort.",
    "max": 1,
-   "prix": 450,
-   "stock": 1,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "450 po",
+     "stock": 1
+    }
+   ]
   },
   {
    "id": "dent-du-harponneur",
@@ -33,9 +41,13 @@
    "flavor": "Côte incurvée, encre rouge séchée",
    "d": "1/jour : votre prochaine attaque a l'avantage. Contrepartie : si elle touche, vous subissez la moitié des dégâts que vous infligez.",
    "max": 1,
-   "prix": 700,
-   "stock": 2,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "700 po",
+     "stock": 2
+    }
+   ]
   },
   {
    "id": "os-de-l-ancre-sombre",
@@ -45,9 +57,13 @@
    "flavor": "Os plat, spirale creusée au poinçon",
    "d": "Réaction : vous avez l'avantage contre un effet qui vous déplace ou vous renverse, pendant 1 tour. Contrepartie : votre vitesse tombe à 0 jusqu'à la fin de votre prochain tour.",
    "max": 0,
-   "prix": 450,
-   "stock": 2,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "450 po",
+     "stock": 2
+    }
+   ]
   },
   {
    "id": "orbite-exsangue",
@@ -57,9 +73,13 @@
    "flavor": "Os frontal percé d'une orbite vide, encre noire",
    "d": "1/jour : vous lancez Détection des pensées sans composante. Contrepartie : au terme du sort, vous subissez 2d6 dégâts psychiques.",
    "max": 1,
-   "prix": 800,
-   "stock": 2,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "800 po",
+     "stock": 2
+    }
+   ]
   },
   {
    "id": "machoire-de-la-maree-basse",
@@ -69,9 +89,13 @@
    "flavor": "Mâchoire d'un petit cétacé, dents limées",
    "d": "1/jour : vous réduisez de moitié les dégâts d'une attaque qui vous touche. Contrepartie : vous êtes empoisonné pendant 1 heure.",
    "max": 1,
-   "prix": 1000,
-   "stock": 1,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "1000 po",
+     "stock": 1
+    }
+   ]
   },
   {
    "id": "os-du-sang-offert",
@@ -81,9 +105,13 @@
    "flavor": "Fémur poli, glyphe de flamme et de saignée",
    "d": "1/jour, action bonus : vous gagnez 15 PV temporaires. Contrepartie : s'ils ne sont pas consommés avant la fin de votre prochain tour, vous les perdez et subissez 15 dégâts.",
    "max": 1,
-   "prix": 1500,
-   "stock": 2,
-   "src": "Akhun, Uruzal"
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "1500 po",
+     "stock": 2
+    }
+   ]
   },
   {
    "id": "sternum-du-dernier-souffle",
@@ -93,15 +121,19 @@
    "flavor": "Sternum entier gravé d'yeux clos, serpent lové",
    "d": "Quand vous tombez à 0 PV, vous revenez à 1 PV (1/repos long). Contrepartie : vous perdez définitivement 1d8+2 PV maximum.",
    "max": 1,
-   "prix": 2000,
-   "stock": 1,
-   "src": "Akhun, Uruzal",
    "eq": true,
    "fx": {
     "lastbreath": {
      "loss": "1d8+2"
     }
-   }
+   },
+   "vendors": [
+    {
+     "n": "Akhun, Uruzal",
+     "prix": "2000 po",
+     "stock": 1
+    }
+   ]
   },
   {
    "id": "potion-de-vitesse",
@@ -153,12 +185,2595 @@
    ],
    "rarity": "veryrare",
    "type": "Potion",
-   "d": "Versée sur un repas : prépare un festin pour 12 convives, soin complet (1 heure pour consommer le festin). Bue : vos PV maximum sont restaurés, mais vous êtes ballonné et votre vitesse baisse de 3 m (10 ft) pendant 1 heure.",
+   "d": "Versée : festin pour 12, soin complet (1h pour consommer le festin). Bue : PV perdus restaurés, ballonné, -3 m de vitesse 1h.",
    "max": 0,
    "consumable": true,
    "fx": {
     "restoreMax": true
-   }
+   },
+   "flavor": "Ambre épais, odeur de festin",
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "1800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "viande-de-cetace-fraiche-part",
+   "n": "Viande de cétacé fraîche (part)",
+   "rarity": "common",
+   "type": "Nourriture",
+   "flavor": "Rouge sombre, striée de gras",
+   "d": "Nourriture. Plusieurs jours de rations",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "2 po",
+     "stock": 20
+    }
+   ]
+  },
+  {
+   "id": "lard-fondu-pot",
+   "n": "Lard fondu (pot)",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Graisse blanche, odeur forte",
+   "d": "Cuisine ou combustible",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "1 po",
+     "stock": 15
+    }
+   ]
+  },
+  {
+   "id": "viande-sechee-bande",
+   "n": "Viande séchée (bande)",
+   "rarity": "common",
+   "type": "Nourriture",
+   "flavor": "Salée, se garde longtemps",
+   "d": "Ration de voyage, 1 jour",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "1 po",
+     "stock": 30
+    }
+   ]
+  },
+  {
+   "id": "huile-de-bouche-fiole",
+   "n": "Huile de bouche (fiole)",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Tirée du crâne, très claire",
+   "d": "Combustible fin, brûle propre et longtemps",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "5 po",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "fanon-brut-lame",
+   "n": "Fanon brut (lame)",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Corne souple, longue lamelle",
+   "d": "Matériau d'artisanat",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "3 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "os-long-degrossi",
+   "n": "Os long dégrossi",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Blanchi, prêt à graver",
+   "d": "Matériau. Base des talismans d'Akhun",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "2 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "tendon-seche-echeveau",
+   "n": "Tendon séché (écheveau)",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Fil solide et souple",
+   "d": "Fil de couture ou corde d'arc de fortune",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "1 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "couteau-de-depecage",
+   "n": "Couteau de dépeçage",
+   "rarity": "common",
+   "type": "Outil",
+   "flavor": "Lame courbe, manche d'os",
+   "d": "Outil. Peut servir d'arme improvisée (dague)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "3 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "suif-brut-bloc",
+   "n": "Suif brut (bloc)",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Graisse dure, jaunâtre",
+   "d": "Bougies, imperméabilisant",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "5 sa",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "sang-coagule-jarre",
+   "n": "Sang coagulé (jarre)",
+   "rarity": "common",
+   "type": "Nourriture",
+   "flavor": "Épais, pour la cuisine locale",
+   "d": "Ingrédient RP",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Umtar, Uruzal",
+     "prix": "1 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "longue-vue-d-emeraude",
+   "n": "Longue-Vue d'Émeraude",
+   "rarity": "common",
+   "type": "Objet merveilleux",
+   "flavor": "Lentille verte cerclée de laiton",
+   "d": "En regardant à travers, vous voyez les étoiles quelle que soit l'heure ou la météo.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "300 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "anneau-de-parfum",
+   "n": "Anneau de Parfum",
+   "rarity": "common",
+   "type": "Anneau",
+   "flavor": "Anneau creux, senteur légère",
+   "d": "1/jour : émet l'odeur de votre choix dans un rayon de 1,50 m, 1h.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "800 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "sucrettes",
+   "n": "Sucrettes",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Bâtons de sucre roulés en cigarettes",
+   "d": "S'allument comme de vraies, exhalent un nuage parfumé de rose jusqu'à 1 m², 3 min. Se disperse vite.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "100 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "peace-pipe",
+   "n": "Peace Pipe",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Pipe de bois cerclée de cuivre, culot ouvragé",
+   "d": "Si une créature fume la pipe, celle-ci lance Calmer les Émotions sur elle.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "allumettes-du-jardinier",
+   "n": "Allumettes du Jardinier",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Boîte de 25, têtes vertes",
+   "d": "Frottée, l'allumette pousse en rameau. Jetée aussitôt sur une surface plane, elle prend racine et grandit de 1d6 ft avant de croître normalement.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "350 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "boucles-d-oreilles-auditives",
+   "n": "Boucles d'Oreilles Auditives",
+   "rarity": "uncommon",
+   "type": "Bijou",
+   "flavor": "Fines gouttes d'argent, superbes",
+   "d": "+2 à tous les tests de Perception basés sur l'ouïe.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "1200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "escargot-de-l-autre-cote",
+   "n": "Escargot de l'Autre Côté",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Petit escargot de nacre sombre, coquille torsadée",
+   "d": "Action : posé sur une porte, un mur ou une surface de moins de 30 cm, vous entendez ce qui se passe de l'autre côté pendant 1 min (pas la vue, pas les langues inconnues). 1/repos.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "600 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "bourse-a-confettis-dramatiques",
+   "n": "Bourse à Confettis Dramatiques",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Petite bourse de tissu bariolé",
+   "d": "3 charges. Lors d'un test de Charisme (Représentation), dépensez 1 charge (après le d20, avant le résultat) pour ajouter 1d4. Sur un 1 au d4, les confettis tombent mal mais le bonus s'applique quand même.",
+   "max": 3,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "500 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "bottes-d-umbralite",
+   "n": "Bottes d'Umbralite",
+   "rarity": "rare",
+   "type": "Bottes",
+   "flavor": "Taillées dans une pierre noire et bleutée, froides et denses",
+   "d": "Attunement. Tant que vous êtes conscient et au contact du sol : impossible de vous renverser, pousser, traîner ou déplacer contre votre gré. Si une créature échoue à le faire, réaction : la 1re attaque contre elle avant la fin de son tour a l'avantage. N'empêche pas d'être soulevé ou téléporté. Vitesse -5 ft.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "3500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "anneau-du-cercle-protecteur",
+   "n": "Anneau du Cercle Protecteur",
+   "rarity": "rare",
+   "type": "Anneau",
+   "flavor": "Anneau de craie blanche qui ne s'use jamais",
+   "d": "Attunement. Action bonus : tracez un cercle sous vos pieds. Pendant 1 min, tant que vous y restez, +1 CA et +1 aux jets de sauvegarde. Disparaît si vous le quittez, êtes neutralisé, ou déplacé hors de sa zone. 1/repos.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "3000 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "larme-de-douleur-empruntee",
+   "n": "Larme de Douleur Empruntée",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Petite larme de cristal, fragile en apparence",
+   "d": "Attunement. Réaction quand une créature vue vous inflige des dégâts d'attaque : vous ne subissez que la moitié maintenant, l'autre moitié est différée à la fin de votre prochain tour. Si d'ici là vous finissez votre tour à 20 ft ou plus de l'attaquant ou à couvert total, les dégâts différés disparaissent. Usages = moitié du bonus de maîtrise (arrondi sup.), récupérés au repos long.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "3500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "anneau-du-lourd-mensonge",
+   "n": "Anneau du Lourd Mensonge",
+   "rarity": "rare",
+   "type": "Anneau",
+   "flavor": "Anneau de métal sombre, toujours froid",
+   "d": "Attunement. Réaction quand une créature à 30 ft énonce une affirmation dans une langue que vous comprenez : vous savez si elle croit ce qu'elle dit vrai, faux, ou incertain (sa sincérité, pas la vérité absolue). 1/repos long.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "3000 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "besicles-de-l-archiviste",
+   "n": "Besicles de l'Archiviste",
+   "rarity": "veryrare",
+   "type": "Objet merveilleux",
+   "flavor": "Lunettes rondes, verres gravés",
+   "d": "Attunement. Avantage aux tests d'Arcanes et d'Histoire. Lecture trois fois plus rapide. 1/jour : Compréhension des Langues (lecture seule).",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Maven Ako, Roshen Buru",
+     "prix": "2500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-soins",
+   "n": "Potion de Soins",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Rouge translucide, scintille quand on l'agite",
+   "d": "Rend 2d4+2 PV",
+   "max": 0,
+   "alias": [
+    "Potion of Healing",
+    "Potion de soin"
+   ],
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "250 po",
+     "stock": 8
+    },
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "250 po",
+     "stock": 6
+    },
+    {
+     "n": "Sevek Ancal",
+     "prix": "50 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "potion-d-escalade",
+   "n": "Potion d'Escalade",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Brun terreux, séparée en couches qui ne se mélangent pas",
+   "d": "1h : vitesse d'escalade = vitesse de marche, avantage aux jets d'athlétisme pour grimper",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "250 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "potion-de-respiration-aquatique",
+   "n": "Potion de Respiration Aquatique",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Vert trouble, une bulle d'algue flotte dedans",
+   "d": "Respire sous l'eau 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "300 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-d-entrees-dramatiques",
+   "n": "Potion d'Entrées Dramatiques",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Pétille faiblement, reflets dorés",
+   "d": "1h : ouvrir une porte déclenche fanfare + éclair inoffensifs",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "250 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-degoutante",
+   "n": "Potion Dégoûtante",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Fiole trouble, odeur indéfinissable",
+   "d": "Personne n'a osé la boire. Effet inconnu",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "300 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-l-avant-poste",
+   "n": "Potion de l'Avant-Poste",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Argentée, tourbillon interne",
+   "d": "Versée en cercle : barrière laissant entrer les alliés, bloquant les hostiles. Dure un repos long",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "350 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "antitoxine",
+   "n": "Antitoxine",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Claire, odeur d'herbes amères",
+   "d": "Avantage aux jets contre le poison, 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "400 po",
+     "stock": 5
+    },
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "400 po",
+     "stock": 4
+    },
+    {
+     "n": "Sevek Ancal",
+     "prix": "50 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "potion-de-soins-superieurs",
+   "n": "Potion de Soins Supérieurs",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Rouge vif, luminescence douce",
+   "d": "Rend 4d4+4 PV",
+   "max": 0,
+   "alias": [
+    "Potion of Healing (Greater)",
+    "Potion de soin supérieure"
+   ],
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "450 po",
+     "stock": 4
+    },
+    {
+     "n": "Sevek Ancal",
+     "prix": "150 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-de-resistance",
+   "n": "Potion de Résistance",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Teinte variable selon le type de dégâts, chatoyante",
+   "d": "1h : résistance à un type de dégâts (défini à la création)",
+   "max": 0,
+   "alias": [
+    "Potion of Resistance"
+   ],
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "500 po",
+     "stock": 3
+    },
+    {
+     "n": "Sevek Ancal",
+     "prix": "300 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-de-creation-de-potion",
+   "n": "Potion de Création de Potion",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Fiole bleutée, se remplit d'elle-même",
+   "d": "Quand vous en buvez une, une autre Potion de Création de Potion apparaît à proximité. Ne désaltère pas",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "300 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-de-folie",
+   "n": "Potion de Folie",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Couleurs qui tournent sans cesse",
+   "d": "Action bonus. Lance sur la table de Magie Sauvage, effet immédiat",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "900 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-du-rongeur",
+   "n": "Potion du Rongeur",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Liquide brun, remue seul",
+   "d": "Transforme le buveur en petit rongeur 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "800 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-reptation",
+   "n": "Potion de Reptation",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Vert visqueux, adhère au verre",
+   "d": "Marche sur murs et plafonds 3h. Vitesse d'escalade = vitesse de marche",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "900 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-des-crocs",
+   "n": "Potion des Crocs",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Rouge sombre, dépôt granuleux",
+   "d": "24h : crocs et griffes, attaque naturelle 1d8 acide",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "1000 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-du-sommeil",
+   "n": "Potion du Sommeil",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Bleu laiteux, vapeur lente",
+   "d": "Sommeil de 8h, impossible à réveiller avant la fin",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "800 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-masse",
+   "n": "Potion de Masse",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Brun taurin, mousse en surface",
+   "d": "Force portée à 21. Taille et endurance d'un taureau. Peut faire pousser des cornes",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "1100 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-du-feu-follet",
+   "n": "Potion du Feu Follet",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Étincelle bleue en suspension",
+   "d": "Invoque un feu follet, n'importe où, n'importe quand",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "850 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-dissimulation",
+   "n": "Potion de Dissimulation",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Presque transparente, fuit le regard",
+   "d": "1h : +10 aux jets de Discrétion",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "2000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-d-armure",
+   "n": "Potion d'Armure",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Gris métallique, lourde en main",
+   "d": "+5 CA pendant 6h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "2200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-musique",
+   "n": "Potion de Musique",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Vibre légèrement, note continue",
+   "d": "1h : +10 aux jets de Représentation (musique). La fiole sert d'instrument magique",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "1600 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-des-souliers",
+   "n": "Potion des Souliers",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Irisée, scintille par intermittence",
+   "d": "Déguisement au choix. Investigation/Perception pour percer avec désavantage. Dure jusqu'à minuit",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "2400 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-d-espoir",
+   "n": "Potion d'Espoir",
+   "rarity": "legendary",
+   "type": "Potion",
+   "flavor": "Blanc lumineux, chaude",
+   "d": "Relance un jet de sauvegarde raté, une fois, dans les 24h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Saori Velmaka, Roshen Buru",
+     "prix": "5000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "shinobue",
+   "n": "Shinobue",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Petite flûte traversière en bambou, sept trous.",
+   "d": "Instrument à vent. Focaliseur de barde possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "20 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "nokan",
+   "n": "Nōkan",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Flûte de théâtre en bois laqué noir, son aigu et perçant.",
+   "d": "Instrument à vent. Focaliseur de barde possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "35 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "shakuhachi",
+   "n": "Shakuhachi",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Flûte droite en bambou épais, cinq trous, soufflée par le bout.",
+   "d": "Instrument à vent. Focaliseur de barde possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "120 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "ryuteki",
+   "n": "Ryūteki",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Flûte traversière de cour en bambou laqué, timbre haut.",
+   "d": "Instrument à vent. Pièce de cour ancienne.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "260 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "sho",
+   "n": "Shō",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Orgue à bouche : dix-sept tuyaux de bambou plantés dans une coupe, soufflé à la bouche.",
+   "d": "Instrument à vent (accords tenus). Pièce de cour.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "300 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "koto",
+   "n": "Koto",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Grande cithare posée au sol, treize cordes sur des chevalets mobiles.",
+   "d": "Instrument à cordes. Encombrant. Focaliseur possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "180 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "biwa",
+   "n": "Biwa",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Luth court à quatre cordes, joué avec un grand plectre.",
+   "d": "Instrument à cordes. Focaliseur de barde possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "150 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "sanshin",
+   "n": "Sanshin",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Petit luth à trois cordes, caisse tendue de peau, venu des îles du sud.",
+   "d": "Instrument à cordes. Focaliseur possible.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "130 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "kokyu",
+   "n": "Kokyū",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Petite vièle à trois cordes jouée avec un archet.",
+   "d": "Instrument à cordes (archet).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "taishogoto",
+   "n": "Taishōgoto",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Cithare à touches numérotées, se joue en appuyant sur des boutons.",
+   "d": "Instrument à cordes simplifié. Facile à apprendre.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "90 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "tsuzumi",
+   "n": "Tsuzumi",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Petit tambour en forme de sablier, serré par des cordons rouges, tenu à l'épaule.",
+   "d": "Percussion. Serrer les cordons change la hauteur.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "30 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "o-daiko",
+   "n": "Ō-daiko",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Grand tambour sur pied, frappé avec de gros pilons.",
+   "d": "Percussion lourde. Très encombrant.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "220 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "mokugyo",
+   "n": "Mokugyo",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Bloc de bois creux en forme de poisson, frappé avec un maillet.",
+   "d": "Percussion. Battement sourd et régulier.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "25 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "suzu",
+   "n": "Suzu",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Grappe de clochettes montées sur un anneau, qu'on secoue.",
+   "d": "Percussion légère.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "10 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "hyoshigi",
+   "n": "Hyoshigi",
+   "rarity": "common",
+   "type": "Instrument",
+   "flavor": "Deux blocs de bois dur reliés par un cordon, qu'on claque l'un contre l'autre.",
+   "d": "Percussion. Marque le rythme ou l'alerte.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Vendeur à préciser",
+     "prix": "6 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "rame-de-papier-de-riz",
+   "n": "Rame de papier de riz",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Feuilles fines, blanc cassé, bords irréguliers",
+   "d": "Fournitures de calligraphie. 50 feuilles",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "5 po",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "encre-noire-flacon",
+   "n": "Encre noire (flacon)",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Noir profond, odeur de suie et de colle",
+   "d": "Fournitures de calligraphie",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "8 po",
+     "stock": 15
+    }
+   ]
+  },
+  {
+   "id": "pinceau-de-scribe",
+   "n": "Pinceau de scribe",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Poils de blaireau, manche en bambou",
+   "d": "Fournitures de calligraphie",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "12 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "pierre-a-encre",
+   "n": "Pierre à encre",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Ardoise polie, creux central",
+   "d": "Fournitures de calligraphie",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "15 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "cire-a-cacheter-baton",
+   "n": "Cire à cacheter (bâton)",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Rouge sombre, cassante",
+   "d": "Fournitures de calligraphie",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "10 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "papier-de-qualite-noble",
+   "n": "Papier de qualité noble",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Épais, crème, bords nets. Vendu à trois maisons",
+   "d": "Le papier des lettres de menace. RP uniquement",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "40 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "parchemin-vierge-scelle",
+   "n": "Parchemin vierge scellé",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Peau tendue, prêt à recevoir un sort",
+   "d": "Support pour scribe de parchemin",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "25 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "necessaire-du-scribe",
+   "n": "Nécessaire du scribe",
+   "rarity": "uncommon",
+   "type": "Fourniture",
+   "flavor": "Coffret de bois, tout le matériel",
+   "d": "Kit complet. Avantage aux jets de contrefaçon simple",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "30 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "encre-de-dissimulation",
+   "n": "Encre de dissimulation",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Transparente une fois sèche",
+   "d": "Le texte n'apparaît qu'à la chaleur ou sous un mot-clé",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "150 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "encre-de-contrefacon",
+   "n": "Encre de contrefaçon",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Imite la teinte de n'importe quelle encre",
+   "d": "Avantage aux jets de Supercherie pour falsifier un document",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-deguisement",
+   "n": "Parchemin : Déguisement",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Encre qui change de teinte selon l'angle",
+   "d": "Sort de niveau 1. Modifie l'apparence 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "180 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-image-silencieuse",
+   "n": "Parchemin : Image Silencieuse",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Motif qui se déforme quand on le fixe",
+   "d": "Sort de niveau 1. Illusion visuelle 15 ft",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-comprehension-des-langues",
+   "n": "Parchemin : Compréhension des Langues",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Texte écrit dans huit alphabets superposés",
+   "d": "Sort de niveau 1. Comprend toute langue 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-pas-brumeux",
+   "n": "Parchemin : Pas Brumeux",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Trait unique, tracé d'un seul geste",
+   "d": "Sort de niveau 2. Téléportation 30 ft, action bonus",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "200 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "parchemin-crochetage",
+   "n": "Parchemin : Crochetage",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Trait fin, terminé en boucle",
+   "d": "Sort de niveau 2. Ouvre serrure ou verrou",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "200 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "parchemin-passage-sans-trace",
+   "n": "Parchemin : Passage sans Trace",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Caractères effacés au fur et à mesure",
+   "d": "Sort de niveau 2. +10 Discrétion au groupe (concentration)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "250 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-invisibilite",
+   "n": "Parchemin : Invisibilité",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Encre argentée qui accroche mal la lumière",
+   "d": "Sort de niveau 2. Invisible 1h (concentration)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "350 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "encrier-de-commandement",
+   "n": "Encrier de Commandement",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Encrier de cristal noir dont l'encre flotte dans l'air",
+   "d": "Attunement. Action : écrivez dans l'air une condition simple en quelques mots. Jusqu'au début de votre prochain tour, la 1re créature hostile vue à 30 ft qui brise volontairement la condition subit 2d6 psychique. Ne peut pas contraindre à s'automutiler. 1/repos long",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "3200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "pinceau-du-faussaire",
+   "n": "Pinceau du Faussaire",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Manche noirci, poils d'une blancheur suspecte",
+   "d": "Copie une écriture vue. Avantage + expertise en Supercherie écrite",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-dissipation-de-la-magie",
+   "n": "Parchemin : Dissipation de la Magie",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Caractères qui se rongent entre eux",
+   "d": "Sort de niveau 3. Met fin à un effet magique",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "750 po",
+     "stock": 1
+    }
+   ],
+   "alias": [
+    "Parchemin de dissipation de la magie"
+   ]
+  },
+  {
+   "id": "parchemin-forme-gazeuse",
+   "n": "Parchemin : Forme Gazeuse",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Parchemin qui ondule sans qu'on le touche",
+   "d": "Sort de niveau 3. Forme de brume 1h (concentration)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "700 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-clairvoyance",
+   "n": "Parchemin : Clairvoyance",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Un seul œil tracé au centre de la page",
+   "d": "Sort de niveau 3. Voir ou entendre à distance, 10min",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-invisibilite-superieure",
+   "n": "Parchemin : Invisibilité Supérieure",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Encre presque absente du support",
+   "d": "Sort de niveau 4. Invisible même en attaquant, 1min",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "900 po",
+     "stock": 1
+    }
+   ],
+   "alias": [
+    "Parchemin d'Invisibilité Supérieure"
+   ]
+  },
+  {
+   "id": "parchemin-arcane-gate",
+   "n": "Parchemin : Arcane Gate",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Deux traits parallèles, jamais achevés",
+   "d": "Sort de niveau 4. Téléportation 500 ft",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "3000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-message-onirique",
+   "n": "Parchemin : Message Onirique",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Encre bleue nuit, presque noire",
+   "d": "Sort de niveau 5. Contacte une créature endormie",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "700 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "le-registre-muet",
+   "n": "Le Registre Muet",
+   "rarity": "veryrare",
+   "type": "Objet merveilleux",
+   "flavor": "Carnet relié de cuir, aucune page marquée",
+   "d": "Ce qui y est écrit ne peut être lu que par celui qui l'écrit",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sumeren Daïko, Roshen Buru",
+     "prix": "8000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "corde-en-chanvre-15-m",
+   "n": "Corde en chanvre (15 m)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Rêche, solide, enroulée serré",
+   "d": "Matériel. 15 m",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "1 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "torches-lot-de-5",
+   "n": "Torches (lot de 5)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Bois résineux, brûlent une heure",
+   "d": "Matériel. Lumière vive 6 m, 1h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "1 po",
+     "stock": 20
+    }
+   ]
+  },
+  {
+   "id": "rations-de-voyage-1-jour",
+   "n": "Rations de voyage (1 jour)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Poisson séché, riz pressé, algue",
+   "d": "Matériel. 1 jour",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 sa",
+     "stock": 40
+    }
+   ]
+  },
+  {
+   "id": "outre-en-peau",
+   "n": "Outre en peau",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Contient 2 litres",
+   "d": "Matériel",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "2 po",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "sac-a-dos",
+   "n": "Sac à dos",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Toile cirée, plusieurs poches",
+   "d": "Matériel",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "2 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "lanterne-a-capote",
+   "n": "Lanterne à capote",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Métal et corne, volet mobile",
+   "d": "Matériel. Lumière 9 m, direction réglable",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "huile-flacon",
+   "n": "Huile (flacon)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Pour lanterne ou à répandre",
+   "d": "Matériel. Alimente 6h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "1 sa",
+     "stock": 15
+    }
+   ]
+  },
+  {
+   "id": "kit-de-soins",
+   "n": "Kit de soins",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Bandages, attelles, onguent",
+   "d": "Stabilise sans jet de Médecine. 10 usages",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "pied-de-biche",
+   "n": "Pied-de-biche",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Fer forgé, extrémité courbée",
+   "d": "Avantage aux jets de Force pour forcer",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "2 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "piton-et-marteau-lot",
+   "n": "Piton et marteau (lot)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Clous d'escalade et maillet",
+   "d": "Matériel d'escalade",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 sa",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "necessaire-a-feu",
+   "n": "Nécessaire à feu",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Silex, amadou, briquet d'acier",
+   "d": "Allume un feu",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 sa",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "sac-de-couchage",
+   "n": "Sac de couchage",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Laine huilée, roulé serré",
+   "d": "Matériel de camp",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "1 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "papier-huile-rouleau",
+   "n": "Papier huilé (rouleau)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Imperméable, pour envelopper",
+   "d": "Matériel",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilvaro, Roshen Buru",
+     "prix": "5 sa",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "cape-huilee",
+   "n": "Cape huilée",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Toile lourde, repousse la pluie",
+   "d": "Avantage contre le froid humide prolongé",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "5 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "bottes-de-marche-renforcees",
+   "n": "Bottes de marche renforcées",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Cuir épais, semelle cloutée",
+   "d": "Confort en terrain accidenté",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "8 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "corde-de-grimpe-25-m",
+   "n": "Corde de grimpe (25 m)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Plus longue, nœuds réguliers",
+   "d": "Matériel. 25 m",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "3 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "grappin",
+   "n": "Grappin",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Fer à trois branches",
+   "d": "Matériel d'escalade",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "2 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "rations-de-traversee-3-jours",
+   "n": "Rations de traversée (3 jours)",
+   "rarity": "common",
+   "type": "Nourriture",
+   "flavor": "Compactes, longue conservation",
+   "d": "Matériel. 3 jours",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "12 po",
+     "stock": 20
+    }
+   ]
+  },
+  {
+   "id": "filet-de-peche",
+   "n": "Filet de pêche",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Corde tressée, lesté",
+   "d": "Attrape poisson ou gibier",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "2 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "repulsif-d-insectes-pot",
+   "n": "Répulsif d'insectes (pot)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Pâte âcre, odeur de résine",
+   "d": "Éloigne les nuées, utile en forêt",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "3 po",
+     "stock": 10
+    }
+   ],
+   "alias": [
+    "Répulsif d'insecte"
+   ]
+  },
+  {
+   "id": "tente-deux-places",
+   "n": "Tente deux places",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Peau tendue sur perches",
+   "d": "Abri de camp",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "10 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "boussole",
+   "n": "Boussole",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Aiguille sous verre",
+   "d": "Indique le nord",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "25 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "antidote-de-fortune-fiole",
+   "n": "Antidote de fortune (fiole)",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Décoction locale amère",
+   "d": "Avantage contre un poison naturel une fois",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "40 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "lanterne-sourde",
+   "n": "Lanterne sourde",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Volet occultant total",
+   "d": "Lumière dirigée, discrète",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "8 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "sifflet-d-os",
+   "n": "Sifflet d'os",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Son perçant, porte loin",
+   "d": "Signal à distance",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Nuala, Azuren Kai",
+     "prix": "1 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "charme-de-sel-gemme",
+   "n": "Charme de sel gemme",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Pierre rose percée, sur cordon",
+   "d": "RP. Porte-bonheur de marin",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "5 po",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "clochette-de-seuil",
+   "n": "Clochette de seuil",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Petit bronze, tinte au vent",
+   "d": "RP. Éloigne les mauvais esprits, dit-on",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "3 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "batonnets-d-encens-lot",
+   "n": "Bâtonnets d'encens (lot)",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Fumée douce, odeur de bois",
+   "d": "RP. Rituel domestique",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "2 po",
+     "stock": 15
+    }
+   ]
+  },
+  {
+   "id": "amulette-de-noye",
+   "n": "Amulette de noyé",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Coquillage gravé d'un œil",
+   "d": "RP. Protège de la noyade, superstition",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "8 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "de-en-os-de-poisson",
+   "n": "Dé en os de poisson",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Facettes irrégulières, jauni",
+   "d": "RP. Objet de jeu",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "1 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "cordelette-de-perles-de-bois",
+   "n": "Cordelette de perles de bois",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Nouée à la main, teinte terre",
+   "d": "RP. Compte les prières ou les jours",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "4 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "miroir-de-poche",
+   "n": "Miroir de poche",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Bronze poli, monture usée",
+   "d": "Utilitaire. Voir dans un angle",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "6 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "fiole-de-terre-natale",
+   "n": "Fiole de terre natale",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Poussière scellée à la cire",
+   "d": "RP. On l'emporte en voyage",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "2 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "poupee-de-paille-tressee",
+   "n": "Poupée de paille tressée",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Deux brins noués en silhouette",
+   "d": "RP. Garde-malheur",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "3 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "bougie-de-suif-parfume",
+   "n": "Bougie de suif parfumé",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Cire jaune, mèche épaisse",
+   "d": "Matériel. Brûle 4h",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "1 po",
+     "stock": 15
+    }
+   ]
+  },
+  {
+   "id": "charme-du-passeur",
+   "n": "Charme du Passeur",
+   "rarity": "uncommon",
+   "type": "Charme",
+   "flavor": "Jeton de bronze frappé d'une barque",
+   "d": "RP. Amulette des bateliers locaux",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kanabé, Azuren Kai",
+     "prix": "60 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "armure-matelassee-padded",
+   "n": "Armure matelassée (Padded)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Tissu piqué et rembourré",
+   "d": "Armure légère. CA 11 + DEX, désav. Discrétion",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "5 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "armure-de-cuir-leather",
+   "n": "Armure de cuir (Leather)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Cuir bouilli souple",
+   "d": "Armure légère. CA 11 + DEX",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "10 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "cuir-cloute-studded-leather",
+   "n": "Cuir clouté (Studded Leather)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Rivets de fer sur cuir épais",
+   "d": "Armure légère. CA 12 + DEX",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "45 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "peau-hide",
+   "n": "Peau (Hide)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Peaux brutes cousues",
+   "d": "Armure moyenne. CA 12 + DEX (max 2)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "10 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "chemise-de-mailles-chain-shirt",
+   "n": "Chemise de mailles (Chain Shirt)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Anneaux sous vêtement de cuir",
+   "d": "Armure moyenne. CA 13 + DEX (max 2)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "50 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "ecaille-scale-mail",
+   "n": "Écaille (Scale Mail)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Écailles de métal cousues",
+   "d": "Armure moyenne. CA 14 + DEX (max 2), désav. Discrétion",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "50 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "cuirasse-breastplate",
+   "n": "Cuirasse (Breastplate)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Plastron d'acier ajusté",
+   "d": "Armure moyenne. CA 14 + DEX (max 2)",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "bouclier-shield",
+   "n": "Bouclier (Shield)",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Bois cerclé de fer",
+   "d": "+2 CA",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "10 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "bandes-de-cuir-de-reparation",
+   "n": "Bandes de cuir de réparation",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Lanières souples de rechange",
+   "d": "RP. Répare sangles et attaches",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "2 po",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "graisse-d-ecaille-pot",
+   "n": "Graisse d'écaille (pot)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Protège le cuir de l'eau de mer",
+   "d": "RP. Entretien d'armure",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "3 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "gants-de-cuir-renforce",
+   "n": "Gants de cuir renforcé",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Paume cloutée, souple",
+   "d": "RP. Meilleure prise",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Rokka, Azuren Kai",
+     "prix": "5 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "sagaie-d-obsidienne",
+   "n": "Sagaie d'obsidienne",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Javelot à pointe de verre volcanique noir, éclats tranchants le long du fût.",
+   "d": "Arme de jet (portée 30/120). Dégâts 1d6 perforants. Se brise sur un coup critique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "3 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "lame-jaguar",
+   "n": "Lame-jaguar",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Épée courte à lame d'obsidienne polie, garde gainée de cuir fauve.",
+   "d": "Épée courte. Dégâts 1d6 perforants, finesse, légère.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "12 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "hachette-de-chasse",
+   "n": "Hachette de chasse",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Petite hache d'os et de fer, manche entouré de lanières.",
+   "d": "Hachette. Dégâts 1d6 tranchants, légère, arme de jet (20/60).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "5 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "sarbacane-et-flechettes",
+   "n": "Sarbacane et fléchettes",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Long tube de roseau laqué et un étui de fléchettes empennées de plumes.",
+   "d": "Arme de jet (25/100). Dégâts 1 perforant. Peut délivrer une dose de poison enduit.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "10 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "lame-rituelle-en-argent",
+   "n": "Lame rituelle en argent",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Petit couteau de cérémonie à lame d'argent terni, manche d'os gravé de spirales.",
+   "d": "Dague. Dégâts 1d4 perforants, finesse, légère, arme de jet (20/60). Lame en argent.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "25 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "sagaie-du-traqueur",
+   "n": "Sagaie du traqueur",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Javelot d'ébène ferré d'un fer bleuté, plumes rouges au talon.",
+   "d": "Arme de jet +1. Dégâts 1d6+1 perforants. Revient dans la main du lanceur à la fin du tour.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "450 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "lame-caiman",
+   "n": "Lame-caïman",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Épée courte d'obsidienne dentelée comme une gueule de saurien.",
+   "d": "Épée courte +1. Dégâts 1d6+1 perforants, finesse, légère.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "filet-leste-du-chasseur",
+   "n": "Filet lesté du chasseur",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Large filet de fibres tressées, lesté d'anneaux d'os aux quatre coins.",
+   "d": "Filet. Créature Grande ou plus petite touchée est entravée (DD 12 Force pour se libérer, ou 5 dégâts tranchants sur le filet, CA 10, 20 PV).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Belka Ormada",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "baume-de-dictame",
+   "n": "Baume de dictame",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Pommade verte épaisse dans un pot d'argile, forte odeur camphrée.",
+   "d": "Appliqué (action), stabilise une créature à 0 PV et arrête un saignement. Rend 1 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sevek Ancal",
+     "prix": "40 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "onguent-de-marche",
+   "n": "Onguent de marche",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Graisse translucide qui poisse les doigts, senteur de résine.",
+   "d": "Enduit sur les mains et pieds : vitesse d'escalade égale à la vitesse de marche pendant 10 minutes.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sevek Ancal",
+     "prix": "30 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "elixir-de-la-jungle",
+   "n": "Élixir de la jungle",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Décoction brun-vert opaque, âcre, laisse un dépôt de fibres au fond.",
+   "d": "Bue (action), met fin à une maladie ou à un poison affectant la créature.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sevek Ancal",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "curare",
+   "n": "Curare",
+   "rarity": "uncommon",
+   "type": "Poison",
+   "flavor": "Résine noire poisseuse dans un étui de bambou scellé.",
+   "d": "Poison de contact appliqué sur une arme (3 attaques). Cible touchée : DD 13 Constitution ou empoisonnée 1 minute.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sevek Ancal",
+     "prix": "200 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "os-du-chat-de-nuit",
+   "n": "Os du chat de nuit",
+   "rarity": "common",
+   "type": "Os gravé",
+   "flavor": "Petit os long noirci à l'encre, gravé de fentes en forme d'yeux.",
+   "d": "Porté (attunement non requis). 1 fois par jour, action bonus : vision dans le noir 18 m pendant 10 minutes.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "35 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "os-caiman",
+   "n": "Os caïman",
+   "rarity": "common",
+   "type": "Os gravé",
+   "flavor": "Fragment de mâchoire polie percé d'un lien de cuir.",
+   "d": "Porté. 1 fois par jour : la créature peut retenir sa respiration 10 minutes et a l'avantage pour ne pas être agrippée dans l'eau (10 min).",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "35 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "amulette-de-balam",
+   "n": "Amulette de Balam",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Disque d'os gravé d'une gueule de fauve, patiné par les doigts.",
+   "d": "Bijou. Aucun effet magique mécanique. Objet de dévotion et de réconfort.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "20 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "talisman-du-fauve",
+   "n": "Talisman du fauve",
+   "rarity": "uncommon",
+   "type": "Os gravé",
+   "flavor": "Croc courbé serti dans une monture d'os, orné d'une perle rouge.",
+   "d": "1 fois par jour, action : avantage à la prochaine attaque au corps à corps du tour.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "500 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "os-de-l-aigle",
+   "n": "Os de l'aigle",
+   "rarity": "uncommon",
+   "type": "Os gravé",
+   "flavor": "Os creux et léger, gravé de plumes stylisées, presque translucide.",
+   "d": "Réaction en cas de chute : chute ralentie (comme le sort), aucun dégât de chute, une fois par jour.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "450 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "charme-du-silence",
+   "n": "Charme du silence",
+   "rarity": "uncommon",
+   "type": "Os gravé",
+   "flavor": "Petits osselets liés en grappe qui ne s'entrechoquent jamais.",
+   "d": "1 fois par repos long : avantage à un jet de Discrétion.",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Ilhue",
+     "prix": "400 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "cuir-de-caiman-tanne",
+   "n": "Cuir de caïman tanné",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Peau écailleuse souple, brun-vert, à l'odeur de tan encore forte.",
+   "d": "Matériau. Cuir résistant utilisable pour la fabrication ou la réparation d'armure légère.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "25 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "peau-de-cerf-de-jungle",
+   "n": "Peau de cerf de jungle",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Grande peau fauve tachetée, douce, bords cousus.",
+   "d": "Matériau. Cuir souple pour vêtements, sacs ou réparations.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "15 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "bottes-de-cuir-huile",
+   "n": "Bottes de cuir huilé",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Bottes montantes noircies à la graisse, coutures serrées.",
+   "d": "Chaussures imperméables. Confort accru en terrain humide, pas de bonus mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "20 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "sacoche-etanche",
+   "n": "Sacoche étanche",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Besace de cuir bouilli et huilé, rabat à lacet double.",
+   "d": "Contient jusqu'à 15 kg. Garde le contenu au sec même en immersion brève.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "12 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "manteau-de-fourrure",
+   "n": "Manteau de fourrure",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Long manteau doublé de fourrure épaisse, capuche ample.",
+   "d": "Vêtement chaud. Avantage aux jets contre le froid non magique (environnement).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "30 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "cuirasse-de-cuir-cloute-renforcee",
+   "n": "Cuirasse de cuir clouté renforcée",
+   "rarity": "uncommon",
+   "type": "Armure",
+   "flavor": "Armure de cuir épais rehaussée de rivets d'os et de plaques cousues.",
+   "d": "Armure de cuir clouté de qualité (CA 12 + mod. Dex). Légère, silencieuse, sans malus de Discrétion.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Yessel",
+     "prix": "450 po",
+     "stock": 1
+    }
+   ]
   }
  ]
 }
