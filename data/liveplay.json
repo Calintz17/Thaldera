@@ -2065,7 +2065,8 @@
               "r": "2d10",
               "sp": "Déni par la Garde"
             }
-          ]
+          ],
+          "img": "img/items/requiem-de-la-reine-morte.webp"
         },
         {
           "n": "La main du Reliquaire",

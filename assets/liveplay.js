@@ -807,95 +807,131 @@
   const rarityLabel = r => ({common:'Commun',uncommon:'Peu commun',rare:'Rare',veryrare:'Très rare',legendary:'Légendaire',artifact:'Artefact',unknown:'Rareté non renseignée'})[r]||'Rareté non renseignée';
   /* ---------- Arsenal (Philippa) : tirage de la Loi d'Equilibre ---------- */
   const ARS_META = {
-    'Death': ['XIII', 'Death', '<path d="M7 21 17 4"/><path d="M17 4c4 0 5.5 4 3.5 7-.4-3-2.2-4.6-4.5-4.6"/><circle cx="7" cy="21" r=".8"/>'],
-    'Justice': ['XI', 'Justice', '<path d="M12 3v17M5 8h14M5 8 2 15h6zM19 8l-3 7h6zM8 20h8"/>'],
-    'Empress': ['III', 'Empress', '<path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9zM5 20h14"/>'],
-    'Star': ['XVII', 'The Star', '<path d="m12 2 2.2 7.2L21 12l-6.8 2.8L12 22l-2.2-7.2L3 12l6.8-2.8z"/>'],
-    'Chariot': ['VII', 'The Chariot', '<path d="M4 15h16M6 15v-5h12v5M12 10V4"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>'],
-    'Lovers': ['VI', 'The Lovers', '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'],
-    'Sun': ['XIX', 'The Sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
-    'World': ['XXI', 'The World', '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'],
-    'Hanged Man': ['XII', 'The Hanged Man', '<path d="M3 3h18M12 3v6"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3M12 16l-3 5M12 16l3 5"/>']
+    'Death': ['XIII', 'DEATH', 'circle', 'Nécrose'],
+    'Justice': ['XI', 'JUSTICE', 'diamond', 'Reliquary Rend'],
+    'Empress': ['III', 'THE EMPRESS', 'crown', 'Ciel brisé'],
+    'Star': ['XVII', 'THE STAR', 'star', 'Arc-Beam'],
+    'Chariot': ['VII', 'THE CHARIOT', 'arch', 'Percussion'],
+    'Lovers': ['VI', 'THE LOVERS', 'twin', 'Balance'],
+    'Sun': ['XIX', 'THE SUN', 'sun', 'Quiet Passing'],
+    'World': ['XXI', 'THE WORLD', 'ring', 'Orbite'],
+    'Hanged Man': ['XII', 'THE HANGED MAN', 'tri', '']
+  };
+  const ARS_HALO = {
+    circle: '<circle cx="50" cy="50" r="40"/>',
+    diamond: '<path d="M50 6 94 50 50 94 6 50z"/>',
+    crown: '<path d="M10 78 6 28l24 20 20-34 20 34 24-20-4 50z"/>',
+    star: '<path d="m50 4 11 30 32-1-26 19 10 31-27-18-27 18 10-31L7 33l32 1z"/>',
+    arch: '<path d="M10 92V50a40 40 0 0 1 80 0v42z"/>',
+    twin: '<circle cx="36" cy="50" r="30"/><circle cx="64" cy="50" r="30"/>',
+    sun: '<circle cx="50" cy="50" r="28"/><path d="M50 2v14M50 84v14M2 50h14M84 50h14M16 16l10 10M74 74l10 10M84 16 74 26M26 74 16 84"/>',
+    ring: '<circle cx="50" cy="50" r="40" fill="none" stroke-width="9"/>',
+    tri: '<path d="M8 12h84L50 92z"/>'
   };
   const arsKey = a => String(a || '').replace(/^The\s+/i, '').trim();
   function arsPool(c) { return (c.weapons || []).filter(w => w.arc && !w.perma && ARS_META[arsKey(w.arc)]); }
-  function arsVeve() {
-    const dots = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12; return `<circle cx="${(200 + 172 * Math.cos(a)).toFixed(1)}" cy="${(200 + 172 * Math.sin(a)).toFixed(1)}" r="2.2"/>`; }).join('');
-    const rays = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(200 + 120 * Math.cos(a)).toFixed(1)} ${(200 + 120 * Math.sin(a)).toFixed(1)}L${(200 + 150 * Math.cos(a)).toFixed(1)} ${(200 + 150 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
-    return `<svg class="lp-ars-veve" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-      <g class="ring">${dots}<circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="160"/>${rays}</g>
-      <g class="core"><circle cx="200" cy="200" r="104"/><path d="M200 96v208M96 200h208"/>
-      <path d="M200 96l8 10-8 10-8-10zM200 304l8-10-8-10-8 10zM96 200l10 8 10-8-10-8zM304 200l-10 8-10-8 10-8z"/>
-      <path d="M200 150v-26M188 134h24"/><path d="M178 168q22-24 44 0"/><circle cx="200" cy="200" r="14"/><path d="M193 196h14M200 190v20"/>
-      <path d="M150 250c10 22 40 22 50 0M200 250c10 22 40 22 50 0"/></g></svg>`;
+  function arsFixed(c) { return (c.weapons || []).find(w => w.arc && w.perma && ARS_META[arsKey(w.arc)]); }
+  function arsRing() {
+    const t = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30, r1 = i % 5 === 0 ? 452 : 462; return `<path d="M${(500 + r1 * Math.cos(a)).toFixed(1)} ${(500 + r1 * Math.sin(a)).toFixed(1)}L${(500 + 474 * Math.cos(a)).toFixed(1)} ${(500 + 474 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+    const p = Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * 4 * Math.PI / 5; return `${(500 + 400 * Math.cos(a)).toFixed(1)},${(500 + 400 * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    return `<svg class="lp-ars-ring" viewBox="0 0 1000 1000" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g class="spin"><circle cx="500" cy="500" r="476"/><circle cx="500" cy="500" r="440"/><circle cx="500" cy="500" r="420"/>${t}<polygon points="${p}" stroke-width="2.6"/></g><g class="spin r"><circle cx="500" cy="500" r="300" stroke-dasharray="3 9"/></g></svg>`;
   }
+  function arsFace(w, m) {
+    const art = w.img ? `<img class="art" src="${esc(w.img)}" alt="" decoding="async">` : '';
+    return `<span class="face"><i class="frame"></i><small class="num">${m[0]}</small><svg class="halo" viewBox="0 0 100 100" aria-hidden="true">${ARS_HALO[m[2]]}</svg><i class="mist"></i>${art}<span class="tg">${esc(m[3] || '')}</span><em class="ttl">${m[1]}</em><strong class="wn">${esc(w.n)}</strong></span>`;
+  }
+  function arsBack() { return `<span class="back"><i class="frame"></i><img class="vv" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"></span>`; }
   function arsCard(w, i, a) {
     const m = ARS_META[arsKey(w.arc)], flip = a.rev.includes(i), isPick = a.pick === i;
     const cls = ['lp-acard', flip ? 'flip' : '', a.phase === 'choose' && flip ? 'choosable' : '', isPick ? 'chosen' : '', a.pick != null && !isPick ? 'dim' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="Carte ${i + 1}"><span class="f">
-      <span class="back"><i class="sig">${arsVeveMini()}</i><b>Φ</b></span>
-      <span class="face"><small class="num">${m[0]}</small>${w.img ? `<img class="art" src="${esc(w.img)}" alt="" decoding="async" loading="lazy">` : `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[2]}</svg>`}<em>${esc(m[1])}</em><strong>${esc(w.n)}</strong><span class="st">${esc(w.hit || '')} · ${esc(w.dmg || '')}</span></span></span></button>`;
+    return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="Carte ${i + 1}"><span class="f">${arsBack()}${arsFace(w, m)}</span></button>`;
   }
-  function arsVeveMini() { return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="10"/><path d="M20 4v32M4 20h32"/><path d="M20 9v-4M18 7h4"/></svg>'; }
   function arsNote(a, st) {
-    if (a.phase === 'idle') return 'Action bonus : tire quatre cartes face cachée.';
+    if (a.phase === 'idle') return 'Action bonus : mélange le paquet. Les huit cartes seront distribuées face cachée.';
     if (a.phase === 'pick') return `Retourne ${2 - a.rev.length} carte${2 - a.rev.length > 1 ? 's' : ''} de ton choix.`;
     if (a.phase === 'choose') return 'Choisis l\'arme qui sera invoquée.';
     return st && !st.eq.includes(a.name) && !view._arsPend ? `${esc(a.name || '')} a été invoquée, puis rangée.` : `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
   }
   function arsenalPanel(c, st) {
-    const a = st.ars = st.ars || { phase: 'idle', deck: [], rev: [], pick: null };
-    const pool = arsPool(c), byName = n => pool.find(w => w.n === n);
-    const cards = a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
-    const embers = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${4 + (i * 7) % 6}s;--s:${(i * 13) % 5}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
-    return `<section class="lp-ars" data-phase="${a.phase}">${arsVeve()}<div class="lp-embers">${embers}</div><div class="lp-ars-vig"></div>
+    const pool = arsPool(c), fixed = arsFixed(c);
+    let a = st.ars = st.ars || { phase: 'idle', deck: [], rev: [], pick: null };
+    if (a.phase !== 'idle' && (a.deck || []).length !== pool.length) a = st.ars = { phase: 'idle', deck: [], rev: [], pick: null };
+    const byName = n => pool.find(w => w.n === n);
+    const cards = a.phase === 'idle' ? '' : a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
+    const slots = pool.map(() => '<i class="lp-aslot"></i>').join('');
+    const wisps = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${5 + (i * 7) % 6}s;--s:${(i * 13) % 6}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
+    const fx = fixed ? `<div class="lp-afixed"><div class="lp-acard fixed"><span class="f">${arsBack()}${arsFace(fixed, ARS_META[arsKey(fixed.arc)])}</span></div><small>Arme permanente</small></div>` : '';
+    const pile = Array.from({ length: pool.length }, (_, i) => `<i class="pc" style="--i:${i}"><img src="img/ui/veve-gran-brijit.webp" alt=""></i>`).join('');
+    return `<section class="lp-ars" data-phase="${a.phase}">${arsRing()}<img class="lp-ars-veve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"><div class="lp-embers">${wisps}</div><div class="lp-ars-vig"></div>
       <header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
-      <div class="lp-ars-table"><button type="button" class="lp-adeck" data-act="ars-draw" aria-label="Tirer quatre cartes"><i></i><i></i><i></i><span class="cover"><b>Φ</b></span></button><div class="lp-acards">${cards}</div></div>
+      <div class="lp-ars-table">${fx}<div class="lp-agrid"><div class="lp-aslots">${slots}</div><div class="lp-acards">${cards}</div></div></div>
+      <button type="button" class="lp-pile" data-act="ars-draw" aria-label="Mélanger et distribuer">${pile}<span class="cta">Mélanger et tirer</span></button>
       <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a, st)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
   }
   function arsSync() {
     const a = S(view.char).ars, el = root.querySelector('.lp-ars'); if (!el) return;
     el.dataset.phase = a.phase;
-    el.querySelectorAll('.lp-acard').forEach((n, i) => { n.classList.toggle('flip', a.rev.includes(i)); n.classList.toggle('choosable', a.phase === 'choose' && a.rev.includes(i)); n.classList.toggle('chosen', a.pick === i); n.classList.toggle('dim', a.pick != null && a.pick !== i); });
+    el.querySelectorAll('.lp-acards .lp-acard').forEach((n, i) => { n.classList.toggle('flip', a.rev.includes(i)); n.classList.toggle('choosable', a.phase === 'choose' && a.rev.includes(i)); n.classList.toggle('chosen', a.pick === i); n.classList.toggle('dim', a.pick != null && a.pick !== i); });
     const nt = el.querySelector('.lp-ars-note'); if (nt) nt.innerHTML = arsNote(a, S(view.char));
   }
   function arsBurst(host, x, y, n) {
     for (let k = 0; k < n; k++) {
       const p = document.createElement('i'); p.className = 'lp-spark';
-      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 90;
-      p.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist).toFixed(0)}px;--t:${(0.6 + Math.random() * 0.7).toFixed(2)}s`;
-      host.appendChild(p); setTimeout(() => p.remove(), 1500);
+      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 110;
+      p.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist).toFixed(0)}px;--t:${(0.6 + Math.random() * 0.8).toFixed(2)}s`;
+      host.appendChild(p); setTimeout(() => p.remove(), 1700);
     }
   }
   function arsDraw(cfg) {
-    const c = cfg, pool = arsPool(c).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    S(cfg.id).ars = { phase: 'pick', deck: pool.slice(0, 4).map(w => w.n), rev: [], pick: null };
+    const pool = arsPool(cfg).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    S(cfg.id).ars = { phase: 'pick', deck: pool.map(w => w.n), rev: [], pick: null };
     saveQuiet(cfg.id); render();
-    const el = root.querySelector('.lp-ars'), deck = root.querySelector('.lp-adeck'); if (!el || !deck) return;
-    el.classList.add('dealing'); const dr = deck.getBoundingClientRect(), er = el.getBoundingClientRect();
-    root.querySelectorAll('.lp-acard').forEach((n, i) => {
-      const r = n.getBoundingClientRect(), dx = dr.left + dr.width / 2 - (r.left + r.width / 2), dy = dr.top + dr.height / 2 - (r.top + r.height / 2);
-      n.style.transition = 'none'; n.style.transform = `translate(${dx}px,${dy}px) scale(.7) rotate(${-14 + i * 6}deg)`; n.style.opacity = '0';
-      void n.offsetWidth;
-      n.style.transition = `transform .8s cubic-bezier(.18,.9,.25,1.08) ${i * 0.16}s, opacity .25s ${i * 0.16}s`; n.style.transform = ''; n.style.opacity = '';
-      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 10); }, 500 + i * 160);
+    const el = root.querySelector('.lp-ars'), pile = el && el.querySelector('.lp-pile'); if (!el || !pile) return;
+    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.add('dealing'); pile.classList.add('show');
+    const pcs = Array.from(pile.querySelectorAll('.pc')), er = el.getBoundingClientRect(), pr = pile.getBoundingClientRect();
+    const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+    // 1) shuffle : deux moitiés, riffle, deux fois
+    const SH = 2200;
+    pcs.forEach((p, i) => {
+      const side = i % 2 ? 1 : -1, j = (i * 7) % 5;
+      p.animate([
+        { transform: `translate(${-i * 0.6}px,${-i * 0.6}px) rotate(0deg)` },
+        { transform: `translate(${side * 110}px,${-8 - i * 1.5}px) rotate(${side * 9}deg)`, offset: .22 },
+        { transform: `translate(${side * 14 + j}px,${-i * 4}px) rotate(${side * 2}deg)`, offset: .42 },
+        { transform: `translate(${-side * 120}px,${-14 - i * 1.5}px) rotate(${-side * 10}deg)`, offset: .62 },
+        { transform: `translate(${-side * 10}px,${-i * 4}px) rotate(${-side * 2}deg)`, offset: .82 },
+        { transform: `translate(${-i * 0.6}px,${-i * 0.6}px) rotate(0deg)` }
+      ], { duration: SH, delay: i * 18, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
     });
-    setTimeout(() => { el.classList.remove('dealing'); root.querySelectorAll('.lp-acard').forEach(n => { n.style.transition = ''; }); }, 1700);
+    for (let k = 0; k < 4; k++) setTimeout(() => arsBurst(el, cx - er.left, cy - er.top, 8), 350 + k * 450);
+    // 2) distribution
+    const cards = Array.from(el.querySelectorAll('.lp-acards .lp-acard'));
+    cards.forEach((n, i) => {
+      const r = n.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), at = SH + 150 + i * 190;
+      n.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(.7) rotate(${(i % 2 ? 1 : -1) * 16}deg)`, opacity: 0 },
+        { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(.9) rotate(${(i % 2 ? -1 : 1) * 8}deg)`, opacity: 1, offset: .5 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 720, delay: at, easing: 'cubic-bezier(.2,.9,.25,1.05)', fill: 'both' });
+      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 9); const pc = pcs[pcs.length - 1 - i]; if (pc) pc.style.visibility = 'hidden'; }, at + 520);
+    });
+    setTimeout(() => { el.classList.remove('dealing'); pile.classList.remove('show'); pcs.forEach(p => { p.getAnimations().forEach(x => x.cancel()); p.style.visibility = ''; }); cards.forEach(n => n.getAnimations().forEach(x => x.cancel())); }, SH + 150 + cards.length * 190 + 900);
   }
   function arsClick(act, b) {
     const c = view.char, cfg = cfgOf(c), a = S(c).ars = S(c).ars || { phase: 'idle', deck: [], rev: [], pick: null };
-    if (act === 'ars-draw') return arsDraw(cfg);
+    if (act === 'ars-draw') { if (root.querySelector('.lp-ars.dealing')) return; return arsDraw(cfg); }
     if (act !== 'ars-card') return;
-    if (root.querySelector('.lp-ars.dealing')) return;
+    if (root.querySelector('.lp-ars.dealing') || b.classList.contains('fixed')) return;
     const i = +b.dataset.i, el = root.querySelector('.lp-ars');
     if (a.phase === 'pick' && !a.rev.includes(i)) {
       a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync(); saveQuiet(c);
-      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 12);
+      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 14);
       return;
     }
     if (a.phase === 'choose' && a.rev.includes(i)) {
       a.pick = i; a.phase = 'done'; a.name = a.deck[i]; view._arsPend = true; arsSync(); saveQuiet(c);
-      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 36);
+      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 44);
       el.classList.add('flash');
       setTimeout(() => { view._arsPend = false; const st = S(c); if (!st.eq.includes(a.name)) toggleEq(c, a.name); else { saveQuiet(c); render(); } }, 1100);
     }
