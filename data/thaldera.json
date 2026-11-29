@@ -3481,6 +3481,35 @@
     ]
   },
   {
+    "id": "talisman-de-la-premiere-flamme",
+    "type": "sujet",
+    "nom": "Le talisman de la Première Flamme",
+    "titre": "Cristal incandescent de Pyrrah",
+    "parent": "basilique-d-heliandros",
+    "resume": "Cristal incandescent sur une chaîne noire, porté par l'Incarnat dans la basilique d'Héliandros. Source éteinte mais non perdue du Titan solaire.",
+    "connu": [
+      "Gran Brijit envoie Philippa le retrouver : la Première Flamme est la source éteinte mais non perdue du Titan solaire.",
+      "À Pyrrah, une procession approche et l'Incarnat le porte. Il pend à son cou, un cristal incandescent serti dans un métal sombre, au bout d'une chaîne noire.",
+      "Dans le sanctuaire supérieur de la basilique d'Héliandros, l'Incarnat dit que la Flamme lui a murmuré qu'il ne devait pas la porter pour toujours.",
+      "Philippa refuse de le voler et choisit la voie de la Balance. La ville reste protégée."
+    ],
+    "alias": [
+      "La Première Flamme",
+      "Première Flamme",
+      "Talisman de la Première Flamme"
+    ],
+    "histoire": [],
+    "img": "img/items/premiere-flamme.webp",
+    "teinte": "#754119",
+    "galerie": [
+      {
+        "img": "img/paysages/pyrrah/basilique-d-heliandros.webp",
+        "legende": "La basilique d'Héliandros, temple de Pyrrah"
+      }
+    ],
+    "tailleAsset": "mini"
+  },
+  {
     "id": "ashur",
     "type": "pnj",
     "nom": "Ashur",

@@ -2088,7 +2088,8 @@
               "sp": "Flétrissement"
             }
           ],
-          "perma": 1
+          "perma": 1,
+          "img": "img/items/la-main-du-reliquaire.webp"
         },
         {
           "n": "Omen, Broken Sky",
@@ -2118,7 +2119,8 @@
               "r": "1d12",
               "sp": "Omen, Forme 3 : combo"
             }
-          ]
+          ],
+          "img": "img/items/omen-broken-sky.webp"
         },
         {
           "n": "Horizon Brûlée",
@@ -2133,7 +2135,8 @@
               "d": "Chaque rayon devient une ligne de 5 ft sur 120 ft : jet de DEX DD 17, 1d10 + CHA force (moitié si réussi). Traverse les créatures et ricoche 3 fois sur pierre, métal ou cristal (nouveaux jets). 3 rayons.",
               "r": "1d10+5"
             }
-          ]
+          ],
+          "img": "img/items/horizon-brulee.webp"
         },
         {
           "n": "Caput Tauri",
@@ -2154,7 +2157,8 @@
               "d": "1 fois par jour (repos long). Ligne de 15 ft.",
               "sp": "Ruée du Chariot"
             }
-          ]
+          ],
+          "img": "img/items/caput-tauri.webp"
         },
         {
           "n": "Balance et Entropie",
@@ -2199,7 +2203,8 @@
               "d": "Emplacement de niveau 2. Action, 1 heure, concentration, sans contact.",
               "sp": "Modification d'apparence"
             }
-          ]
+          ],
+          "img": "img/items/balance-et-entropie.webp"
         },
         {
           "n": "Scythe de la Lithurgie des Cendres",
@@ -2215,7 +2220,8 @@
               "r": "2d8",
               "sp": "Veil Shield, Quiet Passing"
             }
-          ]
+          ],
+          "img": "img/items/scythe-de-la-lithurgie-des-cendres.webp"
         },
         {
           "n": "Satellite du Monde Enseveli",
@@ -2245,7 +2251,8 @@
               "r": "4d10",
               "sp": "Effondrement du Monde"
             }
-          ]
+          ],
+          "img": "img/items/satellite-du-monde-enseveli.webp"
         },
         {
           "n": "Rapier of the Drowned Corsair",
@@ -2261,7 +2268,8 @@
               "r": "1d8",
               "sp": "Manoeuvre de supériorité"
             }
-          ]
+          ],
+          "img": "img/items/rapiere-of-drowned-corsair.webp"
         }
       ],
       "feats": [
@@ -2506,7 +2514,8 @@
         },
         {
           "n": "Pyrrite Bracers",
-          "note": "Objet merveilleux rare, attunement. +1 CA, cumulable avec l'armure."
+          "note": "Objet merveilleux rare, attunement. +1 CA, cumulable avec l'armure.",
+          "img": "img/items/pyrrite-bracers.webp"
         },
         {
           "n": "Collier Anti-Magie",
@@ -3185,7 +3194,8 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres."
+          "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres.",
+          "img": "img/items/fragment-d-avarice.webp"
         },
         {
           "n": "Sovereign Glue",
@@ -5283,7 +5293,8 @@
           "hit": "+9",
           "dmg": "1d6+5 perforant",
           "note": "Arc court (simple). Munitions, Deux mains, Vex, portée 80/320 ft. Vex : avantage à ton prochain jet d'attaque contre la créature touchée, jusqu'à la fin de ton prochain tour.",
-          "pw": []
+          "pw": [],
+          "img": "img/items/arc-des-scories.webp"
         },
         {
           "n": "Croc du Gentleman",
@@ -6197,7 +6208,8 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres."
+          "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres.",
+          "img": "img/items/fragment-d-avarice.webp"
         },
         {
           "n": "Boussole des Écumes",

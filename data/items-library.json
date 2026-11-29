@@ -160,15 +160,23 @@
    "id": "potion-de-resistance-au-feu",
    "n": "Potion de résistance au feu",
    "alias": [
+    "Potion de résistance au feu",
     "Potion of Fire Resistance",
-    "Potion résistance au feu",
-    "Potion de résistance au feu"
+    "Potion of Resistance (Feu)",
+    "Potion résistance au feu"
    ],
    "rarity": "uncommon",
    "type": "Potion",
    "d": "Boire : vous obtenez la résistance aux dégâts de feu pendant 1 heure.",
    "max": 0,
-   "consumable": true
+   "consumable": true,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "300 po",
+     "stock": 1
+    }
+   ]
   },
   {
    "id": "potion-de-resistance-au-poison",
@@ -592,8 +600,8 @@
    "d": "Rend 2d4+2 PV",
    "max": 0,
    "alias": [
-    "Potion of Healing",
-    "Potion de soin"
+    "Potion de soin",
+    "Potion of Healing"
    ],
    "vendors": [
     {
@@ -620,6 +628,11 @@
      "n": "Ursinus, Keras Tauroc",
      "prix": "50 MI",
      "stock": 8
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "100 po",
+     "stock": 3
     }
    ]
   },
@@ -763,8 +776,9 @@
    "d": "Rend 4d4+4 PV",
    "max": 0,
    "alias": [
-    "Potion of Healing (Greater)",
-    "Potion de soin supérieure"
+    "Potion de soin supérieure",
+    "Potion of Greater Healing",
+    "Potion of Healing (Greater)"
    ],
    "vendors": [
     {
@@ -786,6 +800,11 @@
      "n": "Ursinus, Keras Tauroc",
      "prix": "200 MI",
      "stock": 4
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "350 po",
+     "stock": 1
     }
    ]
   },
@@ -3761,7 +3780,8 @@
      "prix": "800 MI",
      "stock": 1
     }
-   ]
+   ],
+   "img": "img/items/caput-tauri.webp"
   },
   {
    "id": "uncus",
@@ -4164,6 +4184,11 @@
      "n": "Ursinus, Keras Tauroc",
      "prix": "300 MI",
      "stock": 2
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "300 po",
+     "stock": 1
     }
    ]
   },
@@ -4551,6 +4576,11 @@
      "n": "Thessala, Keras Tauroc",
      "prix": "25 MI",
      "stock": 4
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "15 po",
+     "stock": 5
     }
    ]
   },
@@ -4567,7 +4597,15 @@
      "n": "Thessala, Keras Tauroc",
      "prix": "120 MI",
      "stock": 3
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "400 po",
+     "stock": 2
     }
+   ],
+   "alias": [
+    "Scroll of Detect Magic"
    ]
   },
   {
@@ -4727,7 +4765,20 @@
      "n": "Thessala, Keras Tauroc",
      "prix": "800 MI",
      "stock": 1
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "1200 po",
+     "stock": 1
+    },
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "220 po",
+     "stock": 1
     }
+   ],
+   "alias": [
+    "Scroll of Fireball"
    ]
   },
   {
@@ -4827,7 +4878,15 @@
      "n": "Thessala, Keras Tauroc",
      "prix": "6000 MI",
      "stock": 1
+    },
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "6000 po",
+     "stock": 1
     }
+   ],
+   "alias": [
+    "Scroll of Teleportation Circle"
    ]
   },
   {
@@ -4842,6 +4901,1938 @@
     {
      "n": "Thessala, Keras Tauroc",
      "prix": "12000 MI",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "bijoux-ternis",
+   "n": "Bijoux ternis",
+   "rarity": "common",
+   "type": "Bijou",
+   "flavor": "Bagues, colliers, broches pris sur des cadavres",
+   "d": "Purement cosmétique, aucune mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "5 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "amulettes-diverses",
+   "n": "Amulettes diverses",
+   "rarity": "common",
+   "type": "Bijou",
+   "flavor": "Petits objets superstitieux sans valeur réelle",
+   "d": "Peuvent servir d'accessoires RP.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "10 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "sabres-rouilles",
+   "n": "Sabres rouillés",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Armes d'abordage récupérées",
+   "d": "Simples épées courtes. 1d6 tranchants.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants",
+    "finesse": true,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "20 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "uniformes-militaires",
+   "n": "Uniformes militaires",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Restes de soldats vaincus, tachés de sang",
+   "d": "Cosmétique, peut servir de déguisement RP.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "40 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "vaisselle-d-argent",
+   "n": "Vaisselle d'argent",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Coupes et plats cabossés",
+   "d": "Revendue telle quelle.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "50 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "idole-de-sel",
+   "n": "Idole de sel",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Petite statuette rongée par la mer, en sel pétrifié",
+   "d": "Fond au contact de l'eau. Objet RP étrange.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "60 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "piece-du-naufrageur",
+   "n": "Pièce du Naufrageur",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Pièce d'or gravée d'un visage noyé",
+   "d": "Porte-malheur : désavantage sur 1 jet de Persuasion au hasard.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "75 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "bourse-de-composants-arcaniques",
+   "n": "Bourse de Composants Arcaniques",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Os poli, craie, poudres diverses",
+   "d": "Remplace les composants matériels non consommés.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "25 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "cristal-de-focalisation-mineur",
+   "n": "Cristal de Focalisation Mineur",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Cristal clair monté sur anneau",
+   "d": "Focus arcanique standard.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "40 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "craie-runique",
+   "n": "Craie Runique",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Craie noire striée de glyphes",
+   "d": "Traçage de cercles et glyphes temporaires (RP).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "10 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "sable-d-ancrage-magique",
+   "n": "Sable d'Ancrage Magique",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Sable argenté, lourd",
+   "d": "Stabilise un sort soumis à perturbations (RP).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "20 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "potion-of-climbing",
+   "n": "Potion of Climbing",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide brun, goût terreux",
+   "d": "Grimper comme le sort Arachnéenne pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "150 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-of-mind-reading",
+   "n": "Potion of Mind Reading",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide argenté",
+   "d": "Permet de lancer Detect Thoughts (DD 13).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "250 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-of-resistance-foudre",
+   "n": "Potion of Resistance (Foudre)",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide bleu électrique",
+   "d": "Résistance aux dégâts de foudre pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "250 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "lanterne-des-profondeurs",
+   "n": "Lanterne des Profondeurs",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Lanterne d'airain scellée, flamme bleue",
+   "d": "Éclaire à 20 m sous l'eau et révèle l'invisible aquatique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "boussole-des-ecumes",
+   "n": "Boussole des Écumes",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Vieille boussole gravée, aiguille vibrante",
+   "d": "Indique toujours la terre la plus proche.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "650 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "huile-de-carapace-de-krakken",
+   "n": "Huile de Carapace de Krakken",
+   "rarity": "uncommon",
+   "type": "Huile",
+   "flavor": "Huile sombre, odeur de sel et de fer",
+   "d": "Enduire une armure : résistance aux dégâts tranchants (10 min).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "800 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "huile-de-scorpion-noir",
+   "n": "Huile de Scorpion Noir",
+   "rarity": "uncommon",
+   "type": "Huile",
+   "flavor": "Flacon sombre, odeur âcre",
+   "d": "Enduire une arme : +1d6 poison (10 min).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "300 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-of-growth",
+   "n": "Potion of Growth",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide émeraude bouillonnant",
+   "d": "Comme Enlarge/Reduce (agrandissement) pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "280 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "fleches-speciales-lot-de-5",
+   "n": "Flèches spéciales (lot de 5)",
+   "rarity": "uncommon",
+   "type": "Munition",
+   "flavor": "Pointe en acier trempé ou enduite",
+   "d": "Variantes : enflammée (+1d6 feu), barbelée (saignement 1d4), empoisonnée (2d8 poison, JS Con DD 13).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "100 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "baguette-de-projectiles-mineurs",
+   "n": "Baguette de Projectiles Mineurs",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Bois noir, pointe de cuivre",
+   "d": "Projectile magique niveau 1. 3 charges/jour. Attunement.",
+   "max": 3,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "140 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "poussiere-d-invisibilite-breve",
+   "n": "Poussière d'Invisibilité Brève",
+   "rarity": "uncommon",
+   "type": "Consommable",
+   "flavor": "Poudre fine, scintillement léger",
+   "d": "Consommable : invisibilité pendant 1 round.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "150 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "piece-de-l-oasis-disparue",
+   "n": "Pièce de l'Oasis Disparue",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Vieille pièce argentée, symboles aquatiques",
+   "d": "Jetée dans l'eau : crée une oasis illusoire (10 min).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "2500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-of-superior-healing",
+   "n": "Potion of Superior Healing",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Liquide écarlate scintillant",
+   "d": "Rend 8d8+8 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "1000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "piece-d-or-de-l-empire-englouti",
+   "n": "Pièce d'Or de l'Empire Englouti",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Vieille pièce gravée de glyphes marins",
+   "d": "+1 en Persuasion. Attire une créature marine si utilisée longtemps.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "1500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "harpon-chantelames",
+   "n": "Harpon Chantelames",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Harpon gravé de runes marines",
+   "d": "1d8 perforants, portée 20/60, +1d6 tonnerre sur une créature aquatique.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "perforants",
+    "cat": "martial",
+    "base": "javelin"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "1800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-of-gaseous-form",
+   "n": "Potion of Gaseous Form",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Flacon translucide, brume mouvante",
+   "d": "Comme Gaseous Form (1h).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "450 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "baguette-de-rayon-ardent",
+   "n": "Baguette de Rayon Ardent",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Bois rouge veiné, marques de brûlure",
+   "d": "Consommable : Scorching Ray niveau 2. 3 charges.",
+   "max": 3,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "320 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "focaliseur-de-breche-etheree",
+   "n": "Focaliseur de Brèche Éthérée",
+   "rarity": "rare",
+   "type": "Consommable",
+   "flavor": "Cristal fendu, froid au toucher",
+   "d": "Consommable : passage éthéré à travers un mur fin (6 sec).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "300 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "orbe-de-vision-distante",
+   "n": "Orbe de Vision Distante",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Sphère laiteuse aux reflets mouvants",
+   "d": "Permanent : voir par les yeux d'un familier ou d'une cible consentante.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "260 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "poudre-de-dissipation",
+   "n": "Poudre de Dissipation",
+   "rarity": "rare",
+   "type": "Consommable",
+   "flavor": "Cendres bleutées instables",
+   "d": "Consommable : Dispel Magic niveau 3, 1 usage.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "240 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "catalyseur-de-sort-concentre",
+   "n": "Catalyseur de Sort Concentré",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Tige gravée, chaleur résiduelle",
+   "d": "Permanent : +1 au DD des sorts. Attunement.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "620 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-d-invisibilite",
+   "n": "Potion d'Invisibilité",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Liquide translucide",
+   "d": "Invisibilité pendant 1h ou jusqu'à ce que tu attaques ou lances un sort.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "4000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "catalyseur-de-sort-devastateur",
+   "n": "Catalyseur de Sort Dévastateur",
+   "rarity": "veryrare",
+   "type": "Objet merveilleux",
+   "flavor": "Prisme sombre, pulsations lentes",
+   "d": "Permanent : +2 dégâts par dé sur un sort offensif, 1/jour. Attunement.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "720 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "couronne-de-corail-noir",
+   "n": "Couronne de Corail Noir",
+   "rarity": "legendary",
+   "type": "Objet merveilleux",
+   "flavor": "Diadème d'un ancien roi abyssal",
+   "d": "Respirer sous l'eau. Immunité à la peur. Dominate Monster (aquatique) 1/semaine.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Marek le Calfat, Havre Noir",
+     "prix": "28000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "marteaux-de-guerre",
+   "n": "Marteaux de guerre",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Armes lourdes forgées pour l'abordage",
+   "d": "Arme lourde. 1d10 contondants, deux mains.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d10",
+    "type": "contondants",
+    "cat": "martial",
+    "base": "maul"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "50 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "masses",
+   "n": "Masses",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Masses de fer brut, simples et efficaces",
+   "d": "1d6 contondants, une main.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "contondants",
+    "cat": "simple",
+    "base": "mace"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "35 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "epees-longues",
+   "n": "Épées longues",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Lames robustes et fonctionnelles",
+   "d": "1d8 tranchants (polyvalente 1d10).",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "tranchants",
+    "cat": "martial",
+    "base": "longsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "40 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "haches-de-guerre",
+   "n": "Haches de guerre",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Haches massives, idéales pour briser les coques",
+   "d": "1d12 tranchants, deux mains.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d12",
+    "type": "tranchants",
+    "cat": "martial",
+    "base": "greataxe"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "60 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "pointes-d-arbaletes",
+   "n": "Pointes d'arbalètes",
+   "rarity": "common",
+   "type": "Munition",
+   "flavor": "Paquets de 20 projectiles forgés en série",
+   "d": "Munitions d'arbalète.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "25 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "boucliers-cabosses",
+   "n": "Boucliers cabossés",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Boucliers récupérés et reforgés",
+   "d": "+2 CA.",
+   "max": 0,
+   "ac": {
+    "add": 2,
+    "cat": "shield"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "30 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "grappins-renforces",
+   "n": "Grappins renforcés",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Crochets solides pour abordage",
+   "d": "Permet un jet d'Athlétisme (DD 12) pour grimper ou tirer.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "35 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "chaines-de-navire",
+   "n": "Chaînes de navire",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Maillons lourds utilisés comme armes",
+   "d": "1d8 contondants, portée 3 m (improvisée).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "45 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "ancres-miniatures",
+   "n": "Ancres miniatures",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Ancres transformées en masses d'armes",
+   "d": "1d10 contondants, deux mains.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d10",
+    "type": "contondants",
+    "cat": "martial",
+    "base": "maul"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "75 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "hache-des-etraves",
+   "n": "Hache des Étraves",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Forgée dans une étrave brisée, +1 contre navires",
+   "d": "1d12 tranchants, +1 dégâts contre structures et navires.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d12",
+    "type": "tranchants",
+    "cat": "martial",
+    "base": "greataxe"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "bouclier-de-poix",
+   "n": "Bouclier de Poix",
+   "rarity": "rare",
+   "type": "Armure",
+   "flavor": "Bouclier enduit de goudron séché, peut être enflammé",
+   "d": "+2 CA. 1/jour : inflige 1d6 feu en mêlée.",
+   "max": 1,
+   "ac": {
+    "add": 2,
+    "cat": "shield"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "180 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "brassard-de-forgeron",
+   "n": "Brassard de Forgeron",
+   "rarity": "rare",
+   "type": "Bijou",
+   "flavor": "Confère résistance au feu 1 min/jour",
+   "d": "Résistance au feu pendant 1 min (1/jour).",
+   "max": 1,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "2000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "hache-du-dernier-abordage",
+   "n": "Hache du Dernier Abordage",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Lame dentelée de navire coulé, runes marines gravées sur le fil",
+   "d": "1d12 tranchants, +1. Inflige 1d4 dégâts de saignement sur coup critique.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d12",
+    "type": "tranchants",
+    "bonus": 1,
+    "cat": "martial",
+    "base": "greataxe"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "marteau-de-la-gueule-ardente",
+   "n": "Marteau de la Gueule Ardente",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Arme cérémonielle de Korga, imprégnée du souffle de sa forge",
+   "d": "1d10 contondants, +2. 1/jour : peut enflammer la cible (DD 13).",
+   "max": 1,
+   "weapon": {
+    "dmg": "1d10",
+    "type": "contondants",
+    "bonus": 2,
+    "cat": "martial",
+    "base": "maul"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "2800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gantelets-de-laiton",
+   "n": "Gantelets de Laiton",
+   "rarity": "rare",
+   "type": "Vêtement",
+   "flavor": "Forgés pour les forgerons en mer, canalisant la chaleur",
+   "d": "Avantage sur les tests de Force (Forge/Artisanat). Infligent 1d4 feu au contact.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "1500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "harnois-du-brasier-abyssal",
+   "n": "Harnois du Brasier Abyssal",
+   "rarity": "veryrare",
+   "type": "Armure",
+   "flavor": "Armure lourde noircie, gravée de sigils infernaux",
+   "d": "CA 18, résistance au feu. 1/jour : immunité à l'état effrayé.",
+   "max": 1,
+   "ac": {
+    "base": 18,
+    "max": 0,
+    "cat": "heavy"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "8000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "marteau-de-l-enclume-noire",
+   "n": "Marteau de l'Enclume Noire",
+   "rarity": "veryrare",
+   "type": "Arme",
+   "flavor": "L'arme signature de Korga, forgée avec un fragment de météore",
+   "d": "+3, 1d10 contondants, inflige 2d6 feu. 1/jour : onde de choc (DD 15).",
+   "max": 1,
+   "weapon": {
+    "dmg": "1d10",
+    "type": "contondants",
+    "bonus": 3,
+    "cat": "martial",
+    "base": "maul"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "12000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "c-ur-de-la-fournaise",
+   "n": "Cœur de la Fournaise",
+   "rarity": "legendary",
+   "type": "Bijou",
+   "flavor": "Un brassard ancien contenant une flamme éternelle, symbole de la forge divine",
+   "d": "Immunité au feu. Les armes maniées deviennent magiques et infligent +1d6 feu.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Korga & Raisin Sec, Havre Noir",
+     "prix": "25000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "anemone-champignon",
+   "n": "Anémone Champignon",
+   "rarity": "common",
+   "type": "Plante",
+   "flavor": "Anémone charnue aux teintes brunes",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "30 MI",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "corail-mou-soft-coral",
+   "n": "Corail Mou (Soft Coral)",
+   "rarity": "common",
+   "type": "Plante",
+   "flavor": "Ramification souple et colorée",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "20 MI",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "gorgone-pourpre",
+   "n": "Gorgone Pourpre",
+   "rarity": "common",
+   "type": "Plante",
+   "flavor": "Corail en éventail rigide",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "40 MI",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "herbes-de-mer-seagrass",
+   "n": "Herbes de Mer (Seagrass)",
+   "rarity": "common",
+   "type": "Plante",
+   "flavor": "Faisceau d'herbiers côtiers",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "10 MI",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "ascidies-seches",
+   "n": "Ascidiés Séchés",
+   "rarity": "common",
+   "type": "Plante",
+   "flavor": "Organismes marins tuniciers",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "20 MI",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "lotus-bleu",
+   "n": "Lotus Bleu",
+   "rarity": "uncommon",
+   "type": "Plante",
+   "flavor": "Fleur aquatique rare",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "80 MI",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "madrepore-poli",
+   "n": "Madrépore Poli",
+   "rarity": "uncommon",
+   "type": "Plante",
+   "flavor": "Fragment de corail dur",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "70 MI",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "meduse-sechee-illusoire",
+   "n": "Méduse Séchée (Illusoire)",
+   "rarity": "uncommon",
+   "type": "Plante",
+   "flavor": "Ombrelle translucide figée",
+   "d": "Composant botanique. Aucun effet mécanique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Liora, Havre Noir",
+     "prix": "10 MI",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "harnais-de-braise",
+   "n": "Harnais de Braise",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Harnais de cuir noirci renforcé d'anneaux de fer rouge",
+   "d": "Avantage aux tests de Force pour porter ou tracter en chaleur extrême.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "15 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "chaine-de-forge",
+   "n": "Chaîne de Forge",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Chaîne lourde en fer sombre, maillons épais",
+   "d": "Peut être chauffée au rouge sans perdre en solidité.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "10 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "marteau-de-battage",
+   "n": "Marteau de Battage",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Marteau simple trempé dans la lave",
+   "d": "Marteau léger. +1 aux jets d'Outils de forgeron.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "contondants",
+    "cat": "simple",
+    "base": "light-hammer"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "8 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "casque-de-fournaise",
+   "n": "Casque de Fournaise",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Casque fermé doublé de cuivre refroidi",
+   "d": "Réduit de moitié les dégâts de chaleur passive.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "20 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "epee-courte-en-fer-noir",
+   "n": "Épée courte en Fer Noir",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Lame noire mate forgée au four profond",
+   "d": "+1 dégâts contre les créatures d'eau ou de froid.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "25 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "masse-des-gardes-des-braises",
+   "n": "Masse des Gardes des Braises",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Masse cylindrique marquée du symbole de PYRRAH",
+   "d": "Avantage pour casser des objets non métalliques.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "contondants",
+    "cat": "simple",
+    "base": "mace"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "22 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "sangle-de-port-de-lave",
+   "n": "Sangle de Port de Lave",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Sangles épaisses pour charges brûlantes",
+   "d": "Transport d'objets brûlants sans dégâts passifs.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "18 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "harnais-de-salamandre",
+   "n": "Harnais de Salamandre",
+   "rarity": "uncommon",
+   "type": "Vêtement",
+   "flavor": "Coutures trempées à l'ignis",
+   "d": "Ignore totalement la chaleur passive.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "45 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "marteau-de-forge-profonde",
+   "n": "Marteau de Forge Profonde",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Marteau massif, lignes incandescentes",
+   "d": "Marteau de guerre. +1 dégâts de feu.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "contondants",
+    "cat": "martial",
+    "base": "warhammer"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "60 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "epee-longue-de-fournaise",
+   "n": "Épée longue de Fournaise",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Lame rougeoyante à la base",
+   "d": "1d8 tranchants, +1d4 dégâts de feu.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "tranchants",
+    "cat": "martial",
+    "base": "longsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "80 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "cuirasse-de-basalte-vif",
+   "n": "Cuirasse de Basalte Vif",
+   "rarity": "uncommon",
+   "type": "Armure",
+   "flavor": "Plaques de basalte cernées de cuivre rouge",
+   "d": "Armure lourde, CA 17. Résistance à la chaleur passive. Désavantage en Discrétion.",
+   "max": 0,
+   "ac": {
+    "base": 17,
+    "max": 0,
+    "cat": "heavy"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "120 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "marteau-du-croc-fonte",
+   "n": "Marteau du Croc-Fonte",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Veines de métal vivant",
+   "d": "Marteau de guerre +1. +1d4 feu contre les créatures d'eau ou de froid.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "contondants",
+    "bonus": 1,
+    "cat": "martial",
+    "base": "warhammer"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "290 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "chaines-du-serpent-de-fer",
+   "n": "Chaînes du Serpent de Fer",
+   "rarity": "rare",
+   "type": "Matériel",
+   "flavor": "Chaîne cristallisée aux reflets incandescents",
+   "d": "Incassable hors magie. Entrave une créature Huge.",
+   "max": 0,
+   "img": "img/items/chaine-du-serpent-de-fer.webp",
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "220 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "fleches-brasier-lot-de-5",
+   "n": "Flèches Brasier (lot de 5)",
+   "rarity": "veryrare",
+   "type": "Munition",
+   "flavor": "Pointes projetant des étincelles en éventail",
+   "d": "Lot de 5. À l'impact : 2d6 feu de zone, en plus des dégâts de la flèche.",
+   "max": 0,
+   "alias": [
+    "Flèches Brasier",
+    "Flèches Brasier (bundle 5)"
+   ],
+   "img": "img/items/fleche-brasier.webp",
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "1000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gantelets-de-pyrrah-forge",
+   "n": "Gantelets de PYRRAH-Forge",
+   "rarity": "veryrare",
+   "type": "Vêtement",
+   "flavor": "Métal rouge sombre, runes internes",
+   "d": "Force = 18. Immunité aux dégâts de feu de ce qui est saisi par les mains.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "3000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "masque-du-c-ur-magma",
+   "n": "Masque du Cœur-Magma",
+   "rarity": "veryrare",
+   "type": "Vêtement",
+   "flavor": "Masque coulé dans une lave figée",
+   "d": "Annule les résistances au feu de tes adversaires.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "4000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "greves-de-pyrrah-forge",
+   "n": "Grèves de PYRRAH-Forge",
+   "rarity": "veryrare",
+   "type": "Vêtement",
+   "flavor": "Bottes massives veinées de braise",
+   "d": "Ignore le terrain difficile.",
+   "max": 0,
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "2600 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "plaques-de-pyrrah-forge",
+   "n": "Plaques de PYRRAH-Forge",
+   "rarity": "veryrare",
+   "type": "Armure",
+   "flavor": "Plastron rituel, métal incandescent",
+   "d": "+1 CA sous 50 % des PV.",
+   "max": 0,
+   "eq": true,
+   "img": "img/items/demi-plaque-de-pyrrah-forge.webp",
+   "vendors": [
+    {
+     "n": "Kaldros Emberforge, Pyrrah",
+     "prix": "3500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-resistance-a-la-chaleur",
+   "n": "Potion de Résistance à la Chaleur",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Flasque de verre rouge contenant un liquide aux reflets orange",
+   "d": "Résistance à la chaleur extrême pendant 1h (pas aux dégâts de feu des sorts).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "40 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "fiole-de-braise-liquide",
+   "n": "Fiole de Braise Liquide",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Petite fiole d'un fluide rouge vif qui bouillonne doucement",
+   "d": "Peut allumer instantanément un feu, même sur surface humide (RP).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "25 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "cendre-d-ignis-sachet",
+   "n": "Cendre d'Ignis (sachet)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Poudre volatile, odeur d'ozone",
+   "d": "Composant pour sorts de feu, valeur 15 po.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "15 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "purgateur-de-fumee",
+   "n": "Purgateur de Fumée",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Potion épaisse couleur cuivre",
+   "d": "Retire l'état aveuglé dû à la fumée ou aux braises (hors combat).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "30 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "essence-de-flamme-pure",
+   "n": "Essence de Flamme Pure",
+   "rarity": "uncommon",
+   "type": "Consommable",
+   "flavor": "Tube long contenant une lueur oscillante",
+   "d": "Ajoute +1d4 dégâts de feu à un sort (une fois).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "90 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "elixir-de-souffle-rubicond",
+   "n": "Élixir de Souffle Rubicond",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide pétillant rouge rubis",
+   "d": "Permet de projeter un cône de 15 ft infligeant 2d6 feu (DD 12).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "110 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "poudre-d-ashkalyon",
+   "n": "Poudre d'Ashkalyon",
+   "rarity": "uncommon",
+   "type": "Consommable",
+   "flavor": "Poudre violette luminescente",
+   "d": "Avantage au prochain jet d'Arcanes ou de Concentration.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "75 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-control-flames",
+   "n": "Parchemin : Control Flames",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Manuscrit sur peau ignifugée, écriture cuivre",
+   "d": "Sort de niveau 0 utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "35 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "parchemin-burning-hands",
+   "n": "Parchemin : Burning Hands",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Rouleau marqué de symboles étirés",
+   "d": "Sort de niveau 1 utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "50 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-absorb-elements",
+   "n": "Parchemin : Absorb Elements",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Feuille crépitant à l'approche d'une flamme",
+   "d": "Sort de niveau 1 utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "55 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-flame-blade",
+   "n": "Parchemin : Flame Blade",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Manuscrit entouré d'une ronce de braise figée",
+   "d": "Sort de niveau 2 utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "120 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-scorching-ray",
+   "n": "Parchemin : Scorching Ray",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Rouleau traité au verre rouge",
+   "d": "Sort de niveau 2 utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "150 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "cristal-igne-stabilise",
+   "n": "Cristal Igné Stabilisé",
+   "rarity": "uncommon",
+   "type": "Consommable",
+   "flavor": "Fragment de braise solidifiée dans un prisme de verre",
+   "d": "Confère avantage à 1 jet de sauvegarde contre un effet de feu.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "85 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "lentille-de-pyroclair",
+   "n": "Lentille de Pyroclair",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Lentille de quartz rouge enchâssée dans du cuivre",
+   "d": "Permet de voir les sources de chaleur jusqu'à 60 ft (vision thermique, RP).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "140 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "rune-de-fusion-mineure",
+   "n": "Rune de Fusion Mineure",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Plaque plate gravée d'un glyphe ancien",
+   "d": "Peut faire fondre une serrure métallique en 1 minute.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "160 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "sphere-de-braise-vivante",
+   "n": "Sphère de Braise Vivante",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Petite orbe qui flotte légèrement, entourée d'étincelles",
+   "d": "1/jour : crée une lumière intense (façon Daylight) pendant 1h.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Ashkalyon, Pyrrah",
+     "prix": "350 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gourde-ignifugee",
+   "n": "Gourde Ignifugée",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Gourde recouverte de fibre volcanique",
+   "d": "Permet de stocker des liquides brûlants sans risque.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "8 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "couverture-thermique",
+   "n": "Couverture Thermique",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Tissu dense couleur rouille",
+   "d": "Réduit de moitié la chaleur passive lors d'un repos court.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "5 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "pierre-chaleur",
+   "n": "Pierre-Chaleur",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Caillou rougeoyant qui reste tiède",
+   "d": "Chauffe une zone de 5 ft pendant 1h (RP).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "3 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "grattoir-a-braises",
+   "n": "Grattoir à Braises",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Petit outil en fer noir",
+   "d": "RP : manipule braises, cendres, cœurs de feu.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "2 po",
+     "stock": 7
+    }
+   ]
+  },
+  {
+   "id": "sceau-au-cuivre",
+   "n": "Sceau au Cuivre",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Sceau rond décoré d'une flamme stylisée",
+   "d": "RP : marque officielle des commerçants de PYRRAH.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "10 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "fil-de-verre-souffle",
+   "n": "Fil de Verre Soufflé",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Spaghetti translucide rigide",
+   "d": "Permet de réparer verrerie et composants arcaniques simples.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "6 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "chapelet-de-pierres-rougies",
+   "n": "Chapelet de Pierres Rougies",
+   "rarity": "common",
+   "type": "Bijou",
+   "flavor": "Collier de perles de roche chauffée",
+   "d": "Avantage aux jets de sauvegarde contre le froid.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "12 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "huile-de-chandris",
+   "n": "Huile de Chandris",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Flacon d'huile aromatique",
+   "d": "RP : parfume, sert d'amadou supérieur.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "8 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "brasero-de-transport-miniature",
+   "n": "Brasero de Transport Miniature",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Mini-brasero de métal noir enchanté",
+   "d": "Peut transporter une flamme sans qu'elle ne s'éteigne.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "180 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "lampe-de-sphere-ardente",
+   "n": "Lampe de Sphère Ardente",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Lampe au verre doré",
+   "d": "Enflamme une pièce d'une lumière intense sans chaleur.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "220 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "bocal-a-braise-vivante",
+   "n": "Bocal à Braise Vivante",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Bocal scellé contenant une braise flottante",
+   "d": "Source de lumière durable, ne s'épuise jamais.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "250 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "corde-de-veyronite",
+   "n": "Corde de Veyronite",
+   "rarity": "rare",
+   "type": "Matériel",
+   "flavor": "Fibre de basalte résonné scintillante",
+   "d": "Ne peut être coupée par des moyens non magiques.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "290 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "eclat-de-miroir-thermique",
+   "n": "Éclat de Miroir Thermique",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Fragment poli absorbant la lumière",
+   "d": "Permet de voir à travers les flammes (vision claire 30 ft).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "260 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "boite-a-cendre-oraculaire",
+   "n": "Boîte à Cendre Oraculaire",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Petite boîte de cuivre gravée",
+   "d": "1/jour : révèle brièvement la forme d'un danger proche (RP).",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "320 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "arc-des-scories-nouvelle-version",
+   "n": "Arc des Scories (nouvelle version)",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Arc en fer noir",
+   "d": "Ember Shot : une fois par tour, convertis tous les dégâts du coup en feu. Ash Step : avantage au prochain test de Discrétion ce tour.",
+   "max": 0,
+   "alias": [
+    "Arc des Scories"
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "cat": "simple",
+    "base": "shortbow"
+   },
+   "eq": true,
+   "img": "img/items/arc-des-scories.webp",
+   "vendors": [
+    {
+     "n": "Krixis, Pyrrah",
+     "prix": "800 po",
      "stock": 1
     }
    ]

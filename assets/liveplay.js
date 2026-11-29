@@ -320,6 +320,12 @@
     } catch (e) { toast('Sauvegarde impossible : ' + (e.message || e)); }
   }
   const say = (id, label, kind) => save(id, { label, kind });
+  async function saveQuiet(id) {
+    const st = S(id); PREV[id] = JSON.stringify(st);
+    try { localStorage.setItem(localKey(id), JSON.stringify(st)); } catch (e) { /* ignore */ }
+    if (!online) return;
+    try { const { data, error } = await sb.rpc('lp_save', { p_char: id, p_state: st, p_event: null, p_actor: view.fromDM ? 'dm' : 'player' }); if (error) throw error; st.rev = data; } catch (e) { /* silencieux */ }
+  }
   function undo(id) {
     const h = HIST[id]; if (!h || !h.length) return toast('Rien à annuler');
     const last = h.pop(), rev = (ST[id] || {}).rev;
@@ -828,30 +834,30 @@
     const cls = ['lp-acard', flip ? 'flip' : '', a.phase === 'choose' && flip ? 'choosable' : '', isPick ? 'chosen' : '', a.pick != null && !isPick ? 'dim' : ''].filter(Boolean).join(' ');
     return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="Carte ${i + 1}"><span class="f">
       <span class="back"><i class="sig">${arsVeveMini()}</i><b>Φ</b></span>
-      <span class="face"><small class="num">${m[0]}</small><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[2]}</svg><em>${esc(m[1])}</em><strong>${esc(w.n)}</strong><span class="st">${esc(w.hit || '')} · ${esc(w.dmg || '')}</span></span></span></button>`;
+      <span class="face"><small class="num">${m[0]}</small>${w.img ? `<img class="art" src="${esc(w.img)}" alt="" decoding="async" loading="lazy">` : `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[2]}</svg>`}<em>${esc(m[1])}</em><strong>${esc(w.n)}</strong><span class="st">${esc(w.hit || '')} · ${esc(w.dmg || '')}</span></span></span></button>`;
   }
   function arsVeveMini() { return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="10"/><path d="M20 4v32M4 20h32"/><path d="M20 9v-4M18 7h4"/></svg>'; }
-  function arsNote(a) {
+  function arsNote(a, st) {
     if (a.phase === 'idle') return 'Action bonus : tire quatre cartes face cachée.';
     if (a.phase === 'pick') return `Retourne ${2 - a.rev.length} carte${2 - a.rev.length > 1 ? 's' : ''} de ton choix.`;
     if (a.phase === 'choose') return 'Choisis l\'arme qui sera invoquée.';
-    return `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
+    return st && !st.eq.includes(a.name) && !view._arsPend ? `${esc(a.name || '')} a été invoquée, puis rangée.` : `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
   }
   function arsenalPanel(c, st) {
-    const a = view.ars = view.ars || { phase: 'idle', deck: [], rev: [], pick: null };
+    const a = st.ars = st.ars || { phase: 'idle', deck: [], rev: [], pick: null };
     const pool = arsPool(c), byName = n => pool.find(w => w.n === n);
     const cards = a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
     const embers = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${4 + (i * 7) % 6}s;--s:${(i * 13) % 5}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
     return `<section class="lp-ars" data-phase="${a.phase}">${arsVeve()}<div class="lp-embers">${embers}</div><div class="lp-ars-vig"></div>
       <header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
       <div class="lp-ars-table"><button type="button" class="lp-adeck" data-act="ars-draw" aria-label="Tirer quatre cartes"><i></i><i></i><i></i><span class="cover"><b>Φ</b></span></button><div class="lp-acards">${cards}</div></div>
-      <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
+      <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a, st)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
   }
   function arsSync() {
-    const a = view.ars, el = root.querySelector('.lp-ars'); if (!el) return;
+    const a = S(view.char).ars, el = root.querySelector('.lp-ars'); if (!el) return;
     el.dataset.phase = a.phase;
     el.querySelectorAll('.lp-acard').forEach((n, i) => { n.classList.toggle('flip', a.rev.includes(i)); n.classList.toggle('choosable', a.phase === 'choose' && a.rev.includes(i)); n.classList.toggle('chosen', a.pick === i); n.classList.toggle('dim', a.pick != null && a.pick !== i); });
-    const nt = el.querySelector('.lp-ars-note'); if (nt) nt.innerHTML = arsNote(a);
+    const nt = el.querySelector('.lp-ars-note'); if (nt) nt.innerHTML = arsNote(a, S(view.char));
   }
   function arsBurst(host, x, y, n) {
     for (let k = 0; k < n; k++) {
@@ -861,10 +867,10 @@
       host.appendChild(p); setTimeout(() => p.remove(), 1500);
     }
   }
-  function arsDraw(c) {
-    const pool = arsPool(c).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    view.ars = { phase: 'pick', deck: pool.slice(0, 4).map(w => w.n), rev: [], pick: null };
-    render();
+  function arsDraw(cfg) {
+    const c = cfg, pool = arsPool(c).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    S(cfg.id).ars = { phase: 'pick', deck: pool.slice(0, 4).map(w => w.n), rev: [], pick: null };
+    saveQuiet(cfg.id); render();
     const el = root.querySelector('.lp-ars'), deck = root.querySelector('.lp-adeck'); if (!el || !deck) return;
     el.classList.add('dealing'); const dr = deck.getBoundingClientRect(), er = el.getBoundingClientRect();
     root.querySelectorAll('.lp-acard').forEach((n, i) => {
@@ -877,21 +883,21 @@
     setTimeout(() => { el.classList.remove('dealing'); root.querySelectorAll('.lp-acard').forEach(n => { n.style.transition = ''; }); }, 1700);
   }
   function arsClick(act, b) {
-    const c = view.char, cfg = cfgOf(c), a = view.ars = view.ars || { phase: 'idle', deck: [], rev: [], pick: null };
+    const c = view.char, cfg = cfgOf(c), a = S(c).ars = S(c).ars || { phase: 'idle', deck: [], rev: [], pick: null };
     if (act === 'ars-draw') return arsDraw(cfg);
     if (act !== 'ars-card') return;
     if (root.querySelector('.lp-ars.dealing')) return;
     const i = +b.dataset.i, el = root.querySelector('.lp-ars');
     if (a.phase === 'pick' && !a.rev.includes(i)) {
-      a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync();
+      a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync(); saveQuiet(c);
       const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 12);
       return;
     }
     if (a.phase === 'choose' && a.rev.includes(i)) {
-      a.pick = i; a.phase = 'done'; a.name = a.deck[i]; arsSync();
+      a.pick = i; a.phase = 'done'; a.name = a.deck[i]; view._arsPend = true; arsSync(); saveQuiet(c);
       const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 36);
       el.classList.add('flash');
-      setTimeout(() => { const st = S(c); if (!st.eq.includes(a.name)) toggleEq(c, a.name); else render(); }, 1100);
+      setTimeout(() => { view._arsPend = false; const st = S(c); if (!st.eq.includes(a.name)) toggleEq(c, a.name); else { saveQuiet(c); render(); } }, 1100);
     }
   }
 

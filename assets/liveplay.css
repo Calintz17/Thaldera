@@ -1555,3 +1555,6 @@ body>.lp-tip p {margin:5px 0;}
 .lp-ars-btns{position:absolute;right:14px;bottom:12px}
 @media(max-width:480px){.lp-ars-table{flex-direction:column}.lp-adeck{display:none}.lp-acards{flex-wrap:wrap}.lp-ars-btns{position:static}}
 @media(prefers-reduced-motion:reduce){.lp-embers,.lp-ars-veve .ring{display:none}.lp-acard .f{transition:none}}
+.lp-acard .face .art{flex:1;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(242,199,119,.45));margin:2px 0}
+.lp-acard .face .art~.st{display:none}
+.lp-acard .face strong{font-size:10.5px}
