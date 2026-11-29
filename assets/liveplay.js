@@ -832,121 +832,112 @@
   function arsPool(c) { return (c.weapons || []).filter(w => w.arc && !w.perma && ARS_META[arsKey(w.arc)]); }
   function arsFixed(c) { return (c.weapons || []).find(w => w.arc && w.perma && ARS_META[arsKey(w.arc)]); }
   function arsRing() {
-    const t = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30, r1 = i % 5 === 0 ? 452 : 462; return `<path d="M${(500 + r1 * Math.cos(a)).toFixed(1)} ${(500 + r1 * Math.sin(a)).toFixed(1)}L${(500 + 474 * Math.cos(a)).toFixed(1)} ${(500 + 474 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
-    const p = Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * 4 * Math.PI / 5; return `${(500 + 400 * Math.cos(a)).toFixed(1)},${(500 + 400 * Math.sin(a)).toFixed(1)}`; }).join(' ');
-    return `<svg class="lp-ars-ring" viewBox="0 0 1000 1000" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g class="spin"><circle cx="500" cy="500" r="476"/><circle cx="500" cy="500" r="440"/><circle cx="500" cy="500" r="420"/>${t}<polygon points="${p}" stroke-width="2.6"/></g><g class="spin r"><circle cx="500" cy="500" r="300" stroke-dasharray="3 9"/></g></svg>`;
+    return `<svg class="lp-ars-ring" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="300" cy="300" r="272"/><circle cx="300" cy="300" r="256" stroke-dasharray="1 9"/><circle cx="300" cy="300" r="211"/><path d="M300 28v30m0 484v30M28 300h30m484 0h30M108 108l20 20m344 344 20 20m0-384-20 20M128 472l-20 20"/><path d="M300 64 524 373 162 490 162 110 524 227 300 536 76 227 438 110 438 490 76 373Z" opacity=".17"/></svg>`;
   }
+  function arsFrame(){return '<i class="frame" aria-hidden="true"></i><i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i><i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>';}
   function arsFace(w, m) {
-    const art = w.img ? `<img class="art" src="${esc(w.img)}" alt="" decoding="async">` : '';
-    return `<span class="face"><i class="frame"></i><small class="num">${m[0]}</small><svg class="halo" viewBox="0 0 100 100" aria-hidden="true">${ARS_HALO[m[2]]}</svg><i class="mist"></i>${art}<span class="tg">${esc(m[3] || '')}</span><em class="ttl">${m[1]}</em><strong class="wn">${esc(w.n)}</strong></span>`;
+    const art = w.img ? `<img class="art" src="${esc(w.img)}" alt="" decoding="async" draggable="false">` : '';
+    return `<span class="face">${arsFrame()}<small class="num">${m[0]}</small><span class="ars-artzone"><svg class="halo" viewBox="0 0 100 100" aria-hidden="true">${ARS_HALO[m[2]]}</svg><i class="mist"></i>${art}</span><span class="ars-caption"><strong class="wn">${esc(w.n)}</strong><em class="ttl">${m[1]}</em></span></span>`;
   }
-  function arsBack() { return `<span class="back"><i class="frame"></i><img class="vv" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"></span>`; }
+  function arsBack() {return `<span class="back">${arsFrame()}<span class="back-circle"></span><img class="vv" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><span class="back-star" aria-hidden="true">✦</span></span>`;}
   function arsCard(w, i, a) {
-    const m = ARS_META[arsKey(w.arc)], flip = a.rev.includes(i), isPick = a.pick === i;
-    const cls = ['lp-acard', flip ? 'flip' : '', a.phase === 'choose' && flip ? 'choosable' : '', isPick ? 'chosen' : '', a.pick != null && !isPick ? 'dim' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="Carte ${i + 1}"><span class="f">${arsBack()}${arsFace(w, m)}</span></button>`;
+    const m=ARS_META[arsKey(w.arc)],flip=a.rev.includes(i),isPick=a.pick===i,can=(a.phase==='pick'&&!flip)||(a.phase==='choose'&&flip);
+    const cls=['lp-acard',flip?'flip':'',a.phase==='choose'&&flip?'choosable':'',isPick?'chosen':'',a.pick!=null&&!isPick?'dim':''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="${flip?esc(w.n):'Carte '+(i+1)}" aria-disabled="${!can}"><span class="f">${arsBack()}${arsFace(w,m)}</span></button>`;
   }
   function arsNote(a, st) {
-    if (a.phase === 'idle') return 'Action bonus : mélange le paquet. Les huit cartes seront distribuées face cachée.';
-    if (a.phase === 'pick') return `Retourne ${2 - a.rev.length} carte${2 - a.rev.length > 1 ? 's' : ''} de ton choix.`;
-    if (a.phase === 'choose') return 'Choisis l\'arme qui sera invoquée.';
-    return st && !st.eq.includes(a.name) && !view._arsPend ? `${esc(a.name || '')} a été invoquée, puis rangée.` : `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
+    if(a.phase==='idle')return 'Action bonus : mélange le paquet et retourne deux cartes.';
+    if(a.phase==='pick')return `Retourne ${2-a.rev.length} carte${2-a.rev.length>1?'s':''} de ton choix. `;
+    if(a.phase==='choose')return "Choisis l'arme qui sera invoquée.";
+    return st&&!st.eq.includes(a.name)?`${esc(a.name||'')} a été invoquée, puis rangée.`:`${esc(a.name||'')} est invoquée. Elle dure une heure.`;
   }
   function arsenalPanel(c, st) {
-    const pool = arsPool(c);
-    let a = st.ars = st.ars || { phase: 'idle', deck: [], rev: [], pick: null };
-    if (a.phase !== 'idle' && (a.deck || []).length !== pool.length) a = st.ars = { phase: 'idle', deck: [], rev: [], pick: null };
-    const byName = n => pool.find(w => w.n === n);
-    const cards = a.phase === 'idle' ? '' : a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
-    const slots = pool.map(() => '<i class="lp-aslot"></i>').join('');
-    const wisps = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${5 + (i * 7) % 6}s;--s:${(i * 13) % 6}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
-    const pile = Array.from({ length: pool.length }, (_, i) => `<i class="pc" style="--i:${i}"><img src="img/ui/veve-gran-brijit.webp" alt=""></i>`).join('');
-    return `<section class="lp-ars" data-phase="${a.phase}">${arsRing()}<img class="lp-ars-veve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"><div class="lp-embers">${wisps}</div><div class="lp-ars-vig"></div>
-      <header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
+    const pool=arsPool(c);
+    let a=st.ars=st.ars||{phase:'idle',deck:[],rev:[],pick:null};
+    if(a.phase!=='idle'&&((a.deck||[]).length!==pool.length||new Set(a.deck).size!==pool.length||a.deck.some(n=>!pool.some(w=>w.n===n))))a=st.ars={phase:'idle',deck:[],rev:[],pick:null};
+    const cards=a.phase==='idle'?'':a.deck.map((n,i)=>arsCard(pool.find(w=>w.n===n),i,a)).join('');
+    const slots=pool.map(()=>'<i class="lp-aslot"></i>').join('');
+    const pile=Array.from({length:pool.length},(_,i)=>`<i class="pc" style="--i:${i}">${arsBack()}</i>`).join('');
+    return `<section class="lp-ars" data-phase="${a.phase}">${arsRing()}<img class="lp-ars-veve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"><header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
       <div class="lp-ars-table"><div class="lp-agrid"><div class="lp-aslots">${slots}</div><div class="lp-acards">${cards}</div></div></div>
       <button type="button" class="lp-pile" data-act="ars-draw" aria-label="Mélanger et distribuer">${pile}<span class="cta">Mélanger et tirer</span></button>
-      <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a, st)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
+      <footer class="lp-ars-foot"><p class="lp-ars-note" role="status" aria-live="polite">${arsNote(a,st)}</p><div class="lp-ars-btns">${a.phase==='idle'?'':'<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
   }
   function arsSync() {
-    const a = S(view.char).ars, el = root.querySelector('.lp-ars'); if (!el) return;
-    el.dataset.phase = a.phase;
-    el.querySelectorAll('.lp-acards .lp-acard').forEach((n, i) => { n.classList.toggle('flip', a.rev.includes(i)); n.classList.toggle('choosable', a.phase === 'choose' && a.rev.includes(i)); n.classList.toggle('chosen', a.pick === i); n.classList.toggle('dim', a.pick != null && a.pick !== i); });
-    const nt = el.querySelector('.lp-ars-note'); if (nt) nt.innerHTML = arsNote(a, S(view.char));
+    const st=S(view.char),a=st.ars,el=root.querySelector('.lp-ars');if(!el)return;
+    el.dataset.phase=a.phase;
+    el.querySelectorAll('.lp-acards .lp-acard').forEach((n,i)=>{
+      const flip=a.rev.includes(i),can=(a.phase==='pick'&&!flip)||(a.phase==='choose'&&flip);
+      n.classList.toggle('flip',flip);n.classList.toggle('choosable',a.phase==='choose'&&flip);n.classList.toggle('chosen',a.pick===i);n.classList.toggle('dim',a.pick!=null&&a.pick!==i);
+      n.setAttribute('aria-label',flip?a.deck[i]:'Carte '+(i+1));n.setAttribute('aria-disabled',String(!can));
+    });
+    const nt=el.querySelector('.lp-ars-note');if(nt)nt.innerHTML=arsNote(a,st);
   }
-  function arsBurst(host, x, y, n) {
-    for (let k = 0; k < n; k++) {
-      const p = document.createElement('i'); p.className = 'lp-spark';
-      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 110;
-      p.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist).toFixed(0)}px;--t:${(0.6 + Math.random() * 0.8).toFixed(2)}s`;
-      host.appendChild(p); setTimeout(() => p.remove(), 1700);
+  function arsMotion(){return typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}
+  function arsBurst(host,x,y,n) {
+    if(!arsMotion()||!host||!host.isConnected)return;
+    for(let k=0;k<n;k++){
+      const p=document.createElement('i');p.className='lp-spark';
+      const ang=Math.random()*Math.PI*2,dist=14+Math.random()*34;
+      p.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.cos(ang)*dist).toFixed(0)}px;--dy:${(Math.sin(ang)*dist-12).toFixed(0)}px;--t:${(.35+Math.random()*.4).toFixed(2)}s`;
+      host.appendChild(p);setTimeout(()=>p.remove(),850);
     }
   }
   function arsDraw(cfg) {
-    const pool = arsPool(cfg).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    S(cfg.id).ars = { phase: 'pick', deck: pool.map(w => w.n), rev: [], pick: null };
-    saveQuiet(cfg.id); render();
-    const el = root.querySelector('.lp-ars'), pile = el && el.querySelector('.lp-pile'); if (!el || !pile) return;
-    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    el.classList.add('dealing'); pile.classList.add('show');
-    const pcs = Array.from(pile.querySelectorAll('.pc')), N = pcs.length, er = el.getBoundingClientRect(), pr = pile.getBoundingClientRect();
-    const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2, rnd = (a, b) => a + Math.random() * (b - a);
-    const SH = 4200, T = (n, x, y, r, sc) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${sc || 1})`;
-    // chaque carte suit son propre chemin : élévation, coupe, riffle x2, éventail, tourbillon, regroupement
-    pcs.forEach((p, i) => {
-      const side = i % 2 ? 1 : -1, k = i / (N - 1), fan = (i - (N - 1) / 2), j = rnd(-1, 1);
-      const rest = (n) => T(0, -i * .6, -i * .6 - (n || 0), 0);
-      const ang = k * Math.PI * 2, orb = 150;
-      const kf = [
-        [0, rest()],
-        [.05, T(0, j * 3, -26 - i * 2, j * 3, 1.06)],
-        [.12, T(0, side * rnd(105, 135), -10 - i * 2.4, side * rnd(7, 13))],
-        [.17, T(0, side * rnd(70, 90), -30 - i * 4, side * rnd(3, 6))],
-        [.22 + i * .004, T(0, side * 8 + j * 5, -i * 4.5, side * rnd(1, 3))],
-        [.29, T(0, -side * rnd(115, 150), -14 - i * 2, -side * rnd(8, 14))],
-        [.34, T(0, -side * rnd(70, 90), -34 - i * 4, -side * rnd(3, 7))],
-        [.39 + i * .004, T(0, -side * 6 + j * 4, -i * 4.5, -side * rnd(1, 3))],
-        [.46, T(0, side * 170, 40 + i * 2, side * 18, 1.02)],
-        [.52 + i * .004, T(0, side * 4, -i * 4, side * 2)],
-        [.60, T(0, fan * 42, Math.abs(fan) * 11 - 20, fan * 10, 1.04)],
-        [.67, T(0, fan * 54, Math.abs(fan) * 14 - 32, fan * 13, 1.08)],
-        [.76, T(0, Math.cos(ang) * orb, Math.sin(ang) * orb * .55, k * 360 + j * 8, 1.05)],
-        [.86, T(0, Math.cos(ang + 2.4) * orb * .6, Math.sin(ang + 2.4) * orb * .35, k * 540, 1.02)],
-        [.93, T(0, j * 2, -i * 1.2, j * 1.5, 1.04)],
-        [1, rest()]
-      ].map(([o, t]) => ({ offset: o, transform: t, filter: o > .58 && o < .92 ? 'drop-shadow(0 0 10px rgba(125,255,168,.9))' : 'none' }));
-      p.animate(kf, { duration: SH, delay: i * 22, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'both' });
+    const pool=arsPool(cfg).slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    S(cfg.id).ars={phase:'pick',deck:pool.map(w=>w.n),rev:[],pick:null};
+    saveQuiet(cfg.id);render();
+    const el=root&&root.querySelector('.lp-ars'),pile=el&&el.querySelector('.lp-pile');
+    if(!el||!pile||!el.animate||!arsMotion())return;
+    el.classList.add('dealing');pile.classList.add('show');
+    const pcs=[...pile.querySelectorAll('.pc')],cards=[...el.querySelectorAll('.lp-acards .lp-acard')],N=pcs.length;
+    const pr=pile.getBoundingClientRect(),er=el.getBoundingClientRect(),cx=pr.left+pr.width/2,cy=pr.top+pr.height/2;
+    const span=Math.min(pr.width*.86,er.width*.16),SH=1500,step=94,flight=560;
+    const tr=(x,y,r,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+    const animations=[];
+    pcs.forEach((p,i)=>{
+      const k=i-(N-1)/2,side=i%2?1:-1,rest=tr(-i*.65,-i*.65,0);
+      animations.push(p.animate([
+        {offset:0,transform:rest},
+        {offset:.14,transform:tr(k*1.7,-18-i*.6,k*.6,1.02)},
+        {offset:.32,transform:tr(side*span,-12-i*1.1,side*9)},
+        {offset:.48,transform:tr(-side*span*.8,-22-i*1.2,-side*7)},
+        {offset:.65,transform:tr(k*span/3.5,Math.abs(k)*6-23,k*7,1.02)},
+        {offset:.82,transform:tr(k*span*.2,-10-i*.7,k*2)},
+        {offset:1,transform:rest}
+      ],{duration:SH,delay:i*12,easing:'cubic-bezier(.42,0,.25,1)',fill:'both'}));
     });
-    [.1, .27, .44, .58, .7, .8, .9].forEach((f, n) => setTimeout(() => arsBurst(el, cx - er.left, cy - er.top, n < 4 ? 8 : 14), f * SH));
-    // distribution : chaque carte part du paquet, monte en arc, se pose
-    const cards = Array.from(el.querySelectorAll('.lp-acards .lp-acard'));
-    cards.forEach((n, i) => {
-      const r = n.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), at = SH + 200 + i * 210, sd = i % 2 ? 1 : -1;
-      n.animate([
-        { transform: `translate(${dx}px,${dy}px) scale(.62) rotate(${sd * 20}deg)`, opacity: 0, offset: 0 },
-        { transform: `translate(${dx * .55}px,${dy * .55 - 90}px) scale(.95) rotate(${-sd * 10}deg)`, opacity: 1, offset: .45 },
-        { transform: `translate(${dx * .1}px,${dy * .1 - 22}px) scale(1.08) rotate(${sd * 3}deg)`, opacity: 1, offset: .8 },
-        { transform: 'none', opacity: 1, offset: 1 }
-      ], { duration: 820, delay: at, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
-      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 10); const pc = pcs[N - 1 - i]; if (pc) pc.style.visibility = 'hidden'; }, at + 620);
+    setTimeout(()=>arsBurst(el,cx-er.left,cy-er.top,9),SH*.7);
+    cards.forEach((n,i)=>{
+      const b=n.getBoundingClientRect(),dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2,at=SH+110+i*step,side=i%2?1:-1;
+      animations.push(n.animate([
+        {offset:0,transform:tr(dx,dy,side*8,.84),opacity:0},
+        {offset:.16,transform:tr(dx*.86,dy*.86-12,side*6,.9),opacity:1},
+        {offset:.68,transform:tr(dx*.24,dy*.24-24,-side*3,1.015),opacity:1},
+        {offset:1,transform:'none',opacity:1}
+      ],{duration:flight,delay:at,easing:'cubic-bezier(.2,.7,.25,1)',fill:'both'}));
+      setTimeout(()=>{if(!el.isConnected)return;const p=pcs[N-1-i];if(p)p.style.visibility='hidden';arsBurst(el,b.left+b.width/2-er.left,b.top+b.height*.84-er.top,3);},at+flight*.6);
     });
-    setTimeout(() => { el.classList.remove('dealing'); pile.classList.remove('show'); pcs.forEach(p => { p.getAnimations().forEach(x => x.cancel()); p.style.visibility = ''; }); cards.forEach(n => n.getAnimations().forEach(x => x.cancel())); }, SH + 200 + cards.length * 210 + 1000);
+    setTimeout(()=>{animations.forEach(a=>a.cancel());if(!el.isConnected)return;el.classList.remove('dealing');pile.classList.remove('show');pcs.forEach(p=>p.style.visibility='');},SH+110+(cards.length-1)*step+flight+60);
   }
-  function arsClick(act, b) {
-    const c = view.char, cfg = cfgOf(c), a = S(c).ars = S(c).ars || { phase: 'idle', deck: [], rev: [], pick: null };
-    if (act === 'ars-draw') { if (root.querySelector('.lp-ars.dealing')) return; return arsDraw(cfg); }
-    if (act !== 'ars-card') return;
-    if (root.querySelector('.lp-ars.dealing')) return;
-    const i = +b.dataset.i, el = root.querySelector('.lp-ars');
-    if (a.phase === 'pick' && !a.rev.includes(i)) {
-      a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync(); saveQuiet(c);
-      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 14);
+  function arsClick(act,b) {
+    const c=view.char,cfg=cfgOf(c);if(!cfg||c!=='philippa')return;
+    const a=S(c).ars=S(c).ars||{phase:'idle',deck:[],rev:[],pick:null};
+    if(root.querySelector('.lp-ars.dealing'))return;
+    if(act==='ars-draw')return arsDraw(cfg);
+    if(act!=='ars-card')return;
+    const i=+b.dataset.i,el=root.querySelector('.lp-ars');if(!el||!Number.isInteger(i)||i<0||i>=a.deck.length)return;
+    if(a.phase==='pick'&&!a.rev.includes(i)&&a.rev.length<2){
+      a.rev.push(i);if(a.rev.length===2)a.phase='choose';arsSync();saveQuiet(c);
+      if(arsMotion()){const r=b.getBoundingClientRect(),er=el.getBoundingClientRect();setTimeout(()=>arsBurst(el,r.left+r.width/2-er.left,r.top+r.height/2-er.top,7),220);}
       return;
     }
-    if (a.phase === 'choose' && a.rev.includes(i)) {
-      a.pick = i; a.phase = 'done'; a.name = a.deck[i]; view._arsPend = true; arsSync(); saveQuiet(c);
-      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 44);
-      el.classList.add('flash');
-      setTimeout(() => { view._arsPend = false; const st = S(c); if (!st.eq.includes(a.name)) toggleEq(c, a.name); else { saveQuiet(c); render(); } }, 1100);
+    if(a.phase==='choose'&&a.rev.includes(i)){
+      a.pick=i;a.phase='done';a.name=a.deck[i];
+      // Save the selected weapon and equipment in the same mutation, before any visual effect.
+      if(!S(c).eq.includes(a.name))toggleEq(c,a.name);else{saveQuiet(c);render();}
+      const host=root&&root.querySelector('.lp-ars'),chosen=host&&host.querySelector('.lp-acard.chosen');
+      if(chosen&&arsMotion()){const r=chosen.getBoundingClientRect(),er=host.getBoundingClientRect();arsBurst(host,r.left+r.width/2-er.left,r.top+r.height/2-er.top,12);}
     }
   }
 
