@@ -1598,3 +1598,30 @@ body>.lp-tip p {margin:5px 0;}
   .lp-toast { bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)); }
   .lp-tip { max-width: calc(100vw - 24px); }
 }
+
+/* v200 Arsenal: illustrated tarot, independent canonical artwork and typography */
+.lp-ars .ars-tarot-frame{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.lp-ars .ars-face,.lp-ars .ars-back{border:0;border-radius:10px}
+.lp-ars .ars-scene{opacity:1}
+.lp-ars .ars-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 49%,transparent 42%,#04100b45 85%);z-index:1}
+.lp-ars .ars-num{top:5%;font:500 clamp(20px,3cqw,38px)/1 Georgia,serif;letter-spacing:.08em;color:#e5e3cc;z-index:3;text-shadow:0 2px 6px #000}
+.lp-ars .ars-face>.ars-arcane{position:absolute;top:15%;left:7%;right:7%;text-align:center;z-index:3;font:500 clamp(9px,1.05cqw,14px)/1.15 Georgia,serif;letter-spacing:.14em;color:#a9d5af;text-shadow:0 1px 5px #000}
+.lp-ars .ars-art{inset:21% 5% 21%;z-index:2}
+.lp-ars .ars-weapon{object-fit:contain;filter:none!important;opacity:1!important;transform:none!important}
+.lp-ars .ars-caption{left:7%;right:7%;bottom:5%;height:15%;z-index:3;grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:6px 3px 1px;border-top:1px solid #a9c5a28a;background:linear-gradient(180deg,#07110d70,#07110de0)}
+.lp-ars .ars-name{font:500 clamp(13px,1.65cqw,20px)/1.12 Georgia,serif;text-wrap:balance;overflow-wrap:normal;color:#e9e5d0}
+.lp-ars .ars-divider{color:#a7d6ac;font-size:12px}
+.lp-ars .ars-back{background:radial-gradient(ellipse at 50% 48%,#254632 0%,#13241b 44%,#101916 76%,#07120d 100%)}
+.lp-ars .ars-back-orbit{border-color:#9fc4a37a}
+.lp-ars .ars-back-orbit::after{border-color:#92bb9580}
+.lp-ars .ars-aura{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 12px #9ff5b975,0 0 32px #65d79736;transition:opacity .25s}
+.lp-ars .lp-acard.choosable .ars-aura,.lp-ars .lp-acard.chosen .ars-aura,.lp-ars .lp-acard.revealing .ars-aura{opacity:1;animation:ars200Aura 3.2s ease-in-out infinite}
+@keyframes ars200Aura{0%,100%{opacity:.48;transform:scale(1)}50%{opacity:.95;transform:scale(1.012)}}
+.lp-ars .lp-acard.choosable .ars-float,.lp-ars .lp-acard.chosen .ars-float{animation:none;box-shadow:0 0 0 1px #91e3ae,0 12px 26px #0009}
+.lp-ars .lp-acard.invoking .ars-float{animation:ars198Invoke 1.05s cubic-bezier(.2,.7,.25,1) both}
+.lp-ars.dealing .lp-acard{will-change:transform;pointer-events:none}
+.lp-ars.dealing .ars-float{transition:none!important}
+@media(hover:hover){.lp-ars .lp-acard[aria-disabled="false"]:hover .ars-aura{opacity:1}}
+@container(max-width:760px){.lp-ars .ars-num{font-size:clamp(20px,4cqw,30px)}.lp-ars .ars-face>.ars-arcane{font-size:clamp(8px,1.6cqw,12px)}.lp-ars .ars-name{font-size:clamp(12px,2.1cqw,17px)}}
+@container(max-width:420px){.lp-ars .ars-num{font-size:19px}.lp-ars .ars-face>.ars-arcane{font-size:8px;letter-spacing:.08em}.lp-ars .ars-name{font-size:11px}.lp-ars .ars-caption{height:20%;bottom:5%}.lp-ars .ars-art{bottom:26%}.lp-ars .ars-divider{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.lp-ars .ars-aura{animation:none!important;transition:none!important}}
