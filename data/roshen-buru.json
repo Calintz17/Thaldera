@@ -1852,7 +1852,8 @@
       "Philippa rédige un acte de vente de la garçonnière pour 500 pièces d'or : elle appartient désormais au groupe, qui s'en sert de point de chute.",
       "Quand le groupe en prend possession, deux corps s'y trouvent encore : celui d'une prostituée morte et celui de Darrek Kovacz.",
       "Ina et son équipe refont entièrement la garçonnière, qui est nettoyée, réparée et redécorée au goût du groupe.",
-      "Le groupe y prépare un festin, y passe la soirée et y débriefe ses révélations."
+      "Le groupe y prépare un festin, y passe la soirée et y débriefe ses révélations.",
+      "Philippa y trace une marque de craie, nouveau point de retour à Roshen Buru."
     ],
     "histoire": [],
     "relations": [
@@ -1881,7 +1882,12 @@
         "img": "img/paysages/roshen-buru/garconniere-interieur.webp",
         "legende": "L'intérieur après le passage d'Ina"
       }
-    ]
+    ],
+    "rune": {
+      "ordre": 10,
+      "etat": "active",
+      "note": "Craie posée par Philippa à la garçonnière de Darrek, à Roshen Buru."
+    }
   },
   {
     "id": "planque-yurei",
