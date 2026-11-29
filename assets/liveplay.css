@@ -1544,8 +1544,8 @@ body>.lp-tip p {margin:5px 0;}
 .lp-ars .ars-divider{font:normal 10px/1 Georgia,serif;color:#a7c7a0}
 .lp-ars .ars-electric{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);opacity:0;pointer-events:none;z-index:6;stroke:#c3ffe0;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px #55ff9b);stroke-dasharray:12 70}
 .lp-ars .lp-acard[aria-disabled="true"]{cursor:default}
-.lp-ars .lp-acard.muted{opacity:.38;pointer-events:none}
-.lp-ars .lp-acard.dim{opacity:.22;pointer-events:none}
+.lp-ars .lp-acard.muted{opacity:1;pointer-events:none}
+.lp-ars .lp-acard.dim{opacity:1;pointer-events:none}
 .lp-ars .lp-acard.choosable .ars-float,.lp-ars .lp-acard.chosen .ars-float{box-shadow:0 0 0 1px #91e3ae,0 0 24px #65d79765,0 14px 26px #0009;animation:ars198Glow 3s ease-in-out infinite}
 .lp-ars .lp-acard.choosable .ars-face,.lp-ars .lp-acard.chosen .ars-face{border-color:#b1e6b7}
 .lp-ars .lp-acard.choosable .ars-electric,.lp-ars .lp-acard.chosen .ars-electric,.lp-ars .lp-acard.revealing .ars-electric{animation:ars198Arc 2.8s linear infinite;opacity:.8}
@@ -1625,3 +1625,26 @@ body>.lp-tip p {margin:5px 0;}
 @container(max-width:760px){.lp-ars .ars-num{font-size:clamp(20px,4cqw,30px)}.lp-ars .ars-face>.ars-arcane{font-size:clamp(8px,1.6cqw,12px)}.lp-ars .ars-name{font-size:clamp(12px,2.1cqw,17px)}}
 @container(max-width:420px){.lp-ars .ars-num{font-size:19px}.lp-ars .ars-face>.ars-arcane{font-size:8px;letter-spacing:.08em}.lp-ars .ars-name{font-size:11px}.lp-ars .ars-caption{height:20%;bottom:5%}.lp-ars .ars-art{bottom:26%}.lp-ars .ars-divider{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.lp-ars .ars-aura{animation:none!important;transition:none!important}}
+
+/* v201 Arsenal: actual illustrated raster backgrounds; opaque inactive cards */
+.lp-ars .ars-face{background-color:#0b1c13;background-image:url('../img/ui/arsenal-tarot-atlas.webp?v=201');background-size:400% 200%;background-repeat:no-repeat;border:1px solid #6c9778}
+.lp-ars .ars-face[data-arc-art="0"]{background-position:0% 0%}
+.lp-ars .ars-face[data-arc-art="1"]{background-position:33.333333% 0%}
+.lp-ars .ars-face[data-arc-art="2"]{background-position:66.666667% 0%}
+.lp-ars .ars-face[data-arc-art="3"]{background-position:100% 0%}
+.lp-ars .ars-face[data-arc-art="4"]{background-position:0% 100%}
+.lp-ars .ars-face[data-arc-art="5"]{background-position:33.333333% 100%}
+.lp-ars .ars-face[data-arc-art="6"]{background-position:66.666667% 100%}
+.lp-ars .ars-face[data-arc-art="7"]{background-position:100% 100%}
+.lp-ars .ars-face::after{background:linear-gradient(180deg,#07110d44 0%,transparent 23%,transparent 76%,#07110d4d 100%);z-index:1}
+.lp-ars .ars-num{top:4.5%;left:0;right:0;font:500 clamp(20px,2.4cqw,31px)/1 Georgia,serif;text-shadow:0 1px 5px #000,0 0 12px #000;color:#f1efd9}
+.lp-ars .ars-art{inset:19% 6% 20%;z-index:2}
+.lp-ars .ars-caption{left:6%;right:6%;bottom:4%;height:13%;border:0;padding:2px 4px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:3px;background:none}
+.lp-ars .ars-caption .ars-arcane{font:500 clamp(8px,.9cqw,12px)/1 Georgia,serif;letter-spacing:.13em;color:#b9dcb6;white-space:normal;text-shadow:0 1px 4px #000}
+.lp-ars .ars-caption .ars-name{font:500 clamp(12px,1.35cqw,18px)/1.08 Georgia,serif;text-shadow:0 1px 4px #000;color:#f0ead4}
+.lp-ars .ars-back{background-color:#0d1d14;background-image:radial-gradient(ellipse at 50% 48%,#254632 0%,#13241b 44%,#101916 76%,#07120d 100%)}
+.lp-ars .lp-acard.muted,.lp-ars .lp-acard.dim{opacity:1!important;pointer-events:none}
+.lp-ars .lp-acard.muted .ars-back::after,.lp-ars .lp-acard.dim .ars-back::after,.lp-ars .lp-acard.dim .ars-face::after{content:"";position:absolute;inset:0;background:#030d08a6;border-radius:inherit;pointer-events:none;z-index:6}
+.lp-ars .lp-acard.dim .ars-aura,.lp-ars .lp-acard.muted .ars-aura{opacity:0}
+@container(max-width:760px){.lp-ars .ars-caption .ars-name{font-size:clamp(11px,1.8cqw,16px)}.lp-ars .ars-caption .ars-arcane{font-size:clamp(8px,1.4cqw,11px)}}
+@container(max-width:420px){.lp-ars .ars-num{font-size:18px}.lp-ars .ars-caption{bottom:4%;height:16%;gap:2px}.lp-ars .ars-caption .ars-name{font-size:10px}.lp-ars .ars-caption .ars-arcane{font-size:8px;letter-spacing:.06em}.lp-ars .ars-art{bottom:23%}}
