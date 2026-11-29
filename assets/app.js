@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '181';
+const VER = '182';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -422,7 +422,7 @@ function allVilles(e) {
 function collectLieux(v) {
   return cachedCollection('lieux', v, () => {
     const out = [];
-    const walk = x => kids(x.id).forEach(k => { if (k.type === 'lieu') { out.push(k); walk(k); } });
+    const walk = x => kids(x.id).forEach(k => { if (k.type === 'lieu') { out.push(k); walk(k); } else if (k.type === 'sujet' && k.pos) out.push(k); });
     walk(v);
     return out;
   });

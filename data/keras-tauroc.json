@@ -10689,11 +10689,10 @@
     "titre": "Homme à bord du Balam Kaal",
     "parent": "azuren-kai",
     "statut": "vivant",
-    "resume": "Homme masqué de cuir qui descend du Balam Kaal sur le quai d'Azuren Kai et encaisse les passagers. Le groupe ne sait rien d'autre de lui.",
+    "resume": "Homme masqué de cuir qui descend du Balam Kaal sur le quai d'Azuren Kai. Le groupe ne sait rien d'autre de lui.",
     "connu": [
       "Il descend seul sur le quai d'Azuren Kai. Robe sombre et lourde, plaques de jade aux épaules, masque de cuir lacé qui lui couvre toute la tête, sans ouverture pour la bouche. Sa voix reste parfaitement audible.",
-      "Il réclame mille pièces d'or par tête. Le groupe n'obtient aucune négociation.",
-      "Olyssane, Ink et les Rakh restent sur le quai, et le groupe s'apprête à embarquer. Quelque chose chez lui est étrange."
+      "Il annonce : trois places pour Uruzal, trois mille pièces, et le groupe monte à la marée."
     ],
     "alias": [
       "passeur de Balam",
@@ -10710,10 +10709,11 @@
     "attitude": "neutre",
     "teinte": "#3d4a3a",
     "citation": {
-      "texte": "Mille pièces d'or par tête.",
+      "texte": "Trois pour Uruzal. Trois mille pièces. Vous montez à la marée.",
       "qui": "Le Passeur, sur le quai d'Azuren Kai"
     },
     "histoire": [],
+    "lieu": "balam-kaal",
     "galerie": [
       {
         "img": "img/paysages/tzakar/balamor-balam-kaal.webp",
