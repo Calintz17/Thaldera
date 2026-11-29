@@ -10688,7 +10688,6 @@
     "nom": "Le Passeur",
     "titre": "Homme à bord du Balam Kaal",
     "parent": "azuren-kai",
-    "lieu": "balam-kaal",
     "statut": "vivant",
     "resume": "Homme masqué de cuir qui descend du Balam Kaal sur le quai d'Azuren Kai et encaisse les passagers. Le groupe ne sait rien d'autre de lui.",
     "connu": [
@@ -10714,7 +10713,13 @@
       "texte": "Mille pièces d'or par tête.",
       "qui": "Le Passeur, sur le quai d'Azuren Kai"
     },
-    "histoire": []
+    "histoire": [],
+    "galerie": [
+      {
+        "img": "img/paysages/tzakar/balamor-balam-kaal.webp",
+        "legende": "Le Balam Kaal"
+      }
+    ]
   },
   {
     "id": "le-passeur-traversee",

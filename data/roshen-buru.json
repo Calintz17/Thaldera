@@ -5537,14 +5537,10 @@
   },
   {
     "id": "balam-kaal",
-    "type": "lieu",
+    "type": "sujet",
     "nom": "Le Balam Kaal",
     "titre": "La baleine morte",
     "parent": "azuren-kai",
-    "pos": {
-      "x": 0.505,
-      "y": 0.66
-    },
     "resume": "Navire rare qui relie Balamor à Azuren Kai, dont personne ne connaît le capitaine.",
     "alias": [
       "Balam Kaal",
@@ -5562,8 +5558,7 @@
       "Le groupe retrouve le navire à quai à Azuren Kai, où des caisses sont déchargées. Jane enquête rapidement : ce semble être des matériaux ordinaires.",
       "Philippa cherche des fioles de Balamor à bord et n'en trouve pas.",
       "Sur le quai, un homme masqué descend du navire : le Passeur, qui réclame mille pièces d'or par tête aux passagers."
-    ],
-    "nofusion": true
+    ]
   },
   {
     "id": "ina",
