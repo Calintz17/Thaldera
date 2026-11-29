@@ -853,18 +853,17 @@
     return st && !st.eq.includes(a.name) && !view._arsPend ? `${esc(a.name || '')} a été invoquée, puis rangée.` : `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
   }
   function arsenalPanel(c, st) {
-    const pool = arsPool(c), fixed = arsFixed(c);
+    const pool = arsPool(c);
     let a = st.ars = st.ars || { phase: 'idle', deck: [], rev: [], pick: null };
     if (a.phase !== 'idle' && (a.deck || []).length !== pool.length) a = st.ars = { phase: 'idle', deck: [], rev: [], pick: null };
     const byName = n => pool.find(w => w.n === n);
     const cards = a.phase === 'idle' ? '' : a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
     const slots = pool.map(() => '<i class="lp-aslot"></i>').join('');
     const wisps = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${5 + (i * 7) % 6}s;--s:${(i * 13) % 6}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
-    const fx = fixed ? `<div class="lp-afixed"><div class="lp-acard fixed"><span class="f">${arsBack()}${arsFace(fixed, ARS_META[arsKey(fixed.arc)])}</span></div><small>Arme permanente</small></div>` : '';
     const pile = Array.from({ length: pool.length }, (_, i) => `<i class="pc" style="--i:${i}"><img src="img/ui/veve-gran-brijit.webp" alt=""></i>`).join('');
     return `<section class="lp-ars" data-phase="${a.phase}">${arsRing()}<img class="lp-ars-veve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async"><div class="lp-embers">${wisps}</div><div class="lp-ars-vig"></div>
       <header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
-      <div class="lp-ars-table">${fx}<div class="lp-agrid"><div class="lp-aslots">${slots}</div><div class="lp-acards">${cards}</div></div></div>
+      <div class="lp-ars-table"><div class="lp-agrid"><div class="lp-aslots">${slots}</div><div class="lp-acards">${cards}</div></div></div>
       <button type="button" class="lp-pile" data-act="ars-draw" aria-label="Mélanger et distribuer">${pile}<span class="cta">Mélanger et tirer</span></button>
       <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a, st)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
   }
@@ -889,40 +888,54 @@
     const el = root.querySelector('.lp-ars'), pile = el && el.querySelector('.lp-pile'); if (!el || !pile) return;
     if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.classList.add('dealing'); pile.classList.add('show');
-    const pcs = Array.from(pile.querySelectorAll('.pc')), er = el.getBoundingClientRect(), pr = pile.getBoundingClientRect();
-    const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
-    // 1) shuffle : deux moitiés, riffle, deux fois
-    const SH = 2200;
+    const pcs = Array.from(pile.querySelectorAll('.pc')), N = pcs.length, er = el.getBoundingClientRect(), pr = pile.getBoundingClientRect();
+    const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2, rnd = (a, b) => a + Math.random() * (b - a);
+    const SH = 4200, T = (n, x, y, r, sc) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${sc || 1})`;
+    // chaque carte suit son propre chemin : élévation, coupe, riffle x2, éventail, tourbillon, regroupement
     pcs.forEach((p, i) => {
-      const side = i % 2 ? 1 : -1, j = (i * 7) % 5;
-      p.animate([
-        { transform: `translate(${-i * 0.6}px,${-i * 0.6}px) rotate(0deg)` },
-        { transform: `translate(${side * 110}px,${-8 - i * 1.5}px) rotate(${side * 9}deg)`, offset: .22 },
-        { transform: `translate(${side * 14 + j}px,${-i * 4}px) rotate(${side * 2}deg)`, offset: .42 },
-        { transform: `translate(${-side * 120}px,${-14 - i * 1.5}px) rotate(${-side * 10}deg)`, offset: .62 },
-        { transform: `translate(${-side * 10}px,${-i * 4}px) rotate(${-side * 2}deg)`, offset: .82 },
-        { transform: `translate(${-i * 0.6}px,${-i * 0.6}px) rotate(0deg)` }
-      ], { duration: SH, delay: i * 18, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' });
+      const side = i % 2 ? 1 : -1, k = i / (N - 1), fan = (i - (N - 1) / 2), j = rnd(-1, 1);
+      const rest = (n) => T(0, -i * .6, -i * .6 - (n || 0), 0);
+      const ang = k * Math.PI * 2, orb = 150;
+      const kf = [
+        [0, rest()],
+        [.05, T(0, j * 3, -26 - i * 2, j * 3, 1.06)],
+        [.12, T(0, side * rnd(105, 135), -10 - i * 2.4, side * rnd(7, 13))],
+        [.17, T(0, side * rnd(70, 90), -30 - i * 4, side * rnd(3, 6))],
+        [.22 + i * .004, T(0, side * 8 + j * 5, -i * 4.5, side * rnd(1, 3))],
+        [.29, T(0, -side * rnd(115, 150), -14 - i * 2, -side * rnd(8, 14))],
+        [.34, T(0, -side * rnd(70, 90), -34 - i * 4, -side * rnd(3, 7))],
+        [.39 + i * .004, T(0, -side * 6 + j * 4, -i * 4.5, -side * rnd(1, 3))],
+        [.46, T(0, side * 170, 40 + i * 2, side * 18, 1.02)],
+        [.52 + i * .004, T(0, side * 4, -i * 4, side * 2)],
+        [.60, T(0, fan * 42, Math.abs(fan) * 11 - 20, fan * 10, 1.04)],
+        [.67, T(0, fan * 54, Math.abs(fan) * 14 - 32, fan * 13, 1.08)],
+        [.76, T(0, Math.cos(ang) * orb, Math.sin(ang) * orb * .55, k * 360 + j * 8, 1.05)],
+        [.86, T(0, Math.cos(ang + 2.4) * orb * .6, Math.sin(ang + 2.4) * orb * .35, k * 540, 1.02)],
+        [.93, T(0, j * 2, -i * 1.2, j * 1.5, 1.04)],
+        [1, rest()]
+      ].map(([o, t]) => ({ offset: o, transform: t, filter: o > .58 && o < .92 ? 'drop-shadow(0 0 10px rgba(125,255,168,.9))' : 'none' }));
+      p.animate(kf, { duration: SH, delay: i * 22, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'both' });
     });
-    for (let k = 0; k < 4; k++) setTimeout(() => arsBurst(el, cx - er.left, cy - er.top, 8), 350 + k * 450);
-    // 2) distribution
+    [.1, .27, .44, .58, .7, .8, .9].forEach((f, n) => setTimeout(() => arsBurst(el, cx - er.left, cy - er.top, n < 4 ? 8 : 14), f * SH));
+    // distribution : chaque carte part du paquet, monte en arc, se pose
     const cards = Array.from(el.querySelectorAll('.lp-acards .lp-acard'));
     cards.forEach((n, i) => {
-      const r = n.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), at = SH + 150 + i * 190;
+      const r = n.getBoundingClientRect(), dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), at = SH + 200 + i * 210, sd = i % 2 ? 1 : -1;
       n.animate([
-        { transform: `translate(${dx}px,${dy}px) scale(.7) rotate(${(i % 2 ? 1 : -1) * 16}deg)`, opacity: 0 },
-        { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(.9) rotate(${(i % 2 ? -1 : 1) * 8}deg)`, opacity: 1, offset: .5 },
-        { transform: 'none', opacity: 1 }
-      ], { duration: 720, delay: at, easing: 'cubic-bezier(.2,.9,.25,1.05)', fill: 'both' });
-      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 9); const pc = pcs[pcs.length - 1 - i]; if (pc) pc.style.visibility = 'hidden'; }, at + 520);
+        { transform: `translate(${dx}px,${dy}px) scale(.62) rotate(${sd * 20}deg)`, opacity: 0, offset: 0 },
+        { transform: `translate(${dx * .55}px,${dy * .55 - 90}px) scale(.95) rotate(${-sd * 10}deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(${dx * .1}px,${dy * .1 - 22}px) scale(1.08) rotate(${sd * 3}deg)`, opacity: 1, offset: .8 },
+        { transform: 'none', opacity: 1, offset: 1 }
+      ], { duration: 820, delay: at, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
+      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 10); const pc = pcs[N - 1 - i]; if (pc) pc.style.visibility = 'hidden'; }, at + 620);
     });
-    setTimeout(() => { el.classList.remove('dealing'); pile.classList.remove('show'); pcs.forEach(p => { p.getAnimations().forEach(x => x.cancel()); p.style.visibility = ''; }); cards.forEach(n => n.getAnimations().forEach(x => x.cancel())); }, SH + 150 + cards.length * 190 + 900);
+    setTimeout(() => { el.classList.remove('dealing'); pile.classList.remove('show'); pcs.forEach(p => { p.getAnimations().forEach(x => x.cancel()); p.style.visibility = ''; }); cards.forEach(n => n.getAnimations().forEach(x => x.cancel())); }, SH + 200 + cards.length * 210 + 1000);
   }
   function arsClick(act, b) {
     const c = view.char, cfg = cfgOf(c), a = S(c).ars = S(c).ars || { phase: 'idle', deck: [], rev: [], pick: null };
     if (act === 'ars-draw') { if (root.querySelector('.lp-ars.dealing')) return; return arsDraw(cfg); }
     if (act !== 'ars-card') return;
-    if (root.querySelector('.lp-ars.dealing') || b.classList.contains('fixed')) return;
+    if (root.querySelector('.lp-ars.dealing')) return;
     const i = +b.dataset.i, el = root.querySelector('.lp-ars');
     if (a.phase === 'pick' && !a.rev.includes(i)) {
       a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync(); saveQuiet(c);
