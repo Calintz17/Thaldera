@@ -160,3 +160,7 @@ body.document-reading.doc-context .qlog[hidden]{display:none!important}
  .docreader .doc-back{top:4px;padding:7px 9px;font-size:11px}
  .docreader .doc-reader-section{margin-bottom:14px;padding-bottom:14px}
 }
+
+/* lecteur de documents : la scene du site a touch-action:none (carte), le doigt doit defiler le document */
+body.document-reading .stage, body.document-reading #scene .stage, body.document-reading .docreader { touch-action: pan-y pinch-zoom !important; }
+@media (max-width: 900px) { body.document-reading, body.document-reading.journal-open { overflow: visible !important; } body.document-reading .docreader { overflow: visible !important; overscroll-behavior: auto !important; height: auto !important; } }

@@ -1648,3 +1648,6 @@ body>.lp-tip p {margin:5px 0;}
 .lp-ars .lp-acard.dim .ars-aura,.lp-ars .lp-acard.muted .ars-aura{opacity:0}
 @container(max-width:760px){.lp-ars .ars-caption .ars-name{font-size:clamp(11px,1.8cqw,16px)}.lp-ars .ars-caption .ars-arcane{font-size:clamp(8px,1.4cqw,11px)}}
 @container(max-width:420px){.lp-ars .ars-num{font-size:18px}.lp-ars .ars-caption{bottom:4%;height:16%;gap:2px}.lp-ars .ars-caption .ars-name{font-size:10px}.lp-ars .ars-caption .ars-arcane{font-size:8px;letter-spacing:.06em}.lp-ars .ars-art{bottom:23%}}
+/* v205 Liveplay mobile : la scene du site a touch-action:none (pan/zoom de la carte). Dans la fiche, le doigt doit pouvoir defiler. */
+body.live-reading .stage, body.live-reading #scene .stage, body.live-reading .livepage { touch-action: pan-y pinch-zoom !important; }
+body.live-reading .livepage { touch-action: manipulation !important; }
