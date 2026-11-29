@@ -799,6 +799,102 @@
   const rarityRank=(o,c)=>['common','uncommon','rare','veryrare','legendary','artifact'].indexOf(rarityOf(o,c));
   function rarityOf(o,c){return RARITIES[c?.id||view.char]?.[nrm0(o?.n||'')]||(libOf(o)||{}).rarity||'common';}
   const rarityLabel = r => ({common:'Commun',uncommon:'Peu commun',rare:'Rare',veryrare:'Très rare',legendary:'Légendaire',artifact:'Artefact',unknown:'Rareté non renseignée'})[r]||'Rareté non renseignée';
+  /* ---------- Arsenal (Philippa) : tirage de la Loi d'Equilibre ---------- */
+  const ARS_META = {
+    'Death': ['XIII', 'Death', '<path d="M7 21 17 4"/><path d="M17 4c4 0 5.5 4 3.5 7-.4-3-2.2-4.6-4.5-4.6"/><circle cx="7" cy="21" r=".8"/>'],
+    'Justice': ['XI', 'Justice', '<path d="M12 3v17M5 8h14M5 8 2 15h6zM19 8l-3 7h6zM8 20h8"/>'],
+    'Empress': ['III', 'Empress', '<path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9zM5 20h14"/>'],
+    'Star': ['XVII', 'The Star', '<path d="m12 2 2.2 7.2L21 12l-6.8 2.8L12 22l-2.2-7.2L3 12l6.8-2.8z"/>'],
+    'Chariot': ['VII', 'The Chariot', '<path d="M4 15h16M6 15v-5h12v5M12 10V4"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>'],
+    'Lovers': ['VI', 'The Lovers', '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'],
+    'Sun': ['XIX', 'The Sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
+    'World': ['XXI', 'The World', '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'],
+    'Hanged Man': ['XII', 'The Hanged Man', '<path d="M3 3h18M12 3v6"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3M12 16l-3 5M12 16l3 5"/>']
+  };
+  const arsKey = a => String(a || '').replace(/^The\s+/i, '').trim();
+  function arsPool(c) { return (c.weapons || []).filter(w => w.arc && !w.perma && ARS_META[arsKey(w.arc)]); }
+  function arsVeve() {
+    const dots = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12; return `<circle cx="${(200 + 172 * Math.cos(a)).toFixed(1)}" cy="${(200 + 172 * Math.sin(a)).toFixed(1)}" r="2.2"/>`; }).join('');
+    const rays = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(200 + 120 * Math.cos(a)).toFixed(1)} ${(200 + 120 * Math.sin(a)).toFixed(1)}L${(200 + 150 * Math.cos(a)).toFixed(1)} ${(200 + 150 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+    return `<svg class="lp-ars-veve" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <g class="ring">${dots}<circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="160"/>${rays}</g>
+      <g class="core"><circle cx="200" cy="200" r="104"/><path d="M200 96v208M96 200h208"/>
+      <path d="M200 96l8 10-8 10-8-10zM200 304l8-10-8-10-8 10zM96 200l10 8 10-8-10-8zM304 200l-10 8-10-8 10-8z"/>
+      <path d="M200 150v-26M188 134h24"/><path d="M178 168q22-24 44 0"/><circle cx="200" cy="200" r="14"/><path d="M193 196h14M200 190v20"/>
+      <path d="M150 250c10 22 40 22 50 0M200 250c10 22 40 22 50 0"/></g></svg>`;
+  }
+  function arsCard(w, i, a) {
+    const m = ARS_META[arsKey(w.arc)], flip = a.rev.includes(i), isPick = a.pick === i;
+    const cls = ['lp-acard', flip ? 'flip' : '', a.phase === 'choose' && flip ? 'choosable' : '', isPick ? 'chosen' : '', a.pick != null && !isPick ? 'dim' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-act="ars-card" data-i="${i}" aria-label="Carte ${i + 1}"><span class="f">
+      <span class="back"><i class="sig">${arsVeveMini()}</i><b>Φ</b></span>
+      <span class="face"><small class="num">${m[0]}</small><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[2]}</svg><em>${esc(m[1])}</em><strong>${esc(w.n)}</strong><span class="st">${esc(w.hit || '')} · ${esc(w.dmg || '')}</span></span></span></button>`;
+  }
+  function arsVeveMini() { return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="10"/><path d="M20 4v32M4 20h32"/><path d="M20 9v-4M18 7h4"/></svg>'; }
+  function arsNote(a) {
+    if (a.phase === 'idle') return 'Action bonus : tire quatre cartes face cachée.';
+    if (a.phase === 'pick') return `Retourne ${2 - a.rev.length} carte${2 - a.rev.length > 1 ? 's' : ''} de ton choix.`;
+    if (a.phase === 'choose') return 'Choisis l\'arme qui sera invoquée.';
+    return `${esc(a.name || '')} est invoquée. Elle dure une heure.`;
+  }
+  function arsenalPanel(c, st) {
+    const a = view.ars = view.ars || { phase: 'idle', deck: [], rev: [], pick: null };
+    const pool = arsPool(c), byName = n => pool.find(w => w.n === n);
+    const cards = a.deck.map(byName).filter(Boolean).map((w, i) => arsCard(w, i, a)).join('');
+    const embers = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${4 + (i * 7) % 6}s;--s:${(i * 13) % 5}s;--z:${2 + (i * 3) % 4}px"></i>`).join('');
+    return `<section class="lp-ars" data-phase="${a.phase}">${arsVeve()}<div class="lp-embers">${embers}</div><div class="lp-ars-vig"></div>
+      <header class="lp-ars-head"><span class="k">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2></header>
+      <div class="lp-ars-table"><button type="button" class="lp-adeck" data-act="ars-draw" aria-label="Tirer quatre cartes"><i></i><i></i><i></i><span class="cover"><b>Φ</b></span></button><div class="lp-acards">${cards}</div></div>
+      <footer class="lp-ars-foot"><p class="lp-ars-note">${arsNote(a)}</p><div class="lp-ars-btns">${a.phase === 'idle' ? '' : '<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</div></footer></section>`;
+  }
+  function arsSync() {
+    const a = view.ars, el = root.querySelector('.lp-ars'); if (!el) return;
+    el.dataset.phase = a.phase;
+    el.querySelectorAll('.lp-acard').forEach((n, i) => { n.classList.toggle('flip', a.rev.includes(i)); n.classList.toggle('choosable', a.phase === 'choose' && a.rev.includes(i)); n.classList.toggle('chosen', a.pick === i); n.classList.toggle('dim', a.pick != null && a.pick !== i); });
+    const nt = el.querySelector('.lp-ars-note'); if (nt) nt.innerHTML = arsNote(a);
+  }
+  function arsBurst(host, x, y, n) {
+    for (let k = 0; k < n; k++) {
+      const p = document.createElement('i'); p.className = 'lp-spark';
+      const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 90;
+      p.style.cssText = `left:${x}px;top:${y}px;--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist).toFixed(0)}px;--t:${(0.6 + Math.random() * 0.7).toFixed(2)}s`;
+      host.appendChild(p); setTimeout(() => p.remove(), 1500);
+    }
+  }
+  function arsDraw(c) {
+    const pool = arsPool(c).slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    view.ars = { phase: 'pick', deck: pool.slice(0, 4).map(w => w.n), rev: [], pick: null };
+    render();
+    const el = root.querySelector('.lp-ars'), deck = root.querySelector('.lp-adeck'); if (!el || !deck) return;
+    el.classList.add('dealing'); const dr = deck.getBoundingClientRect(), er = el.getBoundingClientRect();
+    root.querySelectorAll('.lp-acard').forEach((n, i) => {
+      const r = n.getBoundingClientRect(), dx = dr.left + dr.width / 2 - (r.left + r.width / 2), dy = dr.top + dr.height / 2 - (r.top + r.height / 2);
+      n.style.transition = 'none'; n.style.transform = `translate(${dx}px,${dy}px) scale(.7) rotate(${-14 + i * 6}deg)`; n.style.opacity = '0';
+      void n.offsetWidth;
+      n.style.transition = `transform .8s cubic-bezier(.18,.9,.25,1.08) ${i * 0.16}s, opacity .25s ${i * 0.16}s`; n.style.transform = ''; n.style.opacity = '';
+      setTimeout(() => { arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 10); }, 500 + i * 160);
+    });
+    setTimeout(() => { el.classList.remove('dealing'); root.querySelectorAll('.lp-acard').forEach(n => { n.style.transition = ''; }); }, 1700);
+  }
+  function arsClick(act, b) {
+    const c = view.char, cfg = cfgOf(c), a = view.ars = view.ars || { phase: 'idle', deck: [], rev: [], pick: null };
+    if (act === 'ars-draw') return arsDraw(cfg);
+    if (act !== 'ars-card') return;
+    if (root.querySelector('.lp-ars.dealing')) return;
+    const i = +b.dataset.i, el = root.querySelector('.lp-ars');
+    if (a.phase === 'pick' && !a.rev.includes(i)) {
+      a.rev.push(i); if (a.rev.length >= 2) a.phase = 'choose'; arsSync();
+      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 12);
+      return;
+    }
+    if (a.phase === 'choose' && a.rev.includes(i)) {
+      a.pick = i; a.phase = 'done'; a.name = a.deck[i]; arsSync();
+      const r = b.getBoundingClientRect(), er = el.getBoundingClientRect(); arsBurst(el, r.left + r.width / 2 - er.left, r.top + r.height / 2 - er.top, 36);
+      el.classList.add('flash');
+      setTimeout(() => { const st = S(c); if (!st.eq.includes(a.name)) toggleEq(c, a.name); else render(); }, 1100);
+    }
+  }
+
   function equipPanel(c, st) {
     const q=nrm0(view.q.trim()), toks=q?q.split(/\s+/):[], hit=t=>toks.every(k=>t.includes(k));
     const invOf=n=>(st.items||[]).filter(it=>it.n===n&&it.qty>0).map(it=>(libOf(it)||{}).d||'').join(' ');
@@ -918,7 +1014,7 @@
     const hb = view.heal && view.heal.char === c.id ? `<div class="lp-healb"><span>${im('heal')}${esc(view.heal.name)} : <b>${view.heal.amt}</b> PV de soin</span><button type="button" data-act="healapply">Me soigner</button><button type="button" class="ghost" data-act="healno">Autre cible</button></div>` : '';
     const tile = (v, l, ic, t) => `<div class="lp-tile" ${t ? `title="${esc(t)}"` : ''}><span>${({ca:bg3('save'),vit:bg3('move'),ini:bg3('initiative'),att:bg3('target'),mai:bg3('experience'),dd:bg3('save')})[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tabs = [['actions', 'Actions'], ['sorts', 'Sorts'], ['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']];
+    const tabs = [['actions', 'Actions'], ['sorts', 'Sorts']].concat(c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
     const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court">${bg3('rest')}Repos court</button><button type="button" data-act="rest" data-type="long">${im('rest-long')}Repos long</button></div>`;
@@ -938,7 +1034,7 @@
         <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '))}${(c.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${tile(c.dc, 'DD sorts', 'dd')}${tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
       ${combatSummary(c,st)}
-      <div class="lp-main"><div class="lp-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
+      <div class="lp-main"><div class="lp-tabs ${tabs.length>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
         <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(c.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
         <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(c.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
@@ -947,7 +1043,7 @@
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(c.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${purse(st)}
-` : tab === 'armes' ? equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'actions' ? actionsPanel(c, st) : spellsPanel(c, st)}</div></div></div>`;
+` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'actions' ? actionsPanel(c, st) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
 
@@ -1005,6 +1101,7 @@
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.act, c = view.char;
     if (a === 'opench') { view._dmOpen = true; return; }
+    if (a.indexOf('ars-') === 0) return arsClick(a, b);
     if (a === 'kw') { view.pop = b.dataset.id; return render(); }
     if (a === 'libopen') { view.libopen = true; view.libq = ''; render(); const i = root.querySelector('#lp-libq'); if (i) i.focus(); return; }
     if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
