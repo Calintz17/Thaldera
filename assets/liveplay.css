@@ -1386,3 +1386,8 @@ body>.lp-tip p {margin:5px 0;}
 .lp-combatrow .lp-gp.used .lp-neutralpip{filter:grayscale(1);opacity:.4}
 .lp-combatrow .lp-chargepip{overflow:visible}
 .lp-combatrow .lp-chargeart{flex:none}
+
+/* v184 : PV maximum perdus et bibliotheque d'objets */
+.lp-hploss{margin-left:.35em;color:#e07a6a;font-size:.72em;font-weight:700}
+.lp-libres .lp-empty{opacity:.65}
+.lp-cast.sm.on{background:var(--rarity,#a979e4);color:#12101a}

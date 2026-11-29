@@ -74,6 +74,11 @@
 
   let GL = null, GX = null;
   const nrm0 = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /* bibliotheque d'objets pre-faits (data/items-library.json) */
+  let LIBS = [], LIBID = {}, LIBN = {};
+  function buildLib(j) { LIBS = (j && j.items) || []; LIBID = {}; LIBN = {}; LIBS.forEach(x => { LIBID[x.id] = x; [x.n].concat(x.alias || []).forEach(n => { LIBN[nrm0(n)] = x; }); }); }
+  const libOf = it => (it && (LIBID[it.lib] || LIBN[nrm0(it.n || '')])) || null;
+  const mhp = (c, st) => Math.max(1, c.hp - ((st && st.hpLoss) || 0));
   function buildGlossary(g) {
     GL = {}; const parts = [];
     g.terms.forEach(t => { GL[t.id] = t; parts.push({ id: t.id, rx: t.rx, i: true }); });
@@ -196,7 +201,7 @@
     let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isEq(c, st, n) && v > base) { base = v; bn = n; } });
     const parts = [`${bn} ${base}`]; let add = 0;
     (f.add || []).forEach(([n, v]) => { if (isEq(c, st, n)) { add += v; parts.push(`${n} +${v}`); } });
-    if (st.hp <= c.hp / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
+    if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
     return { v: base + add, parts };
   }
   function spdOf(c, st) {
@@ -260,6 +265,8 @@
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
     o.eq=o.eq.filter(n=>ownedGear(c,o,n));
     pruneDefenses(c,o);
+    o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
+    if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
     return o;
   }
   const PREV = {}, HIST = {};
@@ -364,10 +371,17 @@
   function hpAct(id, type, amt) {
     const c = cfgOf(id), st = S(id); amt = Math.max(0, Math.floor(+amt || 0)); if (!amt) return;
     if (type === 'dmg') {
-      let rest = amt; const t = Math.min(st.tmp, rest); st.tmp -= t; rest -= t; st.hp = Math.max(0, st.hp - rest);
-      return say(id, `Subit ${amt} dégâts (${st.hp}/${c.hp} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
+      let rest = amt; const t = Math.min(st.tmp, rest); st.tmp -= t; rest -= t; const was = st.hp; st.hp = Math.max(0, st.hp - rest);
+      if (st.hp === 0 && was > 0) {
+        const lb = st.items.find(it => (st.libeq || []).includes(it.id) && it.qty > 0 && it.used < it.max && ((libOf(it) || {}).fx || {}).lastbreath);
+        if (lb) {
+          const loss = roll(libOf(lb).fx.lastbreath.loss); lb.used++; st.hpLoss = (st.hpLoss || 0) + loss; st.hp = 1;
+          return say(id, `Subit ${amt} dégâts et tombe à 0 PV : ${lb.n} le ramène à 1 PV (perd ${loss} PV maximum, max ${mhp(c, st)})`, 'hp');
+        }
+      }
+      return say(id, `Subit ${amt} dégâts (${st.hp}/${mhp(c, st)} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
     }
-    if (type === 'heal') { st.hp = Math.min(c.hp, st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${c.hp})`, 'hp'); }
+    if (type === 'heal') { st.hp = Math.min(mhp(c, st), st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${mhp(c, st)})`, 'hp'); }
     st.tmp = Math.max(st.tmp, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
   }
   function coinDebit(id,key,val){const st=S(id),amt=Number(val);if(!coinsDef.some(x=>x[0]===key)||!Number.isSafeInteger(amt)||amt<=0)return toast('Montant invalide');if(amt>(st.coins[key]||0))return toast('Solde insuffisant');return coinAct(id,key,st.coins[key]-amt);}
@@ -394,7 +408,7 @@
     if (c.pact) st.pact = 0;
     st.defenseEffects=[];
     st.items.forEach(it => { if (it.max && type === 'long' && !isConsumable(c,it)) it.used = 0; });
-    if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = c.hp; st.tmp = 0; st.conc = null; st.used = {}; }
+    if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; }
     view.confirm = null;
     return say(id, type === 'long' ? 'Repos long' + (notes.length ? ' (' + notes.join(', ') + ')' : '') : 'Repos court', 'rest');
   }
@@ -463,11 +477,20 @@
       ['#lp-in-n', '#lp-in-q', '#lp-in-c'].forEach(x => { const e = root.querySelector(x); if (e) e.value = ''; });
       return say(id, `Ajoute l'objet ${n}${max ? ' (' + max + ' charges)' : ''}`, 'item');
     }
+    if (a === 'libadd') {
+      const L = LIBID[d.key]; if (!L) return;
+      const ex = L.max ? null : st.items.find(x => x.lib === L.id);
+      if (ex) { ex.qty++; return say(id, `Ajoute l'objet ${L.n} (x${ex.qty})`, 'item'); }
+      st.items.push({ id: 'i' + Date.now().toString(36) + Math.floor(Math.random() * 99), n: L.n, qty: 1, max: L.max || 0, used: 0, lib: L.id });
+      return say(id, `Ajoute l'objet ${L.n}${L.max ? ' (' + L.max + ' charge' + (L.max > 1 ? 's' : '') + ')' : ''}`, 'item');
+    }
     const it = st.items.find(x => x.id === d.id); if (!it) return;
+    if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
+    if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV maximum restaurés${g ? ' (+' + g + ')' : ''} (reste ${it.qty})`, 'item'); }
     if (a === 'use') { if (it.max) { if (it.used >= it.max) return; it.used++; return say(id, `Utilise ${it.n} (${it.max - it.used}/${it.max})`, 'item'); } if (it.qty <= 0) return; it.qty--; return say(id, `Utilise ${it.n} (reste ${it.qty})`, 'item'); }
     if (a === 'qty') { it.qty = Math.max(0, it.qty + d.d); return say(id, `${it.n} : ${it.qty}`, 'item'); }
     if (a === 'chg') { if(isConsumable(c,it)&&d.d<0)return; it.used = Math.max(0, Math.min(it.max, it.used + d.d)); return say(id, `${it.n} : ${it.max - it.used}/${it.max} charges`, 'item'); }
-    if (a === 'del') { st.items = st.items.filter(x => x.id !== d.id); return say(id, `Retire l'objet ${it.n}`, 'item'); }
+    if (a === 'del') { st.items = st.items.filter(x => x.id !== d.id); st.libeq = (st.libeq || []).filter(x => x !== d.id); return say(id, `Retire l'objet ${it.n}`, 'item'); }
   }
 
   /* ---------- rendu : briques ---------- */
@@ -494,11 +517,11 @@
   };
 
   function hpBar(c, st) {
-    const p = Math.max(0, Math.min(100, st.hp / c.hp * 100));
+    const p = Math.max(0, Math.min(100, st.hp / mhp(c, st) * 100));
     return `<div class="lp-hpbar ${p > 50 ? 'ok' : p > 25 ? 'mid' : 'low'}"><i style="width:${p}%"></i></div>`;
   }
   function tmpBar(c, st) {
-    const t = Math.max(0, Math.min(100, st.tmp / Math.max(10, c.hp / 3) * 100));
+    const t = Math.max(0, Math.min(100, st.tmp / Math.max(10, mhp(c, st) / 3) * 100));
     return `<div class="lp-tbar ${st.tmp ? 'on' : ''}"><i style="width:${t}%"></i></div>`;
   }
   function resourceSource(c,r) {
@@ -734,7 +757,7 @@
   }
   const RARITIES={"philippa":{"la main du reliquaire":"artifact","fragment of avarice's true name (flesh)":"artifact","sovereign glue":"legendary","interdimensional chalk":"legendary","requiem de la reine-morte":"veryrare","omen, broken sky":"veryrare","horizon brulee":"veryrare","satellite du monde enseveli":"veryrare","scythe de la lithurgie des cendres":"veryrare","balance et entropie":"veryrare","caput tauri":"veryrare","cuirasse auree":"veryrare","potion of regeneration":"veryrare","collier anti-magie":"rare","hat of refuge":"rare","pyrrite bracers":"rare","potion de l'avant-poste":"rare","bandle scout mushroom":"rare","echo de guede nibo":"rare","scry totem":"rare","rapier of the drowned corsair":"uncommon","botte d'aller faire un tour":"uncommon","bourse a confettis dramatiques":"uncommon","glove of appreciation":"uncommon","magic mustache":"uncommon","masque voile-peste":"uncommon","soft-skin potion":"uncommon","water-breathing orb":"uncommon"},"harfang":{"delegate's plumage":"veryrare","fukuro kaen":"veryrare","dague d'honnetete":"rare","potion de l'avant-poste":"rare","pierres de communication":"uncommon","shield, +1":"uncommon","potion of healing (greater)":"uncommon","potion of poison":"uncommon"},"jane":{"fragment of avarice's true name (blasphemy)":"artifact","pickpocket l'imperatrice":"legendary","chaine du serpent de fer":"veryrare","la machoire":"veryrare","parchemin d'invisibilite superieure":"veryrare","potion of flying":"veryrare","shadow-cat armor":"veryrare","ruin, hollow reign":"veryrare","dagger of absorption":"veryrare","flesh brazier":"veryrare","fleches brasier":"veryrare","empress rune of reign":"veryrare","vial of eternal anger":"rare","arc des scories":"rare","croc du gentleman":"rare","flame tongue dagger":"rare","potion de reputation":"rare","charge de breche alchimique":"rare","dagger of venom":"rare","lathander's relic":"rare","orbe de vision distante":"rare","vial of eternal hunger":"rare","l'etreinte de la veuve":"uncommon","sending stones":"uncommon","boussole des ecumes":"uncommon","grimoire de glyphe de garde":"uncommon","herbe de faille sechee":"uncommon","huile de scorpion noir":"uncommon","huile d'anguille electrique":"uncommon","lanterne des profondeurs":"uncommon","masque voile-peste":"uncommon","sceau de silence portatif":"uncommon","water-breathing orb":"uncommon"}};
   const rarityRank=(o,c)=>['common','uncommon','rare','veryrare','legendary','artifact'].indexOf(rarityOf(o,c));
-  function rarityOf(o,c){return RARITIES[c?.id||view.char]?.[nrm0(o?.n||'')]||'common';}
+  function rarityOf(o,c){return RARITIES[c?.id||view.char]?.[nrm0(o?.n||'')]||(libOf(o)||{}).rarity||'common';}
   const rarityLabel = r => ({common:'Commun',uncommon:'Peu commun',rare:'Rare',veryrare:'Très rare',legendary:'Légendaire',artifact:'Artefact',unknown:'Rareté non renseignée'})[r]||'Rareté non renseignée';
   function equipPanel(c, st) {
     const card = w => {
@@ -756,14 +779,17 @@
   function itemsPanel(c, st) {
     const nrm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = nrm(view.q.trim());
     const items = st.items.filter(it=>!inventoryGear(c,it.n)).filter(it => !nq || nrm(it.n + ' ' + (it.note || '')).includes(nq)).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)).map(it => {
-      const cat = (c.items || []).find(x => x.n === it.n), l = it.max - it.used;
+      const cat = (c.items || []).find(x => x.n === it.n), L = libOf(it), l = it.max - it.used, eqd = (st.libeq || []).includes(it.id);
       const ctl = it.max ? `<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         : `<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
       const use = `<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${(it.max ? l <= 0 : it.qty <= 0) ? 'disabled' : ''}>Utiliser</button>`;
-      const jet = '';
-      return `<li class="lp-item rarity-${rarityOf(cat||it,c)} ${(it.max ? l <= 0 : it.qty <= 0) ? 'spent' : ''}"><span class="lp-nm">${esc(it.n)}<small class="lp-rarityname">${rarityLabel(rarityOf(cat||it,c))}</small>${(cat && cat.d) || it.note ? `<small class="nt">${esc((cat && cat.d) || it.note)}</small>` : ''}</span><span class="lp-iq">${ctl}${use}${jet}<button type="button" class="lp-del" data-act="itdel" data-id="${esc(it.id)}" aria-label="Supprimer">×</button></span></li>`;
+      const jet = (L && L.eq ? `<button type="button" class="lp-cast sm ${eqd ? 'on' : ''}" data-act="libeq" data-id="${esc(it.id)}">${eqd ? 'Équipé' : 'Équiper'}</button>` : '') + (L && L.fx && L.fx.restoreMax ? `<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty <= 0 ? 'disabled' : ''}>Boire</button>` : '');
+      return `<li class="lp-item rarity-${rarityOf(cat||it,c)} ${(it.max ? l <= 0 : it.qty <= 0) ? 'spent' : ''}"><span class="lp-nm">${esc(it.n)}<small class="lp-rarityname">${rarityLabel(rarityOf(cat||it,c))}</small>${(cat && cat.d) || (L && L.d) || it.note ? `<small class="nt">${esc((cat && cat.d) || (L && L.d) || it.note)}</small>` : ''}</span><span class="lp-iq">${ctl}${use}${jet}<button type="button" class="lp-del" data-act="itdel" data-id="${esc(it.id)}" aria-label="Supprimer">×</button></span></li>`;
     }).join('');
-    return `${searchBar(view.q)}
+    const lq = nrm(String(view.libq || '').trim()), hits = lq.length >= 2 ? LIBS.filter(x => nrm([x.n].concat(x.alias || [], [x.src || '', x.type || '']).join(' ')).includes(lq)).slice(0, 8) : [];
+    const lib = LIBS.length ? `<h4 class="lp-lvh">Bibliothèque d'objets<small>${LIBS.length}</small></h4><div class="lp-hudfilters lp-searchbar"><input type="search" id="lp-libq" value="${esc(view.libq || '')}" placeholder="Chercher un objet à ajouter" aria-label="Chercher dans la bibliothèque"></div>
+      <ul class="lp-items lp-libres">${hits.map(x => `<li class="lp-item rarity-${esc(x.rarity)}"><span class="lp-nm">${esc(x.n)}<small class="lp-rarityname">${rarityLabel(x.rarity)}${x.type ? ' · ' + esc(x.type) : ''}${x.src ? ' · ' + esc(x.src) : ''}</small><small class="nt">${esc(x.d)}</small></span><span class="lp-iq"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button></span></li>`).join('') || `<li class="lp-empty">${lq.length >= 2 ? 'Aucun objet trouvé.' : 'Tape au moins deux lettres du nom.'}</li>`}</ul>` : '';
+    return `${searchBar(view.q)}${lib}
       <h4 class="lp-lvh">Objets et consommables<small>${st.items.filter(it=>!inventoryGear(c,it.n)).length}</small></h4>
       <ul class="lp-items">${items || '<li class="lp-empty">Aucun objet.</li>'}</ul>
       <div class="lp-add"><input id="lp-in-n" type="text" placeholder="Nom de l'objet" aria-label="Nom"><input id="lp-in-q" type="number" min="1" inputmode="numeric" placeholder="Qté" aria-label="Quantité"><input id="lp-in-c" type="number" min="0" inputmode="numeric" placeholder="Charges" aria-label="Charges"><button type="button" data-act="itadd">Ajouter</button></div>`;
@@ -838,11 +864,11 @@
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court">${bg3('rest')}Repos court</button><button type="button" data-act="rest" data-type="long">${im('rest-long')}Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
     const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
-    const pct = Math.max(0, Math.min(100, st.hp / c.hp * 100));
+    const pct = Math.max(0, Math.min(100, st.hp / mhp(c, st) * 100));
     return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol"><img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async"></aside>
     <div class="lp-body">
       <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}</p></div>
-        <div class="lp-hpc"><div class="lp-hpline"><span class="l">PV</span><b>${st.hp}</b><span>/ ${c.hp}</span></div>
+        <div class="lp-hpc"><div class="lp-hpline"><span class="l">PV</span><b>${st.hp}</b><span>/ ${mhp(c, st)}</span>${st.hpLoss ? `<small class="lp-hploss" title="PV maximum perdus définitivement">−${st.hpLoss}</small>` : ''}</div>
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i></div>
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
           <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>
@@ -869,7 +895,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3><p>${esc(c.classe)}</p></div>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}</div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${mhp(c, st)}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>
@@ -948,6 +974,8 @@
     if (a === 'pwuse') { const cf = cfgOf(c), w = cf.weapons.find(x => x.n === b.dataset.key), o = w.pw[+b.dataset.i], st = S(c); if (left(cf, st, o.res) < o.cost) return toast('Plus de charges'); st.res[o.res] = (st.res[o.res] || 0) + o.cost; return say(c, `Utilise ${w.n} : ${o.n} (${o.cost} charge${o.cost > 1 ? 's' : ''}, reste ${left(cf, st, o.res)})`, 'res'); }
     if (a === 'itjet') return jetItem(c, b.dataset.id);
     if (a === 'ituse') return itemAct(c, 'use', { id: b.dataset.id });
+    if (a === 'libadd') return itemAct(c, 'libadd', { key: b.dataset.key });
+    if (a === 'libeq' || a === 'libdrink') return itemAct(c, a, { id: b.dataset.id });
     if (a === 'open') { view.open = view.open === b.dataset.key ? null : b.dataset.key; return render(); }
     if (a === 'prep') {
       const st = S(c), k = b.dataset.key, cf = cfgOf(c), sp = cf.spells.find(y => y.n === k);
@@ -973,6 +1001,7 @@
   function onInput(e) {
     if (e.type === 'change' && e.target.dataset && e.target.dataset.coin && view.char) return coinAct(view.char, e.target.dataset.coin, e.target.value);
     if (e.target.id === 'lp-q') { view.q = e.target.value; render(); }
+    if (e.target.id === 'lp-libq') { view.libq = e.target.value; render(); }
     if (e.target.classList && e.target.classList.contains('lp-pool')) { view.pool[e.target.dataset.sp] = e.target.value; return render(); }
     if (e.target.id === 'lp-fc') { view.filterChar = e.target.value; render(); }
   }
@@ -983,6 +1012,7 @@
     if (!CFG) CFG = await fetch('data/liveplay.json?v=' + (window.__VER || '')).then(r => r.json());
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) showTip(t); }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hideTip(); }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
+    if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
     go(sub);
     await connect();
     render();

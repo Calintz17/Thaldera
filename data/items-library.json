@@ -1,0 +1,164 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "os-du-souffle-noye",
+   "n": "Os du Souffle Noyé",
+   "rarity": "uncommon",
+   "type": "Os gravé",
+   "flavor": "Vertèbre gravée d'une vague qui se referme",
+   "d": "1/jour : vous respirez sous l'eau pendant 1 heure. Contrepartie : à l'activation, vous subissez 1d6 dégâts nécrotiques (l'eau noire emplit vos poumons un instant).",
+   "max": 1,
+   "prix": 400,
+   "stock": 2,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "os-du-silence-des-grands-fonds",
+   "n": "Os du Silence des Grands Fonds",
+   "rarity": "uncommon",
+   "type": "Os gravé",
+   "flavor": "Os long strié de rainures profondes",
+   "d": "1/jour : vous lancez Silence centré sur vous. Contrepartie : vous êtes assourdi pendant 1 minute après la fin du sort.",
+   "max": 1,
+   "prix": 450,
+   "stock": 1,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "dent-du-harponneur",
+   "n": "Dent du Harponneur",
+   "rarity": "rare",
+   "type": "Os gravé",
+   "flavor": "Côte incurvée, encre rouge séchée",
+   "d": "1/jour : votre prochaine attaque a l'avantage. Contrepartie : si elle touche, vous subissez la moitié des dégâts que vous infligez.",
+   "max": 1,
+   "prix": 700,
+   "stock": 2,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "os-de-l-ancre-sombre",
+   "n": "Os de l'Ancre Sombre",
+   "rarity": "rare",
+   "type": "Os gravé",
+   "flavor": "Os plat, spirale creusée au poinçon",
+   "d": "Réaction : vous avez l'avantage contre un effet qui vous déplace ou vous renverse, pendant 1 tour. Contrepartie : votre vitesse tombe à 0 jusqu'à la fin de votre prochain tour.",
+   "max": 0,
+   "prix": 450,
+   "stock": 2,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "orbite-exsangue",
+   "n": "Orbite Exsangue",
+   "rarity": "rare",
+   "type": "Os gravé",
+   "flavor": "Os frontal percé d'une orbite vide, encre noire",
+   "d": "1/jour : vous lancez Détection des pensées sans composante. Contrepartie : au terme du sort, vous subissez 2d6 dégâts psychiques.",
+   "max": 1,
+   "prix": 800,
+   "stock": 2,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "machoire-de-la-maree-basse",
+   "n": "Mâchoire de la Marée Basse",
+   "rarity": "rare",
+   "type": "Os gravé",
+   "flavor": "Mâchoire d'un petit cétacé, dents limées",
+   "d": "1/jour : vous réduisez de moitié les dégâts d'une attaque qui vous touche. Contrepartie : vous êtes empoisonné pendant 1 heure.",
+   "max": 1,
+   "prix": 1000,
+   "stock": 1,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "os-du-sang-offert",
+   "n": "Os du Sang Offert",
+   "rarity": "veryrare",
+   "type": "Os gravé",
+   "flavor": "Fémur poli, glyphe de flamme et de saignée",
+   "d": "1/jour, action bonus : vous gagnez 15 PV temporaires. Contrepartie : s'ils ne sont pas consommés avant la fin de votre prochain tour, vous les perdez et subissez 15 dégâts.",
+   "max": 1,
+   "prix": 1500,
+   "stock": 2,
+   "src": "Akhun, Uruzal"
+  },
+  {
+   "id": "sternum-du-dernier-souffle",
+   "n": "Sternum du Dernier Souffle",
+   "rarity": "veryrare",
+   "type": "Os gravé",
+   "flavor": "Sternum entier gravé d'yeux clos, serpent lové",
+   "d": "Quand vous tombez à 0 PV, vous revenez à 1 PV (1/repos long). Contrepartie : vous perdez définitivement 1d8+2 PV maximum.",
+   "max": 1,
+   "prix": 2000,
+   "stock": 1,
+   "src": "Akhun, Uruzal",
+   "eq": true,
+   "fx": {
+    "lastbreath": {
+     "loss": "1d8+2"
+    }
+   }
+  },
+  {
+   "id": "potion-de-vitesse",
+   "n": "Potion de vitesse",
+   "alias": [
+    "Potion of Speed",
+    "Potion de hâte",
+    "Potion de célérité"
+   ],
+   "rarity": "veryrare",
+   "type": "Potion",
+   "d": "Boire : vous gagnez l'effet du sort Hâte pendant 1 minute, sans concentration et sans léthargie à la fin. Vitesse doublée, +2 CA, avantage aux jets de DEX, et une action supplémentaire par tour (une seule attaque, Foncer, Se désengager, Se cacher ou Utiliser).",
+   "max": 0,
+   "consumable": true
+  },
+  {
+   "id": "potion-de-resistance-au-feu",
+   "n": "Potion de résistance au feu",
+   "alias": [
+    "Potion of Fire Resistance",
+    "Potion résistance au feu",
+    "Potion de résistance au feu"
+   ],
+   "rarity": "uncommon",
+   "type": "Potion",
+   "d": "Boire : vous obtenez la résistance aux dégâts de feu pendant 1 heure.",
+   "max": 0,
+   "consumable": true
+  },
+  {
+   "id": "potion-de-resistance-au-poison",
+   "n": "Potion de résistance au poison",
+   "alias": [
+    "Potion of Poison Resistance",
+    "Potion résistance poison",
+    "Potion de résistance au poison"
+   ],
+   "rarity": "uncommon",
+   "type": "Potion",
+   "d": "Boire : vous obtenez la résistance aux dégâts de poison pendant 1 heure.",
+   "max": 0,
+   "consumable": true
+  },
+  {
+   "id": "potion-du-chef",
+   "n": "Potion du chef",
+   "alias": [
+    "Potion of the Chef"
+   ],
+   "rarity": "veryrare",
+   "type": "Potion",
+   "d": "Versée sur un repas : prépare un festin pour 12 convives, soin complet (1 heure pour consommer le festin). Bue : vos PV maximum sont restaurés, mais vous êtes ballonné et votre vitesse baisse de 3 m (10 ft) pendant 1 heure.",
+   "max": 0,
+   "consumable": true,
+   "fx": {
+    "restoreMax": true
+   }
+  }
+ ]
+}
