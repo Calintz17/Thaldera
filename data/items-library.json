@@ -505,7 +505,8 @@
      "prix": "3500 po",
      "stock": 1
     }
-   ]
+   ],
+   "spd": -5
   },
   {
    "id": "anneau-du-cercle-protecteur",
@@ -599,7 +600,7 @@
      "stock": 6
     },
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "50 po",
      "stock": 6
     }
@@ -672,7 +673,7 @@
   {
    "id": "potion-de-l-avant-poste",
    "n": "Potion de l'Avant-Poste",
-   "rarity": "common",
+   "rarity": "rare",
    "type": "Potion",
    "flavor": "Argentée, tourbillon interne",
    "d": "Versée en cercle : barrière laissant entrer les alliés, bloquant les hostiles. Dure un repos long",
@@ -705,7 +706,7 @@
      "stock": 4
     },
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "50 po",
      "stock": 5
     }
@@ -730,7 +731,7 @@
      "stock": 4
     },
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "150 po",
      "stock": 3
     }
@@ -754,7 +755,7 @@
      "stock": 3
     },
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "300 po",
      "stock": 3
     }
@@ -978,7 +979,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "20 po",
      "stock": 4
     }
@@ -994,7 +995,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "35 po",
      "stock": 2
     }
@@ -1010,7 +1011,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "120 po",
      "stock": 2
     }
@@ -1026,7 +1027,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "260 po",
      "stock": 1
     }
@@ -1042,7 +1043,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "300 po",
      "stock": 1
     }
@@ -1058,7 +1059,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "180 po",
      "stock": 1
     }
@@ -1074,7 +1075,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "150 po",
      "stock": 2
     }
@@ -1090,7 +1091,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "130 po",
      "stock": 1
     }
@@ -1106,7 +1107,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "200 po",
      "stock": 1
     }
@@ -1122,7 +1123,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "90 po",
      "stock": 1
     }
@@ -1138,7 +1139,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "30 po",
      "stock": 3
     }
@@ -1154,7 +1155,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "220 po",
      "stock": 1
     }
@@ -1170,7 +1171,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "25 po",
      "stock": 2
     }
@@ -1186,7 +1187,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "10 po",
      "stock": 6
     }
@@ -1202,7 +1203,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Vendeur à préciser",
+     "n": "Sako, Roshen Buru",
      "prix": "6 po",
      "stock": 8
     }
@@ -1584,8 +1585,8 @@
    ]
   },
   {
-   "id": "parchemin-arcane-gate",
-   "n": "Parchemin : Arcane Gate",
+   "id": "parchemin-porte-dimensionnelle",
+   "n": "Parchemin : Porte Dimensionnelle",
    "rarity": "rare",
    "type": "Parchemin",
    "flavor": "Deux traits parallèles, jamais achevés",
@@ -1597,6 +1598,10 @@
      "prix": "3000 po",
      "stock": 1
     }
+   ],
+   "alias": [
+    "Parchemin de Porte dimensionnelle",
+    "Dimension Door"
    ]
   },
   {
@@ -2224,7 +2229,11 @@
      "prix": "5 po",
      "stock": 3
     }
-   ]
+   ],
+   "ac": {
+    "base": 11
+   },
+   "eq": true
   },
   {
    "id": "armure-de-cuir-leather",
@@ -2240,7 +2249,11 @@
      "prix": "10 po",
      "stock": 4
     }
-   ]
+   ],
+   "ac": {
+    "base": 11
+   },
+   "eq": true
   },
   {
    "id": "cuir-cloute-studded-leather",
@@ -2256,7 +2269,11 @@
      "prix": "45 po",
      "stock": 3
     }
-   ]
+   ],
+   "ac": {
+    "base": 12
+   },
+   "eq": true
   },
   {
    "id": "peau-hide",
@@ -2272,7 +2289,12 @@
      "prix": "10 po",
      "stock": 3
     }
-   ]
+   ],
+   "ac": {
+    "base": 12,
+    "max": 2
+   },
+   "eq": true
   },
   {
    "id": "chemise-de-mailles-chain-shirt",
@@ -2288,7 +2310,12 @@
      "prix": "50 po",
      "stock": 2
     }
-   ]
+   ],
+   "ac": {
+    "base": 13,
+    "max": 2
+   },
+   "eq": true
   },
   {
    "id": "ecaille-scale-mail",
@@ -2304,7 +2331,12 @@
      "prix": "50 po",
      "stock": 2
     }
-   ]
+   ],
+   "ac": {
+    "base": 14,
+    "max": 2
+   },
+   "eq": true
   },
   {
    "id": "cuirasse-breastplate",
@@ -2320,7 +2352,12 @@
      "prix": "400 po",
      "stock": 2
     }
-   ]
+   ],
+   "ac": {
+    "base": 14,
+    "max": 2
+   },
+   "eq": true
   },
   {
    "id": "bouclier-shield",
@@ -2336,7 +2373,11 @@
      "prix": "10 po",
      "stock": 6
     }
-   ]
+   ],
+   "ac": {
+    "add": 2
+   },
+   "eq": true
   },
   {
    "id": "bandes-de-cuir-de-reparation",
@@ -2396,11 +2437,16 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "3 po",
      "stock": 6
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants"
+   },
+   "eq": true
   },
   {
    "id": "lame-jaguar",
@@ -2412,11 +2458,17 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "12 po",
      "stock": 3
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "finesse": true
+   },
+   "eq": true
   },
   {
    "id": "hachette-de-chasse",
@@ -2428,11 +2480,16 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "5 po",
      "stock": 4
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants"
+   },
+   "eq": true
   },
   {
    "id": "sarbacane-et-flechettes",
@@ -2444,11 +2501,17 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "10 po",
      "stock": 3
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1",
+    "type": "perforants",
+    "ability": "dex"
+   },
+   "eq": true
   },
   {
    "id": "lame-rituelle-en-argent",
@@ -2460,11 +2523,17 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "25 po",
      "stock": 2
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true
+   },
+   "eq": true
   },
   {
    "id": "sagaie-du-traqueur",
@@ -2476,11 +2545,17 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "450 po",
      "stock": 2
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "bonus": 1
+   },
+   "eq": true
   },
   {
    "id": "lame-caiman",
@@ -2492,11 +2567,18 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "500 po",
      "stock": 1
     }
-   ]
+   ],
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "finesse": true,
+    "bonus": 1
+   },
+   "eq": true
   },
   {
    "id": "filet-leste-du-chasseur",
@@ -2508,7 +2590,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Belka Ormada",
+     "n": "Belka Ormada, Tzakar",
      "prix": "400 po",
      "stock": 2
     }
@@ -2524,7 +2606,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "40 po",
      "stock": 4
     }
@@ -2540,7 +2622,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "30 po",
      "stock": 4
     }
@@ -2556,7 +2638,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "400 po",
      "stock": 2
     }
@@ -2572,7 +2654,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Sevek Ancal",
+     "n": "Sevek Ancal, Tzakar",
      "prix": "200 po",
      "stock": 3
     }
@@ -2589,7 +2671,7 @@
    "eq": true,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "35 po",
      "stock": 4
     }
@@ -2606,7 +2688,7 @@
    "eq": true,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "35 po",
      "stock": 4
     }
@@ -2622,7 +2704,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "20 po",
      "stock": 6
     }
@@ -2639,7 +2721,7 @@
    "eq": true,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "500 po",
      "stock": 2
     }
@@ -2656,7 +2738,7 @@
    "eq": true,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "450 po",
      "stock": 2
     }
@@ -2673,7 +2755,7 @@
    "eq": true,
    "vendors": [
     {
-     "n": "Ilhue",
+     "n": "Ilhue, Tzakar",
      "prix": "400 po",
      "stock": 2
     }
@@ -2689,7 +2771,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "25 po",
      "stock": 5
     }
@@ -2705,7 +2787,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "15 po",
      "stock": 4
     }
@@ -2721,7 +2803,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "20 po",
      "stock": 3
     }
@@ -2737,7 +2819,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "12 po",
      "stock": 4
     }
@@ -2753,7 +2835,7 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "30 po",
      "stock": 2
     }
@@ -2769,11 +2851,15 @@
    "max": 0,
    "vendors": [
     {
-     "n": "Yessel",
+     "n": "Yessel, Tzakar",
      "prix": "450 po",
      "stock": 1
     }
-   ]
+   ],
+   "ac": {
+    "base": 12
+   },
+   "eq": true
   }
  ]
 }

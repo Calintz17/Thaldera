@@ -79,6 +79,24 @@
   function buildLib(j) { LIBS = (j && j.items) || []; LIBID = {}; LIBN = {}; LIBS.forEach(x => { LIBID[x.id] = x; [x.n].concat(x.alias || []).forEach(n => { LIBN[nrm0(n)] = x; }); }); }
   const libOf = it => (it && (LIBID[it.lib] || LIBN[nrm0(it.n || '')])) || null;
   const mhp = (c, st) => Math.max(1, c.hp - ((st && st.hpLoss) || 0));
+  const abMod = (c, k) => { const a = (c.abil || []).find(x => x[0] === k); return a ? (parseInt(a[2], 10) || 0) : 0; };
+  const profOf = c => parseInt(((c.bonus || []).find(b => /ma[iî]trise/i.test(b[0])) || [0, '+0'])[1], 10) || 0;
+  const sgn = n => (n >= 0 ? '+' : '') + n;
+  /* armes, armures et bottes de la bibliotheque : injectees dans la fiche tant que l'objet est possede */
+  function libWeapon(c, L, it) {
+    const W = L.weapon, b = W.bonus || 0, m = W.ability === 'dex' ? abMod(c, 'DEX') : W.finesse ? Math.max(abMod(c, 'FOR'), abMod(c, 'DEX')) : abMod(c, 'FOR');
+    const dmg = /^\d+$/.test(W.dmg) ? String(Math.max(1, +W.dmg + m + b)) : W.dmg + (m + b ? sgn(m + b) : '');
+    return { n: it.n, hit: sgn(profOf(c) + m + b), dmg: dmg + ' ' + W.type, note: (L.flavor ? L.flavor + ' ' : '') + L.d, pw: [], _lib: L.id };
+  }
+  function syncLib(c, st) {
+    c.weapons = (c.weapons || []).filter(w => !w._lib); c.gear = (c.gear || []).filter(g => !g._lib);
+    const seen = new Set();
+    (st.items || []).forEach(it => {
+      if (it.qty <= 0 || seen.has(it.n)) return; const L = libOf(it); if (!L) return;
+      if (L.weapon) { seen.add(it.n); c.weapons.push(libWeapon(c, L, it)); }
+      else if (L.ac || L.spd) { seen.add(it.n); c.gear.push({ n: it.n, note: L.d, inventory: true, _lib: L.id, ac: L.ac, spd: L.spd }); }
+    });
+  }
   function buildGlossary(g) {
     GL = {}; const parts = [];
     g.terms.forEach(t => { GL[t.id] = t; parts.push({ id: t.id, rx: t.rx, i: true }); });
@@ -199,7 +217,12 @@
   function acOf(c, st) {
     const f = c.acfx; if (!f) return { v: c.ca, parts: [] };
     let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isEq(c, st, n) && v > base) { base = v; bn = n; } });
-    const parts = [`${bn} ${base}`]; let add = 0;
+    let add = 0; const extra = [];
+    (c.gear || []).filter(g => g._lib && g.ac && isEq(c, st, g.n)).forEach(g => {
+      if (g.ac.base) { const v = g.ac.base + Math.min(abMod(c, 'DEX'), g.ac.max == null ? 99 : g.ac.max); if (v > base) { base = v; bn = g.n; } }
+      else if (g.ac.add) { add += g.ac.add; extra.push(`${g.n} +${g.ac.add}`); }
+    });
+    const parts = [`${bn} ${base}`].concat(extra);
     (f.add || []).forEach(([n, v]) => { if (isEq(c, st, n)) { add += v; parts.push(`${n} +${v}`); } });
     if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
     return { v: base + add, parts };
@@ -207,6 +230,7 @@
   function spdOf(c, st) {
     const f = c.spd || { base: 30, add: [] }; let v = f.base; const parts = [`base ${f.base}`];
     (f.add || []).forEach(([n, x]) => { if (isEq(c, st, n)) { v += x; parts.push(`${n} +${x}`); } });
+    (c.gear || []).filter(g => g._lib && g.spd && isEq(c, st, g.n)).forEach(g => { v += g.spd; parts.push(`${g.n} ${g.spd}`); });
     return { v, parts };
   }
   const featType = f => /action bonus/i.test(f.d) ? 'Action bonus' : /réaction/i.test(f.d) ? 'Réaction' : /^action\b|en action\b/i.test(f.d) ? 'Action' : '';
@@ -262,6 +286,7 @@
     if (!Array.isArray(o.prep)) o.prep = [];
     if (!o.seeded) { const seed = (c.items || []).map((it, i) => ({ id: 's' + i, n: it.n, qty: it.qty || 1, max: it.max || 0, used: it.used || 0, note: it.note || '' })); o.items = seed.concat(o.items); o.res = Object.assign({}, (c.init || {}).res || {}, o.res); o.seeded = 1; }
     if (!o.coins) o.coins = { pp: 0, gp: o.gold || 0, ist: 0, sp: 0, cp: 0 };
+    syncLib(c, o);
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
     o.eq=o.eq.filter(n=>ownedGear(c,o,n));
     pruneDefenses(c,o);
@@ -463,6 +488,8 @@
     if (permas(c).includes(name)) return toast('Équipée en permanence');
     if(!on&&!ownedGear(c,st,name))return toast('Objet indisponible');
     if (!on && c.eqExcl && (c.weapons || []).some(w => w.n === name)) { const ws = (c.weapons || []).map(w => w.n); st.eq = st.eq.filter(x => !ws.includes(x) || permas(c).includes(x)); }
+    const me = (c.gear || []).find(g => g.n === name && g._lib && g.ac && g.ac.base);
+    if (!on && me) st.eq = st.eq.filter(x => !(c.gear || []).some(g => g.n === x && g._lib && g.ac && g.ac.base));
     st.eq = on ? st.eq.filter(x => x !== name) : st.eq.concat(name);
     pruneDefenses(c,st);
     return say(id, `${on ? 'Range' : 'Équipe'} ${name}`, 'eq');
@@ -485,6 +512,7 @@
       return say(id, `Ajoute l'objet ${L.n}${L.max ? ' (' + L.max + ' charge' + (L.max > 1 ? 's' : '') + ')' : ''}`, 'item');
     }
     const it = st.items.find(x => x.id === d.id); if (!it) return;
+    if (a === 'libeq' && (() => { const L0 = libOf(it); return L0 && (L0.weapon || L0.ac || L0.spd); })()) return toggleEq(id, it.n);
     if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
     if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV perdus restaurés${g ? ' (+' + g + ' PV)' : ''} (reste ${it.qty})`, 'item'); }
     if (a === 'use') { if (it.max) { if (it.used >= it.max) return; it.used++; return say(id, `Utilise ${it.n} (${it.max - it.used}/${it.max})`, 'item'); } if (it.qty <= 0) return; it.qty--; return say(id, `Utilise ${it.n} (reste ${it.qty})`, 'item'); }
@@ -755,7 +783,7 @@
     if (o.res) { const l = left(c, st, o.res), r = resOf(c, o.res); return { kind: 'res', spent: l < o.cost, txt: r.max > 1 ? `${l}/${r.max} charges` : (l ? 'Disponible' : 'Utilisé') }; }
     return null;
   }
-  const RARITIES={"philippa":{"la main du reliquaire":"artifact","fragment of avarice's true name (flesh)":"artifact","sovereign glue":"legendary","interdimensional chalk":"legendary","requiem de la reine-morte":"veryrare","omen, broken sky":"veryrare","horizon brulee":"veryrare","satellite du monde enseveli":"veryrare","scythe de la lithurgie des cendres":"veryrare","balance et entropie":"veryrare","caput tauri":"veryrare","cuirasse auree":"veryrare","potion of regeneration":"veryrare","collier anti-magie":"rare","hat of refuge":"rare","pyrrite bracers":"rare","potion de l'avant-poste":"rare","bandle scout mushroom":"rare","echo de guede nibo":"rare","scry totem":"rare","rapier of the drowned corsair":"uncommon","botte d'aller faire un tour":"uncommon","bourse a confettis dramatiques":"uncommon","glove of appreciation":"uncommon","magic mustache":"uncommon","masque voile-peste":"uncommon","soft-skin potion":"uncommon","water-breathing orb":"uncommon"},"harfang":{"delegate's plumage":"veryrare","fukuro kaen":"veryrare","dague d'honnetete":"rare","potion de l'avant-poste":"rare","pierres de communication":"uncommon","shield, +1":"uncommon","potion of healing (greater)":"uncommon","potion of poison":"uncommon"},"jane":{"fragment of avarice's true name (blasphemy)":"artifact","pickpocket l'imperatrice":"legendary","chaine du serpent de fer":"veryrare","la machoire":"veryrare","parchemin d'invisibilite superieure":"veryrare","potion of flying":"veryrare","shadow-cat armor":"veryrare","ruin, hollow reign":"veryrare","dagger of absorption":"veryrare","flesh brazier":"veryrare","fleches brasier":"veryrare","empress rune of reign":"veryrare","vial of eternal anger":"rare","arc des scories":"rare","croc du gentleman":"rare","flame tongue dagger":"rare","potion de reputation":"rare","charge de breche alchimique":"rare","dagger of venom":"rare","lathander's relic":"rare","orbe de vision distante":"rare","vial of eternal hunger":"rare","l'etreinte de la veuve":"uncommon","sending stones":"uncommon","boussole des ecumes":"uncommon","grimoire de glyphe de garde":"uncommon","herbe de faille sechee":"uncommon","huile de scorpion noir":"uncommon","huile d'anguille electrique":"uncommon","lanterne des profondeurs":"uncommon","masque voile-peste":"uncommon","sceau de silence portatif":"uncommon","water-breathing orb":"uncommon"}};
+  const RARITIES={"philippa":{"la main du reliquaire":"artifact","fragment of avarice's true name (flesh)":"artifact","sovereign glue":"legendary","interdimensional chalk":"legendary","requiem de la reine-morte":"veryrare","omen, broken sky":"veryrare","horizon brulee":"veryrare","satellite du monde enseveli":"veryrare","scythe de la lithurgie des cendres":"veryrare","balance et entropie":"veryrare","caput tauri":"veryrare","cuirasse auree":"veryrare","potion of regeneration":"veryrare","collier anti-magie":"rare","hat of refuge":"rare","pyrrite bracers":"rare","potion de l'avant-poste":"rare","bandle scout mushroom":"rare","echo de guede nibo":"rare","scry totem":"rare","rapier of the drowned corsair":"uncommon","botte d'aller faire un tour":"uncommon","bourse a confettis dramatiques":"uncommon","glove of appreciation":"uncommon","magic mustache":"uncommon","masque voile-peste":"uncommon","soft-skin potion":"uncommon","water-breathing orb":"uncommon"},"harfang":{"delegate's plumage":"veryrare","fukuro kaen":"veryrare","dague d'honnetete":"rare","potion de l'avant-poste":"rare","pierres de communication":"uncommon","shield, +1":"uncommon","potion of healing (greater)":"uncommon","potion of poison":"uncommon"},"jane":{"fragment of avarice's true name (blasphemy)":"artifact","pickpocket l'imperatrice":"legendary","chaine du serpent de fer":"veryrare","la machoire":"veryrare","parchemin d'invisibilite superieure":"rare","potion de reptation":"rare","potion of flying":"veryrare","shadow-cat armor":"veryrare","ruin, hollow reign":"veryrare","dagger of absorption":"veryrare","flesh brazier":"veryrare","fleches brasier":"veryrare","empress rune of reign":"veryrare","vial of eternal anger":"rare","arc des scories":"rare","croc du gentleman":"rare","flame tongue dagger":"rare","potion de reputation":"rare","charge de breche alchimique":"rare","dagger of venom":"rare","lathander's relic":"rare","orbe de vision distante":"rare","vial of eternal hunger":"rare","l'etreinte de la veuve":"uncommon","sending stones":"uncommon","boussole des ecumes":"uncommon","grimoire de glyphe de garde":"uncommon","herbe de faille sechee":"uncommon","huile de scorpion noir":"uncommon","huile d'anguille electrique":"uncommon","lanterne des profondeurs":"uncommon","masque voile-peste":"uncommon","sceau de silence portatif":"uncommon","water-breathing orb":"uncommon"}};
   const rarityRank=(o,c)=>['common','uncommon','rare','veryrare','legendary','artifact'].indexOf(rarityOf(o,c));
   function rarityOf(o,c){return RARITIES[c?.id||view.char]?.[nrm0(o?.n||'')]||(libOf(o)||{}).rarity||'common';}
   const rarityLabel = r => ({common:'Commun',uncommon:'Peu commun',rare:'Rare',veryrare:'Très rare',legendary:'Légendaire',artifact:'Artefact',unknown:'Rareté non renseignée'})[r]||'Rareté non renseignée';
@@ -778,8 +806,8 @@
   }
   function itemsPanel(c, st) {
     const nrm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = nrm(view.q.trim());
-    const items = st.items.filter(it=>!inventoryGear(c,it.n)).filter(it => !nq || nrm(it.n + ' ' + (it.note || '')).includes(nq)).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)).map(it => {
-      const cat = (c.items || []).find(x => x.n === it.n), L = libOf(it), l = it.max - it.used, eqd = (st.libeq || []).includes(it.id);
+    const items = st.items.filter(it=>!inventoryGear(c,it.n)||inventoryGear(c,it.n)._lib).filter(it => !nq || nrm(it.n + ' ' + (it.note || '')).includes(nq)).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)).map(it => {
+      const cat = (c.items || []).find(x => x.n === it.n), L = libOf(it), l = it.max - it.used, eqd = L && (L.weapon || L.ac || L.spd) ? (st.eq || []).includes(it.n) : (st.libeq || []).includes(it.id);
       const ctl = it.max ? `<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         : `<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
       const use = `<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${(it.max ? l <= 0 : it.qty <= 0) ? 'disabled' : ''}>Utiliser</button>`;
@@ -790,7 +818,7 @@
     const lib = LIBS.length ? `<h4 class="lp-lvh">Bibliothèque d'objets<small>${LIBS.length}</small></h4><div class="lp-hudfilters lp-searchbar"><input type="search" id="lp-libq" value="${esc(view.libq || '')}" placeholder="Chercher un objet à ajouter" aria-label="Chercher dans la bibliothèque"></div>
       <ul class="lp-items lp-libres">${hits.map(x => `<li class="lp-item rarity-${esc(x.rarity)}"><span class="lp-nm">${esc(x.n)}<small class="lp-rarityname">${rarityLabel(x.rarity)}${x.type ? ' · ' + esc(x.type) : ''}</small><small class="nt">${x.flavor ? `<em>${esc(x.flavor)}</em> ` : ''}${esc(x.d)}</small>${(x.vendors || []).length ? `<small class="lp-vend">${(x.vendors || []).map(v => esc(v.n) + (v.prix ? ' : ' + esc(v.prix) : '')).join(' · ')}</small>` : ''}</span><span class="lp-iq"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button></span></li>`).join('') || `<li class="lp-empty">${lq.length >= 2 ? 'Aucun objet trouvé.' : 'Tape au moins deux lettres du nom.'}</li>`}</ul>` : '';
     return `${searchBar(view.q)}${lib}
-      <h4 class="lp-lvh">Objets et consommables<small>${st.items.filter(it=>!inventoryGear(c,it.n)).length}</small></h4>
+      <h4 class="lp-lvh">Objets et consommables<small>${st.items.filter(it=>!inventoryGear(c,it.n)||inventoryGear(c,it.n)._lib).length}</small></h4>
       <ul class="lp-items">${items || '<li class="lp-empty">Aucun objet.</li>'}</ul>
       <div class="lp-add"><input id="lp-in-n" type="text" placeholder="Nom de l'objet" aria-label="Nom"><input id="lp-in-q" type="number" min="1" inputmode="numeric" placeholder="Qté" aria-label="Quantité"><input id="lp-in-c" type="number" min="0" inputmode="numeric" placeholder="Charges" aria-label="Charges"><button type="button" data-act="itadd">Ajouter</button></div>`;
   }
