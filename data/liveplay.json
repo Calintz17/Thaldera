@@ -3537,6 +3537,169 @@
           "resist",
           "Nécrotique"
         ]
+      ],
+      "fiche": {
+        "classe": "Warlock 8 / Bard 3",
+        "niveau": 11,
+        "espece": "Drow Half-Elf",
+        "historique": "Haunted One",
+        "pv": 91,
+        "des_vie": "8d8 + 3d8",
+        "ca_fiche": 18,
+        "init": 3,
+        "vitesse": "40 ft",
+        "maitrise": 4,
+        "sens": [
+          "Vision dans le noir 120 ft"
+        ],
+        "defenses": [
+          "Résistance : nécrotique",
+          "Immunité : sommeil magique"
+        ],
+        "caracs": {
+          "FOR": [
+            17,
+            3,
+            false
+          ],
+          "DEX": [
+            16,
+            3,
+            false
+          ],
+          "CON": [
+            17,
+            3,
+            false
+          ],
+          "INT": [
+            12,
+            1,
+            false
+          ],
+          "SAG": [
+            10,
+            0,
+            true
+          ],
+          "CHA": [
+            20,
+            5,
+            true
+          ]
+        },
+        "competences": {
+          "Acrobaties": [
+            5,
+            "D"
+          ],
+          "Dressage": [
+            2,
+            "D"
+          ],
+          "Arcanes": [
+            5,
+            "M"
+          ],
+          "Athlétisme": [
+            5,
+            "D"
+          ],
+          "Tromperie": [
+            7,
+            "D"
+          ],
+          "Histoire": [
+            3,
+            "D"
+          ],
+          "Intuition": [
+            2,
+            "D"
+          ],
+          "Intimidation": [
+            13,
+            "E"
+          ],
+          "Investigation": [
+            5,
+            "M"
+          ],
+          "Médecine": [
+            2,
+            "D"
+          ],
+          "Nature": [
+            3,
+            "D"
+          ],
+          "Perception": [
+            8,
+            "E"
+          ],
+          "Représentation": [
+            7,
+            "D"
+          ],
+          "Persuasion": [
+            7,
+            "D"
+          ],
+          "Religion": [
+            3,
+            "D"
+          ],
+          "Escamotage": [
+            5,
+            "D"
+          ],
+          "Discrétion": [
+            5,
+            "D"
+          ],
+          "Survie": [
+            4,
+            "M"
+          ]
+        },
+        "passives": {
+          "perception": 18,
+          "intuition": 12,
+          "investigation": 15
+        },
+        "maitrises": {
+          "armures": [
+            "Armures légères",
+            "Armures intermédiaires",
+            "Boucliers"
+          ],
+          "armes": [
+            "Armes de guerre",
+            "Armes courantes",
+            "Toutes les armes (Pacte de la lame)"
+          ],
+          "outils": [
+            "Matériel de calligraphe",
+            "Outils de cartographe",
+            "Luth"
+          ],
+          "langues": [
+            "Commun",
+            "Langue des signes commune",
+            "Elfique",
+            "Infernal",
+            "Commun des Profondeurs"
+          ]
+        },
+        "note": "Pacte de la lame : maîtrise de toutes les armes. Compétences : M = maîtrise, E = expertise, D = demi-maîtrise (Touche-à-tout)."
+      },
+      "wprof": [
+        "all"
+      ],
+      "aprof": [
+        "light",
+        "medium",
+        "shield"
       ]
     },
     {
@@ -6399,6 +6562,174 @@
           "immune",
           "Sommeil magique"
         ]
+      ],
+      "fiche": {
+        "classe": "Rogue",
+        "niveau": 11,
+        "espece": "Half-Elf",
+        "historique": "Custom Background",
+        "pv": 80,
+        "des_vie": "11d8",
+        "ca_fiche": 18,
+        "init": 9,
+        "vitesse": "30 ft",
+        "maitrise": 4,
+        "sens": [
+          "Vision dans le noir 60 ft"
+        ],
+        "defenses": [
+          "Immunité : sommeil magique"
+        ],
+        "caracs": {
+          "FOR": [
+            10,
+            0,
+            false
+          ],
+          "DEX": [
+            20,
+            5,
+            true
+          ],
+          "CON": [
+            15,
+            2,
+            false
+          ],
+          "INT": [
+            18,
+            4,
+            true
+          ],
+          "SAG": [
+            12,
+            1,
+            false
+          ],
+          "CHA": [
+            14,
+            2,
+            false
+          ]
+        },
+        "competences": {
+          "Acrobaties": [
+            13,
+            "E"
+          ],
+          "Dressage": [
+            1,
+            ""
+          ],
+          "Arcanes": [
+            8,
+            "M"
+          ],
+          "Athlétisme": [
+            0,
+            ""
+          ],
+          "Tromperie": [
+            6,
+            "M"
+          ],
+          "Histoire": [
+            8,
+            "M"
+          ],
+          "Intuition": [
+            1,
+            ""
+          ],
+          "Intimidation": [
+            2,
+            ""
+          ],
+          "Investigation": [
+            4,
+            ""
+          ],
+          "Médecine": [
+            1,
+            ""
+          ],
+          "Nature": [
+            4,
+            ""
+          ],
+          "Perception": [
+            9,
+            "E"
+          ],
+          "Représentation": [
+            2,
+            ""
+          ],
+          "Persuasion": [
+            2,
+            ""
+          ],
+          "Religion": [
+            4,
+            ""
+          ],
+          "Escamotage": [
+            13,
+            "E"
+          ],
+          "Discrétion": [
+            13,
+            "E"
+          ],
+          "Survie": [
+            5,
+            "M"
+          ]
+        },
+        "passives": {
+          "perception": 19,
+          "intuition": 11,
+          "investigation": 14
+        },
+        "maitrises": {
+          "armures": [
+            "Armures légères"
+          ],
+          "armes": [
+            "Bola",
+            "Arbalète de poing",
+            "Rapière",
+            "Cimeterre",
+            "Épée courte",
+            "Armes courantes",
+            "Chaîne lestée",
+            "Fouet"
+          ],
+          "outils": [
+            "Kit de déguisement",
+            "Outils de voleur"
+          ],
+          "langues": [
+            "Commun",
+            "Elfique",
+            "Gnome",
+            "Orc",
+            "Argot des voleurs"
+          ]
+        }
+      },
+      "wprof": [
+        "simple",
+        "bola",
+        "hand crossbow",
+        "rapier",
+        "scimitar",
+        "shortsword",
+        "weighted chain",
+        "whip"
+      ],
+      "aprof": [
+        "light"
       ]
     },
     {
@@ -9895,6 +10226,162 @@
           "immune",
           "Sommeil magique"
         ]
+      ],
+      "fiche": {
+        "classe": "Druid",
+        "niveau": 11,
+        "espece": "Elf",
+        "historique": "Noble",
+        "pv": 102,
+        "des_vie": "11d8",
+        "ca_fiche": 18,
+        "init": 5,
+        "vitesse": "35 ft",
+        "maitrise": 4,
+        "sens": [
+          "Vision dans le noir 60 ft"
+        ],
+        "defenses": [
+          "Immunité : sommeil magique"
+        ],
+        "caracs": {
+          "FOR": [
+            10,
+            0,
+            false
+          ],
+          "DEX": [
+            12,
+            1,
+            false
+          ],
+          "CON": [
+            19,
+            4,
+            false
+          ],
+          "INT": [
+            18,
+            4,
+            true
+          ],
+          "SAG": [
+            20,
+            5,
+            true
+          ],
+          "CHA": [
+            14,
+            2,
+            false
+          ]
+        },
+        "competences": {
+          "Acrobaties": [
+            1,
+            ""
+          ],
+          "Dressage": [
+            5,
+            ""
+          ],
+          "Arcanes": [
+            9,
+            ""
+          ],
+          "Athlétisme": [
+            0,
+            ""
+          ],
+          "Tromperie": [
+            2,
+            ""
+          ],
+          "Histoire": [
+            8,
+            "M"
+          ],
+          "Intuition": [
+            9,
+            "M"
+          ],
+          "Intimidation": [
+            2,
+            ""
+          ],
+          "Investigation": [
+            4,
+            ""
+          ],
+          "Médecine": [
+            5,
+            ""
+          ],
+          "Nature": [
+            9,
+            ""
+          ],
+          "Perception": [
+            9,
+            "M"
+          ],
+          "Représentation": [
+            2,
+            ""
+          ],
+          "Persuasion": [
+            6,
+            "M"
+          ],
+          "Religion": [
+            4,
+            ""
+          ],
+          "Escamotage": [
+            1,
+            ""
+          ],
+          "Discrétion": [
+            1,
+            ""
+          ],
+          "Survie": [
+            9,
+            "M"
+          ]
+        },
+        "passives": {
+          "perception": 19,
+          "intuition": 19,
+          "investigation": 14
+        },
+        "maitrises": {
+          "armures": [
+            "Armures légères",
+            "Boucliers"
+          ],
+          "armes": [
+            "Armes courantes"
+          ],
+          "outils": [
+            "Fléchettes",
+            "Kit d'herboriste"
+          ],
+          "langues": [
+            "Commun",
+            "Draconique",
+            "Druidique",
+            "Elfique",
+            "Sylvestre"
+          ]
+        }
+      },
+      "wprof": [
+        "simple"
+      ],
+      "aprof": [
+        "light",
+        "shield"
       ]
     }
   ]

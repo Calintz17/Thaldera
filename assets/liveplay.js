@@ -83,10 +83,12 @@
   const profOf = c => parseInt(((c.bonus || []).find(b => /ma[iî]trise/i.test(b[0])) || [0, '+0'])[1], 10) || 0;
   const sgn = n => (n >= 0 ? '+' : '') + n;
   /* armes, armures et bottes de la bibliotheque : injectees dans la fiche tant que l'objet est possede */
+  const wProf = (c, W) => { const l = c.wprof || []; return l.includes('all') || l.includes(W.cat) || l.includes(W.base); };
+  const aProf = (c, A) => !A.cat || (c.aprof || []).includes(A.cat);
   function libWeapon(c, L, it) {
-    const W = L.weapon, b = W.bonus || 0, m = W.ability === 'dex' ? abMod(c, 'DEX') : W.finesse ? Math.max(abMod(c, 'FOR'), abMod(c, 'DEX')) : abMod(c, 'FOR');
+    const W = L.weapon, pr = wProf(c, W), b = W.bonus || 0, m = W.ability === 'dex' ? abMod(c, 'DEX') : W.finesse ? Math.max(abMod(c, 'FOR'), abMod(c, 'DEX')) : abMod(c, 'FOR');
     const dmg = /^\d+$/.test(W.dmg) ? String(Math.max(1, +W.dmg + m + b)) : W.dmg + (m + b ? sgn(m + b) : '');
-    return { n: it.n, hit: sgn(profOf(c) + m + b), dmg: dmg + ' ' + W.type, note: (L.flavor ? L.flavor + ' ' : '') + L.d, pw: [], _lib: L.id };
+    return { n: it.n, hit: sgn((pr ? profOf(c) : 0) + m + b), dmg: dmg + ' ' + W.type, note: (pr ? '' : 'Non maîtrisée : bonus de maîtrise exclu. ') + (L.flavor ? L.flavor + ' ' : '') + L.d, pw: [], _lib: L.id };
   }
   function syncLib(c, st) {
     c.weapons = (c.weapons || []).filter(w => !w._lib); c.gear = (c.gear || []).filter(g => !g._lib);
@@ -94,7 +96,7 @@
     (st.items || []).forEach(it => {
       if (it.qty <= 0 || seen.has(it.n)) return; const L = libOf(it); if (!L) return;
       if (L.weapon) { seen.add(it.n); c.weapons.push(libWeapon(c, L, it)); }
-      else if (L.ac || L.spd) { seen.add(it.n); c.gear.push({ n: it.n, note: L.d, inventory: true, _lib: L.id, ac: L.ac, spd: L.spd }); }
+      else if (L.ac || L.spd) { seen.add(it.n); c.gear.push({ n: it.n, note: (L.ac && !aProf(c, L.ac) ? 'Non maîtrisée : désavantage aux jets de FOR/DEX et pas de sorts. ' : '') + L.d, inventory: true, _lib: L.id, ac: L.ac, spd: L.spd }); }
     });
   }
   function buildGlossary(g) {

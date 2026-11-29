@@ -2231,7 +2231,8 @@
     }
    ],
    "ac": {
-    "base": 11
+    "base": 11,
+    "cat": "light"
    },
    "eq": true
   },
@@ -2251,7 +2252,8 @@
     }
    ],
    "ac": {
-    "base": 11
+    "base": 11,
+    "cat": "light"
    },
    "eq": true
   },
@@ -2271,7 +2273,8 @@
     }
    ],
    "ac": {
-    "base": 12
+    "base": 12,
+    "cat": "light"
    },
    "eq": true
   },
@@ -2292,7 +2295,8 @@
    ],
    "ac": {
     "base": 12,
-    "max": 2
+    "max": 2,
+    "cat": "medium"
    },
    "eq": true
   },
@@ -2313,7 +2317,8 @@
    ],
    "ac": {
     "base": 13,
-    "max": 2
+    "max": 2,
+    "cat": "medium"
    },
    "eq": true
   },
@@ -2334,7 +2339,8 @@
    ],
    "ac": {
     "base": 14,
-    "max": 2
+    "max": 2,
+    "cat": "medium"
    },
    "eq": true
   },
@@ -2355,7 +2361,8 @@
    ],
    "ac": {
     "base": 14,
-    "max": 2
+    "max": 2,
+    "cat": "medium"
    },
    "eq": true
   },
@@ -2375,7 +2382,8 @@
     }
    ],
    "ac": {
-    "add": 2
+    "add": 2,
+    "cat": "shield"
    },
    "eq": true
   },
@@ -2444,7 +2452,9 @@
    ],
    "weapon": {
     "dmg": "1d6",
-    "type": "perforants"
+    "type": "perforants",
+    "cat": "simple",
+    "base": "javelin"
    },
    "eq": true
   },
@@ -2466,7 +2476,9 @@
    "weapon": {
     "dmg": "1d6",
     "type": "perforants",
-    "finesse": true
+    "finesse": true,
+    "cat": "martial",
+    "base": "shortsword"
    },
    "eq": true
   },
@@ -2487,7 +2499,9 @@
    ],
    "weapon": {
     "dmg": "1d6",
-    "type": "tranchants"
+    "type": "tranchants",
+    "cat": "simple",
+    "base": "handaxe"
    },
    "eq": true
   },
@@ -2509,7 +2523,9 @@
    "weapon": {
     "dmg": "1",
     "type": "perforants",
-    "ability": "dex"
+    "ability": "dex",
+    "cat": "martial",
+    "base": "blowgun"
    },
    "eq": true
   },
@@ -2531,7 +2547,9 @@
    "weapon": {
     "dmg": "1d4",
     "type": "perforants",
-    "finesse": true
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
    },
    "eq": true
   },
@@ -2553,7 +2571,9 @@
    "weapon": {
     "dmg": "1d6",
     "type": "perforants",
-    "bonus": 1
+    "bonus": 1,
+    "cat": "simple",
+    "base": "javelin"
    },
    "eq": true
   },
@@ -2576,7 +2596,9 @@
     "dmg": "1d6",
     "type": "perforants",
     "finesse": true,
-    "bonus": 1
+    "bonus": 1,
+    "cat": "martial",
+    "base": "shortsword"
    },
    "eq": true
   },
@@ -2857,7 +2879,8 @@
     }
    ],
    "ac": {
-    "base": 12
+    "base": 12,
+    "cat": "light"
    },
    "eq": true
   }
