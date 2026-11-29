@@ -831,27 +831,34 @@
   const arsKey = a => String(a || '').replace(/^The\s+/i, '').trim();
   function arsPool(c) { return (c.weapons || []).filter(w => w.arc && !w.perma && ARS_META[arsKey(w.arc)]); }
   function arsFixed(c) { return (c.weapons || []).find(w => w.arc && w.perma && ARS_META[arsKey(w.arc)]); }
-  // Arsenal: original item art, engraved scenery and one persistent card DOM per arcane.
+  // Tarot artwork is a separate, text-free vector layer. Weapon art and labels are sourced from the Codex.
   const ARS_SCENES={
-    Death:'<path d="M12 254V226h17v-13h12v41m111 0v-30h14v-19h9v19h15v30M31 213v-13m-7 6h14m132-10v-14m-7 7h14"/><path d="M0 265Q65 243 100 264T200 250V300H0Z" fill="currentColor" stroke="none"/>',
-    Empress:'<path d="M5 100 38 88 60 105 85 91M114 57l19 30-8 9 23 30M200 86l-30 20-19-9M19 240 39 221 57 249 80 234 109 255 145 221 187 250"/><path d="M0 269 30 242 62 262 100 248 150 263 200 241V300H0Z" fill="currentColor" stroke="none"/>',
-    Star:'<path d="M19 68h14m-7-7v14m137 17h12m-6-6v12M53 109h8m-4-4v8M138 43h10m-5-5v10M0 256 35 223 62 244 94 222 136 249 164 215 200 252"/><path d="M0 277 42 253 83 269 139 252 200 271V300H0Z" fill="currentColor" stroke="none"/>',
-    Chariot:'<path d="M7 255V160Q25 124 43 160v95M157 255V160q18-36 36 0v95M14 255v-87q11-24 22 0v87m128 0v-87q11-24 22 0v87M0 255h200M0 267h200"/>',
-    Lovers:'<path d="M15 260Q27 189 24 118M25 181Q5 166 4 137m22 13q28-20 27-48M185 260Q173 189 176 118m-1 63q20-15 21-44m-22 13q-28-20-27-48M0 267Q50 248 100 269T200 267"/>',
-    Sun:'<circle cx="100" cy="106" r="44"/><path d="M100 48v-9m0 125v9M42 106h-9m125 0h9M59 65l-8-8m90 90 8 8m-90-8-8 8m90-90 8-8M0 268 27 245 54 261 78 244 111 269 154 239 200 264"/>',
-    World:'<path d="M-5 218Q100 163 205 218M-5 228Q100 173 205 228M5 272Q53 247 100 257T195 272M27 259v-26l9-10 9 10v26m110 0v-26l9-10 9 10v26"/>',
-    'Hanged Man':'<path d="M9 269Q28 230 22 133T39 58m-16 84 29-34m-25 9L7 83M191 269Q172 230 178 133T161 58m16 84-29-34m25 9 20-34M0 269q50-13 100 0t100 0"/>'
+    Death:{tone:'#b9cbb0',moon:'eclipse',art:'<g transform="translate(24 76)"><path d="M7 139Q3 64 28 37L43 17 58 37Q83 64 79 139L65 167H13Z" fill="#172c25" stroke="#698975"/><path d="M28 37 25 12 35 23 43 2 52 23 63 12 58 37Z" fill="#526c55" stroke="#adc29b"/><path d="M32 43Q43 34 54 43L57 62 50 75 36 75 29 62Z" fill="#8da58b"/><path d="M34 52l7 3-5 5m15-8-7 3 5 5m-6 2-3 6h6" stroke="#152820" stroke-width="2" fill="none"/><path d="M27 80 13 145m43-65 17 65M43 80v80" fill="none" stroke="#65846c"/></g><g transform="translate(126 205)"><path d="M0 66V21L20 0l20 21v45m-31 0V30l11-12 11 12v36M45 66V39l12-15 12 15v27" fill="#12251d" stroke="#567962"/><path d="M-5 66h79" stroke="#8ca389"/></g>'},
+    Empress:{tone:'#c7d5ae',moon:'fracture',art:'<g transform="translate(11 73)"><path d="M8 135Q9 88 34 68L29 37Q37 17 56 24L69 43 61 54 55 69Q76 96 81 135Z" fill="#253b2d" stroke="#73937a"/><path d="M29 36 21 15 34 22 42 5 49 23 63 12 62 36Z" fill="#526c50" stroke="#b3c29c"/><path d="M20 135 33 90m16 45 4-53m17 53-6-38" stroke="#8da286" fill="none"/></g><path d="M136 30 126 58l12 12-15 24 24 27m-9-51 26-9 13-27m-54 60-27 4-11 24" fill="none" stroke="#a9d8a4" stroke-width="1.2"/><g transform="translate(141 213)"><path d="M0 51V15L15 0l15 15v36m10 0V27l10-15 10 15v24" fill="#173127" stroke="#62866c"/><path d="M7 51V21l8-8 8 8v30" fill="#081611"/></g>'},
+    Star:{tone:'#9ec4bd',moon:'stars',art:'<g fill="#b9ddc9" stroke="none"><path d="M100 42l3 13 13 3-13 3-3 13-3-13-13-3 13-3Z"/><path d="M38 85l2 7 7 2-7 2-2 7-2-7-7-2 7-2Zm122 11 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></g><path d="M0 242 28 204 47 225 75 181 110 236 139 197 164 221 200 188V285H0Z" fill="#142b25" stroke="#4d7464"/><path d="M0 251 27 238 55 253 83 230 104 259 155 233 200 255V286H0Z" fill="#0c1e19" stroke="#6b8f79"/><path d="M37 265l7-21 7 21m102 0 7-29 7 29" stroke="#94b69a" fill="none"/>'},
+    Chariot:{tone:'#a7c7b5',moon:'ring',art:'<g transform="translate(8 113)"><path d="M36 29Q3 31 1 0 14 16 31 12L43 20 55 12Q72 16 85 0 83 31 50 29L59 45 50 65H36L27 45Z" fill="#1e3c2d" stroke="#779e81"/><path d="M31 38 40 42m15-4-9 4m-10 14h14" fill="none" stroke="#a5cb9a"/></g><g transform="translate(119 213)"><path d="M0 33h55l-5 19H9ZM17 33 8 13h20l12 20M38 17l15-12 20 5-7 7-13-2-9 18" fill="#1b3729" stroke="#71947c"/><circle cx="18" cy="52" r="13" fill="#102119" stroke="#a2bc92"/><circle cx="47" cy="52" r="13" fill="#102119" stroke="#a2bc92"/><path d="M18 39v26M5 52h26m16-13v26M34 52h26" stroke="#63866c"/></g>'},
+    Lovers:{tone:'#b6cba8',moon:'twin',art:'<g transform="translate(12 83)"><path d="M0 120Q6 76 25 62L18 44Q14 21 36 15 54 15 60 33L52 44 48 63Q60 82 66 120Z" fill="#243d2d" stroke="#7d9e7a"/><path d="M19 32q17-20 36-8M14 120 30 74m15 46 3-45" stroke="#a7bb91" fill="none"/></g><g transform="translate(188 83) scale(-1 1)"><path d="M0 120Q6 76 25 62L18 44Q14 21 36 15 54 15 60 33L52 44 48 63Q60 82 66 120Z" fill="#243d2d" stroke="#7d9e7a"/><path d="M19 32q17-20 36-8M14 120 30 74m15 46 3-45" stroke="#a7bb91" fill="none"/></g><path d="M52 242c0-25 34-25 48 0s48 25 48 0-34-25-48 0-48 25-48 0Z" stroke="#91bc91" fill="none"/>'},
+    Sun:{tone:'#d0d5a5',moon:'solar',art:'<g transform="translate(8 198)"><path d="M0 66V22L18 0 36 22v44m-27 0V30l9-13 9 13v36M42 66V39l11-15 11 15v27" fill="#142c21" stroke="#73926b"/></g><g transform="translate(151 199)"><path d="M14 70 24 13m0 22-18-8 8 16m8 6 22-9-11 16" stroke="#75906b" fill="none"/><path d="M24 13 7 4 15 20 3 23 21 29 37 21 41 5Z" fill="#6a7850" stroke="#acb38a"/></g><path d="M0 276q40-25 80-9t120-11" fill="none" stroke="#829b72"/>'},
+    World:{tone:'#a3c8b3',moon:'world',art:'<g transform="translate(5 190)"><path d="M0 62 15 30 49 22 74 40 70 62Z" fill="#264336" stroke="#71947e"/><path d="M22 30 38 9 53 24 55 38 47 48 24 48 17 40Z" fill="#506d54"/><path d="m27 31 8 3m11-3-7 3m-7 8h13" stroke="#162b20" fill="none"/></g><g transform="translate(130 216)"><path d="M0 48V8l18-8 18 8v40M42 48V22l10-10 10 10v26M9 48V19l9-8 9 8v29" fill="#18372a" stroke="#6a9478"/></g><ellipse cx="100" cy="130" rx="90" ry="25" transform="rotate(-27 100 130)" fill="none" stroke="#95cda0" opacity=".8"/>'},
+    'Hanged Man':{tone:'#a4c7bc',moon:'ring',art:'<g transform="translate(138 54)"><path d="M0 19 43 3 47 10 0 26ZM34 14v39q-12 8-7 22 7 10 14 0 5-14-7-22" fill="none" stroke="#789d82" stroke-width="2"/></g><g transform="translate(16 93)"><path d="M3 109 9 77 30 61 25 39 15 29 20 19 49 7 69 27 55 36 49 62 66 83 72 109Z" fill="#20372e" stroke="#73937e"/><path d="M30 42 38 46m10-4-7 4m-6 9h12" stroke="#9eb49c" fill="none"/></g><g transform="translate(55 202) rotate(-8 55 35)"><path d="M0 37Q43 61 100 37L82 57H21ZM42 39V0m0 4 30 8-30 20M15 37V10m0 3 17 7-17 11" fill="#132f27" stroke="#648f7e"/><path d="M0 65q25-8 50 0t50 0" fill="none" stroke="#81ac9b"/></g>'}
   };
+  function arsIllustration(key){
+    const sc=ARS_SCENES[key]||ARS_SCENES.Death,id='arsbg-'+key.toLowerCase().replace(/[^a-z]/g,'');
+    const stars=Array.from({length:28},(_,i)=>`<circle cx="${12+(i*47)%176}" cy="${22+(i*67)%204}" r="${i%5===0?1:.45}" opacity="${.15+(i%4)*.1}"/>`).join('');
+    const rays=Array.from({length:24},(_,i)=>`<path transform="rotate(${i*15} 100 103)" d="M100 42v-9"/>`).join('');
+    const moon=sc.moon==='twin'?`<circle cx="76" cy="103" r="43" fill="url(#${id}-moon)"/><circle cx="124" cy="103" r="43" fill="url(#${id}-moon)"/>`:`<circle cx="100" cy="103" r="52" fill="url(#${id}-moon)" stroke="${sc.tone}" stroke-width=".6"/><circle cx="100" cy="103" r="57" fill="none" stroke="${sc.tone}" stroke-width=".4" opacity=".5"/>`;
+    const ring=sc.moon==='solar'?`<g stroke="${sc.tone}" opacity=".72" stroke-width=".8">${rays}</g>`:'';
+    return `<svg class="ars-scene" viewBox="0 0 200 325" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="#081510"/><stop offset=".52" stop-color="#294438"/><stop offset="1" stop-color="#0b1812"/></linearGradient><radialGradient id="${id}-moon" cx=".35" cy=".2" r=".8"><stop stop-color="${sc.tone}" stop-opacity=".48"/><stop offset=".7" stop-color="#527e61" stop-opacity=".14"/><stop offset="1" stop-color="#142d22" stop-opacity=".35"/></radialGradient><radialGradient id="${id}-mist"><stop stop-color="#8fc8a0" stop-opacity=".24"/><stop offset="1" stop-color="#8fc8a0" stop-opacity="0"/></radialGradient><linearGradient id="${id}-shade" x2="0" y2="1"><stop offset=".55" stop-color="#07110d" stop-opacity="0"/><stop offset="1" stop-color="#07110d" stop-opacity=".94"/></linearGradient></defs><path fill="url(#${id}-sky)" d="M0 0h200v325H0z"/><g fill="${sc.tone}">${stars}</g><g opacity=".8">${moon}${ring}</g><ellipse cx="100" cy="172" rx="99" ry="94" fill="url(#${id}-mist)"/><g opacity=".65">${sc.art}</g><g fill="none" stroke="#98c5a1" stroke-width=".55" opacity=".32"><path d="M10 222C10 173 190 120 190 75M10 235C35 203 179 186 190 136"/><path d="M20 116v22m-4-18 4-4 4 4m156 25v22m-4-18 4-4 4 4"/></g><path d="M0 275 22 263 49 274 82 259 116 278 157 262 200 272V325H0Z" fill="#071510" opacity=".72"/><path fill="url(#${id}-shade)" d="M0 0h200v325H0z"/></svg>`;
+  }
   function arsRing(){
     const glyphs=Array.from({length:24},(_,i)=>`<path transform="rotate(${i*15} 300 300)" d="M300 24v11m-4-7 4 5 4-5"/>`).join('');
     return `<svg class="lp-ars-ring" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="300" cy="300" r="288"/><circle cx="300" cy="300" r="258" stroke-dasharray="2 7"/><g>${glyphs}</g><circle cx="300" cy="300" r="239"/></svg>`;
   }
-  function arsFrame(){return '<i class="ars-frame" aria-hidden="true"></i><i class="ars-corner tl"></i><i class="ars-corner tr"></i><i class="ars-corner bl"></i><i class="ars-corner br"></i>';}
-  function arsEnergy(){return '<svg class="ars-electric" viewBox="0 0 200 320" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M8 55 4 75 13 89 6 113 12 135 5 163 11 188"/><path d="M191 120 197 141 189 153 196 177 190 190 198 219 191 248"/><path d="M27 5 44 10 57 4 73 9 92 5 111 10 133 5"/><path d="M45 314 64 307 85 317 103 309 124 316 147 310 175 315"/></svg>';}
+  function arsFrame(){return '<svg class="ars-tarot-frame" viewBox="0 0 200 325" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x="3" y="3" width="194" height="319" rx="8" stroke="#a1c8a9" stroke-width="1.2"/><path d="M10 28Q10 10 28 10H70Q79 10 84 15L100 10 116 15Q121 10 130 10H172Q190 10 190 28V133Q190 153 184 162.5 190 172 190 192V297Q190 315 172 315H130Q121 315 116 310L100 315 84 310Q79 315 70 315H28Q10 315 10 297V192Q10 172 16 162.5 10 153 10 133Z" stroke="#799b83" stroke-width=".75"/><path d="M100 5 104 10 100 15 96 10Zm0 305 4 5-4 5-4-5ZM5 162.5l5-4 5 4-5 4Zm180 0 5-4 5 4-5 4Z" fill="#b2dbb8"/><path d="M17 28Q17 17 28 17h15m114 0h15q11 0 11 11M17 297q0 11 11 11h15m114 0h15q11 0 11-11" stroke="#c3d6b7" stroke-width=".65"/></svg>';}
+  function arsEnergy(){return '<span class="ars-aura" aria-hidden="true"></span>';}
   function arsFace(w,m){
     const art=w.img?`<img class="ars-weapon" src="${esc(w.img)}" alt="" decoding="async" draggable="false">`:'';
-    const scene=ARS_SCENES[arsKey(w.arc)]||ARS_SCENES.Death;
-    return `<span class="ars-face">${arsFrame()}<svg class="ars-scene" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle class="ars-moon" cx="100" cy="103" r="55"/><g class="ars-engraving">${scene}</g><path class="ars-land" d="M0 278Q40 253 75 271T145 263T200 270V300H0Z"/></svg><span class="ars-num">${m[0]}</span><span class="ars-art">${art}</span><span class="ars-caption"><span class="ars-arcane">${m[1]}</span><strong class="ars-name">${esc(w.n)}</strong><span class="ars-divider" aria-hidden="true">✦</span></span></span>`;
+    return `<span class="ars-face">${arsIllustration(arsKey(w.arc))}${arsFrame()}<span class="ars-num">${m[0]}</span><span class="ars-arcane">${m[1]}</span><span class="ars-art">${art}</span><span class="ars-caption"><strong class="ars-name">${esc(w.n)}</strong><span class="ars-divider" aria-hidden="true">✦</span></span></span>`;
   }
   function arsBack(){return `<span class="ars-back">${arsFrame()}<i class="ars-back-orbit"></i><img class="ars-veve-card" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><i class="ars-back-seal">✦</i></span>`;}
   function arsLayout(i,a){
@@ -906,22 +913,34 @@
   function arsDraw(cfg){
     const pool=arsPool(cfg).slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
     S(cfg.id).ars={phase:'pick',deck:pool.map(w=>w.n),rev:[],pick:null};saveQuiet(cfg.id);render();
-    const el=root&&root.querySelector('.lp-ars'),pile=el&&el.querySelector('.lp-pile');if(!el||!pile||!el.animate||!arsMotion())return;
-    el.classList.add('dealing');pile.classList.add('show');
-    const pcs=[...pile.querySelectorAll('.ars-pc')],cards=[...el.querySelectorAll('.lp-acards .lp-acard')],pr=pile.getBoundingClientRect(),cx=pr.left+pr.width/2,cy=pr.top+pr.height/2;
-    const SH=1250,step=95,flight=630,span=Math.min(pr.width*.7,105),animations=[];
-    const animate=(node,keyframes,options)=>{const a=node.animate(keyframes,options);animations.push(a);return a;};
-    pcs.forEach((p,i)=>{
-      const side=i%2?1:-1,k=i-(pcs.length-1)/2;
-      animate(p,[{offset:0,transform:`translate(${-i}px,${-i}px)`},{offset:.24,transform:`translate(${side*span}px,${-18-i*2}px) rotate(${side*13}deg)`},{offset:.48,transform:`translate(${-side*span*.65}px,${-12-i*1.5}px) rotate(${-side*11}deg)`},{offset:.72,transform:`translate(${k*span*.25}px,${-24+Math.abs(k)*4}px) rotate(${k*7}deg)`},{offset:1,transform:`translate(${-i}px,${-i}px)`}],{duration:SH,delay:i*8,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+    const el=root&&root.querySelector('.lp-ars'),table=el&&el.querySelector('.lp-ars-table');
+    if(!el||!table||!el.animate||!arsMotion())return;
+    const cards=[...el.querySelectorAll('.lp-acards .lp-acard')],tr=table.getBoundingClientRect();
+    if(!cards.length)return;
+    const cx=tr.left+tr.width/2,cy=tr.top+tr.height*.47,span=Math.min(tr.width*.19,135);
+    const shuffle=1080,flight=560,step=72,animations=[];
+    // One card DOM, one continuous transform timeline per card. No cloned pile or teleport at deal.
+    el.classList.add('dealing');
+    cards.forEach((card,i)=>{
+      const b=card.getBoundingClientRect(),dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2;
+      const final=getComputedStyle(card).transform,mat=new DOMMatrixReadOnly(final==='none'?undefined:final);
+      const angle=Math.atan2(mat.b,mat.a)*180/Math.PI,scale=Math.hypot(mat.a,mat.b)||1,side=i<cards.length/2?-1:1;
+      const stack=(x,y,r,s=1)=>`translate(${dx+x}px,${dy+y}px) ${final} rotate(${r-angle}deg) scale(${s/scale})`;
+      const rest=stack(-i*.8,-i*.8,0,.84),total=shuffle+i*step+flight;
+      const p=t=>t/total;
+      const frames=[
+        {offset:0,transform:rest,opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
+        {offset:p(250),transform:stack(side*span,-12-i*.7,side*8,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
+        {offset:p(510),transform:stack(side*span*.42,-32-i*.7,side*3,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
+        {offset:p(790),transform:stack(-side*span*.36,-8-i*.8,-side*4,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
+        {offset:p(shuffle),transform:rest,opacity:1,easing:'linear'}
+      ];
+      if(i)frames.push({offset:p(shuffle+i*step),transform:rest,opacity:1,easing:'cubic-bezier(.18,.75,.22,1)'});
+      else frames[frames.length-1].easing='cubic-bezier(.18,.75,.22,1)';
+      frames.push({offset:1,transform:final,opacity:1});
+      animations.push(card.animate(frames,{duration:total,fill:'both'}));
     });
-    setTimeout(()=>arsPulse(el,pile,18),SH*.7);
-    cards.forEach((n,i)=>{
-      const b=n.getBoundingClientRect(),dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2,at=SH+65+i*step,final=getComputedStyle(n).transform,side=i%2?1:-1;
-      animate(n,[{offset:0,transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${side*9}deg) scale(.8)`,opacity:0},{offset:.14,opacity:1},{offset:.62,transform:`translate(-50%,-50%) translate(${dx*.22}px,${dy*.22-25}px) rotate(${side*5}deg) scale(.94)`,opacity:1},{offset:1,transform:final,opacity:1}],{duration:flight,delay:at,easing:'cubic-bezier(.19,.8,.25,1)',fill:'both'});
-      setTimeout(()=>{if(el.isConnected&&pcs[pcs.length-1-i])pcs[pcs.length-1-i].style.visibility='hidden';},at+90);
-    });
-    setTimeout(()=>{animations.forEach(a=>a.cancel());if(!el.isConnected)return;el.classList.remove('dealing');pile.classList.remove('show');pcs.forEach(p=>p.style.visibility='');},SH+65+(cards.length-1)*step+flight+60);
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{animations.forEach(a=>a.cancel());if(el.isConnected)el.classList.remove('dealing');});
   }
   function arsClick(act,b){
     const c=view.char,cfg=cfgOf(c);if(!cfg||c!=='philippa')return;
