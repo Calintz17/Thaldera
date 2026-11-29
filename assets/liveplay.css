@@ -1396,3 +1396,24 @@ body>.lp-tip p {margin:5px 0;}
 .lp-libres .lp-empty{opacity:.65}
 .lp-cast.sm.on{background:var(--rarity,#a979e4);color:#12101a}
 .lp-vend{display:block;margin-top:2px;opacity:.7;font-size:.72em}
+
+/* v187 : onglet Equipement fusionne, recherche etroite, fenetre "Ajouter un objet" */
+.lp-tabs{grid-template-columns:repeat(5,minmax(0,1fr)) 46px !important;}
+.lp-tabs .lp-tabplus{font:700 24px/1 var(--body);padding:0;height:42px;color:#f6dfaa;border:1px solid #aa8c55;background:#342c23;}
+.lp-tabs .lp-tabplus:hover{background:#43372a;color:#fff;}
+.lp-searchbar.lp-narrow{max-width:340px;}
+.lp-itctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lp-itctl .lp-del{margin-left:auto;}
+.lp-wgrid .lp-weapon.spent{opacity:.55;}
+.lp-libpop{max-width:30rem;display:flex;flex-direction:column;}
+.lp-libpop .lp-searchbar{margin:.7rem 0 .5rem;}
+.lp-libpop .lp-searchbar input{width:100%;}
+.lp-liblist{list-style:none;margin:0;padding:0;overflow:auto;max-height:min(55vh,520px);border-top:1px solid var(--lp-line);}
+.lp-lrow{--rarity:#b8bdc7;display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07);}
+.lp-lrow.rarity-uncommon{--rarity:#53a96d;}.lp-lrow.rarity-rare{--rarity:#548de6;}.lp-lrow.rarity-veryrare{--rarity:#a979e4;}.lp-lrow.rarity-legendary{--rarity:#e3a84b;}.lp-lrow.rarity-artifact{--rarity:#a6987b;}
+.lp-lrow .lp-cast{flex:0 0 auto;min-width:78px;}
+.lp-lname{font:700 15px var(--body);color:var(--rarity);flex:1;min-width:0;overflow-wrap:anywhere;}
+.lp-lown{color:var(--lp-mut);font-weight:700;}
+.lp-custom{margin-top:.8rem;border-top:1px solid var(--lp-line);padding-top:.6rem;}
+.lp-custom summary{cursor:pointer;color:#e9d4a6;font:700 13px var(--body);}
+.lp-custom .lp-add{margin-top:.6rem;}

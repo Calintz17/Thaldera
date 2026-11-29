@@ -3288,7 +3288,7 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Copie une écriture vue. Avantage + expertise en Supercherie écrite"
         },
         {
           "n": "Bracelet de Cuivre",
@@ -5580,10 +5580,6 @@
           "note": "Armure légère en cuir, CA 12 (11 + DEX selon la fiche), attunement. Shadow Double (action bonus) : 1 attaque supplémentaire, 1 fois par repos long."
         },
         {
-          "n": "Masque Voile-Peste",
-          "note": "Objet merveilleux."
-        },
-        {
           "n": "Lathander's Relic",
           "note": "Attunement (culte de Lathandre). 1 fois par jour : quand tu lances un sort de niveau 1 à 5 qui soigne ou inflige du radiant, relance-le gratuitement au même niveau en réaction.",
           "inventory": true,
@@ -6254,7 +6250,8 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "1 usage, 1 personne"
+          "note": "1 usage, 1 personne",
+          "d": "Éloigne les nuées, utile en forêt"
         },
         {
           "n": "Dé pipé",
@@ -6269,7 +6266,7 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "RP. Objet de jeu"
         },
         {
           "n": "Jeu de 54 cartes usé",
@@ -6316,7 +6313,8 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "On dit qu'elle éloigne les mauvais esprits"
+          "note": "On dit qu'elle éloigne les mauvais esprits",
+          "d": "RP. Éloigne les mauvais esprits, dit-on"
         },
         {
           "n": "Cape huilée",
@@ -6324,7 +6322,7 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Avantage contre le froid humide prolongé"
         },
         {
           "n": "Bandes de cuir de réparation",
@@ -6332,7 +6330,7 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "RP. Répare sangles et attaches"
         },
         {
           "n": "Hache étrange",
@@ -10033,14 +10031,16 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Porte-bonheur pour marins"
+          "note": "Porte-bonheur pour marins",
+          "d": "RP. On l'emporte en voyage"
         },
         {
           "n": "Sifflet d'Os",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Son strident audible de loin"
+          "note": "Son strident audible de loin",
+          "d": "Signal à distance"
         },
         {
           "n": "Hooded Lantern",
