@@ -128,7 +128,7 @@
         {
           "id": "sup",
           "nom": "Dés de supériorité d8 (Hanged Man)",
-          "sub": "Menacing, Distracting, Disarming, Riposte, DD 13",
+          "sub": "2 dés, repos court, DD 13 : Menacing, Distracting, Disarming, Riposte",
           "max": 2,
           "reset": "court",
           "src": "Rapier of the Drowned Corsair"
@@ -838,20 +838,6 @@
           "d": "Ligne de 15 ft. 1 fois par jour, recharge au repos long. En complément de la Charge (+2d6 et jet de FOR DD 15, la cible est renversée).",
           "src": "Caput Tauri",
           "res": "ruee",
-          "grp": "Pouvoirs d'armes Tarot"
-        },
-        {
-          "n": "Manoeuvre de supériorité",
-          "lv": 0,
-          "t": "Variable",
-          "p": "Selon la manoeuvre",
-          "c": false,
-          "d": "Menacing, Distracting, Disarming ou Riposte, DD 13. Dé de supériorité d8, 2 dés par repos court.",
-          "src": "Rapier of the Drowned Corsair",
-          "cost": {
-            "res": "sup",
-            "n": 1
-          },
           "grp": "Pouvoirs d'armes Tarot"
         },
         {
@@ -2260,14 +2246,35 @@
           "arc": "The Hanged Man",
           "hit": "+10",
           "dmg": "1d8+6",
-          "note": "Rapière. Vex. +1 CA. 2 dés de supériorité d8, repos court.",
+          "note": "Rapière. Finesse, Vex. +1 à l'attaque et aux dégâts. +1 CA tant que tu ne portes ni armure lourde ni bouclier. 2 dés de supériorité d8 (repos court), DD 13.",
           "pw": [
             {
-              "n": "Dés de supériorité d8",
-              "a": "B",
-              "d": "2 dés par repos court, DD 13 : Menacing, Distracting, Disarming, Riposte.",
-              "r": "1d8",
-              "sp": "Manoeuvre de supériorité"
+              "n": "Menacing Attack",
+              "a": "A",
+              "d": "1 dé de supériorité d8, lors d'une attaque qui touche (pas d'action en plus). La cible réussit un jet de SAG DD 13, sinon elle a le désavantage à ses attaques contre toute créature autre que toi jusqu'à la fin de son prochain tour.",
+              "res": "sup",
+              "cost": 1
+            },
+            {
+              "n": "Distracting Strike",
+              "a": "A",
+              "d": "1 dé de supériorité d8, lors d'une attaque qui touche (pas d'action en plus). La prochaine attaque contre la cible par une créature autre que toi a l'avantage.",
+              "res": "sup",
+              "cost": 1
+            },
+            {
+              "n": "Disarming Attack",
+              "a": "A",
+              "d": "1 dé de supériorité d8, lors d'une attaque qui touche (pas d'action en plus). La cible réussit un jet de FOR DD 13, sinon elle lâche un objet de ton choix qu'elle tient.",
+              "res": "sup",
+              "cost": 1
+            },
+            {
+              "n": "Riposte",
+              "a": "R",
+              "d": "1 dé de supériorité d8. Quand une créature te rate avec une attaque de corps à corps, tu fais une attaque de corps à corps avec l'arme contre elle.",
+              "res": "sup",
+              "cost": 1
             }
           ],
           "img": "img/items/rapiere-of-drowned-corsair.webp"
@@ -3401,7 +3408,8 @@
           ],
           [
             "Rapier of the Drowned Corsair",
-            1
+            1,
+            "nolourd"
           ]
         ],
         "bloody": [
