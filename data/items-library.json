@@ -15,6 +15,11 @@
      "prix": "400 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -31,6 +36,11 @@
      "prix": "450 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -47,6 +57,11 @@
      "prix": "700 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -63,6 +78,10 @@
      "prix": "450 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique"
    ]
   },
   {
@@ -79,6 +98,11 @@
      "prix": "800 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -95,6 +119,11 @@
      "prix": "1000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -111,6 +140,11 @@
      "prix": "1500 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -133,6 +167,11 @@
      "prix": "2000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -154,6 +193,12 @@
      "prix": "400 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -176,6 +221,12 @@
      "prix": "300 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "magique"
    ]
   },
   {
@@ -190,7 +241,14 @@
    "type": "Potion",
    "d": "Boire : vous obtenez la résistance aux dégâts de poison pendant 1 heure.",
    "max": 0,
-   "consumable": true
+   "consumable": true,
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "toxique",
+    "magique"
+   ]
   },
   {
    "id": "potion-du-chef",
@@ -213,6 +271,13 @@
      "prix": "1800 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -229,6 +294,10 @@
      "prix": "2 MI",
      "stock": 20
     }
+   ],
+   "tags": [
+    "consommable",
+    "nourriture"
    ]
   },
   {
@@ -245,6 +314,9 @@
      "prix": "1 MI",
      "stock": 15
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -261,6 +333,10 @@
      "prix": "1 MI",
      "stock": 30
     }
+   ],
+   "tags": [
+    "consommable",
+    "nourriture"
    ]
   },
   {
@@ -277,6 +353,9 @@
      "prix": "5 MI",
      "stock": 12
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -293,6 +372,9 @@
      "prix": "3 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -309,6 +391,9 @@
      "prix": "2 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -325,6 +410,9 @@
      "prix": "1 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -341,6 +429,9 @@
      "prix": "3 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "outil"
    ]
   },
   {
@@ -357,6 +448,9 @@
      "prix": "5 sa",
      "stock": 12
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -373,6 +467,10 @@
      "prix": "1 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "consommable",
+    "nourriture"
    ]
   },
   {
@@ -389,6 +487,10 @@
      "prix": "300 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -406,6 +508,11 @@
      "prix": "800 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "anneau",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -422,6 +529,10 @@
      "prix": "100 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -438,6 +549,10 @@
      "prix": "400 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -454,6 +569,10 @@
      "prix": "350 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -471,6 +590,10 @@
      "prix": "1200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "bijou",
+    "magique"
    ]
   },
   {
@@ -487,6 +610,11 @@
      "prix": "600 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -503,6 +631,11 @@
      "prix": "500 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -521,7 +654,12 @@
      "stock": 1
     }
    ],
-   "spd": -5
+   "spd": -5,
+   "tags": [
+    "bottes",
+    "magique",
+    "harmonisation"
+   ]
   },
   {
    "id": "anneau-du-cercle-protecteur",
@@ -538,6 +676,12 @@
      "prix": "3000 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "anneau",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -555,6 +699,11 @@
      "prix": "3500 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation"
    ]
   },
   {
@@ -572,6 +721,12 @@
      "prix": "3000 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "anneau",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -589,6 +744,12 @@
      "prix": "2500 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -634,6 +795,12 @@
      "prix": "100 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -655,6 +822,12 @@
      "prix": "75 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -681,6 +854,12 @@
      "prix": "90 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -697,6 +876,11 @@
      "prix": "250 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -713,6 +897,11 @@
      "prix": "300 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -729,6 +918,11 @@
      "prix": "350 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -765,6 +959,11 @@
      "prix": "50 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -806,6 +1005,12 @@
      "prix": "350 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -835,6 +1040,12 @@
      "prix": "80 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "magique"
    ]
   },
   {
@@ -851,6 +1062,11 @@
      "prix": "300 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -867,6 +1083,11 @@
      "prix": "900 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -883,6 +1104,11 @@
      "prix": "800 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -899,6 +1125,12 @@
      "prix": "900 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -915,6 +1147,11 @@
      "prix": "1000 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -931,6 +1168,11 @@
      "prix": "800 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -947,6 +1189,12 @@
      "prix": "1100 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -963,6 +1211,11 @@
      "prix": "850 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -979,6 +1232,12 @@
      "prix": "2000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -995,6 +1254,12 @@
      "prix": "2200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -1011,6 +1276,11 @@
      "prix": "1600 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -1027,6 +1297,12 @@
      "prix": "2400 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -1043,6 +1319,12 @@
      "prix": "5000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -1059,6 +1341,9 @@
      "prix": "20 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1075,6 +1360,9 @@
      "prix": "35 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1091,6 +1379,9 @@
      "prix": "120 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1107,6 +1398,9 @@
      "prix": "260 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1123,6 +1417,9 @@
      "prix": "300 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1139,6 +1436,9 @@
      "prix": "180 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1155,6 +1455,9 @@
      "prix": "150 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1171,6 +1474,9 @@
      "prix": "130 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1187,6 +1493,9 @@
      "prix": "200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1203,6 +1512,9 @@
      "prix": "90 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1219,6 +1531,9 @@
      "prix": "30 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1235,6 +1550,9 @@
      "prix": "220 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1251,6 +1569,9 @@
      "prix": "25 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1267,6 +1588,9 @@
      "prix": "10 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1283,6 +1607,9 @@
      "prix": "6 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "instrument"
    ]
   },
   {
@@ -1299,6 +1626,9 @@
      "prix": "5 MI",
      "stock": 12
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1315,6 +1645,9 @@
      "prix": "8 MI",
      "stock": 15
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1331,6 +1664,9 @@
      "prix": "12 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1347,6 +1683,9 @@
      "prix": "15 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1363,6 +1702,9 @@
      "prix": "10 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1379,6 +1721,9 @@
      "prix": "40 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1395,6 +1740,9 @@
      "prix": "25 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -1411,6 +1759,10 @@
      "prix": "30 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "fourniture",
+    "magique"
    ]
   },
   {
@@ -1427,6 +1779,10 @@
      "prix": "150 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -1443,6 +1799,10 @@
      "prix": "200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -1459,6 +1819,13 @@
      "prix": "180 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -1475,6 +1842,13 @@
      "prix": "200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -1491,6 +1865,13 @@
      "prix": "200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -1520,6 +1901,14 @@
    ],
    "alias": [
     "Parchemin : Misty Step"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -1536,6 +1925,13 @@
      "prix": "200 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -1552,6 +1948,14 @@
      "prix": "250 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -1568,6 +1972,14 @@
      "prix": "350 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -1585,6 +1997,12 @@
      "prix": "3200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -1601,6 +2019,10 @@
      "prix": "1200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -1620,6 +2042,13 @@
    ],
    "alias": [
     "Parchemin de dissipation de la magie"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "magique"
    ]
   },
   {
@@ -1636,6 +2065,14 @@
      "prix": "700 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -1652,6 +2089,13 @@
      "prix": "800 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "magique"
    ]
   },
   {
@@ -1677,6 +2121,14 @@
    "alias": [
     "Parchemin : Greater Invisibility",
     "Parchemin d'Invisibilité Supérieure"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-4",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -1703,6 +2155,14 @@
     "Dimension Door",
     "Parchemin : Dimension Door",
     "Parchemin de Porte dimensionnelle"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-4",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -1719,6 +2179,13 @@
      "prix": "700 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-5",
+    "magique"
    ]
   },
   {
@@ -1735,6 +2202,10 @@
      "prix": "8000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -1751,6 +2222,9 @@
      "prix": "1 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1767,6 +2241,9 @@
      "prix": "1 MI",
      "stock": 20
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1783,6 +2260,9 @@
      "prix": "5 sa",
      "stock": 40
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1799,6 +2279,9 @@
      "prix": "2 MI",
      "stock": 12
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1815,6 +2298,9 @@
      "prix": "2 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1831,6 +2317,9 @@
      "prix": "5 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1847,6 +2336,9 @@
      "prix": "1 sa",
      "stock": 15
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1863,6 +2355,9 @@
      "prix": "5 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1879,6 +2374,9 @@
      "prix": "2 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1895,6 +2393,9 @@
      "prix": "5 sa",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1911,6 +2412,9 @@
      "prix": "5 sa",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1927,6 +2431,9 @@
      "prix": "1 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1943,6 +2450,9 @@
      "prix": "5 sa",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -1959,6 +2469,9 @@
      "prix": "5 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -1975,6 +2488,9 @@
      "prix": "8 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -1991,6 +2507,9 @@
      "prix": "3 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2007,6 +2526,9 @@
      "prix": "2 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2023,6 +2545,10 @@
      "prix": "12 MI",
      "stock": 20
     }
+   ],
+   "tags": [
+    "consommable",
+    "nourriture"
    ]
   },
   {
@@ -2039,6 +2565,9 @@
      "prix": "2 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2058,6 +2587,9 @@
    ],
    "alias": [
     "Répulsif d'insecte"
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2074,6 +2606,9 @@
      "prix": "10 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2090,6 +2625,9 @@
      "prix": "25 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2106,6 +2644,10 @@
      "prix": "40 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable"
    ]
   },
   {
@@ -2122,6 +2664,9 @@
      "prix": "8 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2138,6 +2683,9 @@
      "prix": "1 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2154,6 +2702,9 @@
      "prix": "5 MI",
      "stock": 12
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2170,6 +2721,9 @@
      "prix": "3 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2186,6 +2740,9 @@
      "prix": "2 MI",
      "stock": 15
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2202,6 +2759,9 @@
      "prix": "8 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2218,6 +2778,9 @@
      "prix": "1 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2234,6 +2797,9 @@
      "prix": "4 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2250,6 +2816,9 @@
      "prix": "6 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2266,6 +2835,9 @@
      "prix": "2 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2282,6 +2854,9 @@
      "prix": "3 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2298,6 +2873,9 @@
      "prix": "1 MI",
      "stock": 15
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2314,6 +2892,10 @@
      "prix": "60 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "charme",
+    "magique"
    ]
   },
   {
@@ -2335,7 +2917,11 @@
     "base": 11,
     "cat": "light"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "legere"
+   ]
   },
   {
    "id": "armure-de-cuir-leather",
@@ -2356,7 +2942,11 @@
     "base": 11,
     "cat": "light"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "legere"
+   ]
   },
   {
    "id": "cuir-cloute-studded-leather",
@@ -2377,7 +2967,11 @@
     "base": 12,
     "cat": "light"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "legere"
+   ]
   },
   {
    "id": "peau-hide",
@@ -2399,7 +2993,11 @@
     "max": 2,
     "cat": "medium"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "intermediaire"
+   ]
   },
   {
    "id": "chemise-de-mailles-chain-shirt",
@@ -2421,7 +3019,11 @@
     "max": 2,
     "cat": "medium"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "intermediaire"
+   ]
   },
   {
    "id": "ecaille-scale-mail",
@@ -2443,7 +3045,11 @@
     "max": 2,
     "cat": "medium"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "intermediaire"
+   ]
   },
   {
    "id": "cuirasse-breastplate",
@@ -2465,7 +3071,11 @@
     "max": 2,
     "cat": "medium"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "intermediaire"
+   ]
   },
   {
    "id": "bouclier-shield",
@@ -2486,7 +3096,10 @@
     "add": 2,
     "cat": "shield"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "bouclier"
+   ]
   },
   {
    "id": "bandes-de-cuir-de-reparation",
@@ -2502,6 +3115,9 @@
      "prix": "2 MI",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2518,6 +3134,9 @@
      "prix": "3 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2534,6 +3153,9 @@
      "prix": "5 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -2557,7 +3179,14 @@
     "cat": "simple",
     "base": "javelin"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "perforant"
+   ]
   },
   {
    "id": "lame-jaguar",
@@ -2581,7 +3210,15 @@
     "cat": "martial",
     "base": "shortsword"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "perforant"
+   ]
   },
   {
    "id": "hachette-de-chasse",
@@ -2604,7 +3241,15 @@
     "cat": "simple",
     "base": "handaxe"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "tranchant"
+   ]
   },
   {
    "id": "sarbacane-et-flechettes",
@@ -2628,7 +3273,15 @@
     "cat": "martial",
     "base": "blowgun"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "distance",
+    "martiale",
+    "lancer",
+    "munitions",
+    "perforant"
+   ]
   },
   {
    "id": "lame-rituelle-en-argent",
@@ -2652,7 +3305,16 @@
     "cat": "simple",
     "base": "dagger"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
+   ]
   },
   {
    "id": "sagaie-du-traqueur",
@@ -2676,7 +3338,15 @@
     "cat": "simple",
     "base": "javelin"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "perforant",
+    "magique"
+   ]
   },
   {
    "id": "lame-caiman",
@@ -2701,7 +3371,16 @@
     "cat": "martial",
     "base": "shortsword"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "perforant",
+    "magique"
+   ]
   },
   {
    "id": "filet-leste-du-chasseur",
@@ -2717,6 +3396,11 @@
      "prix": "400 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "distance",
+    "lancer"
    ]
   },
   {
@@ -2733,6 +3417,11 @@
      "prix": "40 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin"
    ]
   },
   {
@@ -2749,6 +3438,11 @@
      "prix": "30 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite"
    ]
   },
   {
@@ -2765,6 +3459,11 @@
      "prix": "400 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -2781,6 +3480,12 @@
      "prix": "200 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "consommable",
+    "poison",
+    "toxique",
+    "magique"
    ]
   },
   {
@@ -2798,6 +3503,11 @@
      "prix": "35 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "os-grave",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -2815,6 +3525,10 @@
      "prix": "35 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "os-grave",
+    "a-charges"
    ]
   },
   {
@@ -2831,6 +3545,9 @@
      "prix": "20 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -2848,6 +3565,11 @@
      "prix": "500 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -2865,6 +3587,11 @@
      "prix": "450 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -2882,6 +3609,11 @@
      "prix": "400 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "os-grave",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -2898,6 +3630,9 @@
      "prix": "25 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -2914,6 +3649,9 @@
      "prix": "15 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -2930,6 +3668,9 @@
      "prix": "20 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -2946,6 +3687,9 @@
      "prix": "12 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -2962,6 +3706,9 @@
      "prix": "30 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -2983,7 +3730,12 @@
     "base": 12,
     "cat": "light"
    },
-   "eq": true
+   "eq": true,
+   "tags": [
+    "armure",
+    "legere",
+    "magique"
+   ]
   },
   {
    "id": "breloque-porte-bonheur",
@@ -2999,6 +3751,9 @@
      "prix": "2 pa",
      "stock": 12
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -3015,6 +3770,9 @@
      "prix": "8 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -3031,6 +3789,9 @@
      "prix": "3 pe",
      "stock": 5
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -3055,6 +3816,15 @@
      "prix": "15 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3074,6 +3844,9 @@
      "prix": "25 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -3090,6 +3863,9 @@
      "prix": "5 pe",
      "stock": 4
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -3109,6 +3885,9 @@
      "prix": "12 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -3125,6 +3904,9 @@
      "prix": "18 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bijou"
    ]
   },
   {
@@ -3141,6 +3923,9 @@
      "prix": "10 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -3157,6 +3942,12 @@
      "prix": "60 pe",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -3173,6 +3964,12 @@
      "prix": "500 pe",
      "stock": 3
     }
+   ],
+   "tags": [
+    "consommable",
+    "drogue",
+    "toxique",
+    "magique"
    ]
   },
   {
@@ -3197,6 +3994,15 @@
      "prix": "2 pe",
      "stock": 4
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3220,6 +4026,14 @@
      "prix": "1 pe",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "polyvalente",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3243,6 +4057,13 @@
      "prix": "2 pe",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "polyvalente",
+    "contondant"
    ]
   },
   {
@@ -3266,6 +4087,13 @@
      "prix": "10 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "tranchant"
    ]
   },
   {
@@ -3289,6 +4117,13 @@
      "prix": "1 pe",
      "stock": 6
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3305,6 +4140,9 @@
      "prix": "5 pa",
      "stock": 99
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -3321,6 +4159,9 @@
      "prix": "1 pa",
      "stock": 20
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3337,6 +4178,9 @@
      "prix": "5 pa",
      "stock": 10
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3353,6 +4197,9 @@
      "prix": "8 pa",
      "stock": 8
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3369,6 +4216,9 @@
      "prix": "1 pe",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3385,6 +4235,9 @@
      "prix": "1 pe",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3401,6 +4254,9 @@
      "prix": "25 pe",
      "stock": 3
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3417,6 +4273,9 @@
      "prix": "2 pe",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3433,6 +4292,9 @@
      "prix": "5 pa",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiau"
    ]
   },
   {
@@ -3457,6 +4319,14 @@
      "prix": "120 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -3476,6 +4346,14 @@
      "prix": "220 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -3492,6 +4370,14 @@
      "prix": "1500 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-6",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -3508,6 +4394,13 @@
      "prix": "1550 pe",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-5",
+    "magique"
    ]
   },
   {
@@ -3532,6 +4425,14 @@
      "prix": "40 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "tranchant"
    ]
   },
   {
@@ -3555,6 +4456,13 @@
      "prix": "20 MI",
      "stock": 8
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3576,6 +4484,9 @@
      "prix": "25 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "bouclier"
    ]
   },
   {
@@ -3599,6 +4510,13 @@
      "prix": "15 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "contondant"
    ]
   },
   {
@@ -3622,6 +4540,13 @@
      "prix": "35 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "contondant"
    ]
   },
   {
@@ -3645,6 +4570,14 @@
      "prix": "50 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "contondant"
    ]
   },
   {
@@ -3670,6 +4603,15 @@
      "prix": "160 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -3694,6 +4636,14 @@
      "prix": "200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -3716,6 +4666,11 @@
      "prix": "150 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "armure",
+    "intermediaire",
+    "magique"
    ]
   },
   {
@@ -3732,6 +4687,12 @@
      "prix": "600 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -3748,6 +4709,13 @@
      "prix": "700 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "perforant",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -3764,6 +4732,13 @@
      "prix": "600 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "polyvalente",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -3781,7 +4756,15 @@
      "stock": 1
     }
    ],
-   "img": "img/items/caput-tauri.webp"
+   "img": "img/items/caput-tauri.webp",
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "deux-mains",
+    "contondant",
+    "magique"
+   ]
   },
   {
    "id": "uncus",
@@ -3797,6 +4780,12 @@
      "prix": "500 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -3813,6 +4802,11 @@
      "prix": "1200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "armure",
+    "intermediaire",
+    "magique"
    ]
   },
   {
@@ -3838,6 +4832,15 @@
      "prix": "800 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -3854,6 +4857,15 @@
      "prix": "8000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -3870,6 +4882,11 @@
      "prix": "3000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bouclier",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -3892,6 +4909,11 @@
      "prix": "5000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "armure",
+    "lourde",
+    "magique"
    ]
   },
   {
@@ -3917,6 +4939,17 @@
      "prix": "25000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "tranchant",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -3941,6 +4974,15 @@
      "prix": "10 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3965,6 +5007,15 @@
      "prix": "25 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -3989,6 +5040,15 @@
      "prix": "15 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant"
    ]
   },
   {
@@ -4014,6 +5074,16 @@
      "prix": "80 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -4038,6 +5108,16 @@
      "prix": "120 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -4062,6 +5142,16 @@
      "prix": "100 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -4086,6 +5176,16 @@
      "prix": "400 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "finesse",
+    "lancer",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -4105,6 +5205,10 @@
      "prix": "2000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -4121,6 +5225,12 @@
      "prix": "60 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4137,6 +5247,10 @@
      "prix": "35 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable"
    ]
   },
   {
@@ -4153,6 +5267,12 @@
      "prix": "300 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4169,6 +5289,12 @@
      "prix": "250 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4190,6 +5316,12 @@
      "prix": "300 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4206,6 +5338,12 @@
      "prix": "200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4222,6 +5360,11 @@
      "prix": "200 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -4238,6 +5381,12 @@
      "prix": "250 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -4254,6 +5403,12 @@
      "prix": "500 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -4270,6 +5425,11 @@
      "prix": "700 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -4286,6 +5446,12 @@
      "prix": "600 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "magique"
    ]
   },
   {
@@ -4302,6 +5468,12 @@
      "prix": "800 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -4318,6 +5490,12 @@
      "prix": "600 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -4334,6 +5512,12 @@
      "prix": "3000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4353,6 +5537,12 @@
      "prix": "2500 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -4369,6 +5559,12 @@
      "prix": "2000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -4385,6 +5581,13 @@
      "prix": "7000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4401,6 +5604,12 @@
      "prix": "8000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "soin",
+    "magique"
    ]
   },
   {
@@ -4417,6 +5626,9 @@
      "prix": "5 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -4433,6 +5645,9 @@
      "prix": "20 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -4449,6 +5664,9 @@
      "prix": "5 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -4465,6 +5683,9 @@
      "prix": "10 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -4481,6 +5702,10 @@
      "prix": "90 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -4497,6 +5722,10 @@
      "prix": "60 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "materiel",
+    "magique"
    ]
   },
   {
@@ -4513,6 +5742,10 @@
      "prix": "70 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel",
+    "magique"
    ]
   },
   {
@@ -4529,6 +5762,9 @@
      "prix": "50 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -4545,6 +5781,9 @@
      "prix": "40 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -4561,6 +5800,13 @@
      "prix": "30 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-0",
+    "magique"
    ]
   },
   {
@@ -4582,6 +5828,9 @@
      "prix": "15 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -4606,6 +5855,13 @@
    ],
    "alias": [
     "Scroll of Detect Magic"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -4622,6 +5878,13 @@
      "prix": "130 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -4638,6 +5901,13 @@
      "prix": "130 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -4654,6 +5924,13 @@
      "prix": "120 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -4670,6 +5947,13 @@
      "prix": "140 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -4686,6 +5970,11 @@
      "prix": "400 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -4702,6 +5991,11 @@
      "prix": "350 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -4718,6 +6012,13 @@
      "prix": "250 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -4734,6 +6035,13 @@
      "prix": "250 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -4750,6 +6058,13 @@
      "prix": "260 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -4779,6 +6094,13 @@
    ],
    "alias": [
     "Scroll of Fireball"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "magique"
    ]
   },
   {
@@ -4795,6 +6117,11 @@
      "prix": "1200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -4811,6 +6138,11 @@
      "prix": "1500 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bijou",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -4827,6 +6159,13 @@
      "prix": "1200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "magique"
    ]
   },
   {
@@ -4843,6 +6182,13 @@
      "prix": "1200 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-3",
+    "magique"
    ]
   },
   {
@@ -4863,6 +6209,11 @@
      "prix": "6000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "protection",
+    "magique"
    ]
   },
   {
@@ -4887,6 +6238,14 @@
    ],
    "alias": [
     "Scroll of Teleportation Circle"
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-5",
+    "mobilite",
+    "magique"
    ]
   },
   {
@@ -4903,6 +6262,14 @@
      "prix": "12000 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-6",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -4919,6 +6286,9 @@
      "prix": "5 po",
      "stock": 8
     }
+   ],
+   "tags": [
+    "bijou"
    ]
   },
   {
@@ -4935,6 +6305,9 @@
      "prix": "10 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "bijou"
    ]
   },
   {
@@ -4959,6 +6332,14 @@
      "prix": "20 po",
      "stock": 6
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "tranchant"
    ]
   },
   {
@@ -4975,6 +6356,9 @@
      "prix": "40 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -4991,6 +6375,9 @@
      "prix": "50 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -5007,6 +6394,9 @@
      "prix": "60 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -5023,6 +6413,9 @@
      "prix": "75 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "charme"
    ]
   },
   {
@@ -5039,6 +6432,9 @@
      "prix": "25 po",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -5055,6 +6451,9 @@
      "prix": "40 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -5071,6 +6470,9 @@
      "prix": "10 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -5087,6 +6489,9 @@
      "prix": "20 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -5103,6 +6508,11 @@
      "prix": "150 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5119,6 +6529,11 @@
      "prix": "250 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5135,6 +6550,12 @@
      "prix": "250 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "magique"
    ]
   },
   {
@@ -5151,6 +6572,10 @@
      "prix": "500 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -5167,6 +6592,10 @@
      "prix": "650 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -5183,6 +6612,13 @@
      "prix": "800 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "consommable",
+    "huile",
+    "resistance",
+    "amelioration",
+    "magique"
    ]
   },
   {
@@ -5199,6 +6635,11 @@
      "prix": "300 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "consommable",
+    "huile",
+    "magique"
    ]
   },
   {
@@ -5215,6 +6656,11 @@
      "prix": "280 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5231,6 +6677,11 @@
      "prix": "100 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "munition",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5247,6 +6698,12 @@
      "prix": "140 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -5263,6 +6720,11 @@
      "prix": "150 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "consommable",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -5279,6 +6741,10 @@
      "prix": "2500 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -5295,6 +6761,11 @@
      "prix": "1000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5311,6 +6782,10 @@
      "prix": "1500 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -5334,6 +6809,14 @@
      "prix": "1800 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "lancer",
+    "perforant",
+    "magique"
    ]
   },
   {
@@ -5350,6 +6833,11 @@
      "prix": "450 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5366,6 +6854,11 @@
      "prix": "320 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5382,6 +6875,10 @@
      "prix": "300 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5398,6 +6895,10 @@
      "prix": "260 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -5414,6 +6915,10 @@
      "prix": "240 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -5430,6 +6935,11 @@
      "prix": "620 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation"
    ]
   },
   {
@@ -5446,6 +6956,12 @@
      "prix": "4000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "furtivite",
+    "magique"
    ]
   },
   {
@@ -5462,6 +6978,12 @@
      "prix": "720 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "harmonisation",
+    "a-charges"
    ]
   },
   {
@@ -5478,6 +7000,11 @@
      "prix": "28000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5501,6 +7028,14 @@
      "prix": "50 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "contondant"
    ]
   },
   {
@@ -5524,6 +7059,12 @@
      "prix": "35 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "contondant"
    ]
   },
   {
@@ -5547,6 +7088,13 @@
      "prix": "40 po",
      "stock": 6
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "tranchant"
    ]
   },
   {
@@ -5570,6 +7118,14 @@
      "prix": "60 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "tranchant"
    ]
   },
   {
@@ -5586,6 +7142,10 @@
      "prix": "25 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "munition",
+    "consommable"
    ]
   },
   {
@@ -5607,6 +7167,9 @@
      "prix": "30 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "bouclier"
    ]
   },
   {
@@ -5623,6 +7186,9 @@
      "prix": "35 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -5639,6 +7205,11 @@
      "prix": "45 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "contondant"
    ]
   },
   {
@@ -5662,6 +7233,15 @@
      "prix": "75 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -5685,6 +7265,15 @@
      "prix": "200 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -5706,6 +7295,11 @@
      "prix": "180 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bouclier",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5723,6 +7317,11 @@
      "prix": "2000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bijou",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5747,6 +7346,15 @@
      "prix": "1200 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -5771,6 +7379,16 @@
      "prix": "2800 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "contondant",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5788,6 +7406,10 @@
      "prix": "1500 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -5810,6 +7432,12 @@
      "prix": "8000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "armure",
+    "lourde",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5834,6 +7462,16 @@
      "prix": "12000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "lourde",
+    "corps-a-corps",
+    "martiale",
+    "deux-mains",
+    "contondant",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -5851,6 +7489,10 @@
      "prix": "25000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "bijou",
+    "magique"
    ]
   },
   {
@@ -5867,6 +7509,9 @@
      "prix": "30 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "plante"
    ]
   },
   {
@@ -5883,6 +7528,9 @@
      "prix": "20 MI",
      "stock": 5
     }
+   ],
+   "tags": [
+    "plante"
    ]
   },
   {
@@ -5899,6 +7547,9 @@
      "prix": "40 MI",
      "stock": 3
     }
+   ],
+   "tags": [
+    "plante"
    ]
   },
   {
@@ -5915,6 +7566,9 @@
      "prix": "10 MI",
      "stock": 6
     }
+   ],
+   "tags": [
+    "plante"
    ]
   },
   {
@@ -5931,6 +7585,9 @@
      "prix": "20 MI",
      "stock": 4
     }
+   ],
+   "tags": [
+    "plante"
    ]
   },
   {
@@ -5947,6 +7604,10 @@
      "prix": "80 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "plante",
+    "magique"
    ]
   },
   {
@@ -5963,6 +7624,10 @@
      "prix": "70 MI",
      "stock": 2
     }
+   ],
+   "tags": [
+    "plante",
+    "magique"
    ]
   },
   {
@@ -5979,6 +7644,10 @@
      "prix": "10 MI",
      "stock": 1
     }
+   ],
+   "tags": [
+    "plante",
+    "magique"
    ]
   },
   {
@@ -5995,6 +7664,9 @@
      "prix": "15 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -6011,6 +7683,9 @@
      "prix": "10 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6034,6 +7709,14 @@
      "prix": "8 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "simple",
+    "lancer",
+    "contondant"
    ]
   },
   {
@@ -6050,6 +7733,9 @@
      "prix": "20 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "vetement"
    ]
   },
   {
@@ -6074,6 +7760,14 @@
      "prix": "25 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "legere",
+    "corps-a-corps",
+    "martiale",
+    "finesse",
+    "perforant"
    ]
   },
   {
@@ -6097,6 +7791,12 @@
      "prix": "22 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "simple",
+    "contondant"
    ]
   },
   {
@@ -6113,6 +7813,9 @@
      "prix": "18 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6129,6 +7832,10 @@
      "prix": "45 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -6152,6 +7859,14 @@
      "prix": "60 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -6175,6 +7890,14 @@
      "prix": "80 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "tranchant",
+    "magique"
    ]
   },
   {
@@ -6197,6 +7920,11 @@
      "prix": "120 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "armure",
+    "lourde",
+    "magique"
    ]
   },
   {
@@ -6221,6 +7949,14 @@
      "prix": "290 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "corps-a-corps",
+    "martiale",
+    "polyvalente",
+    "contondant",
+    "magique"
    ]
   },
   {
@@ -6238,6 +7974,10 @@
      "prix": "220 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel",
+    "magique"
    ]
   },
   {
@@ -6259,6 +7999,11 @@
      "prix": "1000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "munition",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -6276,6 +8021,10 @@
      "prix": "3000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -6293,6 +8042,10 @@
      "prix": "4000 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -6310,6 +8063,10 @@
      "prix": "2600 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "vetement",
+    "magique"
    ]
   },
   {
@@ -6328,6 +8085,11 @@
      "prix": "3500 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "armure",
+    "intermediaire",
+    "magique"
    ]
   },
   {
@@ -6344,6 +8106,12 @@
      "prix": "40 po",
      "stock": 6
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "resistance",
+    "magique"
    ]
   },
   {
@@ -6360,6 +8128,10 @@
      "prix": "25 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable"
    ]
   },
   {
@@ -6376,6 +8148,9 @@
      "prix": "15 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6392,6 +8167,10 @@
      "prix": "30 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable"
    ]
   },
   {
@@ -6408,6 +8187,10 @@
      "prix": "90 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -6424,6 +8207,11 @@
      "prix": "110 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "potion",
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -6440,6 +8228,10 @@
      "prix": "75 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -6456,6 +8248,13 @@
      "prix": "35 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-0",
+    "magique"
    ]
   },
   {
@@ -6472,6 +8271,13 @@
      "prix": "50 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -6488,6 +8294,13 @@
      "prix": "55 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-1",
+    "magique"
    ]
   },
   {
@@ -6504,6 +8317,13 @@
      "prix": "120 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -6520,6 +8340,13 @@
      "prix": "150 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "parchemin",
+    "consommable",
+    "sort",
+    "niv-2",
+    "magique"
    ]
   },
   {
@@ -6536,6 +8363,10 @@
      "prix": "85 po",
      "stock": 2
     }
+   ],
+   "tags": [
+    "consommable",
+    "magique"
    ]
   },
   {
@@ -6552,6 +8383,10 @@
      "prix": "140 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6568,6 +8403,10 @@
      "prix": "160 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6584,6 +8423,11 @@
      "prix": "350 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -6600,6 +8444,9 @@
      "prix": "8 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6616,6 +8463,9 @@
      "prix": "5 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6632,6 +8482,9 @@
      "prix": "3 po",
      "stock": 6
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6648,6 +8501,9 @@
      "prix": "2 po",
      "stock": 7
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6664,6 +8520,9 @@
      "prix": "10 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "fourniture"
    ]
   },
   {
@@ -6680,6 +8539,9 @@
      "prix": "6 po",
      "stock": 4
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6696,6 +8558,9 @@
      "prix": "12 po",
      "stock": 3
     }
+   ],
+   "tags": [
+    "bijou"
    ]
   },
   {
@@ -6712,6 +8577,9 @@
      "prix": "8 po",
      "stock": 5
     }
+   ],
+   "tags": [
+    "materiel"
    ]
   },
   {
@@ -6728,6 +8596,10 @@
      "prix": "180 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6744,6 +8616,10 @@
      "prix": "220 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6760,6 +8636,10 @@
      "prix": "250 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6776,6 +8656,10 @@
      "prix": "290 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "materiel",
+    "magique"
    ]
   },
   {
@@ -6792,6 +8676,10 @@
      "prix": "260 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique"
    ]
   },
   {
@@ -6808,6 +8696,11 @@
      "prix": "320 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "objet-merveilleux",
+    "magique",
+    "a-charges"
    ]
   },
   {
@@ -6835,6 +8728,15 @@
      "prix": "800 po",
      "stock": 1
     }
+   ],
+   "tags": [
+    "arme",
+    "distance",
+    "simple",
+    "deux-mains",
+    "munitions",
+    "perforant",
+    "magique"
    ]
   }
  ]

@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "note": "Vocabulaire des tags d'objets. Les tags sont poses par tools/tag_items.py dans le champ `tags` de data/items-library.json et de data/liveplay.json (armes, gear, items). legere et lourde servent aux armures comme aux armes : lire avec le tag de type.",
+  "tags": {
+    "arme": {
+      "label": "Arme",
+      "group": "type"
+    },
+    "armure": {
+      "label": "Armure",
+      "group": "type"
+    },
+    "bouclier": {
+      "label": "Bouclier",
+      "group": "type"
+    },
+    "potion": {
+      "label": "Potion",
+      "group": "type"
+    },
+    "parchemin": {
+      "label": "Parchemin",
+      "group": "type"
+    },
+    "objet-merveilleux": {
+      "label": "Objet merveilleux",
+      "group": "type"
+    },
+    "bijou": {
+      "label": "Bijou",
+      "group": "type"
+    },
+    "anneau": {
+      "label": "Anneau",
+      "group": "type"
+    },
+    "vetement": {
+      "label": "Vêtement",
+      "group": "type"
+    },
+    "bottes": {
+      "label": "Bottes",
+      "group": "type"
+    },
+    "instrument": {
+      "label": "Instrument",
+      "group": "type"
+    },
+    "materiel": {
+      "label": "Matériel",
+      "group": "type"
+    },
+    "fourniture": {
+      "label": "Fourniture",
+      "group": "type"
+    },
+    "outil": {
+      "label": "Outil",
+      "group": "type"
+    },
+    "munition": {
+      "label": "Munition",
+      "group": "type"
+    },
+    "consommable": {
+      "label": "Consommable",
+      "group": "type"
+    },
+    "charme": {
+      "label": "Charme",
+      "group": "type"
+    },
+    "os-grave": {
+      "label": "Os gravé",
+      "group": "type"
+    },
+    "materiau": {
+      "label": "Matériau",
+      "group": "type"
+    },
+    "plante": {
+      "label": "Plante",
+      "group": "type"
+    },
+    "nourriture": {
+      "label": "Nourriture",
+      "group": "type"
+    },
+    "huile": {
+      "label": "Huile",
+      "group": "type"
+    },
+    "poison": {
+      "label": "Poison",
+      "group": "type"
+    },
+    "drogue": {
+      "label": "Drogue",
+      "group": "type"
+    },
+    "aptitude": {
+      "label": "Aptitude (pas un objet)",
+      "group": "type"
+    },
+    "legere": {
+      "label": "Légère",
+      "group": "categorie"
+    },
+    "intermediaire": {
+      "label": "Intermédiaire",
+      "group": "categorie"
+    },
+    "lourde": {
+      "label": "Lourde",
+      "group": "categorie"
+    },
+    "protection": {
+      "label": "Protection (CA sans armure)",
+      "group": "categorie"
+    },
+    "corps-a-corps": {
+      "label": "Corps à corps",
+      "group": "arme"
+    },
+    "distance": {
+      "label": "Distance",
+      "group": "arme"
+    },
+    "simple": {
+      "label": "Simple",
+      "group": "arme"
+    },
+    "martiale": {
+      "label": "Martiale",
+      "group": "arme"
+    },
+    "finesse": {
+      "label": "Finesse",
+      "group": "arme"
+    },
+    "polyvalente": {
+      "label": "Polyvalente",
+      "group": "arme"
+    },
+    "deux-mains": {
+      "label": "Deux mains",
+      "group": "arme"
+    },
+    "lancer": {
+      "label": "Lancer",
+      "group": "arme"
+    },
+    "munitions": {
+      "label": "Munitions",
+      "group": "arme"
+    },
+    "tranchant": {
+      "label": "Tranchant",
+      "group": "degats"
+    },
+    "perforant": {
+      "label": "Perforant",
+      "group": "degats"
+    },
+    "contondant": {
+      "label": "Contondant",
+      "group": "degats"
+    },
+    "sort": {
+      "label": "Sort",
+      "group": "parchemin"
+    },
+    "niv-0": {
+      "label": "Niveau 0",
+      "group": "parchemin"
+    },
+    "niv-1": {
+      "label": "Niveau 1",
+      "group": "parchemin"
+    },
+    "niv-2": {
+      "label": "Niveau 2",
+      "group": "parchemin"
+    },
+    "niv-3": {
+      "label": "Niveau 3",
+      "group": "parchemin"
+    },
+    "niv-4": {
+      "label": "Niveau 4",
+      "group": "parchemin"
+    },
+    "niv-5": {
+      "label": "Niveau 5",
+      "group": "parchemin"
+    },
+    "niv-6": {
+      "label": "Niveau 6",
+      "group": "parchemin"
+    },
+    "niv-7": {
+      "label": "Niveau 7",
+      "group": "parchemin"
+    },
+    "niv-8": {
+      "label": "Niveau 8",
+      "group": "parchemin"
+    },
+    "niv-9": {
+      "label": "Niveau 9",
+      "group": "parchemin"
+    },
+    "soin": {
+      "label": "Soin",
+      "group": "effet"
+    },
+    "resistance": {
+      "label": "Résistance",
+      "group": "effet"
+    },
+    "mobilite": {
+      "label": "Mobilité",
+      "group": "effet"
+    },
+    "amelioration": {
+      "label": "Amélioration",
+      "group": "effet"
+    },
+    "furtivite": {
+      "label": "Furtivité",
+      "group": "effet"
+    },
+    "toxique": {
+      "label": "Toxique",
+      "group": "effet"
+    },
+    "masque": {
+      "label": "Masque",
+      "group": "usage"
+    },
+    "rangement": {
+      "label": "Rangement",
+      "group": "usage"
+    },
+    "communication": {
+      "label": "Communication",
+      "group": "usage"
+    },
+    "lumiere": {
+      "label": "Lumière",
+      "group": "usage"
+    },
+    "lore": {
+      "label": "Lore (sans effet mécanique)",
+      "group": "usage"
+    },
+    "magique": {
+      "label": "Magique",
+      "group": "propriete"
+    },
+    "harmonisation": {
+      "label": "Harmonisation",
+      "group": "propriete"
+    },
+    "a-charges": {
+      "label": "À charges",
+      "group": "propriete"
+    }
+  }
+}

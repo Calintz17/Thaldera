@@ -225,7 +225,7 @@
       else if (g.ac.add) { add += g.ac.add; extra.push(`${g.n} +${g.ac.add}`); }
     });
     const parts = [`${bn} ${base}`].concat(extra);
-    const heavyOn = (c.gear || []).some(g => g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield') && isEq(c, st, g.n)) || (f.heavy || []).some(n => isEq(c, st, n));
+    const heavyOn = (c.gear || []).some(g => isEq(c, st, g.n) && (((g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield'))) || (g.tags || []).includes('bouclier') || ((g.tags || []).includes('armure') && (g.tags || []).includes('lourde')))) || (f.heavy || []).some(n => isEq(c, st, n));
     (f.add || []).forEach(([n, v, cond]) => { if (!isEq(c, st, n)) return; if (cond === 'nolourd' && heavyOn) { parts.push(`${n} inactif (armure lourde ou bouclier)`); return; } add += v; parts.push(`${n} +${v}`); });
     if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
     return { v: base + add, parts };

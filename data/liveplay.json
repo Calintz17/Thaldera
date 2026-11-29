@@ -2052,7 +2052,15 @@
               "sp": "Déni par la Garde"
             }
           ],
-          "img": "img/items/requiem-de-la-reine-morte.webp"
+          "img": "img/items/requiem-de-la-reine-morte.webp",
+          "tags": [
+            "arme",
+            "lourde",
+            "corps-a-corps",
+            "deux-mains",
+            "tranchant",
+            "magique"
+          ]
         },
         {
           "n": "La main du Reliquaire",
@@ -2076,7 +2084,13 @@
             }
           ],
           "perma": 1,
-          "img": "img/items/la-main-du-reliquaire.webp"
+          "img": "img/items/la-main-du-reliquaire.webp",
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Omen, Broken Sky",
@@ -2107,7 +2121,15 @@
               "sp": "Omen, Forme 3 : combo"
             }
           ],
-          "img": "img/items/omen-broken-sky.webp"
+          "img": "img/items/omen-broken-sky.webp",
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "polyvalente",
+            "tranchant",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Horizon Brûlée",
@@ -2123,7 +2145,16 @@
               "r": "1d10+5"
             }
           ],
-          "img": "img/items/horizon-brulee.webp"
+          "img": "img/items/horizon-brulee.webp",
+          "tags": [
+            "arme",
+            "lourde",
+            "distance",
+            "deux-mains",
+            "munitions",
+            "perforant",
+            "magique"
+          ]
         },
         {
           "n": "Caput Tauri",
@@ -2145,7 +2176,15 @@
               "sp": "Ruée du Chariot"
             }
           ],
-          "img": "img/items/caput-tauri.webp"
+          "img": "img/items/caput-tauri.webp",
+          "tags": [
+            "arme",
+            "lourde",
+            "corps-a-corps",
+            "deux-mains",
+            "contondant",
+            "magique"
+          ]
         },
         {
           "n": "Balance et Entropie",
@@ -2191,7 +2230,16 @@
               "sp": "Modification d'apparence"
             }
           ],
-          "img": "img/items/balance-et-entropie.webp"
+          "img": "img/items/balance-et-entropie.webp",
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "lancer",
+            "perforant",
+            "magique"
+          ]
         },
         {
           "n": "Scythe de la Lithurgie des Cendres",
@@ -2208,7 +2256,14 @@
               "sp": "Veil Shield, Quiet Passing"
             }
           ],
-          "img": "img/items/scythe-de-la-lithurgie-des-cendres.webp"
+          "img": "img/items/scythe-de-la-lithurgie-des-cendres.webp",
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "deux-mains",
+            "tranchant",
+            "magique"
+          ]
         },
         {
           "n": "Satellite du Monde Enseveli",
@@ -2239,7 +2294,15 @@
               "sp": "Effondrement du Monde"
             }
           ],
-          "img": "img/items/satellite-du-monde-enseveli.webp"
+          "img": "img/items/satellite-du-monde-enseveli.webp",
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "tranchant",
+            "magique"
+          ]
         },
         {
           "n": "Rapier of the Drowned Corsair",
@@ -2277,7 +2340,15 @@
               "cost": 1
             }
           ],
-          "img": "img/items/rapiere-of-drowned-corsair.webp"
+          "img": "img/items/rapiere-of-drowned-corsair.webp",
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "finesse",
+            "perforant",
+            "magique",
+            "harmonisation"
+          ]
         }
       ],
       "feats": [
@@ -2514,20 +2585,40 @@
       "gear": [
         {
           "n": "Cuirasse Aurée",
-          "note": "Armure intermédiaire (armure d'écailles). CA 15 + DEX (max +2). Ardeur du Taureau : +1 CA tant que tes PV sont à la moitié du maximum ou moins."
+          "note": "Armure intermédiaire (armure d'écailles). CA 15 + DEX (max +2). Ardeur du Taureau : +1 CA tant que tes PV sont à la moitié du maximum ou moins.",
+          "tags": [
+            "armure",
+            "intermediaire",
+            "magique"
+          ]
         },
         {
           "n": "Hat of Refuge",
-          "note": "Objet merveilleux rare, attunement. Immunité à Bannissement. Évasion arcanique (1 par repos) : quand une attaque te touche ou que tu dois faire un jet de DEX, réaction pour disparaître dans le chapeau. Tu réapparais à la fin de ton prochain tour à la place du chapeau (ou à côté)."
+          "note": "Objet merveilleux rare, attunement. Immunité à Bannissement. Évasion arcanique (1 par repos) : quand une attaque te touche ou que tu dois faire un jet de DEX, réaction pour disparaître dans le chapeau. Tu réapparais à la fin de ton prochain tour à la place du chapeau (ou à côté).",
+          "tags": [
+            "objet-merveilleux",
+            "vetement",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Pyrrite Bracers",
           "note": "Objet merveilleux rare, attunement. +1 CA, cumulable avec l'armure.",
-          "img": "img/items/pyrrite-bracers.webp"
+          "img": "img/items/pyrrite-bracers.webp",
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Collier Anti-Magie",
-          "note": "Objet merveilleux rare. Verrouillé au cou, la créature ne peut ni lancer de sorts ni utiliser d'objet ou capacité explicitement magique (les actions non magiques restent libres). Le poser sur une cible consciente demande un jet de DEX, difficulté selon la situation. Il se ferme par Verrou arcanique ou un verrou manuel. Dissipation de la magie (niveau 4+) supprime l'effet sans l'ouvrir, Déblocage l'ouvre."
+          "note": "Objet merveilleux rare. Verrouillé au cou, la créature ne peut ni lancer de sorts ni utiliser d'objet ou capacité explicitement magique (les actions non magiques restent libres). Le poser sur une cible consciente demande un jet de DEX, difficulté selon la situation. Il se ferme par Verrou arcanique ou un verrou manuel. Dissipation de la magie (niveau 4+) supprime l'effet sans l'ouvrir, Déblocage l'ouvre.",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         }
       ],
       "eqDefault": [
@@ -3066,7 +3157,13 @@
           "used": 0,
           "note": "Soins",
           "roll": "2d4+2",
-          "d": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV."
+          "d": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV.",
+          "tags": [
+            "potion",
+            "consommable",
+            "soin",
+            "magique"
+          ]
         },
         {
           "n": "Potion of Regeneration",
@@ -3075,7 +3172,13 @@
           "used": 0,
           "note": "",
           "roll": "4d6",
-          "d": "Rend 5 PV au début de chacun de tes tours pendant 1 minute."
+          "d": "Rend 5 PV au début de chacun de tes tours pendant 1 minute.",
+          "tags": [
+            "potion",
+            "consommable",
+            "soin",
+            "magique"
+          ]
         },
         {
           "n": "Potion de l'Avant-Poste",
@@ -3083,7 +3186,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Verse-la en cercle au sol (action) : barrière que tes alliés franchissent librement. Aucune créature hostile ne la traverse ni n'agit à travers. Dure jusqu'à la fin de ton prochain repos long ou jusqu'à ce que le cercle soit brisé."
+          "d": "Verse-la en cercle au sol (action) : barrière que tes alliés franchissent librement. Aucune créature hostile ne la traverse ni n'agit à travers. Dure jusqu'à la fin de ton prochain repos long ou jusqu'à ce que le cercle soit brisé.",
+          "tags": [
+            "potion",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Potion d'Entrées Dramatiques",
@@ -3091,7 +3199,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Pendant 1 heure, chaque porte que tu ouvres déclenche une fanfare et un éclat de lumière inoffensifs."
+          "d": "Pendant 1 heure, chaque porte que tu ouvres déclenche une fanfare et un éclat de lumière inoffensifs.",
+          "tags": [
+            "potion",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Soft-Skin Potion",
@@ -3099,7 +3212,12 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "1 heure : saleté, sang, boue et cendres glissent sur ta peau, qui ne peut être tachée. Aucun effet sur les dégâts. Prend fin avec Dissipation de la magie (niveau 3+)."
+          "d": "1 heure : saleté, sang, boue et cendres glissent sur ta peau, qui ne peut être tachée. Aucun effet sur les dégâts. Prend fin avec Dissipation de la magie (niveau 3+).",
+          "tags": [
+            "potion",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Potion de résistance à la chaleur",
@@ -3107,7 +3225,13 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Résistance à la chaleur extrême (pas aux dégâts de feu des sorts)."
+          "d": "Résistance à la chaleur extrême (pas aux dégâts de feu des sorts).",
+          "tags": [
+            "potion",
+            "consommable",
+            "resistance",
+            "magique"
+          ]
         },
         {
           "n": "Poudre de Corail Anesthésiante",
@@ -3115,7 +3239,11 @@
           "max": 0,
           "used": 0,
           "note": "Stabilise un personnage à 0 PV, une action. Achetée chez Peraalys à Agran.",
-          "d": "Stabilise une créature mourante, usage unique."
+          "d": "Stabilise une créature mourante, usage unique.",
+          "tags": [
+            "consommable",
+            "soin"
+          ]
         },
         {
           "n": "Bourse à Confettis Dramatiques",
@@ -3123,7 +3251,12 @@
           "max": 3,
           "used": 0,
           "note": "",
-          "d": "3 charges, retour à l'aube. Sur un test de Représentation, dépense 1 charge après le d20 : +1d4 au test."
+          "d": "3 charges, retour à l'aube. Sur un test de Représentation, dépense 1 charge après le d20 : +1d4 au test.",
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Interdimensional Chalk",
@@ -3131,7 +3264,12 @@
           "max": 15,
           "used": 9,
           "note": "Craie légendaire, porte entre deux surfaces.",
-          "d": "15 craies. Trace un cercle sur une porte pour ouvrir un passage interdimensionnel pendant 1 minute."
+          "d": "15 craies. Trace un cercle sur une porte pour ouvrir un passage interdimensionnel pendant 1 minute.",
+          "tags": [
+            "objet-merveilleux",
+            "mobilite",
+            "magique"
+          ]
         },
         {
           "n": "Bandle Scout Mushroom",
@@ -3139,7 +3277,12 @@
           "max": 6,
           "used": 2,
           "note": "",
-          "d": "Se pose au sol (action), très dur à repérer (Perception DD 16, 18 camouflé, 20 en pénombre). Explose au contact : CON DD 14 dans 10 ft, 1d6 poison et Empoisonné jusqu'au début de son prochain tour (moitié des dégâts et pas d'état si réussi)."
+          "d": "Se pose au sol (action), très dur à repérer (Perception DD 16, 18 camouflé, 20 en pénombre). Explose au contact : CON DD 14 dans 10 ft, 1d6 poison et Empoisonné jusqu'au début de son prochain tour (moitié des dégâts et pas d'état si réussi).",
+          "tags": [
+            "objet-merveilleux",
+            "furtivite",
+            "magique"
+          ]
         },
         {
           "n": "Glove of Appreciation",
@@ -3147,7 +3290,13 @@
           "max": 3,
           "used": 0,
           "note": "",
-          "d": "Gagne 1 charge (max 3) à chaque compliment sincère, 1 fois par heure par créature. 1 charge en réaction ou action bonus à 30 ft : un high-five, poing ou poignée de main secrète. Une créature réticente réussit SAG DD 15 ou rend le geste."
+          "d": "Gagne 1 charge (max 3) à chaque compliment sincère, 1 fois par heure par créature. 1 charge en réaction ou action bonus à 30 ft : un high-five, poing ou poignée de main secrète. Une créature réticente réussit SAG DD 15 ou rend le geste.",
+          "tags": [
+            "objet-merveilleux",
+            "vetement",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Water-Breathing Orb",
@@ -3155,7 +3304,13 @@
           "max": 2,
           "used": 2,
           "note": "",
-          "d": "2 charges, retour à l'aube. 1 charge (action) : toi ou une créature touchée respire sous l'eau 12 heures."
+          "d": "2 charges, retour à l'aube. 1 charge (action) : toi ou une créature touchée respire sous l'eau 12 heures.",
+          "tags": [
+            "objet-merveilleux",
+            "mobilite",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Echo de Guédé Nibo",
@@ -3163,7 +3318,12 @@
           "max": 0,
           "used": 0,
           "note": "Espionne quelqu'un à distance (attunement)",
-          "d": "Attunement. Sending (25 mots) vers la pierre jumelle, 1 fois par aube. Refuse les mensonges : la pierre reste inerte 24 h."
+          "d": "Attunement. Sending (25 mots) vers la pierre jumelle, 1 fois par aube. Refuse les mensonges : la pierre reste inerte 24 h.",
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Scry Totem",
@@ -3171,7 +3331,12 @@
           "max": 0,
           "used": 0,
           "note": "Espionne quelqu'un à distance (attunement)",
-          "d": "Statue liée à un cristal vert. 1 fois par jour, action : Scrying (DD 15) sur le même plan."
+          "d": "Statue liée à un cristal vert. 1 fois par jour, action : Scrying (DD 15) sur le même plan.",
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Magic Mustache",
@@ -3179,7 +3344,13 @@
           "max": 0,
           "used": 0,
           "note": "Passer inaperçu (attunement)",
-          "d": "Action : se colle au visage, retrait par un autre que toi par Athlétisme DD 17. Les tests d'Intuition contre toi sont à désavantage, et seuls ceux qui t'ont vu la mettre te reconnaissent."
+          "d": "Action : se colle au visage, retrait par un autre que toi par Athlétisme DD 17. Les tests d'Intuition contre toi sont à désavantage, et seuls ceux qui t'ont vu la mettre te reconnaissent.",
+          "tags": [
+            "objet-merveilleux",
+            "furtivite",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Masque Voile-Peste",
@@ -3187,14 +3358,26 @@
           "max": 0,
           "used": 0,
           "note": "Respirer en milieu toxique (attunement)",
-          "d": "Respire normalement dans les environnements toxiques (Terres Désolées d'Aven, vapeurs, miasme nécrotique, cendres). Inefficace sous l'eau et dans le vide. À nettoyer toutes les 24 h : au-delà, désavantage aux JS de CON contre le poison, puis hors d'usage à 48 h."
+          "d": "Respire normalement dans les environnements toxiques (Terres Désolées d'Aven, vapeurs, miasme nécrotique, cendres). Inefficace sous l'eau et dans le vide. À nettoyer toutes les 24 h : au-delà, désavantage aux JS de CON contre le poison, puis hors d'usage à 48 h.",
+          "tags": [
+            "objet-merveilleux",
+            "vetement",
+            "masque",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Pendentif du petit ronron",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "d": "Attunement. 1 fois par repos long, relance un test d'Acrobaties raté pour garder l'équilibre. Les chats te trouvent apaisant."
+          "d": "Attunement. 1 fois par repos long, relance un test d'Acrobaties raté pour garder l'équilibre. Les chats te trouvent apaisant.",
+          "tags": [
+            "bijou",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Fragment of Avarice's True Name (Flesh)",
@@ -3203,7 +3386,11 @@
           "used": 0,
           "note": "",
           "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres.",
-          "img": "img/items/fragment-d-avarice.webp"
+          "img": "img/items/fragment-d-avarice.webp",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Sovereign Glue",
@@ -3211,7 +3398,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Colle de façon permanente deux objets (1 once par pied carré, Utilisation, 1 minute pour prendre). Ne se dissout qu'avec du Solvant universel, de l'Huile d'éthérité ou un Souhait."
+          "d": "Colle de façon permanente deux objets (1 once par pied carré, Utilisation, 1 minute pour prendre). Ne se dissout qu'avec du Solvant universel, de l'Huile d'éthérité ou un Souhait.",
+          "tags": [
+            "objet-merveilleux",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Botte d'aller faire un tour",
@@ -3219,7 +3411,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Posées au sol, pointées dans une direction, elles marchent 30 ft par tour en laissant des empreintes. Elles s'arrêtent devant un obstacle ou un vide de plus d'1 ft. Portent 1 kg, ne sautent ni n'attaquent. Inspecter les traces : Intelligence DD 14 pour comprendre que quelque chose se trame."
+          "d": "Posées au sol, pointées dans une direction, elles marchent 30 ft par tour en laissant des empreintes. Elles s'arrêtent devant un obstacle ou un vide de plus d'1 ft. Portent 1 kg, ne sautent ni n'attaquent. Inspecter les traces : Intelligence DD 14 pour comprendre que quelque chose se trame.",
+          "tags": [
+            "bottes",
+            "mobilite",
+            "magique"
+          ]
         },
         {
           "n": "Cuvée Lathandre",
@@ -3227,7 +3424,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "nourriture",
+            "lore"
+          ]
         },
         {
           "n": "Bocaux hermétiques de rations",
@@ -3235,14 +3436,22 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "consommable",
+            "nourriture",
+            "lore"
+          ]
         },
         {
           "n": "Carte annotée de la Mer d'Émeraude",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Aide un capitaine à éviter les tempêtes"
+          "note": "Aide un capitaine à éviter les tempêtes",
+          "tags": [
+            "fourniture"
+          ]
         },
         {
           "n": "Chevalière d'Or de Keras Tauroc",
@@ -3250,7 +3459,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "bijou",
+            "lore"
+          ]
         },
         {
           "n": "Médaille de Guerre de la Veyra",
@@ -3258,7 +3471,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "bijou",
+            "lore"
+          ]
         },
         {
           "n": "Masque en papier mâché de Jane",
@@ -3266,7 +3483,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "masque",
+            "lore"
+          ]
         },
         {
           "n": "Masque d'Oni Gris du Tribunal",
@@ -3274,7 +3496,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "masque",
+            "lore"
+          ]
         },
         {
           "n": "Masque d'apparat Noir & Or",
@@ -3282,7 +3509,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "masque",
+            "lore"
+          ]
         },
         {
           "n": "Harnais de salamandre",
@@ -3290,7 +3522,11 @@
           "max": 0,
           "used": 0,
           "note": "Annule la chaleur passive",
-          "d": "Ignore totalement la chaleur passive."
+          "d": "Ignore totalement la chaleur passive.",
+          "tags": [
+            "vetement",
+            "magique"
+          ]
         },
         {
           "n": "Boussole",
@@ -3298,7 +3534,10 @@
           "max": 0,
           "used": 0,
           "note": "Indique le nord",
-          "d": "Indique le nord."
+          "d": "Indique le nord.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Pinceau du faussaire",
@@ -3306,7 +3545,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Copie une écriture vue. Avantage + expertise en Supercherie écrite"
+          "d": "Copie une écriture vue. Avantage + expertise en Supercherie écrite",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Bracelet de Cuivre",
@@ -3314,7 +3557,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "bijou",
+            "lore"
+          ]
         },
         {
           "n": "Miroir en acier poli",
@@ -3322,7 +3569,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "fourniture",
+            "lore"
+          ]
         },
         {
           "n": "Thieves' Tools",
@@ -3330,7 +3581,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Crochetage et désamorçage de pièges (maîtrise requise)."
+          "d": "Crochetage et désamorçage de pièges (maîtrise requise).",
+          "tags": [
+            "outil"
+          ]
         },
         {
           "n": "Rope, Hempen (50 feet)",
@@ -3338,7 +3592,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "50 ft de corde de chanvre, 2 PV, DD 17 pour la briser."
+          "d": "50 ft de corde de chanvre, 2 PV, DD 17 pour la briser.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Tent",
@@ -3346,7 +3603,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Abri de campement pour deux personnes."
+          "d": "Abri de campement pour deux personnes.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Bedroll",
@@ -3354,7 +3614,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Couchage de voyage."
+          "d": "Couchage de voyage.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Mess Kit",
@@ -3362,7 +3625,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Gamelle et couverts de voyage."
+          "d": "Gamelle et couverts de voyage.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Waterskin",
@@ -3370,7 +3636,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Outre de 4 pintes d'eau."
+          "d": "Outre de 4 pintes d'eau.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Soap",
@@ -3378,7 +3647,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Savon."
+          "d": "Savon.",
+          "tags": [
+            "fourniture"
+          ]
         },
         {
           "n": "Perfume (vial)",
@@ -3386,7 +3658,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Fiole de parfum."
+          "d": "Fiole de parfum.",
+          "tags": [
+            "fourniture"
+          ]
         }
       ],
       "acfx": {
@@ -5303,14 +5578,31 @@
           "dmg": "1d6+5 perforant",
           "note": "Arc court (simple). Munitions, Deux mains, Vex, portée 80/320 ft. Vex : avantage à ton prochain jet d'attaque contre la créature touchée, jusqu'à la fin de ton prochain tour.",
           "pw": [],
-          "img": "img/items/arc-des-scories.webp"
+          "img": "img/items/arc-des-scories.webp",
+          "tags": [
+            "arme",
+            "distance",
+            "simple",
+            "deux-mains",
+            "munitions",
+            "perforant",
+            "magique"
+          ]
         },
         {
           "n": "Croc du Gentleman",
           "hit": "+9",
           "dmg": "1d6+5 perforant",
           "note": "Épée courte (martiale). Finesse, Light, Vex. Vex : avantage à ta prochaine attaque contre la créature touchée.",
-          "pw": []
+          "pw": [],
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "martiale",
+            "finesse",
+            "perforant"
+          ]
         },
         {
           "n": "Ruin, Hollow Reign",
@@ -5343,7 +5635,17 @@
               "cost": 3
             }
           ],
-          "arc": "Impératrice"
+          "arc": "Impératrice",
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "perforant",
+            "magique",
+            "harmonisation",
+            "a-charges"
+          ]
         },
         {
           "n": "Flame Tongue Dagger",
@@ -5357,6 +5659,16 @@
               "d": "Action bonus : la lame s'embrase et inflige 2d6 feu en plus à chaque touche tant qu'elle brûle. Lumière vive 40 ft, faible 40 ft de plus.",
               "r": "2d6"
             }
+          ],
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "lancer",
+            "perforant",
+            "magique",
+            "harmonisation"
           ]
         },
         {
@@ -5364,14 +5676,33 @@
           "hit": "+9",
           "dmg": "1d6+5 perforant",
           "note": "Épée courte martiale, Finesse, Light, Vex. Vex : avantage à ta prochaine attaque contre la créature touchée.",
-          "pw": []
+          "pw": [],
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "martiale",
+            "finesse",
+            "perforant"
+          ]
         },
         {
           "n": "Dagger of Venom",
           "hit": "+10",
           "dmg": "1d4+6 perforant",
           "note": "Dague +1 (Finesse, Light, Thrown 20/60, Nick), attunement. Action bonus : enduit la lame, 1 minute ou jusqu'au prochain coup. La cible réussit CON DD 15 ou subit 2d10 poison et Empoisonné 1 minute. 1 fois par aube.",
-          "pw": []
+          "pw": [],
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "lancer",
+            "perforant",
+            "toxique",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Dagger of Absorption",
@@ -5384,6 +5715,16 @@
               "a": "A",
               "d": "Quand tu tues une créature avec cette dague, tu peux absorber un de ses traits mineurs pendant 24 h, un seul à la fois."
             }
+          ],
+          "tags": [
+            "arme",
+            "legere",
+            "corps-a-corps",
+            "finesse",
+            "lancer",
+            "perforant",
+            "magique",
+            "harmonisation"
           ]
         },
         {
@@ -5392,7 +5733,12 @@
           "dmg": "1 contondant",
           "note": "",
           "pw": [],
-          "fixed": 1
+          "fixed": 1,
+          "tags": [
+            "aptitude",
+            "corps-a-corps",
+            "contondant"
+          ]
         },
         {
           "n": "Attaque sournoise",
@@ -5400,7 +5746,10 @@
           "dmg": "6d6",
           "note": "Une fois par tour, avec avantage ou un allié non neutralisé à 5 ft de la cible (sans désavantage). Frappe sournoise : Poison (1d6, CON DD 17), Trip (1d6, DEX DD 17), Withdraw (1d6). Deux effets maximum.",
           "pw": [],
-          "fixed": 1
+          "fixed": 1,
+          "tags": [
+            "aptitude"
+          ]
         }
       ],
       "init": {
@@ -5597,31 +5946,55 @@
       "gear": [
         {
           "n": "Shadow-Cat Armor",
-          "note": "Armure légère en cuir, CA 12 (11 + DEX selon la fiche), attunement. Shadow Double (action bonus) : 1 attaque supplémentaire, 1 fois par repos long."
+          "note": "Armure légère en cuir, CA 12 (11 + DEX selon la fiche), attunement. Shadow Double (action bonus) : 1 attaque supplémentaire, 1 fois par repos long.",
+          "tags": [
+            "armure",
+            "legere",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Lathander's Relic",
           "note": "Attunement (culte de Lathandre). 1 fois par jour : quand tu lances un sort de niveau 1 à 5 qui soigne ou inflige du radiant, relance-le gratuitement au même niveau en réaction.",
           "inventory": true,
           "recharge": "long",
-          "act": "R"
+          "act": "R",
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Chaîne du Serpent de Fer",
           "note": "Action : lance-la sur une créature G ou moins à 20 ft (attaque Athlétisme ou Acrobaties contre son Acrobaties) : entravée. Indestructible. S'échapper : Acrobaties DD 16. Action : tire la cible de 5 ft (DEX DD 16 pour résister).",
           "inventory": true,
-          "act": "A"
+          "act": "A",
+          "tags": [
+            "materiel",
+            "magique"
+          ]
         },
         {
           "n": "Flèches Brasier",
           "note": "Lot de 5. À l'impact : dégâts normaux, puis 2d8 feu dans 15 ft (DEX DD 15 pour moitié). La flèche est détruite. Usage unique, non rechargeable.",
-          "inventory": true
+          "inventory": true,
+          "tags": [
+            "munition",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Pickpocket l'Impératrice",
           "note": "Anneau légendaire. Action bonus, une fois : échange un objet magique que tu possèdes avec un objet d'une créature visible à 30 ft, de rareté égale ou inférieure. Puis l'anneau part en cendres. Usage unique, non rechargeable.",
           "inventory": true,
-          "act": "B"
+          "act": "B",
+          "tags": [
+            "anneau",
+            "magique"
+          ]
         }
       ],
       "eqDefault": [
@@ -6049,7 +6422,13 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Vol à ta vitesse de marche pendant 1 heure, vol stationnaire possible. Tu tombes à la fin si tu es en l'air."
+          "d": "Vol à ta vitesse de marche pendant 1 heure, vol stationnaire possible. Tu tombes à la fin si tu es en l'air.",
+          "tags": [
+            "potion",
+            "consommable",
+            "mobilite",
+            "magique"
+          ]
         },
         {
           "n": "Potion de Reptation",
@@ -6057,7 +6436,13 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "3 heures : déplacement sur murs et plafonds, mains libres, vitesse d'escalade égale à ta vitesse de marche."
+          "d": "3 heures : déplacement sur murs et plafonds, mains libres, vitesse d'escalade égale à ta vitesse de marche.",
+          "tags": [
+            "potion",
+            "consommable",
+            "mobilite",
+            "magique"
+          ]
         },
         {
           "n": "Parchemin d'Invisibilité Supérieure",
@@ -6065,7 +6450,15 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Lance Invisibilité supérieure (niveau 4, sans composantes) : une créature touchée est invisible 1 minute même si elle attaque. Concentration, usage unique."
+          "d": "Lance Invisibilité supérieure (niveau 4, sans composantes) : une créature touchée est invisible 1 minute même si elle attaque. Concentration, usage unique.",
+          "tags": [
+            "parchemin",
+            "consommable",
+            "sort",
+            "niv-4",
+            "furtivite",
+            "magique"
+          ]
         },
         {
           "n": "Parchemin de dissipation de la magie",
@@ -6073,7 +6466,14 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Lance Dissipation de la magie (niveau 3)."
+          "d": "Lance Dissipation de la magie (niveau 3).",
+          "tags": [
+            "parchemin",
+            "consommable",
+            "sort",
+            "niv-3",
+            "magique"
+          ]
         },
         {
           "n": "Parchemin de restauration mineur",
@@ -6081,7 +6481,15 @@
           "max": 1,
           "used": 0,
           "note": "Met fin à Aveuglé, Assourdi, Paralysé, Empoisonné",
-          "d": "Met fin à Aveuglé, Assourdi, Paralysé ou Empoisonné."
+          "d": "Met fin à Aveuglé, Assourdi, Paralysé ou Empoisonné.",
+          "tags": [
+            "parchemin",
+            "consommable",
+            "sort",
+            "niv-2",
+            "soin",
+            "magique"
+          ]
         },
         {
           "n": "Grimoire de Glyphe de Garde",
@@ -6090,7 +6498,12 @@
           "used": 0,
           "note": "",
           "d": "Glyphe de garde (niveau 3, 1 charge) : rituel de 10 min, glyphe de 10 ft max. Rune explosive : sphère de 20 ft, DEX, 5d8 acide, froid, feu, foudre ou tonnerre (moitié si réussi). Usage unique, non rechargeable.",
-          "consumable": true
+          "consumable": true,
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Sceau de silence portatif",
@@ -6099,7 +6512,12 @@
           "used": 0,
           "note": "",
           "d": "Silence (niveau 2, 1 charge) : sphère de 20 ft à 120 ft, concentration 10 minutes. Aucun son, immunité tonnerre, sorts à composante verbale impossibles. Usage unique, non rechargeable.",
-          "consumable": true
+          "consumable": true,
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Pickpocket l'Impératrice",
@@ -6109,7 +6527,11 @@
           "note": "Anneau",
           "d": "Anneau légendaire. Action bonus, une fois : échange un objet magique que tu possèdes avec un objet d'une créature visible à 30 ft, de rareté égale ou inférieure. Puis l'anneau part en cendres. Usage unique, non rechargeable.",
           "consumable": true,
-          "equipable": true
+          "equipable": true,
+          "tags": [
+            "anneau",
+            "magique"
+          ]
         },
         {
           "n": "Chaîne du Serpent de Fer",
@@ -6118,7 +6540,11 @@
           "used": 0,
           "note": "",
           "d": "Action : lance-la sur une créature G ou moins à 20 ft (attaque Athlétisme ou Acrobaties contre son Acrobaties) : entravée. Indestructible. S'échapper : Acrobaties DD 16. Action : tire la cible de 5 ft (DEX DD 16 pour résister).",
-          "equipable": true
+          "equipable": true,
+          "tags": [
+            "materiel",
+            "magique"
+          ]
         },
         {
           "n": "L'Étreinte de la Veuve",
@@ -6126,7 +6552,12 @@
           "max": 0,
           "used": 0,
           "note": "Filet, lancer 5/15",
-          "d": "Filet, attunement, portée 5/15 ft. Créature G ou moins touchée : entravée, et paralysée jusqu'à ton prochain tour si elle rate SAG DD 10. 2 perforants au début de ses tours. Se libérer : Athlétisme DD 14. Filet CA 10, 15 PV, se répare en 1 h."
+          "d": "Filet, attunement, portée 5/15 ft. Créature G ou moins touchée : entravée, et paralysée jusqu'à ton prochain tour si elle rate SAG DD 10. 2 perforants au début de ses tours. Se libérer : Athlétisme DD 14. Filet CA 10, 15 PV, se répare en 1 h.",
+          "tags": [
+            "arme",
+            "distance",
+            "lancer"
+          ]
         },
         {
           "n": "Sending Stones",
@@ -6134,7 +6565,13 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Sending (25 mots) vers la pierre jumelle, 1 charge, retour à l'aube."
+          "d": "Sending (25 mots) vers la pierre jumelle, 1 charge, retour à l'aube.",
+          "tags": [
+            "objet-merveilleux",
+            "communication",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Flèches Brasier",
@@ -6144,7 +6581,12 @@
           "note": "",
           "d": "Lot de 5. À l'impact : dégâts normaux, puis 2d8 feu dans 15 ft (DEX DD 15 pour moitié). La flèche est détruite. Usage unique, non rechargeable.",
           "consumable": true,
-          "equipable": true
+          "equipable": true,
+          "tags": [
+            "munition",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Arrows",
@@ -6152,7 +6594,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Munitions pour arc."
+          "d": "Munitions pour arc.",
+          "tags": [
+            "munition",
+            "consommable"
+          ]
         },
         {
           "n": "Charge de Brèche Alchimique",
@@ -6160,7 +6606,10 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Action : pose-la contre une structure. Elle explose au début de ton prochain tour : 10d6 feu aux structures, 4d6 feu aux créatures à 10 ft (DEX DD 14 pour moitié). Usage unique."
+          "d": "Action : pose-la contre une structure. Elle explose au début de ton prochain tour : 10d6 feu aux structures, 4d6 feu aux créatures à 10 ft (DEX DD 14 pour moitié). Usage unique.",
+          "tags": [
+            "consommable"
+          ]
         },
         {
           "n": "Lathander's Relic",
@@ -6169,7 +6618,12 @@
           "used": 0,
           "note": "",
           "d": "Attunement (culte de Lathandre). 1 fois par jour : quand tu lances un sort de niveau 1 à 5 qui soigne ou inflige du radiant, relance-le gratuitement au même niveau en réaction.",
-          "equipable": true
+          "equipable": true,
+          "tags": [
+            "objet-merveilleux",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Orbe de Vision Distante",
@@ -6177,7 +6631,11 @@
           "max": 3,
           "used": 0,
           "note": "",
-          "d": "3 charges, 1d4 regagnées à l'aube. Action : vois par les yeux d'un familier ou d'une créature consentante touchée, 1 heure, concentration. Tu es aveugle à ton environnement. La cible est consciente du lien et peut y mettre fin à tout moment."
+          "d": "3 charges, 1d4 regagnées à l'aube. Action : vois par les yeux d'un familier ou d'une créature consentante touchée, 1 heure, concentration. Tu es aveugle à ton environnement. La cible est consciente du lien et peut y mettre fin à tout moment.",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Water-Breathing Orb",
@@ -6185,7 +6643,13 @@
           "max": 2,
           "used": 0,
           "note": "",
-          "d": "2 charges, retour à l'aube. 1 charge (action) : toi ou une créature touchée respire sous l'eau 12 heures."
+          "d": "2 charges, retour à l'aube. 1 charge (action) : toi ou une créature touchée respire sous l'eau 12 heures.",
+          "tags": [
+            "objet-merveilleux",
+            "mobilite",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Huile d'anguille électrique",
@@ -6193,7 +6657,11 @@
           "max": 1,
           "used": 0,
           "note": "",
-          "d": "Action : arme de mêlée ou 5 munitions, 1 minute. +1d6 foudre sur un coup, et chaque autre créature de ton choix à 5 ft de la cible subit 1d4 foudre."
+          "d": "Action : arme de mêlée ou 5 munitions, 1 minute. +1d6 foudre sur un coup, et chaque autre créature de ton choix à 5 ft de la cible subit 1d4 foudre.",
+          "tags": [
+            "consommable",
+            "huile"
+          ]
         },
         {
           "n": "Huile de Scorpion Noir",
@@ -6201,7 +6669,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Action : enduit une arme ou 3 munitions pendant 10 minutes. +1d6 poison sur un coup."
+          "d": "Action : enduit une arme ou 3 munitions pendant 10 minutes. +1d6 poison sur un coup.",
+          "tags": [
+            "consommable",
+            "huile",
+            "magique"
+          ]
         },
         {
           "n": "Bag of Holding",
@@ -6209,7 +6682,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Espace extradimensionnel de 500 lb et 64 pieds cubes."
+          "d": "Espace extradimensionnel de 500 lb et 64 pieds cubes.",
+          "tags": [
+            "objet-merveilleux",
+            "rangement",
+            "magique"
+          ]
         },
         {
           "n": "Fragment of Avarice's True Name (Blasphemy)",
@@ -6218,7 +6696,11 @@
           "used": 0,
           "note": "",
           "d": "Sert dans un rituel pour invoquer ou bannir une entité démoniaque du même Cercle (Avarice). Se brise ensuite en cendres.",
-          "img": "img/items/fragment-d-avarice.webp"
+          "img": "img/items/fragment-d-avarice.webp",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Boussole des Écumes",
@@ -6226,7 +6708,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Action : pendant 10 minutes, l'aiguille indique la plus proche masse de terre notable sur le même plan. 1 fois par aube."
+          "d": "Action : pendant 10 minutes, l'aiguille indique la plus proche masse de terre notable sur le même plan. 1 fois par aube.",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Herbe de faille séchée",
@@ -6234,7 +6720,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Mâchée (action) : avantage aux tests de Perception (vue ou ouïe) sous l'eau pendant 30 minutes."
+          "d": "Mâchée (action) : avantage aux tests de Perception (vue ou ouïe) sous l'eau pendant 30 minutes.",
+          "tags": [
+            "consommable",
+            "plante"
+          ]
         },
         {
           "n": "Lanterne des Profondeurs",
@@ -6242,14 +6732,21 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Action : lumière bleue vive 20 ft et faible 20 ft de plus, fonctionne sous l'eau. Les créatures et objets invisibles immergés dans la lumière vive sont cernés de bleu."
+          "d": "Action : lumière bleue vive 20 ft et faible 20 ft de plus, fonctionne sous l'eau. Les créatures et objets invisibles immergés dans la lumière vive sont cernés de bleu.",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Poudre de Diamant",
           "qty": 3,
           "max": 0,
           "used": 0,
-          "note": "Achetée à Sorcha (25 po l'unité)"
+          "note": "Achetée à Sorcha (25 po l'unité)",
+          "tags": [
+            "materiau"
+          ]
         },
         {
           "n": "Potion jaune étrange",
@@ -6257,14 +6754,23 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Contenu inconnu. À faire identifier."
+          "d": "Contenu inconnu. À faire identifier.",
+          "tags": [
+            "potion",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Deuil-de-Mai",
           "qty": 7,
           "max": 0,
           "used": 0,
-          "note": "Plante vénéneuse pour fabriquer des poisons"
+          "note": "Plante vénéneuse pour fabriquer des poisons",
+          "tags": [
+            "plante",
+            "toxique"
+          ]
         },
         {
           "n": "Répulsif d'insecte",
@@ -6272,14 +6778,20 @@
           "max": 0,
           "used": 0,
           "note": "1 usage, 1 personne",
-          "d": "Éloigne les nuées, utile en forêt"
+          "d": "Éloigne les nuées, utile en forêt",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Dé pipé",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Tombe souvent sur 6 (double avantage)"
+          "note": "Tombe souvent sur 6 (double avantage)",
+          "tags": [
+            "fourniture"
+          ]
         },
         {
           "n": "Dé en os de poisson",
@@ -6287,7 +6799,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "RP. Objet de jeu"
+          "d": "RP. Objet de jeu",
+          "tags": [
+            "charme"
+          ]
         },
         {
           "n": "Jeu de 54 cartes usé",
@@ -6295,7 +6810,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "fourniture",
+            "lore"
+          ]
         },
         {
           "n": "Gemme rouge grenat",
@@ -6303,7 +6822,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "materiau",
+            "lore"
+          ]
         },
         {
           "n": "Statuette en jade",
@@ -6311,7 +6834,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "fourniture",
+            "lore"
+          ]
         },
         {
           "n": "Plume de Roc",
@@ -6319,7 +6846,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "materiau",
+            "lore"
+          ]
         },
         {
           "n": "Broche en or clan Anadori",
@@ -6327,7 +6858,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "bijou",
+            "lore"
+          ]
         },
         {
           "n": "Clochette de seuil",
@@ -6335,7 +6870,10 @@
           "max": 0,
           "used": 0,
           "note": "On dit qu'elle éloigne les mauvais esprits",
-          "d": "RP. Éloigne les mauvais esprits, dit-on"
+          "d": "RP. Éloigne les mauvais esprits, dit-on",
+          "tags": [
+            "charme"
+          ]
         },
         {
           "n": "Cape huilée",
@@ -6343,7 +6881,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Avantage contre le froid humide prolongé"
+          "d": "Avantage contre le froid humide prolongé",
+          "tags": [
+            "vetement"
+          ]
         },
         {
           "n": "Bandes de cuir de réparation",
@@ -6351,7 +6892,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "RP. Répare sangles et attaches"
+          "d": "RP. Répare sangles et attaches",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Hache étrange",
@@ -6359,7 +6903,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Fonction inconnue. À faire identifier."
+          "d": "Fonction inconnue. À faire identifier.",
+          "tags": [
+            "objet-merveilleux",
+            "magique"
+          ]
         },
         {
           "n": "Veste Peau de Soleil",
@@ -6367,7 +6915,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "lore"
+          ]
         },
         {
           "n": "Harnais de salamandre",
@@ -6375,7 +6927,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Ignore totalement la chaleur passive."
+          "d": "Ignore totalement la chaleur passive.",
+          "tags": [
+            "vetement",
+            "magique"
+          ]
         },
         {
           "n": "Masque coupe-sable",
@@ -6383,7 +6939,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "masque",
+            "lore"
+          ]
         },
         {
           "n": "Masque pourri de Philippa",
@@ -6391,7 +6952,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "masque",
+            "lore"
+          ]
         },
         {
           "n": "Uniforme de cérémonie Ordre de la Racine",
@@ -6399,7 +6965,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "lore"
+          ]
         },
         {
           "n": "Armure légère de cérémonie à motifs d'écorce",
@@ -6407,7 +6977,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "vetement",
+            "lore"
+          ]
         },
         {
           "n": "Symbole de culte en pierre gravée",
@@ -6415,7 +6989,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Objet de lore, sans effet mécanique."
+          "d": "Objet de lore, sans effet mécanique.",
+          "tags": [
+            "fourniture",
+            "lore"
+          ]
         },
         {
           "n": "Grappling Hook",
@@ -6423,7 +7001,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Grappin à lancer au bout d'une corde pour escalader."
+          "d": "Grappin à lancer au bout d'une corde pour escalader.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Rope, Hempen (50 feet)",
@@ -6431,7 +7012,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "50 ft de corde de chanvre, 2 PV, DD 17 pour la briser."
+          "d": "50 ft de corde de chanvre, 2 PV, DD 17 pour la briser.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Torch",
@@ -6439,7 +7023,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Lumière vive 20 ft et faible 20 ft de plus, 1 heure."
+          "d": "Lumière vive 20 ft et faible 20 ft de plus, 1 heure.",
+          "tags": [
+            "materiel",
+            "lumiere"
+          ]
         },
         {
           "n": "Tente 2 places",
@@ -6447,7 +7035,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Abri de campement pour deux personnes."
+          "d": "Abri de campement pour deux personnes.",
+          "tags": [
+            "materiel"
+          ]
         }
       ],
       "acfx": {
@@ -9192,7 +9783,15 @@
           "hit": "+6",
           "dmg": "1d6+2 (1d8+2 à deux mains)",
           "note": "Bâton +2, contondant. Charges pour lancer des sorts, voir Sorts et pouvoirs. Contondant. Charges pour lancer des sorts, voir Grimoire.",
-          "pw": []
+          "pw": [],
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "polyvalente",
+            "contondant",
+            "magique",
+            "a-charges"
+          ]
         },
         {
           "n": "Dague d'Honnêteté",
@@ -9201,6 +9800,14 @@
           "note": "Finesse, lancer 20/60. Tranche-vérité : SAG DD 13 ou la cible ne peut mentir.",
           "pw": [
             "Tranche-vérité, 1 par repos long"
+          ],
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "finesse",
+            "lancer",
+            "perforant",
+            "magique"
           ]
         },
         {
@@ -9208,7 +9815,15 @@
           "hit": "",
           "dmg": "",
           "note": "Bâton, Versatile, Topple. 7 charges, récupère 1d6+1 à l'aube. Murmure de la Gardienne : question oui/non à Melora.",
-          "pw": []
+          "pw": [],
+          "tags": [
+            "arme",
+            "corps-a-corps",
+            "polyvalente",
+            "contondant",
+            "magique",
+            "a-charges"
+          ]
         }
       ],
       "feats": [
@@ -9408,15 +10023,31 @@
       "gear": [
         {
           "n": "Delegate's Plumage",
-          "note": "Armure de cuir clouté, CA 14, attunement. Banal : avantage aux tests de Tromperie pour passer pour inoffensif ou d'un autre rang. Tissage silencieux : pas de désavantage en Discrétion, aucun bruit d'armure."
+          "note": "Armure de cuir clouté, CA 14, attunement. Banal : avantage aux tests de Tromperie pour passer pour inoffensif ou d'un autre rang. Tissage silencieux : pas de désavantage en Discrétion, aucun bruit d'armure.",
+          "tags": [
+            "armure",
+            "legere",
+            "magique",
+            "harmonisation"
+          ]
         },
         {
           "n": "Shield, +1",
-          "note": "Bouclier +1, +3 CA."
+          "note": "Bouclier +1, +3 CA.",
+          "tags": [
+            "bouclier",
+            "magique"
+          ]
         },
         {
           "n": "Pierres de communication",
-          "note": "Sending (25 mots) vers la pierre jumelle. Une utilisation par aube."
+          "note": "Sending (25 mots) vers la pierre jumelle. Une utilisation par aube.",
+          "tags": [
+            "objet-merveilleux",
+            "communication",
+            "magique",
+            "a-charges"
+          ]
         }
       ],
       "eqDefault": [
@@ -10006,7 +10637,13 @@
           "used": 0,
           "note": "",
           "roll": "2d4+2",
-          "d": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV."
+          "d": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV.",
+          "tags": [
+            "potion",
+            "consommable",
+            "soin",
+            "magique"
+          ]
         },
         {
           "n": "Potion of Healing (Greater)",
@@ -10015,7 +10652,13 @@
           "used": 0,
           "note": "",
           "roll": "4d4+4",
-          "d": "Rend 4d4+4 PV."
+          "d": "Rend 4d4+4 PV.",
+          "tags": [
+            "potion",
+            "consommable",
+            "soin",
+            "magique"
+          ]
         },
         {
           "n": "Potion de l'Avant-Poste",
@@ -10023,7 +10666,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Verse-la en cercle au sol (action) : barrière que tes alliés franchissent librement. Aucune créature hostile ne la traverse ni n'agit à travers. Dure jusqu'à la fin de ton prochain repos long ou jusqu'à ce que le cercle soit brisé."
+          "d": "Verse-la en cercle au sol (action) : barrière que tes alliés franchissent librement. Aucune créature hostile ne la traverse ni n'agit à travers. Dure jusqu'à la fin de ton prochain repos long ou jusqu'à ce que le cercle soit brisé.",
+          "tags": [
+            "potion",
+            "consommable",
+            "magique"
+          ]
         },
         {
           "n": "Potion of Poison",
@@ -10031,21 +10679,33 @@
           "max": 0,
           "used": 0,
           "note": "Maudite, à ne pas boire",
-          "d": "Maudite. Ressemble à une potion de soins. Boire : 3d6 poison et CON DD 13 ou Empoisonné (3d6 poison au début de chaque tour, JS en fin de tour, les dégâts baissent de 1d6 par réussite)."
+          "d": "Maudite. Ressemble à une potion de soins. Boire : 3d6 poison et CON DD 13 ou Empoisonné (3d6 poison au début de chaque tour, JS en fin de tour, les dégâts baissent de 1d6 par réussite).",
+          "tags": [
+            "potion",
+            "consommable",
+            "toxique",
+            "magique"
+          ]
         },
         {
           "n": "Carte au trésor de Fennick",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Un X marque l'emplacement"
+          "note": "Un X marque l'emplacement",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Carte des chemins de contrebandiers",
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "D'Oboré, du clan Urameï"
+          "note": "D'Oboré, du clan Urameï",
+          "tags": [
+            "fourniture"
+          ]
         },
         {
           "n": "Fiole de Terre Natale",
@@ -10053,7 +10713,10 @@
           "max": 0,
           "used": 0,
           "note": "Porte-bonheur pour marins",
-          "d": "RP. On l'emporte en voyage"
+          "d": "RP. On l'emporte en voyage",
+          "tags": [
+            "charme"
+          ]
         },
         {
           "n": "Sifflet d'Os",
@@ -10061,7 +10724,10 @@
           "max": 0,
           "used": 0,
           "note": "Son strident audible de loin",
-          "d": "Signal à distance"
+          "d": "Signal à distance",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Hooded Lantern",
@@ -10069,7 +10735,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Lumière vive 30 ft et faible 30 ft de plus. Capuche baissée : faible 5 ft."
+          "d": "Lumière vive 30 ft et faible 30 ft de plus. Capuche baissée : faible 5 ft.",
+          "tags": [
+            "materiel",
+            "lumiere"
+          ]
         },
         {
           "n": "Rations",
@@ -10077,7 +10747,11 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Nourriture pour une journée."
+          "d": "Nourriture pour une journée.",
+          "tags": [
+            "consommable",
+            "nourriture"
+          ]
         },
         {
           "n": "Disguise Kit",
@@ -10085,7 +10759,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Permet de se grimer et d'imiter une apparence (maîtrise requise)."
+          "d": "Permet de se grimer et d'imiter une apparence (maîtrise requise).",
+          "tags": [
+            "outil"
+          ]
         },
         {
           "n": "Fine Clothes",
@@ -10093,7 +10770,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Vêtements de qualité, de noble."
+          "d": "Vêtements de qualité, de noble.",
+          "tags": [
+            "vetement"
+          ]
         },
         {
           "n": "Spyglass",
@@ -10101,7 +10781,10 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Grossit les objets distants d'un facteur 10."
+          "d": "Grossit les objets distants d'un facteur 10.",
+          "tags": [
+            "materiel"
+          ]
         },
         {
           "n": "Bag of Holding",
@@ -10109,7 +10792,12 @@
           "max": 0,
           "used": 0,
           "note": "",
-          "d": "Espace extradimensionnel de 500 lb et 64 pieds cubes."
+          "d": "Espace extradimensionnel de 500 lb et 64 pieds cubes.",
+          "tags": [
+            "objet-merveilleux",
+            "rangement",
+            "magique"
+          ]
         }
       ],
       "acfx": {
