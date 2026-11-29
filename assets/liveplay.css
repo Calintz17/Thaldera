@@ -1441,8 +1441,9 @@ body>.lp-tip p {margin:5px 0;}
 /* v190 : cartes d'objets au format des sorts, bulle apres 1 s, recherche et bouton + */
 .lp-eqbar{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
 .lp-eqbar .lp-searchbar{flex:1 1 auto;margin:0;}
-.lp-addobj{flex:0 0 auto;width:42px;height:42px;border-radius:8px;border:1px solid #aa8c55;background:#342c23;color:#f6dfaa;font:700 24px/1 var(--body);cursor:pointer;padding:0;}
-.lp-addobj:hover{background:#43372a;color:#fff;}
+.lp-addobj{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;margin-left:auto;border-radius:6px;border:1px solid #8f7951;background:#342c22;color:#f4d99e;font:700 14px var(--body);cursor:pointer;white-space:nowrap;}
+.lp-addobj svg{width:14px;height:14px;}
+.lp-addobj:hover{background:#43372a;color:#fff;border-color:#d3ad65;}
 .lp-itemcard{--rarity:#b8bdc7;}
 .lp-itemcard.rarity-uncommon{--rarity:#53a96d;}.lp-itemcard.rarity-rare{--rarity:#548de6;}.lp-itemcard.rarity-veryrare{--rarity:#a979e4;}.lp-itemcard.rarity-legendary{--rarity:#e3a84b;}.lp-itemcard.rarity-artifact{--rarity:#a6987b;}.lp-itemcard.rarity-unknown{--rarity:#8f8aa8;}
 .lp-lrow.rarity-unknown{--rarity:#8f8aa8;}
@@ -1477,3 +1478,21 @@ body>.lp-tip p {margin:5px 0;}
 .lp-sheet .lp-itemcard .lp-sname .lp-en.lp-rarityname{color:var(--rarity)!important;font-style:normal!important;font-weight:600;}
 .lp-libpop h3{margin:0 0 .5rem;}
 .lp-sheet .lp-itemcard .lp-featsummary .lp-wstat{display:inline!important;white-space:normal;}
+
+/* v192 : repasse UX */
+.lp-itemcard{position:relative;}
+.lp-xdel{position:absolute;top:5px;right:6px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;color:#a85d5d;font:700 14px/18px var(--body);text-align:center;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s,color .15s;}
+.lp-xdel:hover,.lp-xdel:focus-visible{opacity:1;background:rgba(200,70,70,.18);color:#ff8d8d;}
+.lp-sheet .lp-itemcard .lp-sname{padding-right:18px;}
+.lp-eqstate{font:600 11.5px var(--body);color:#8b91a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lp-eqstate.on{color:#e3c27a;}
+.lp-sheet .lp-hudcard.lp-itemcard.on{background:linear-gradient(180deg,rgba(211,173,101,.10),rgba(211,173,101,.02)),#161b26;border-color:#8f7951;border-left-color:var(--rarity);}
+.lp-sheet .lp-hudcard.lp-itemcard.off{opacity:1;}
+.lp-itemcard .lp-ctl button.lp-cast.sm{background:#1e2430;border:1px solid #525969;color:#dac79e;}
+.lp-itemcard .lp-ctl button.lp-cast.sm:hover:not(:disabled){border-color:#d3ad65;color:#fff;}
+.lp-itemcard .lp-ctl button.lp-cast.sm:disabled{opacity:.4;}
+.lp-eqbar{align-items:center;}
+.lp-eqbar .lp-searchbar input{height:42px;box-sizing:border-box;}
+.lp-libpop{width:30rem;max-width:calc(100vw - 32px);}
+.lp-liblist{height:360px;max-height:none;}
+.lp-liblist .lp-empty{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;color:#8b91a1;padding:0 24px;}

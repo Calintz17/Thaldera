@@ -806,17 +806,18 @@
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} data-tip="${esc(o.tip)}" data-tipdelay="1000"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span><span class="lp-eqst">${o.status||''}</span></div>
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}
       <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
-    const delB=id=>`<button type="button" class="lp-del" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer" title="Supprimer">×</button>`;
+    const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w => {
       const fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
       const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
       const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
-      const left=it0?(it0.max?`<span class="lp-slotchip">${Math.max(0,it0.max-it0.used)}/${it0.max}</span>`:`<span class="lp-slotchip">x${it0.qty}</span>`)+(libInv?delB(libInv.id):''):`<span class="lp-slotchip">${w.perma?'Permanent':on?'Équipé':'Non équipé'}</span>`;
+      const qty=it0?(it0.max?` · ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` · x${it0.qty}`):'';
+      const left=`<span class="lp-eqstate ${on?'on':''}">${on?'● ':''}${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
       const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${inv.max&&inv.used>=inv.max?'disabled':''}>Utiliser</button>`:'';
-      const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm ${on?'on':''}" data-act="eq" data-key="${esc(w.n)}" aria-pressed="${on}">${on?'Équipé':'Équiper'}</button>`);
-      return mini({rar:rarityOf(w,c),name:w.n,cls:`${on?'on':'off'} ${fx?'fx':''}`,on,status:on?'●':'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
+      const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
+      return mini({rar:rarityOf(w,c),name:w.n,cls:`${on?'on':'off'} ${fx?'fx':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
     };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
@@ -825,13 +826,14 @@
       const desc=itemDesc(c,it);
       const left=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         :`<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
+      const eqLeft=eqd?'<span class="lp-eqstate on">● Équipé</span>':'';
       const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
-        :(L&&L.eq)?`<button type="button" class="lp-cast sm ${eqd?'on':''}" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Équipé':'Équiper'}</button>`
+        :(L&&L.eq)?`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`
         :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent?'disabled':''}>Utiliser</button>`;
-      return mini({rar,name:it.n,cls:`${eqd?'on':'fx'} ${spent?'spent':''}`,status:eqd?'●':'',sum:esc(desc),left:left+delB(it.id),right,tip:'i|'+it.id});
+      return mini({rar,name:it.n,cls:`${eqd?'on':'fx'} ${spent?'spent':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen" aria-label="Ajouter un objet" title="Ajouter un objet">+</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
       <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
   }
