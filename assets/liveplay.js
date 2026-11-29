@@ -255,6 +255,7 @@
     else if (c && k === 'p') { const w = c.weapons.find(x => x.n === a), o = w && w.pw[+b]; if (o) h = `<h3>${esc(o.n)}</h3><p class="lp-pm">${ico(typeOfPw(o.a))} ${esc(typeOfPw(o.a))}<i class="gap"></i>${esc(w.n)}</p><p>${nl(dcify(c, o.d))}</p>`; }
     else if (c && k === 'r') { const r = resOf(c, a); if (r) { const f = (c.feats || []).find(x => x.res === a), it = r.src && [].concat(c.weapons || [], c.gear || []).find(x => x.n === r.src); h = `<h3>${esc(r.nom)}</h3>${f && f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p class="lp-pm">${r.a ? ico(typeOfPw(r.a)) + ' ' + esc(typeOfPw(r.a)) + '<i class="gap"></i>' : ''}${r.max} utilisation${r.max > 1 ? 's' : ''}<i class="gap"></i>${esc(REST_LABEL[r.reset] || r.reset)}${r.src ? '<i class="gap"></i>' + esc(r.src) : ''}</p><p>${nl(dcify(c, r.d || (f && f.d) || (it && it.note) || r.sub || ''))}</p>`; } }
     else if (c && k === 'w') { const w = [...c.weapons,...(c.gear||[])].find(x => x.n === a); if (w) h = `<h3>${esc(w.n)}</h3>${w.arc ? `<span class="lp-en">${esc(w.arc)}</span>` : ''}<p class="lp-pm">${w.hit ? 'Toucher '+esc(w.hit) : ''}${w.dmg ? ' / '+damageText(w.dmg) : ''}</p><p>${nl(dcify(c,w.note))}</p>${(w.pw||[]).filter(o=>typeof o==='object'&&/reliquary rend|attaque sournoise|sneak attack/i.test(o.n||'')).map(o=>`<p><b>${esc(o.n)}</b> : ${nl(dcify(c,o.d||''))}</p>`).join('')}`; }
+    else if (c && k === 'i') { const st0 = S(c.id), it = (st0.items || []).find(x => x.id === a); if (it) { const L = libOf(it), cat = (c.items || []).find(x => x.n === it.n), rar = rarityOf(cat || it, c); h = `<h3>${esc(it.n)}</h3><span class="lp-en">${rarityLabel(rar)}${L && L.type ? ' · ' + esc(L.type) : ''}</span>${L && L.flavor ? `<p class="lp-pm"><em>${esc(L.flavor)}</em></p>` : ''}<p>${nl(dcify(c, itemDesc(c, it)))}</p>${it.max ? `<p class="lp-pm">${it.max - it.used}/${it.max} charges</p>` : `<p class="lp-pm">Quantité : ${it.qty}</p>`}`; } }
     else if (c && k === 'f') { const f = (c.feats || [])[+a]; if (f) h = `<h3>${esc(f.n)}</h3>${f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p>${nl(dcify(c, f.d))}</p>`; }
     return h;
   }
@@ -265,7 +266,8 @@
     let x = Math.min(Math.max(8, r.left), vw - tw - 8), y = r.bottom + 8; if (y + th > vh - 8) y = Math.max(8, r.top - th - 8);
     t.style.left = x + 'px'; t.style.top = y + 'px';
   }
-  function hideTip() { const t = document.querySelector('body > .lp-tip') || (root && root.querySelector('.lp-tip')); if (t) t.classList.remove('on'); }
+  let tipTimer = null;
+  function hideTip() { clearTimeout(tipTimer); const t = document.querySelector('body > .lp-tip') || (root && root.querySelector('.lp-tip')); if (t) t.classList.remove('on'); }
   function popupX() {
     const c = view.char && cfgOf(view.char); if (!c&&!view.popdetail) return '';
     let body = '';
@@ -412,12 +414,12 @@
     st.tmp = Math.max(st.tmp, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
   }
   /* bourse : une carte par monnaie (icone, sigle, solde editable), la monnaie choisie sert aux operations */
-  const coinIco = k => `<svg class="lp-cico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/><path d="${({pp:'M12 6.6l1.7 3.7 4 .5-3 2.7.9 4-3.6-2-3.6 2 .9-4-3-2.7 4-.5z',gp:'M8 15.5V9l2.6 3L12 8.4 13.4 12 16 9v6.5z',ist:'M12 6.5c3 2.4 4.2 4.4 4.2 6.2a4.2 4.2 0 0 1-8.4 0c0-1.8 1.2-3.8 4.2-6.2z',sp:'M12 7v10M8.5 10.5h7M8.5 13.5h7',cp:'M9 9.5h6M9 12h6M9 14.5h6'})[k]}" fill="${k==='sp'||k==='cp'?'none':'rgba(0,0,0,.38)'}" stroke="${k==='sp'||k==='cp'?'rgba(0,0,0,.45)':'none'}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="8.6" cy="7.4" rx="3.2" ry="1.6" fill="rgba(255,255,255,.32)" transform="rotate(-28 8.6 7.4)"/></svg>`;
+  const coinIco = k => `<svg class="lp-cico" viewBox="0 0 24 24" aria-hidden="true">${k==='ist'?'<rect x="2" y="2" width="20" height="20" rx="3.2" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>':'<circle cx="12" cy="12" r="10.5" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>'}<path d="${({pp:'M12 6.6l1.7 3.7 4 .5-3 2.7.9 4-3.6-2-3.6 2 .9-4-3-2.7 4-.5z',gp:'M8 15.5V9l2.6 3L12 8.4 13.4 12 16 9v6.5z',ist:'M12 6.5c3 2.4 4.2 4.4 4.2 6.2a4.2 4.2 0 0 1-8.4 0c0-1.8 1.2-3.8 4.2-6.2z',sp:'M12 7v10M8.5 10.5h7M8.5 13.5h7',cp:'M9 9.5h6M9 12h6M9 14.5h6'})[k]}" fill="${k==='sp'||k==='cp'?'none':'rgba(0,0,0,.38)'}" stroke="${k==='sp'||k==='cp'?'rgba(0,0,0,.45)':'none'}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="8.6" cy="7.4" rx="3.2" ry="1.6" fill="rgba(255,255,255,.32)" transform="rotate(-28 8.6 7.4)"/></svg>`;
   function purse(st) {
     const sel = coinsDef.some(x => x[0] === view.coinKey) ? view.coinKey : 'gp', cn = (coinsDef.find(x => x[0] === sel) || [])[1];
     return `<section class="lp-purse" aria-label="Monnaies"><h4 class="lp-lvh">Monnaies<small>${esc(cn)} sélectionnée</small></h4>
       <div class="lp-pcoins">${coinsDef.map(([k, n, ab]) => `<div class="lp-pcoin ${k === sel ? 'on' : ''}" data-k="${k}" data-act="coinsel" data-key="${k}" role="button" tabindex="0" aria-pressed="${k === sel}" title="${esc(n)}">${coinIco(k)}<span class="lp-pab">${ab}</span><input type="number" min="0" inputmode="numeric" id="lp-c-${k}" data-coin="${k}" value="${(st.coins || {})[k] || 0}" aria-label="${esc(n)}"></div>`).join('')}</div>
-      <div class="lp-pact" data-k="${sel}">${coinIco(sel)}<input id="lp-debit-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant en ${esc(cn.toLowerCase())}" aria-label="Montant"><button type="button" class="lp-pspend" data-act="coindebit">Dépenser</button><button type="button" class="lp-padd" data-act="coinadd">Ajouter</button></div></section>`;
+      <div class="lp-pact" data-k="${sel}"><div class="lp-psel" role="radiogroup" aria-label="Monnaie à modifier">${coinsDef.map(([k, n, ab]) => `<button type="button" class="lp-pchip ${k === sel ? 'on' : ''}" data-k="${k}" data-act="coinsel" data-key="${k}" role="radio" aria-checked="${k === sel}" title="${esc(n)}">${coinIco(k)}<span>${ab}</span></button>`).join('')}</div><input id="lp-debit-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant en ${esc(cn.toLowerCase())}" aria-label="Montant"><button type="button" class="lp-pspend" data-act="coindebit">Dépenser</button><button type="button" class="lp-padd" data-act="coinadd">Ajouter</button></div></section>`;
   }
   function coinDebit(id,key,val){const st=S(id),amt=Number(val);if(!coinsDef.some(x=>x[0]===key)||!Number.isSafeInteger(amt)||amt<=0)return toast('Montant invalide');if(amt>(st.coins[key]||0))return toast('Solde insuffisant');return coinAct(id,key,st.coins[key]-amt);}
   function coinAct(id, key, val) {
@@ -798,49 +800,56 @@
   function rarityOf(o,c){return RARITIES[c?.id||view.char]?.[nrm0(o?.n||'')]||(libOf(o)||{}).rarity||'common';}
   const rarityLabel = r => ({common:'Commun',uncommon:'Peu commun',rare:'Rare',veryrare:'Très rare',legendary:'Légendaire',artifact:'Artefact',unknown:'Rareté non renseignée'})[r]||'Rareté non renseignée';
   function equipPanel(c, st) {
-    const card = w => {
-      const fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
-      const hd = `<span class="lp-eqname"><h4>${esc(w.n)}</h4>${w.arc?`<em>${esc(w.arc)}</em>`:''}<small class="lp-rarityname">${rarityLabel(rarityOf(w,c))}</small></span><span class="lp-eqst">${w.perma?'Permanent':on?'Équipé':'Non équipé'}</span>`;
-      const stat = w.hit || w.dmg ? `<p class="lp-wst">${w.hit ? `<b>${esc(w.hit)}</b>` : ''}${w.hit && w.dmg ? '<i></i>' : ''}${w.dmg ? `<b>${damageText(w.dmg)}</b>` : ''}</p>` : '';
-      const sps = c.spells.filter(q => q.src === w.n).map(q => `<span class="lp-pwc" data-tip="s|${esc(q.n)}">${q.cost&&resourceIsCharge(resOf(c,q.cost.res)||{})?chargeIcon:''}${esc(q.n.replace(w.n.split(',')[0] + ', ', ''))}</span>`);
-      const pws = (w.pw || []).map((o, i) => typeof o === 'string' ? '' : o.sp ? '' : `<span class="lp-pwc b" data-tip="p|${esc(w.n)}|${i}">${o.res&&resourceIsCharge(resOf(c,o.res)||{})?(o.res==='ruin'?GLY.bolt:chargeIcon):''}${esc(o.n)}</span>`).filter(Boolean);
-      const body = `${hd.replace(/^/, '')}`;
-      const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, delBtn=libInv?`<button type="button" class="lp-del" data-act="itdel" data-id="${esc(libInv.id)}" aria-label="Supprimer">×</button>`:'';
-      const inventoryCtl=w.inventory&&inv?`<div class="lp-eqinventory"><span>${inv.max?Math.max(0,inv.max-inv.used)+'/'+inv.max:'x'+inv.qty}</span>${on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${inv.max&&inv.used>=inv.max?'disabled':''}>Utiliser</button>`:''}${delBtn}</div>`:libInv?`<div class="lp-eqinventory"><span>x${libInv.qty}</span>${delBtn}</div>`:'';
-      const inner=`<div class="lp-eqtop">${hd}</div>${stat}<p class="lp-wnote" title="${esc(w.note||'')}">${rich(dcify(c,w.note))}</p>${sps.length||pws.length?`<div class="lp-pwcs">${sps.concat(pws).join('')}</div>`:''}${inventoryCtl}`;
-      return fx ? `<article class="lp-weapon on fx rarity-${rarityOf(w,c)}">${inner}</article>` : `<div role="button" tabindex="0" class="lp-weapon ${on ? 'on' : 'off'} rarity-${rarityOf(w,c)}" data-act="eq" data-key="${esc(w.n)}" aria-pressed="${on}">${inner}</div>`;
-    };
     const q=nrm0(view.q.trim()), toks=q?q.split(/\s+/):[], hit=t=>toks.every(k=>t.includes(k));
     const invOf=n=>(st.items||[]).filter(it=>it.n===n&&it.qty>0).map(it=>(libOf(it)||{}).d||'').join(' ');
     const matches=w=>!q||hit(nrm0(w.n+' '+(w.note||'')+' '+(w.arc||'')+' '+invOf(w.n)));
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
+    /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
+    const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} data-tip="${esc(o.tip)}" data-tipdelay="1000"${o.on!=null?` aria-pressed="${o.on}"`:''}>
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span><span class="lp-eqst">${o.status||''}</span></div>
+      <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
+    const delB=id=>`<button type="button" class="lp-del" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer" title="Supprimer">×</button>`;
+    const card = w => {
+      const fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
+      const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
+      const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
+      const left=it0?(it0.max?`<span class="lp-slotchip">${Math.max(0,it0.max-it0.used)}/${it0.max}</span>`:`<span class="lp-slotchip">x${it0.qty}</span>`)+(libInv?delB(libInv.id):''):`<span class="lp-slotchip">${w.perma?'Permanent':on?'Équipé':'Non équipé'}</span>`;
+      const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${inv.max&&inv.used>=inv.max?'disabled':''}>Utiliser</button>`:'';
+      const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm ${on?'on':''}" data-act="eq" data-key="${esc(w.n)}" aria-pressed="${on}">${on?'Équipé':'Équiper'}</button>`);
+      return mini({rar:rarityOf(w,c),name:w.n,cls:`${on?'on':'off'} ${fx?'fx':''}`,on,status:on?'●':'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
+    };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
-    /* consommables et divers : tout l'inventaire qui n'est pas deja une carte d'arme ou d'equipement */
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
     const itemCard=it=>{
       const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it),l=it.max-it.used,spent=it.max?l<=0:it.qty<=0,eqd=(st.libeq||[]).includes(it.id),rar=rarityOf(cat||it,c);
-      const lore=cat&&/^Objet de lore, sans effet/.test(cat.d||''),desc=(cat&&cat.d&&!lore&&cat.d)||(L&&L.d)||(cat&&cat.d)||it.note||'';
-      const ctl=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
+      const desc=itemDesc(c,it);
+      const left=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         :`<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
-      const use=`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent?'disabled':''}>Utiliser</button>`;
-      const jet=(L&&L.eq?`<button type="button" class="lp-cast sm ${eqd?'on':''}" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Équipé':'Équiper'}</button>`:'')+(L&&L.fx&&L.fx.restoreMax?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`:'');
-      return `<article class="lp-weapon ${eqd?'on':'fx'} rarity-${rar} ${spent?'spent':''}"><div class="lp-eqtop"><span class="lp-eqname"><h4>${esc(it.n)}</h4><small class="lp-rarityname">${rarityLabel(rar)}</small></span><span class="lp-eqst">${eqd?'Équipé':it.max?`${l}/${it.max}`:'x'+it.qty}</span></div><p class="lp-wnote" title="${esc(desc)}">${rich(dcify(c,desc))}</p><div class="lp-eqinventory lp-itctl">${ctl}${use}${jet}<button type="button" class="lp-del" data-act="itdel" data-id="${esc(it.id)}" aria-label="Supprimer">×</button></div></article>`;
+      const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
+        :(L&&L.eq)?`<button type="button" class="lp-cast sm ${eqd?'on':''}" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Équipé':'Équiper'}</button>`
+        :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent?'disabled':''}>Utiliser</button>`;
+      return mini({rar,name:it.n,cls:`${eqd?'on':'fx'} ${spent?'spent':''}`,status:eqd?'●':'',sum:esc(desc),left:left+delB(it.id),right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-wgrid">${wl.map(card).join('')}</div>
-      ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-wgrid">${gl.map(card).join('')}</div>`:''}
-      <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-wgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen" aria-label="Ajouter un objet" title="Ajouter un objet">+</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+      ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
+      <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
+  }
+  /* description affichee pour un objet d'inventaire : fiche du perso, sinon bibliotheque (le texte "objet de lore" generique ne masque jamais un vrai effet) */
+  function itemDesc(c, it) {
+    const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it),lore=cat&&/^Objet de lore, sans effet/.test(cat.d||'');
+    return (cat&&cat.d&&!lore&&cat.d)||(L&&L.d)||(cat&&cat.d)||it.note||'';
   }
   /* fenetre "Ajouter un objet" : liste a la D&D Beyond (nom + couleur de rarete), filtre par saisie */
   function libPopup() {
     if (!view.libopen) return ''; const c = view.char && cfgOf(view.char); if (!c) return ''; const st = S(c.id);
-    const toks = nrm0(String(view.libq || '').trim()).split(/\s+/).filter(Boolean);
-    const hits = LIBS.filter(x => { const h = nrm0([x.n].concat(x.alias || []).join(' ')); return toks.every(t => h.includes(t)); }).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+    const toks = nrm0(String(view.libq || '').trim()).split(/\s+/).filter(Boolean), RK = ['common', 'uncommon', 'rare', 'veryrare', 'legendary', 'artifact', 'unknown'];
+    const hits = !toks.length ? [] : LIBS.filter(x => { const ws = nrm0([x.n].concat(x.alias || []).join(' ')).split(/[^a-z0-9]+/).filter(Boolean); return toks.every(t => ws.some(w => w.startsWith(t))); }).sort((a, b) => RK.indexOf(a.rarity) - RK.indexOf(b.rarity) || a.n.localeCompare(b.n, 'fr'));
     const own = x => (st.items || []).filter(it => it.lib === x.id || (!it.lib && libOf(it) === x)).reduce((n, it) => n + it.qty, 0);
     return `<div class="lp-ov" data-act="kwx"><div class="lp-pop lp-libpop" role="dialog" aria-modal="true" aria-label="Ajouter un objet"><button type="button" class="lp-px" data-act="kwx" aria-label="Fermer">×</button>
       <h3>Ajouter un objet</h3>
       <div class="lp-hudfilters lp-searchbar"><input type="search" id="lp-libq" value="${esc(view.libq || '')}" placeholder="Chercher un objet à ajouter" aria-label="Chercher un objet à ajouter" autocomplete="off"></div>
-      <ul class="lp-liblist">${hits.map(x => `<li class="lp-lrow rarity-${esc(x.rarity)}"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button><span class="lp-lname">${esc(x.n)}</span>${own(x) ? `<small class="lp-lown">x${own(x)}</small>` : ''}</li>`).join('') || '<li class="lp-empty">Aucun objet trouvé.</li>'}</ul>
+      <ul class="lp-liblist">${hits.map(x => `<li class="lp-lrow rarity-${esc(x.rarity)}"><button type="button" class="lp-cast sm" data-act="libadd" data-key="${esc(x.id)}">Ajouter</button><span class="lp-lname">${esc(x.n)}</span>${own(x) ? `<small class="lp-lown">x${own(x)}</small>` : ''}</li>`).join('') || `<li class="lp-empty">${toks.length ? 'Aucun objet trouvé.' : 'Tape le début d\'un nom : « p », « par », « parchemin »…'}</li>`}</ul>
       <details class="lp-custom"><summary>Objet personnalisé</summary><div class="lp-add"><input id="lp-in-n" type="text" placeholder="Nom de l'objet" aria-label="Nom"><input id="lp-in-q" type="number" min="1" inputmode="numeric" placeholder="Qté" aria-label="Quantité"><input id="lp-in-c" type="number" min="0" inputmode="numeric" placeholder="Charges" aria-label="Charges"><button type="button" data-act="itadd">Ajouter</button></div></details></div></div>`;
   }
 
@@ -927,7 +936,7 @@
         <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '))}${(c.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${tile(c.dc, 'DD sorts', 'dd')}${tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
       ${combatSummary(c,st)}
-      <div class="lp-main"><div class="lp-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}<button type="button" class="lp-tabplus" data-act="libopen" aria-label="Ajouter un objet" title="Ajouter un objet">+</button></div>
+      <div class="lp-main"><div class="lp-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
         <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(c.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
         <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(c.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
@@ -1064,7 +1073,7 @@
     root = el;
     if (!CFG) CFG = await fetch('data/liveplay.json?v=' + (window.__VER || '')).then(r => r.json());
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
-    root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) showTip(t); }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hideTip(); }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
+    root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
     go(sub);
     await connect();

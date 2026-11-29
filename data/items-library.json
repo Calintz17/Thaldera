@@ -147,7 +147,14 @@
    "type": "Potion",
    "d": "Boire : vous gagnez l'effet du sort Hâte pendant 1 minute, sans concentration et sans léthargie à la fin. Vitesse doublée, +2 CA, avantage aux jets de DEX, et une action supplémentaire par tour (une seule attaque, Foncer, Se désengager, Se cacher ou Utiliser).",
    "max": 0,
-   "consumable": true
+   "consumable": true,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "400 po",
+     "stock": 1
+    }
+   ]
   },
   {
    "id": "potion-de-resistance-au-feu",
@@ -603,6 +610,16 @@
      "n": "Sevek Ancal, Tzakar",
      "prix": "50 po",
      "stock": 6
+    },
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "80 pe",
+     "stock": 4
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "50 po",
+     "stock": 8
     }
    ]
   },
@@ -619,6 +636,11 @@
      "n": "Saori Velmaka, Roshen Buru",
      "prix": "250 po",
      "stock": 4
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "75 po",
+     "stock": 3
     }
    ]
   },
@@ -635,6 +657,16 @@
      "n": "Saori Velmaka, Roshen Buru",
      "prix": "300 po",
      "stock": 3
+    },
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "300 pe",
+     "stock": 1
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "90 po",
+     "stock": 2
     }
    ]
   },
@@ -709,6 +741,16 @@
      "n": "Sevek Ancal, Tzakar",
      "prix": "50 po",
      "stock": 5
+    },
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "50 pe",
+     "stock": 1
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "50 po",
+     "stock": 5
     }
    ]
   },
@@ -734,6 +776,16 @@
      "n": "Sevek Ancal, Tzakar",
      "prix": "150 po",
      "stock": 3
+    },
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "250 pe",
+     "stock": 1
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "200 po",
+     "stock": 4
     }
    ]
   },
@@ -757,6 +809,11 @@
     {
      "n": "Sevek Ancal, Tzakar",
      "prix": "300 po",
+     "stock": 3
+    },
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "80 po",
      "stock": 3
     }
    ]
@@ -1430,7 +1487,20 @@
      "n": "Sumeren Daïko, Roshen Buru",
      "prix": "200 po",
      "stock": 3
+    },
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "240 pe",
+     "stock": 1
+    },
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "250 po",
+     "stock": 2
     }
+   ],
+   "alias": [
+    "Parchemin : Misty Step"
    ]
   },
   {
@@ -1578,9 +1648,15 @@
      "n": "Sumeren Daïko, Roshen Buru",
      "prix": "900 po",
      "stock": 1
+    },
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1500 po",
+     "stock": 1
     }
    ],
    "alias": [
+    "Parchemin : Greater Invisibility",
     "Parchemin d'Invisibilité Supérieure"
    ]
   },
@@ -1597,11 +1673,17 @@
      "n": "Sumeren Daïko, Roshen Buru",
      "prix": "3000 po",
      "stock": 1
+    },
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1500 po",
+     "stock": 1
     }
    ],
    "alias": [
-    "Parchemin de Porte dimensionnelle",
-    "Dimension Door"
+    "Dimension Door",
+    "Parchemin : Dimension Door",
+    "Parchemin de Porte dimensionnelle"
    ]
   },
   {
@@ -2883,6 +2965,1886 @@
     "cat": "light"
    },
    "eq": true
+  },
+  {
+   "id": "breloque-porte-bonheur",
+   "n": "Breloque porte-bonheur",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Petit os de poisson sculpté sur cordelette",
+   "d": "Au moins c'est joli ?",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "2 pa",
+     "stock": 12
+    }
+   ]
+  },
+  {
+   "id": "boussole-de-marin",
+   "n": "Boussole de marin",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Boussole de laiton bosselée, verre rayé",
+   "d": "Indique toujours le nord-ouest, jamais le nord.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "8 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parfum-de-roshen-buru",
+   "n": "Parfum de Roshen Buru",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Flacon ambré, senteur marine",
+   "d": "Cosmétique, aucun effet.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "3 pe",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "dague-de-heros",
+   "n": "Dague de héros",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Lame piquée de rouille, manche d'os",
+   "d": "Dague ordinaire. 1d4 perforants, finesse.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "15 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "carte-au-tresor",
+   "n": "Carte au trésor",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Parchemin froissé marqué d'une croix",
+   "d": "Elle a l'air faite à la main.",
+   "max": 0,
+   "alias": [
+    "Carte au trésor de Fennick"
+   ],
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "25 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "coquillage-porte-voix",
+   "n": "Coquillage porte-voix",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Conque polie ornée de spirales",
+   "d": "Décoratif, aucun effet.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "5 pe",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "de-chanceux",
+   "n": "Dé chanceux",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Dé d'ivoire légèrement asymétrique",
+   "d": "Tombe souvent sur 6.",
+   "max": 0,
+   "alias": [
+    "Dé pipé"
+   ],
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "12 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "medaillon-d-argent",
+   "n": "Médaillon d'argent",
+   "rarity": "common",
+   "type": "Bijou",
+   "flavor": "Pendentif terni au motif effacé",
+   "d": "Il n'a pas l'air légitime.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "18 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "corde-solide-15-m",
+   "n": "Corde solide (15 m)",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Cordage fin et clair, souple",
+   "d": "Corde de soie : solidité supérieure.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "10 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-soin-de-fennick",
+   "n": "Potion de soin de Fennick",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Liquide rouge d'une teinte inhabituelle",
+   "d": "Rend 1d4+4 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "60 pe",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "vesine",
+   "n": "Vésine",
+   "rarity": "rare",
+   "type": "Drogue",
+   "flavor": "Fiole vert-doré scintillante",
+   "d": "Drogue : boost euphorique bref, puis crash sévère.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Fennick, Cap Cornes",
+     "prix": "500 pe",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "dague",
+   "n": "Dague",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Lame courte, manche de corde",
+   "d": "1d4 perforants, finesse, légère, lancée 20/60.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "2 pe",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "lance",
+   "n": "Lance",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Hampe de frêne à pointe ferrée",
+   "d": "1d6 perforants, polyvalente (1d8).",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "cat": "simple",
+    "base": "spear"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "1 pe",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "baton-ferre",
+   "n": "Bâton ferré",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Long bâton cerclé de fer",
+   "d": "1d6 contondants, polyvalent (1d8).",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "contondants",
+    "cat": "simple",
+    "base": "quarterstaff"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "2 pe",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "hache-d-abordage",
+   "n": "Hache d'abordage",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Hache trapue à large fer",
+   "d": "1d8 tranchants, polyvalente (1d10).",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "tranchants",
+    "cat": "martial",
+    "base": "battleaxe"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "10 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "harpon",
+   "n": "Harpon",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Pointe barbelée sur hampe courte",
+   "d": "1d6 perforants, lancé 20/60.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "cat": "simple",
+    "base": "javelin"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "1 pe",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "caisse-de-clous",
+   "n": "Caisse de clous",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Seau de clous noircis et tordus",
+   "d": "Ferraille, aucun usage de combat.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Tormund, Cap Cornes",
+     "prix": "5 pa",
+     "stock": 99
+    }
+   ]
+  },
+  {
+   "id": "galet-poli",
+   "n": "Galet poli",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Caillou de rivière lisse, en coupelle",
+   "d": "Sans valeur marchande.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "1 pa",
+     "stock": 20
+    }
+   ]
+  },
+  {
+   "id": "craie-rituelle",
+   "n": "Craie rituelle",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Bâtonnets de craie blanche liés",
+   "d": "Composant de sort (tracé de cercles).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "5 pa",
+     "stock": 10
+    }
+   ]
+  },
+  {
+   "id": "guano-raffine",
+   "n": "Guano raffiné",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Poudre soufrée grise en pot",
+   "d": "Composant de sort (Boule de feu).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "8 pa",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "cocon-de-mue",
+   "n": "Cocon de mue",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Chrysalide vide sous verre",
+   "d": "Composant de sort (Image silencieuse).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "1 pe",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "gui-seche",
+   "n": "Gui séché",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Brins de gui à baies blanches",
+   "d": "Composant de sort (divination, soins).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "1 pe",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "poudre-de-diamant",
+   "n": "Poudre de diamant",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Sachet d'éclats scintillants",
+   "d": "Composant de sort (Restauration, Réincarnation).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "25 pe",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "encens-sacre",
+   "n": "Encens sacré",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Cônes de résine en boîte de fer",
+   "d": "Composant de sort (Augure, rituels).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "2 pe",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "plume-de-corbeau",
+   "n": "Plume de corbeau",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Longue plume noire à hampe pâle",
+   "d": "Composant de sort (Vol, Message).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "5 pa",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "parchemin-de-soins",
+   "n": "Parchemin de Soins",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Vélin roulé, encre fraîche",
+   "d": "Lance Cure Wounds : 1d8 + mod. au contact (niveau 1).",
+   "max": 0,
+   "alias": [
+    "Parchemin : Cure Wounds"
+   ],
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "120 pe",
+     "stock": 1
+    },
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "120 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-de-restauration-mineure",
+   "n": "Parchemin de Restauration mineure",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Vélin propre à la cire pâle",
+   "d": "Met fin à 1 état : aveuglé, assourdi, empoisonné ou paralysé.",
+   "max": 0,
+   "alias": [
+    "Parchemin de restauration mineur"
+   ],
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "220 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-de-soins-majeurs",
+   "n": "Parchemin de Soins majeurs",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Vélin épais scellé d'or, encre lumineuse",
+   "d": "Lance Heal : rend 70 PV au contact (niveau 6).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "1500 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-de-cone-de-froid",
+   "n": "Parchemin de Cône de froid",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Vélin couvert de givre permanent",
+   "d": "8d8 froid, cône de 18 m, JS Con pour moitié (niveau 5).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Sorcha, Cap Cornes",
+     "prix": "1550 pe",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gladius",
+   "n": "Gladius",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Épée courte romaine, lame droite à double tranchant",
+   "d": "1d6 tranchants.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants",
+    "finesse": true,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "40 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "pilum",
+   "n": "Pilum",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Javeline lourde à pointe de fer effilée",
+   "d": "1d6 perforants, lancé 30/120.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "perforants",
+    "cat": "simple",
+    "base": "javelin"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "20 po",
+     "stock": 8
+    }
+   ]
+  },
+  {
+   "id": "scutum",
+   "n": "Scutum",
+   "rarity": "common",
+   "type": "Armure",
+   "flavor": "Grand bouclier rectangulaire, renforcé au centre",
+   "d": "+2 CA.",
+   "max": 0,
+   "ac": {
+    "add": 2,
+    "cat": "shield"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "25 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "caestus",
+   "n": "Caestus",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Poing américain de base, cuir et anneaux de fer",
+   "d": "1d4 contondants, légère.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "contondants",
+    "cat": "simple",
+    "base": "caestus"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "15 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "marteau-de-guerre",
+   "n": "Marteau de guerre",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Tête lourde, manche court, usage militaire",
+   "d": "1d8 contondants.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d8",
+    "type": "contondants",
+    "cat": "martial",
+    "base": "warhammer"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "35 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "maul",
+   "n": "Maul",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Marteau à deux mains, frappe dévastatrice",
+   "d": "2d6 contondants, deux mains, lourd.",
+   "max": 0,
+   "weapon": {
+    "dmg": "2d6",
+    "type": "contondants",
+    "cat": "martial",
+    "base": "maul"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "50 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "gladius-de-veteran",
+   "n": "Gladius de vétéran",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Lame affûtée avec soin, équilibre parfait",
+   "d": "Épée courte +1.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants",
+    "finesse": true,
+    "bonus": 1,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "160 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "caestus-d-arene",
+   "n": "Caestus d'arène",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Renforcé de plaques de fer, gravé aux armoiries du Colosseum",
+   "d": "Poing américain +1.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "contondants",
+    "bonus": 1,
+    "cat": "simple",
+    "base": "caestus"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "cuirasse-de-gladiateur",
+   "n": "Cuirasse de gladiateur",
+   "rarity": "uncommon",
+   "type": "Armure",
+   "flavor": "Armure partielle, laisse les bras libres",
+   "d": "Armure intermédiaire CA 14, pas de désavantage en Discrétion.",
+   "max": 0,
+   "ac": {
+    "base": 14,
+    "max": 2,
+    "cat": "medium"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "150 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "vinculum",
+   "n": "Vinculum",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Poing américain bandé, métal chaud au toucher, cuir serré",
+   "d": "1d8+4 contondants. Cautérisation (CON DD 13 ou brûlure 1d4/tour, cumulable). Avantage en lutte. Agrippé : 1d6/tour auto.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "600 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "malleator",
+   "n": "Malleator",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Poing américain à pointes, métal sombre gravé de motifs de viande martelée",
+   "d": "1d6+4 contondants + 1d4 perforants. Si 2 attaques touchent la même cible : CON DD 15 ou étourdie.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "700 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "tranchoir",
+   "n": "Tranchoir",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Machette de boucherie, lame large et lourde, manche gravé",
+   "d": "1d10/1d12+4 tranchants. Chaque coup : -10 ft de mouvement (cumulable). CON DD 14 ou saignement 1d6/tour.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "600 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "caput-tauri",
+   "n": "Caput Tauri",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Maul à deux mains surmonté d'une tête de taureau en métal",
+   "d": "2d6+4 contondants. Équipé : +10 ft de mouvement. Charge 15 ft : +2d6 et FOR DD 15 ou renversé.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "uncus",
+   "n": "Uncus",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Crochet de boucher sur chaîne, portée 15 ft",
+   "d": "1d6+4 perforants. Sur coup : harponné. Action bonus : tirer 15 ft vers soi, 1d8 dégâts. FOR DD 15 pour se libérer.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "cuirasse-auree",
+   "n": "Cuirasse Aurée",
+   "rarity": "rare",
+   "type": "Armure",
+   "flavor": "Plaques dorées finement travaillées, légende de la forge",
+   "d": "Armure intermédiaire CA 16. +1 CA supplémentaire si moins de 50% des PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gladius-ferrum",
+   "n": "Gladius Ferrum",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Lame d'acier noir, ignore la résistance tranchante non magique",
+   "d": "Épée courte +2.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants",
+    "finesse": true,
+    "bonus": 2,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "la-machoire",
+   "n": "La Mâchoire",
+   "rarity": "veryrare",
+   "type": "Arme",
+   "flavor": "Lame rétractile à dents de taureau, mécanisme doré, très creepy",
+   "d": "1d8 (fermée, finesse) / 1d10 (ouverte). Bisection 1/jour (CR≤2, PV≤100). Déchirure 1/jour : SAG DD 16 ou effrayé 1 min.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "8000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "scutum-du-legionnaire",
+   "n": "Scutum du Légionnaire",
+   "rarity": "veryrare",
+   "type": "Armure",
+   "flavor": "Bouclier légendaire, aigle impérial gravé",
+   "d": "Bouclier +2. 1/jour : absorbe automatiquement un sort de niveau 3 ou moins.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "3000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "armure-de-l-abomination",
+   "n": "Armure de l'Abomination",
+   "rarity": "veryrare",
+   "type": "Armure",
+   "flavor": "Armure lourde forgée pour Grûl, jamais portée",
+   "d": "Armure lourde CA 19. Immunité à l'état effrayé.",
+   "max": 0,
+   "ac": {
+    "base": 19,
+    "max": 0,
+    "cat": "heavy"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "5000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "gladius-de-l-imperator",
+   "n": "Gladius de l'Imperator",
+   "rarity": "legendary",
+   "type": "Arme",
+   "flavor": "L'arme la plus précieuse de la forge. On dit qu'elle a tranché un dieu",
+   "d": "Épée courte +3, attunement. 3d6 radiant 1/jour. Cible : JS SAG DD 18 ou effrayée 1 minute.",
+   "max": 1,
+   "weapon": {
+    "dmg": "1d6",
+    "type": "tranchants",
+    "finesse": true,
+    "bonus": 3,
+    "cat": "martial",
+    "base": "shortsword"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Egnatius, Keras Tauroc",
+     "prix": "25000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "dague-de-rue",
+   "n": "Dague de rue",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Lame courte et terne, manche enroulé de cuir usé",
+   "d": "Dague standard. 1d4 perforants, légère.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "10 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "dague-d-os-de-rakh",
+   "n": "Dague d'os de Rakh",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Taillée dans l'os d'un grand félin des steppes, légèrement courbée",
+   "d": "1d4 perforants, légère. Matériau local reconnaissable.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "25 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "lame-recuperee-d-arene",
+   "n": "Lame récupérée d'arène",
+   "rarity": "common",
+   "type": "Arme",
+   "flavor": "Marquée de sang séché, sans histoire connue",
+   "d": "Dague standard. 1d4 perforants.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "15 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "dague-du-receleur",
+   "n": "Dague du Receleur",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Lame noire mate, origine inconnue, pas de gravure",
+   "d": "1d4+1 perforants.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "bonus": 1,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "80 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "pointe-de-gladiateur",
+   "n": "Pointe de Gladiateur",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Ancienne arme d'arène, parfaitement équilibrée pour le lancer",
+   "d": "1d4 perforants, légère, lancée 20/60.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "120 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "lame-dentelee",
+   "n": "Lame Dentelée",
+   "rarity": "uncommon",
+   "type": "Arme",
+   "flavor": "Tranchant irrégulier, entaille profonde",
+   "d": "1d4 perforants. Sur un coup : saignement 1d4 nécrotique par tour jusqu'à soin.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "100 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "stylet-de-l-ombre",
+   "n": "Stylet de l'Ombre",
+   "rarity": "rare",
+   "type": "Arme",
+   "flavor": "Lame fine et polie, quasi silencieuse au mouvement",
+   "d": "1d4 perforants. Avantage aux jets de Discrétion tant qu'elle est à la ceinture.",
+   "max": 0,
+   "weapon": {
+    "dmg": "1d4",
+    "type": "perforants",
+    "finesse": true,
+    "cat": "simple",
+    "base": "dagger"
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "400 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "la-hache-etrange",
+   "n": "La Hache Étrange",
+   "rarity": "unknown",
+   "type": "Objet merveilleux",
+   "flavor": "Métal inconnu dont la forme évoque une petite hache. Ni rouillée ni ternie. Les glyphes changent selon l'observateur.",
+   "d": "Aucun effet mécanique. Naevia l'a trouvée quelque part et ne pose pas de questions.",
+   "max": 0,
+   "alias": [
+    "Hache étrange"
+   ],
+   "vendors": [
+    {
+     "n": "Naevia, Keras Tauroc",
+     "prix": "2000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-d-endurance",
+   "n": "Potion d'endurance",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Liquide ambré, légèrement piquant",
+   "d": "Avantage aux JS de CON contre l'épuisement (8h).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "60 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "huile-d-arme-basique",
+   "n": "Huile d'arme basique",
+   "rarity": "common",
+   "type": "Potion",
+   "flavor": "Flacon huileux, odeur métallique",
+   "d": "Enduit une arme : +1 dégâts magiques pour 1 combat.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "35 po",
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "id": "potion-de-force-de-geant-des-collines",
+   "n": "Potion de force de géant des collines",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide épais, fragment d'ongle de géant en suspension",
+   "d": "FOR passe à 21 pendant 1h. Aucun effet si FOR ≥ 21.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "300 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-force",
+   "n": "Potion de force",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide jaune épais, odeur de pierre",
+   "d": "FOR +4 pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "250 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-d-heroisme",
+   "n": "Potion d'héroïsme",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide doré vibrant, chaleur immédiate",
+   "d": "10 PV temporaires + immunité à la peur pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "300 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-vision-dans-le-noir",
+   "n": "Potion de vision dans le noir",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide noir opaque, odeur minérale",
+   "d": "Vision dans le noir 60 ft pendant 8h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "huile-de-tranchant",
+   "n": "Huile de tranchant",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Flacon sombre, éclat bleuté",
+   "d": "Enduit une arme : +1d6 dégâts tranchants magiques pour 1 combat.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "200 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "elixir-de-sante",
+   "n": "Élixir de santé",
+   "rarity": "uncommon",
+   "type": "Potion",
+   "flavor": "Liquide rose vif, légèrement sucré",
+   "d": "Soigne : maladies, aveuglé, assourdi, empoisonné, paralysé.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "250 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-soins-excellente",
+   "n": "Potion de soins excellente",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Rouge écarlate, scintille légèrement",
+   "d": "Rend 8d4+8 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "500 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "elixir-du-veteran",
+   "n": "Élixir du Vétéran",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Flacon lourd, liquide sombre et épais",
+   "d": "+2 FOR et CON pendant 24h. Non cumulable.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "700 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-resistance-aux-elements",
+   "n": "Potion de résistance aux éléments",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Couleur variable selon l'élément",
+   "d": "Résistance à un type de dégâts élémentaires pendant 1h.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "600 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "potion-de-forme-gazeuse",
+   "n": "Potion de forme gazeuse",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Flacon translucide, brume mouvante à l'intérieur",
+   "d": "Comme Gaseous Form (1h).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-levitation",
+   "n": "Potion de lévitation",
+   "rarity": "rare",
+   "type": "Potion",
+   "flavor": "Liquide blanc nacré, très léger",
+   "d": "Comme le sort Levitate (10 minutes, concentration).",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "600 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-force-de-geant-des-nuages",
+   "n": "Potion de force de géant des nuages",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Liquide bleu-blanc, fragment d'ongle de géant des nuages",
+   "d": "FOR passe à 27 pendant 1h. Aucun effet si FOR ≥ 27.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "3000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-regeneration",
+   "n": "Potion de régénération",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Liquide nacré, légèrement lumineux au toucher",
+   "d": "Regagne 5 PV au début de chaque tour pendant 1 minute.",
+   "max": 0,
+   "alias": [
+    "Potion of Regeneration"
+   ],
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "2500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-de-soins-supreme",
+   "n": "Potion de soins suprême",
+   "rarity": "veryrare",
+   "type": "Potion",
+   "flavor": "Rouge écarlate intense, chaud au toucher",
+   "d": "Rend 10d4+20 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "2000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "potion-d-invulnerabilite",
+   "n": "Potion d'invulnérabilité",
+   "rarity": "legendary",
+   "type": "Potion",
+   "flavor": "Liquide presque opaque, très dense, scintille de l'intérieur",
+   "d": "Résistance à tous les dégâts pendant 1 minute.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "7000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "elixir-de-vie",
+   "n": "Élixir de Vie",
+   "rarity": "legendary",
+   "type": "Potion",
+   "flavor": "Flacon scellé à la cire noire. Une dose unique",
+   "d": "Si mort dans les 10 minutes suivant l'ingestion : résurrection immédiate à 1 PV.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Ursinus, Keras Tauroc",
+     "prix": "8000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "equipement-d-occasion",
+   "n": "Équipement d'occasion",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Corde, pitons, torches, en vrac, un lot à la fois",
+   "d": "Matériel d'aventurier basique, état variable.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "5 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "trophee-de-gladiateur",
+   "n": "Trophée de gladiateur",
+   "rarity": "common",
+   "type": "Fourniture",
+   "flavor": "Pièce décorative récupérée après un combat",
+   "d": "Objet RP. Valeur sentimentale pour les combattants de la ville.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "20 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "breloque-de-keras-tauroc",
+   "n": "Breloque de Keras Tauroc",
+   "rarity": "common",
+   "type": "Charme",
+   "flavor": "Petite corne de taureau gravée, pendentif",
+   "d": "RP. Signe de passage dans la ville.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "5 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "vetements-recuperes",
+   "n": "Vêtements récupérés",
+   "rarity": "common",
+   "type": "Vêtement",
+   "flavor": "Tachés mais fonctionnels, taille approximative",
+   "d": "Déguisement RP basique.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "10 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "ceinturon-d-arene",
+   "n": "Ceinturon d'arène",
+   "rarity": "uncommon",
+   "type": "Vêtement",
+   "flavor": "Récupéré sur un combattant vaincu, cuir épais clouté",
+   "d": "+1 CA contre les attaques de créatures de taille Grande ou plus.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "90 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "carte-dessinee-a-la-main",
+   "n": "Carte dessinée à la main",
+   "rarity": "uncommon",
+   "type": "Matériel",
+   "flavor": "La ville de Keras Tauroc, tracée d'une main tremblante",
+   "d": "RP : plan approximatif de la ville. Perception passive +2 pour s'orienter.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "60 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "focaliseur-arcanique-d-occasion",
+   "n": "Focaliseur arcanique d'occasion",
+   "rarity": "uncommon",
+   "type": "Matériel",
+   "flavor": "Orbe fissurée, traces d'usage intense",
+   "d": "Focus arcanique fonctionnel. RP : l'ancien propriétaire est inconnu.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Comatus, Keras Tauroc",
+     "prix": "70 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "cristal-de-focalisation",
+   "n": "Cristal de focalisation",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Cristal clair monté sur anneau de cuivre",
+   "d": "Focus arcanique standard.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "50 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "baton-de-mage-basique",
+   "n": "Bâton de mage basique",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Bois noir poli, sans gravure",
+   "d": "Focus arcanique standard. +1 RP au jet d'Arcanes pour identifier des sorts.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "40 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-de-tour-de-magie",
+   "n": "Parchemin de tour de magie",
+   "rarity": "common",
+   "type": "Parchemin",
+   "flavor": "Parchemin fin, écriture serrée",
+   "d": "Sort de niveau 0 au choix (liste chez Thessala), utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "30 po",
+     "stock": 5
+    }
+   ]
+  },
+  {
+   "id": "encens-de-rituel",
+   "n": "Encens de rituel",
+   "rarity": "common",
+   "type": "Matériel",
+   "flavor": "Bâtonnets bleutés, fumée lente",
+   "d": "Réduit le temps RP de préparation d'un rituel.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "25 po",
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "id": "parchemin-detect-magic",
+   "n": "Parchemin : Detect Magic",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Runes dorées sur parchemin épais",
+   "d": "Sort de niveau 1, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "120 po",
+     "stock": 3
+    }
+   ]
+  },
+  {
+   "id": "parchemin-shield",
+   "n": "Parchemin : Shield",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Parchemin argenté, rigide au toucher",
+   "d": "Sort de niveau 1, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "130 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-thunderwave",
+   "n": "Parchemin : Thunderwave",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Parchemin vibrant, crépite si mouillé",
+   "d": "Sort de niveau 1, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "130 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-sleep",
+   "n": "Parchemin : Sleep",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Parchemin lilas, poudre de lavande sur les bords",
+   "d": "Sort de niveau 1, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "120 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-hex",
+   "n": "Parchemin : Hex",
+   "rarity": "uncommon",
+   "type": "Parchemin",
+   "flavor": "Encre violette, symboles liés",
+   "d": "Sort de niveau 1, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "140 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "baguette-de-projectiles-magiques",
+   "n": "Baguette de projectiles magiques",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Bois noir, pointe de cuivre, 7 charges",
+   "d": "Magic Missile niv. 1. 7 charges, recharge 1d6+1 par jour.",
+   "max": 7,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "400 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "orbe-de-divination-mineur",
+   "n": "Orbe de divination mineur",
+   "rarity": "uncommon",
+   "type": "Objet merveilleux",
+   "flavor": "Sphère fumée, pulsations lentes",
+   "d": "1/jour : avantage aux jets d'Investigation pendant 1h.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "350 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-hold-person",
+   "n": "Parchemin : Hold Person",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Parchemin crispé, comme figé",
+   "d": "Sort de niveau 2, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "250 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-shatter",
+   "n": "Parchemin : Shatter",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Parchemin fissuré sur les bords, craque si plié",
+   "d": "Sort de niveau 2, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "250 po",
+     "stock": 2
+    }
+   ]
+  },
+  {
+   "id": "parchemin-darkness",
+   "n": "Parchemin : Darkness",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Parchemin noir absolu, ne reflète aucune lumière",
+   "d": "Sort de niveau 2, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "260 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-fireball",
+   "n": "Parchemin : Fireball",
+   "rarity": "rare",
+   "type": "Parchemin",
+   "flavor": "Parchemin brûlé sur les bords",
+   "d": "Sort de niveau 3, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "800 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "baguette-de-soin",
+   "n": "Baguette de soin",
+   "rarity": "rare",
+   "type": "Objet merveilleux",
+   "flavor": "Bois blanc, noeuds visibles, 7 charges",
+   "d": "Soin 2d4+2 par charge. Recharge 1d6+1 par jour.",
+   "max": 7,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "amulette-anti-magie",
+   "n": "Amulette anti-magie",
+   "rarity": "rare",
+   "type": "Bijou",
+   "flavor": "Pendentif de pierre noire, froid au toucher",
+   "d": "1/jour : avantage aux JS contre les sorts.",
+   "max": 1,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1500 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-counterspell",
+   "n": "Parchemin : Counterspell",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Parchemin qui absorbe l'encre alentour",
+   "d": "Sort de niveau 3, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-hypnotic-pattern",
+   "n": "Parchemin : Hypnotic Pattern",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Parchemin aux motifs changeants, difficile à regarder",
+   "d": "Sort de niveau 3, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "1200 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "toge-de-protection-arcanique",
+   "n": "Toge de protection arcanique",
+   "rarity": "veryrare",
+   "type": "Vêtement",
+   "flavor": "Tissu gris-blanc brodé de runes fines",
+   "d": "CA 13 + mod. DEX. Résistance aux dégâts de sorts.",
+   "max": 0,
+   "ac": {
+    "base": 13
+   },
+   "eq": true,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "6000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-teleportation-circle",
+   "n": "Parchemin : Teleportation Circle",
+   "rarity": "veryrare",
+   "type": "Parchemin",
+   "flavor": "Parchemin scellé de cire violette",
+   "d": "Sort de niveau 5, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "6000 po",
+     "stock": 1
+    }
+   ]
+  },
+  {
+   "id": "parchemin-globe-of-invulnerability",
+   "n": "Parchemin : Globe of Invulnerability",
+   "rarity": "legendary",
+   "type": "Parchemin",
+   "flavor": "Parchemin serti d'un cadre de métal, bulle translucide gravée sur le vélin",
+   "d": "Sort de niveau 6, utilisable une fois.",
+   "max": 0,
+   "vendors": [
+    {
+     "n": "Thessala, Keras Tauroc",
+     "prix": "12000 po",
+     "stock": 1
+    }
+   ]
   }
  ]
 }
