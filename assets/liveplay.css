@@ -1571,3 +1571,30 @@ body>.lp-tip p {margin:5px 0;}
 @container(max-width:760px){.lp-ars .lp-ars-table{--card-w:clamp(145px,37cqw,255px);height:clamp(630px,120cqw,820px)}.lp-ars .lp-acard{left:var(--mx);top:var(--my);transform:translate(-50%,-50%) translateY(var(--md)) rotate(var(--mr)) scale(var(--ms))}.lp-ars .ars-name{font-size:clamp(12px,2.1cqw,17px)}.lp-ars .ars-num{font-size:17px}.lp-ars .ars-arcane{font-size:10px}.lp-ars .ars-ritual{top:38%;width:95%}}
 @container(max-width:420px){.lp-ars .lp-ars-table{--card-w:44cqw;height:590px}.lp-ars .lp-ars-head h2{font-size:23px}.lp-ars .ars-name{font-size:12px}.lp-ars .ars-arcane{font-size:8px}.lp-ars .ars-caption{gap:2px;padding-top:4px;height:22%;bottom:6%}.lp-ars .ars-art{bottom:29%}.lp-ars .ars-num{font-size:14px}.lp-ars .ars-corner{width:12px;height:12px}.lp-ars .ars-divider{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.lp-ars *,.lp-ars *::before,.lp-ars *::after{animation:none!important;transition:none!important}.lp-ars .ars-electric,.lp-ars .ars-spark{display:none}}
+/* v199 Liveplay mobile iOS : scroll, onglets, en-tete, popups, zoom des champs */
+@media (max-width: 900px) {
+  html:has(body.live-reading) { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+  body.live-reading, body.live-reading.journal-open { overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; }
+  body.live-reading:has(.lp-ov), body.live-reading:has(.lp-ov) html { overflow: hidden !important; }
+  .livepage { overflow: visible !important; overflow-x: clip; overscroll-behavior: auto; -webkit-overflow-scrolling: touch; padding-bottom: max(72px, calc(env(safe-area-inset-bottom) + 40px)); }
+  .livepage button, .livepage a, .livepage summary, .livepage [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .livepage input, .livepage select, .livepage textarea { font-size: 16px !important; }
+  .livepage input, .livepage textarea { -webkit-appearance: none; appearance: none; border-radius: 8px; }
+  /* en-tete : retour / etat en ligne, plus de chevauchement avec le nom */
+  .lp-back, .lp-state { position: static !important; display: inline-flex; align-items: center; min-height: 40px; margin: 10px 0 0 12px; vertical-align: top; }
+  .lp-state { float: right; margin: 10px 12px 0 8px; }
+  .lp-back + .lp-state + *, .lp-hero { clear: both; }
+  /* barre d'onglets : une ligne qui defile, collee en haut, sans mot coupe */
+  .lp-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 60; display: flex !important; flex-wrap: nowrap !important; gap: 4px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scrollbar-width: none; background: #0e131d; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+  .lp-tabs::-webkit-scrollbar { display: none; }
+  .lp-tabs button, .lp-tabs.t6 button { flex: 0 0 auto !important; min-width: 0 !important; min-height: 44px; padding: 10px 14px !important; font-size: 14px !important; white-space: nowrap !important; word-break: keep-all; overflow-wrap: normal !important; scroll-snap-align: center; }
+  .lp-tabs button span { overflow-wrap: normal !important; white-space: nowrap; }
+  /* popups : hauteur reelle de Safari, scroll interne sans fuite vers la page */
+  .lp-ov { overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); align-items: flex-end; }
+  .lp-pop { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 16px; }
+  .lp-liblist { max-height: min(48dvh, 520px); height: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .lp-log ul { max-height: 60dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .lp-rollb { left: 12px; right: 12px; top: max(10px, env(safe-area-inset-top)); width: auto; }
+  .lp-toast { bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)); }
+  .lp-tip { max-width: calc(100vw - 24px); }
+}
