@@ -83,7 +83,8 @@
   const profOf = c => parseInt(((c.bonus || []).find(b => /ma[iî]trise/i.test(b[0])) || [0, '+0'])[1], 10) || 0;
   const sgn = n => (n >= 0 ? '+' : '') + n;
   /* armes, armures et bottes de la bibliotheque : injectees dans la fiche tant que l'objet est possede */
-  const wProf = (c, W) => { const l = c.wprof || []; return l.includes('all') || l.includes(W.cat) || l.includes(W.base); };
+  const wSlug = x => String(x || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+  const wProf = (c, W) => { const l = (c.wprof || []).map(wSlug), cat = wSlug(W.cat); return l.includes('all') || l.includes(cat) || (cat === 'martial' && l.includes('martiale')) || l.includes(wSlug(W.base)); };
   const aProf = (c, A) => !A.cat || (c.aprof || []).includes(A.cat);
   function libWeapon(c, L, it) {
     const W = L.weapon, pr = wProf(c, W), b = W.bonus || 0, m = W.ability === 'dex' ? abMod(c, 'DEX') : W.finesse ? Math.max(abMod(c, 'FOR'), abMod(c, 'DEX')) : abMod(c, 'FOR');

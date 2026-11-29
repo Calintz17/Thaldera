@@ -265,6 +265,166 @@
     "a-charges": {
       "label": "À charges",
       "group": "propriete"
+    },
+    "club": {
+      "label": "Massue",
+      "group": "type_arme"
+    },
+    "dagger": {
+      "label": "Dague",
+      "group": "type_arme"
+    },
+    "greatclub": {
+      "label": "Massue à deux mains",
+      "group": "type_arme"
+    },
+    "handaxe": {
+      "label": "Hachette",
+      "group": "type_arme"
+    },
+    "javelin": {
+      "label": "Javeline",
+      "group": "type_arme"
+    },
+    "light-hammer": {
+      "label": "Marteau léger",
+      "group": "type_arme"
+    },
+    "mace": {
+      "label": "Masse d'armes",
+      "group": "type_arme"
+    },
+    "quarterstaff": {
+      "label": "Bâton",
+      "group": "type_arme"
+    },
+    "sickle": {
+      "label": "Serpe",
+      "group": "type_arme"
+    },
+    "spear": {
+      "label": "Lance",
+      "group": "type_arme"
+    },
+    "light-crossbow": {
+      "label": "Arbalète légère",
+      "group": "type_arme"
+    },
+    "dart": {
+      "label": "Fléchette",
+      "group": "type_arme"
+    },
+    "shortbow": {
+      "label": "Arc court",
+      "group": "type_arme"
+    },
+    "sling": {
+      "label": "Fronde",
+      "group": "type_arme"
+    },
+    "battleaxe": {
+      "label": "Hache d'armes",
+      "group": "type_arme"
+    },
+    "flail": {
+      "label": "Fléau",
+      "group": "type_arme"
+    },
+    "glaive": {
+      "label": "Coutille",
+      "group": "type_arme"
+    },
+    "greataxe": {
+      "label": "Grande hache",
+      "group": "type_arme"
+    },
+    "greatsword": {
+      "label": "Épée à deux mains",
+      "group": "type_arme"
+    },
+    "halberd": {
+      "label": "Hallebarde",
+      "group": "type_arme"
+    },
+    "lance": {
+      "label": "Lance d'arçon",
+      "group": "type_arme"
+    },
+    "longsword": {
+      "label": "Épée longue",
+      "group": "type_arme"
+    },
+    "maul": {
+      "label": "Maillet d'armes",
+      "group": "type_arme"
+    },
+    "morningstar": {
+      "label": "Morgenstern",
+      "group": "type_arme"
+    },
+    "pike": {
+      "label": "Pique",
+      "group": "type_arme"
+    },
+    "rapier": {
+      "label": "Rapière",
+      "group": "type_arme"
+    },
+    "scimitar": {
+      "label": "Cimeterre",
+      "group": "type_arme"
+    },
+    "shortsword": {
+      "label": "Épée courte",
+      "group": "type_arme"
+    },
+    "trident": {
+      "label": "Trident",
+      "group": "type_arme"
+    },
+    "war-pick": {
+      "label": "Pic de guerre",
+      "group": "type_arme"
+    },
+    "warhammer": {
+      "label": "Marteau de guerre",
+      "group": "type_arme"
+    },
+    "whip": {
+      "label": "Fouet",
+      "group": "type_arme"
+    },
+    "blowgun": {
+      "label": "Sarbacane",
+      "group": "type_arme"
+    },
+    "hand-crossbow": {
+      "label": "Arbalète de poing",
+      "group": "type_arme"
+    },
+    "heavy-crossbow": {
+      "label": "Arbalète lourde",
+      "group": "type_arme"
+    },
+    "longbow": {
+      "label": "Arc long",
+      "group": "type_arme"
+    },
+    "net": {
+      "label": "Filet",
+      "group": "type_arme"
+    },
+    "caestus": {
+      "label": "Ceste",
+      "group": "type_arme"
+    },
+    "bola": {
+      "label": "Bola",
+      "group": "type_arme"
+    },
+    "weighted-chain": {
+      "label": "Chaîne lestée",
+      "group": "type_arme"
     }
   }
 }

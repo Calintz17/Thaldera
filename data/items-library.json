@@ -3185,7 +3185,8 @@
     "corps-a-corps",
     "simple",
     "lancer",
-    "perforant"
+    "perforant",
+    "javelin"
    ]
   },
   {
@@ -3217,7 +3218,8 @@
     "corps-a-corps",
     "martiale",
     "finesse",
-    "perforant"
+    "perforant",
+    "shortsword"
    ]
   },
   {
@@ -3248,7 +3250,8 @@
     "corps-a-corps",
     "simple",
     "lancer",
-    "tranchant"
+    "tranchant",
+    "handaxe"
    ]
   },
   {
@@ -3280,7 +3283,8 @@
     "martiale",
     "lancer",
     "munitions",
-    "perforant"
+    "perforant",
+    "blowgun"
    ]
   },
   {
@@ -3313,7 +3317,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -3345,6 +3350,7 @@
     "simple",
     "lancer",
     "perforant",
+    "javelin",
     "magique"
    ]
   },
@@ -3379,6 +3385,7 @@
     "martiale",
     "finesse",
     "perforant",
+    "shortsword",
     "magique"
    ]
   },
@@ -3400,7 +3407,9 @@
    "tags": [
     "arme",
     "distance",
-    "lancer"
+    "martiale",
+    "lancer",
+    "net"
    ]
   },
   {
@@ -3824,7 +3833,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -4002,7 +4012,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -4033,7 +4044,8 @@
     "simple",
     "polyvalente",
     "lancer",
-    "perforant"
+    "perforant",
+    "spear"
    ]
   },
   {
@@ -4063,7 +4075,8 @@
     "corps-a-corps",
     "simple",
     "polyvalente",
-    "contondant"
+    "contondant",
+    "quarterstaff"
    ]
   },
   {
@@ -4093,7 +4106,8 @@
     "corps-a-corps",
     "martiale",
     "polyvalente",
-    "tranchant"
+    "tranchant",
+    "battleaxe"
    ]
   },
   {
@@ -4123,7 +4137,8 @@
     "corps-a-corps",
     "simple",
     "lancer",
-    "perforant"
+    "perforant",
+    "javelin"
    ]
   },
   {
@@ -4432,7 +4447,8 @@
     "corps-a-corps",
     "martiale",
     "finesse",
-    "tranchant"
+    "tranchant",
+    "shortsword"
    ]
   },
   {
@@ -4462,7 +4478,8 @@
     "corps-a-corps",
     "simple",
     "lancer",
-    "perforant"
+    "perforant",
+    "javelin"
    ]
   },
   {
@@ -4516,7 +4533,8 @@
     "legere",
     "corps-a-corps",
     "simple",
-    "contondant"
+    "contondant",
+    "caestus"
    ]
   },
   {
@@ -4546,7 +4564,8 @@
     "corps-a-corps",
     "martiale",
     "polyvalente",
-    "contondant"
+    "contondant",
+    "warhammer"
    ]
   },
   {
@@ -4577,7 +4596,8 @@
     "corps-a-corps",
     "martiale",
     "deux-mains",
-    "contondant"
+    "contondant",
+    "maul"
    ]
   },
   {
@@ -4611,6 +4631,7 @@
     "martiale",
     "finesse",
     "tranchant",
+    "shortsword",
     "magique"
    ]
   },
@@ -4643,6 +4664,7 @@
     "corps-a-corps",
     "simple",
     "contondant",
+    "caestus",
     "magique"
    ]
   },
@@ -4691,7 +4713,9 @@
    "tags": [
     "arme",
     "corps-a-corps",
+    "martiale",
     "contondant",
+    "weighted-chain",
     "magique"
    ]
   },
@@ -4713,8 +4737,10 @@
    "tags": [
     "arme",
     "corps-a-corps",
+    "martiale",
     "perforant",
     "contondant",
+    "warhammer",
     "magique"
    ]
   },
@@ -4736,8 +4762,10 @@
    "tags": [
     "arme",
     "corps-a-corps",
+    "martiale",
     "polyvalente",
     "tranchant",
+    "glaive",
     "magique"
    ]
   },
@@ -4761,8 +4789,10 @@
     "arme",
     "lourde",
     "corps-a-corps",
+    "martiale",
     "deux-mains",
     "contondant",
+    "maul",
     "magique"
    ]
   },
@@ -4784,7 +4814,9 @@
    "tags": [
     "arme",
     "corps-a-corps",
+    "simple",
     "perforant",
+    "spear",
     "magique"
    ]
   },
@@ -4840,6 +4872,7 @@
     "martiale",
     "finesse",
     "tranchant",
+    "shortsword",
     "magique"
    ]
   },
@@ -4865,6 +4898,7 @@
     "martiale",
     "finesse",
     "perforant",
+    "shortsword",
     "magique"
    ]
   },
@@ -4947,6 +4981,7 @@
     "martiale",
     "finesse",
     "tranchant",
+    "shortsword",
     "magique",
     "harmonisation",
     "a-charges"
@@ -4982,7 +5017,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -5015,7 +5051,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -5048,7 +5085,8 @@
     "simple",
     "finesse",
     "lancer",
-    "perforant"
+    "perforant",
+    "dagger"
    ]
   },
   {
@@ -5083,6 +5121,7 @@
     "finesse",
     "lancer",
     "perforant",
+    "dagger",
     "magique"
    ]
   },
@@ -5117,6 +5156,7 @@
     "finesse",
     "lancer",
     "perforant",
+    "dagger",
     "magique"
    ]
   },
@@ -5151,6 +5191,7 @@
     "finesse",
     "lancer",
     "perforant",
+    "dagger",
     "magique"
    ]
   },
@@ -5185,6 +5226,7 @@
     "finesse",
     "lancer",
     "perforant",
+    "dagger",
     "magique"
    ]
   },
@@ -6339,7 +6381,8 @@
     "corps-a-corps",
     "martiale",
     "finesse",
-    "tranchant"
+    "tranchant",
+    "shortsword"
    ]
   },
   {
@@ -6816,6 +6859,7 @@
     "martiale",
     "lancer",
     "perforant",
+    "javelin",
     "magique"
    ]
   },
@@ -7035,7 +7079,8 @@
     "corps-a-corps",
     "martiale",
     "deux-mains",
-    "contondant"
+    "contondant",
+    "maul"
    ]
   },
   {
@@ -7064,7 +7109,8 @@
     "arme",
     "corps-a-corps",
     "simple",
-    "contondant"
+    "contondant",
+    "mace"
    ]
   },
   {
@@ -7094,7 +7140,8 @@
     "corps-a-corps",
     "martiale",
     "polyvalente",
-    "tranchant"
+    "tranchant",
+    "longsword"
    ]
   },
   {
@@ -7125,7 +7172,8 @@
     "corps-a-corps",
     "martiale",
     "deux-mains",
-    "tranchant"
+    "tranchant",
+    "greataxe"
    ]
   },
   {
@@ -7209,7 +7257,9 @@
    "tags": [
     "arme",
     "corps-a-corps",
-    "contondant"
+    "martiale",
+    "contondant",
+    "weighted-chain"
    ]
   },
   {
@@ -7241,6 +7291,7 @@
     "martiale",
     "deux-mains",
     "contondant",
+    "maul",
     "magique"
    ]
   },
@@ -7273,6 +7324,7 @@
     "martiale",
     "deux-mains",
     "tranchant",
+    "greataxe",
     "magique"
    ]
   },
@@ -7354,6 +7406,7 @@
     "martiale",
     "deux-mains",
     "tranchant",
+    "greataxe",
     "magique"
    ]
   },
@@ -7387,6 +7440,7 @@
     "martiale",
     "deux-mains",
     "contondant",
+    "maul",
     "magique",
     "a-charges"
    ]
@@ -7470,6 +7524,7 @@
     "martiale",
     "deux-mains",
     "contondant",
+    "maul",
     "magique",
     "a-charges"
    ]
@@ -7716,7 +7771,8 @@
     "corps-a-corps",
     "simple",
     "lancer",
-    "contondant"
+    "contondant",
+    "light-hammer"
    ]
   },
   {
@@ -7767,7 +7823,8 @@
     "corps-a-corps",
     "martiale",
     "finesse",
-    "perforant"
+    "perforant",
+    "shortsword"
    ]
   },
   {
@@ -7796,7 +7853,8 @@
     "arme",
     "corps-a-corps",
     "simple",
-    "contondant"
+    "contondant",
+    "mace"
    ]
   },
   {
@@ -7866,6 +7924,7 @@
     "martiale",
     "polyvalente",
     "contondant",
+    "warhammer",
     "magique"
    ]
   },
@@ -7897,6 +7956,7 @@
     "martiale",
     "polyvalente",
     "tranchant",
+    "longsword",
     "magique"
    ]
   },
@@ -7956,6 +8016,7 @@
     "martiale",
     "polyvalente",
     "contondant",
+    "warhammer",
     "magique"
    ]
   },
@@ -8736,6 +8797,7 @@
     "deux-mains",
     "munitions",
     "perforant",
+    "shortbow",
     "magique"
    ]
   }

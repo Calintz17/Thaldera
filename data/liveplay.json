@@ -2057,8 +2057,10 @@
             "arme",
             "lourde",
             "corps-a-corps",
+            "martiale",
             "deux-mains",
             "tranchant",
+            "greataxe",
             "magique"
           ]
         },
@@ -2088,6 +2090,8 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "simple",
+            "caestus",
             "magique",
             "harmonisation"
           ]
@@ -2125,8 +2129,10 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "martiale",
             "polyvalente",
             "tranchant",
+            "longsword",
             "magique",
             "a-charges"
           ]
@@ -2150,9 +2156,11 @@
             "arme",
             "lourde",
             "distance",
+            "martiale",
             "deux-mains",
             "munitions",
             "perforant",
+            "heavy-crossbow",
             "magique"
           ]
         },
@@ -2181,8 +2189,10 @@
             "arme",
             "lourde",
             "corps-a-corps",
+            "martiale",
             "deux-mains",
             "contondant",
+            "maul",
             "magique"
           ]
         },
@@ -2235,9 +2245,11 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "simple",
             "finesse",
             "lancer",
             "perforant",
+            "dagger",
             "magique"
           ]
         },
@@ -2259,9 +2271,12 @@
           "img": "img/items/scythe-de-la-lithurgie-des-cendres.webp",
           "tags": [
             "arme",
+            "lourde",
             "corps-a-corps",
+            "martiale",
             "deux-mains",
             "tranchant",
+            "greatsword",
             "magique"
           ]
         },
@@ -2299,8 +2314,10 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "martiale",
             "finesse",
             "tranchant",
+            "scimitar",
             "magique"
           ]
         },
@@ -2344,8 +2361,10 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "martiale",
             "finesse",
             "perforant",
+            "rapier",
             "magique",
             "harmonisation"
           ]
@@ -5586,6 +5605,7 @@
             "deux-mains",
             "munitions",
             "perforant",
+            "shortbow",
             "magique"
           ]
         },
@@ -5601,7 +5621,8 @@
             "corps-a-corps",
             "martiale",
             "finesse",
-            "perforant"
+            "perforant",
+            "shortsword"
           ]
         },
         {
@@ -5640,8 +5661,10 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "martiale",
             "finesse",
             "perforant",
+            "shortsword",
             "magique",
             "harmonisation",
             "a-charges"
@@ -5664,9 +5687,11 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "simple",
             "finesse",
             "lancer",
             "perforant",
+            "dagger",
             "magique",
             "harmonisation"
           ]
@@ -5683,7 +5708,8 @@
             "corps-a-corps",
             "martiale",
             "finesse",
-            "perforant"
+            "perforant",
+            "shortsword"
           ]
         },
         {
@@ -5696,9 +5722,11 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "simple",
             "finesse",
             "lancer",
             "perforant",
+            "dagger",
             "toxique",
             "magique",
             "harmonisation"
@@ -5720,9 +5748,11 @@
             "arme",
             "legere",
             "corps-a-corps",
+            "simple",
             "finesse",
             "lancer",
             "perforant",
+            "dagger",
             "magique",
             "harmonisation"
           ]
@@ -6556,7 +6586,9 @@
           "tags": [
             "arme",
             "distance",
-            "lancer"
+            "martiale",
+            "lancer",
+            "net"
           ]
         },
         {
@@ -9787,8 +9819,10 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "simple",
             "polyvalente",
             "contondant",
+            "quarterstaff",
             "magique",
             "a-charges"
           ]
@@ -9804,9 +9838,11 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "simple",
             "finesse",
             "lancer",
             "perforant",
+            "dagger",
             "magique"
           ]
         },
@@ -9819,8 +9855,10 @@
           "tags": [
             "arme",
             "corps-a-corps",
+            "simple",
             "polyvalente",
             "contondant",
+            "quarterstaff",
             "magique",
             "a-charges"
           ]

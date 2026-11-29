@@ -10,6 +10,7 @@ Usage:
   python3 tools/tag_items.py            # affiche le bilan sans ecrire
   python3 tools/tag_items.py --write    # ecrit les tags
   python3 tools/tag_items.py --check    # verifie vocabulaire et couverture
+  python3 tools/tag_items.py --prof     # maitrise d'arme de chaque personnage
 Un nouvel objet sans entree connue recoit des tags par regles de mots-cles ;
 pour forcer des tags, ajouter son nom dans OVERRIDES ci-dessous.
 """
@@ -50,17 +51,41 @@ BASE_PROPS = {
 }
 # objets de bibliotheque a classer a la main (pas de bloc arme/ac exploitable)
 LIB_OVERRIDES = {
-    "filet leste du chasseur": "arme distance lancer",
-    "vinculum": "arme corps-a-corps contondant magique",
-    "malleator": "arme corps-a-corps contondant perforant magique",
-    "tranchoir": "arme corps-a-corps tranchant polyvalente magique",
-    "uncus": "arme corps-a-corps perforant magique",
-    "la machoire": "arme corps-a-corps perforant martiale finesse legere magique",
-    "caput tauri": "arme corps-a-corps contondant lourde deux-mains magique",
+    "filet leste du chasseur": "arme distance lancer net martiale",
+    "vinculum": "arme corps-a-corps contondant magique weighted-chain martiale",
+    "malleator": "arme corps-a-corps contondant perforant magique warhammer martiale",
+    "tranchoir": "arme corps-a-corps tranchant polyvalente magique glaive martiale",
+    "uncus": "arme corps-a-corps perforant magique spear simple",
+    "la machoire": "arme corps-a-corps perforant martiale finesse legere magique shortsword",
+    "caput tauri": "arme corps-a-corps contondant lourde deux-mains magique maul martiale",
+    "chaines de navire": "arme corps-a-corps contondant weighted-chain martiale",
     "scutum du legionnaire": "bouclier magique a-charges",
     "plaques de pyrrah forge": "armure intermediaire magique",
     "cuirasse auree": "armure intermediaire magique",
 }
+# Types d'arme (D&D 5e SRD + armes maison de la table) : slug anglais, libelle, categorie
+WEAPON_TYPES = {
+    "club": ("Massue", "simple"), "dagger": ("Dague", "simple"), "greatclub": ("Massue à deux mains", "simple"),
+    "handaxe": ("Hachette", "simple"), "javelin": ("Javeline", "simple"), "light-hammer": ("Marteau léger", "simple"),
+    "mace": ("Masse d'armes", "simple"), "quarterstaff": ("Bâton", "simple"), "sickle": ("Serpe", "simple"),
+    "spear": ("Lance", "simple"), "light-crossbow": ("Arbalète légère", "simple"), "dart": ("Fléchette", "simple"),
+    "shortbow": ("Arc court", "simple"), "sling": ("Fronde", "simple"),
+    "battleaxe": ("Hache d'armes", "martiale"), "flail": ("Fléau", "martiale"), "glaive": ("Coutille", "martiale"),
+    "greataxe": ("Grande hache", "martiale"), "greatsword": ("Épée à deux mains", "martiale"),
+    "halberd": ("Hallebarde", "martiale"), "lance": ("Lance d'arçon", "martiale"), "longsword": ("Épée longue", "martiale"),
+    "maul": ("Maillet d'armes", "martiale"), "morningstar": ("Morgenstern", "martiale"), "pike": ("Pique", "martiale"),
+    "rapier": ("Rapière", "martiale"), "scimitar": ("Cimeterre", "martiale"), "shortsword": ("Épée courte", "martiale"),
+    "trident": ("Trident", "martiale"), "war-pick": ("Pic de guerre", "martiale"), "warhammer": ("Marteau de guerre", "martiale"),
+    "whip": ("Fouet", "martiale"), "blowgun": ("Sarbacane", "martiale"), "hand-crossbow": ("Arbalète de poing", "martiale"),
+    "heavy-crossbow": ("Arbalète lourde", "martiale"), "longbow": ("Arc long", "martiale"), "net": ("Filet", "martiale"),
+    "caestus": ("Ceste", "simple"), "bola": ("Bola", "martiale"), "weighted-chain": ("Chaîne lestée", "martiale"),
+}
+
+
+def wslug(s):
+    return re.sub(r"[\s_]+", "-", str(s or "").strip().lower())
+
+
 SCROLL_FIX = {"parchemin de restauration mineure": 2}
 
 # Ordre canonique des tags dans le champ `tags`
@@ -71,6 +96,7 @@ ORDER = [
     "legere", "intermediaire", "lourde", "protection",
     "corps-a-corps", "distance", "simple", "martiale", "finesse", "polyvalente", "deux-mains",
     "lancer", "munitions", "tranchant", "perforant", "contondant",
+] + list(WEAPON_TYPES) + [
     "sort", "niv-0", "niv-1", "niv-2", "niv-3", "niv-4", "niv-5", "niv-6", "niv-7", "niv-8", "niv-9",
     "soin", "resistance", "mobilite", "amelioration", "furtivite", "toxique",
     "masque", "rangement", "communication", "lumiere", "lore",
@@ -121,6 +147,7 @@ def lib_tags(i):
             if w.get("cat") == "simple": tags.append("simple")
             if w.get("finesse"): tags.append("finesse")
             if DMG_SLUG.get(w.get("type")): tags.append(DMG_SLUG[w["type"]])
+            if wslug(w.get("base")) in WEAPON_TYPES: tags.append(wslug(w["base"]))
             for p in BASE_PROPS.get(w.get("base") or "", []):
                 if p == "distance": ranged = True
                 tags.append(p)
@@ -155,27 +182,27 @@ def T(s): return s.split()
 
 OVERRIDES = {k: T(v) for k, v in {
     # armes de pacte et armes magiques
-    "requiem de la reine morte": "arme corps-a-corps tranchant lourde deux-mains magique",
-    "la main du reliquaire": "arme corps-a-corps magique harmonisation",
-    "omen broken sky": "arme corps-a-corps tranchant polyvalente magique a-charges",
-    "horizon brulee": "arme distance perforant lourde deux-mains munitions magique",
-    "caput tauri": "arme corps-a-corps contondant lourde deux-mains magique",
-    "balance et entropie": "arme corps-a-corps perforant finesse legere lancer magique",
-    "scythe de la lithurgie des cendres": "arme corps-a-corps tranchant deux-mains magique",
-    "satellite du monde enseveli": "arme corps-a-corps tranchant finesse legere magique",
-    "rapier of the drowned corsair": "arme corps-a-corps perforant finesse magique harmonisation",
-    "croc du gentleman": "arme corps-a-corps perforant martiale finesse legere",
-    "ruin hollow reign": "arme corps-a-corps perforant finesse legere magique harmonisation a-charges",
-    "flame tongue dagger": "arme corps-a-corps perforant finesse legere lancer magique harmonisation",
-    "la machoire": "arme corps-a-corps perforant martiale finesse legere",
-    "dagger of venom": "arme corps-a-corps perforant finesse legere lancer magique harmonisation toxique",
-    "dagger of absorption": "arme corps-a-corps perforant finesse legere lancer magique harmonisation",
+    "requiem de la reine morte": "arme corps-a-corps tranchant lourde deux-mains magique greataxe martiale",
+    "la main du reliquaire": "arme corps-a-corps magique harmonisation caestus simple",
+    "omen broken sky": "arme corps-a-corps tranchant polyvalente magique a-charges longsword martiale",
+    "horizon brulee": "arme distance perforant lourde deux-mains munitions magique heavy-crossbow martiale",
+    "caput tauri": "arme corps-a-corps contondant lourde deux-mains magique maul martiale",
+    "balance et entropie": "arme corps-a-corps perforant finesse legere lancer magique dagger simple",
+    "scythe de la lithurgie des cendres": "arme corps-a-corps tranchant deux-mains magique greatsword martiale lourde",
+    "satellite du monde enseveli": "arme corps-a-corps tranchant finesse legere magique scimitar martiale",
+    "rapier of the drowned corsair": "arme corps-a-corps perforant finesse magique harmonisation rapier martiale",
+    "croc du gentleman": "arme corps-a-corps perforant martiale finesse legere shortsword",
+    "ruin hollow reign": "arme corps-a-corps perforant finesse legere magique harmonisation a-charges shortsword martiale",
+    "flame tongue dagger": "arme corps-a-corps perforant finesse legere lancer magique harmonisation dagger simple",
+    "la machoire": "arme corps-a-corps perforant martiale finesse legere shortsword",
+    "dagger of venom": "arme corps-a-corps perforant finesse legere lancer magique harmonisation toxique dagger simple",
+    "dagger of absorption": "arme corps-a-corps perforant finesse legere lancer magique harmonisation dagger simple",
     "attaque a mains nues": "aptitude corps-a-corps contondant",
     "attaque sournoise": "aptitude",
-    "fukuro kaen": "arme corps-a-corps contondant polyvalente magique a-charges",
-    "dague d honnetete": "arme corps-a-corps perforant finesse lancer magique",
-    "baton de l assistant": "arme corps-a-corps contondant polyvalente magique a-charges",
-    "l etreinte de la veuve": "arme distance lancer",
+    "fukuro kaen": "arme corps-a-corps contondant polyvalente magique a-charges quarterstaff simple",
+    "dague d honnetete": "arme corps-a-corps perforant finesse lancer magique dagger simple",
+    "baton de l assistant": "arme corps-a-corps contondant polyvalente magique a-charges quarterstaff simple",
+    "l etreinte de la veuve": "arme distance lancer net martiale",
     # equipement
     "cuirasse aureee": "armure intermediaire magique",
     "cuirasse auree": "armure intermediaire magique",
@@ -308,8 +335,30 @@ def check():
     return 0 if not err else 1
 
 
+def proficient(wprof, tags):
+    """True si la liste de maitrises couvre l'arme (tout, categorie ou type d'arme)."""
+    wp = {wslug(x) for x in wprof}
+    if "all" in wp: return True
+    if "simple" in tags and "simple" in wp: return True
+    if "martiale" in tags and ({"martial", "martiale"} & wp): return True
+    return any(t in WEAPON_TYPES and t in wp for t in tags)
+
+
+def prof_report():
+    _, live = load()
+    for c in live["chars"]:
+        print(f"## {c['id']}  maitrises: {c.get('wprof')}")
+        for w in c.get("weapons", []):
+            tg = w.get("tags", [])
+            if "arme" not in tg: continue
+            typ = [t for t in tg if t in WEAPON_TYPES]
+            cat = "simple" if "simple" in tg else "martiale" if "martiale" in tg else "?"
+            print(f"  {'OUI' if proficient(c.get('wprof', []), tg) else 'NON'}  {w['n']}  [{', '.join(typ) or 'sans type'} / {cat}]")
+
+
 def main():
     if "--check" in sys.argv: sys.exit(check())
+    if "--prof" in sys.argv: return prof_report()
     lib, live = load()
     unknown = tag_all(lib, live)
     n_lib = len(lib["items"])
