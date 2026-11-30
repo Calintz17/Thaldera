@@ -1269,12 +1269,13 @@
     const c = cfgOf(view.char), st = S(c.id), fm = formOf(c, st), ws = hasWS(c), cv = fm ? fm.cv : c;
     let tab = view.tab==='grim'?'sorts':view.tab==='objets'?'armes':view.tab||'actions';
     if (fm && tab === 'sorts') tab = 'actions';
+    if (view.mini && (!['fiche', 'res', 'sorts'].includes(tab) || (fm && tab === 'sorts'))) tab = 'fiche';
     if (tab === 'shape' && !ws) tab = 'actions';
     const ac = fm ? fm.fs.ac : acOf(c, st), sp = fm ? fm.fs.spd : spdOf(c, st);
     const hb = view.heal && view.heal.char === c.id ? `<div class="lp-healb"><span>${im('heal')}${esc(view.heal.name)} : <b>${view.heal.amt}</b> PV de soin</span><button type="button" data-act="healapply">Me soigner</button><button type="button" class="ghost" data-act="healno">Autre cible</button></div>` : '';
     const tile = (v, l, ic, t, sub) => `<div class="lp-tile" ${t ? `title="${esc(t)}"` : ''}><span>${({ca:bg3('save'),vit:bg3('move'),ini:bg3('initiative'),att:bg3('target'),mai:bg3('experience'),dd:bg3('save')})[ic] || ''}${esc(l)}</span><b>${esc(v)}</b>${sub ? `<em class="lp-tsub">${esc(sub)}</em>` : ''}</div>`;
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tabs = (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
+    const tabs = view.mini ? (fm ? [['fiche', 'Fiche'], ['res', 'Ressources']] : [['fiche', 'Fiche'], ['res', 'Ressources'], ['sorts', 'Sorts']]) : (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
     const formPill = fm ? `<span class="lp-formtab"><button type="button" data-act="tab" data-v="actions" title="Transformé en ${esc(fm.b.n)} (${fm.f.hp}/${fm.f.max} PV). Durée ${wsHours(c)} h."><span>${wsIco('jungle')}${esc(fm.b.n)}</span></button><button type="button" class="x" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
@@ -1295,7 +1296,8 @@
       <section class="lp-stats lp-primary">
         <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '), sp.sub)}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
-      ${fm ? formSummary(c, st, fm) : combatSummary(c,st)}
+      ${view.mini ? '' : fm ? formSummary(c, st, fm) : combatSummary(c,st)}
+      ${view.mini ? purse(st) : ''}
       <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
         <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
@@ -1304,8 +1306,8 @@
 
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
-      ${purse(st)}
-` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
+      ${view.mini ? '' : purse(st)}
+` : tab === 'res' ? `<section class="lp-block lp-resb"><h3>Emplacements et ressources</h3><div class="lp-slots">${slotRows(c,st,false)}</div></section>` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
 
@@ -1349,6 +1351,7 @@
   /* ---------- evenements ---------- */
   function go(sub) {
     if (!CFG || !root) return;
+    view.mini = /[?&]mini=1/.test(sub || '');
     sub = (sub || '').split('?')[0];
     const keepDM = view._dmOpen; view._dmOpen = false;
     view.fromDM = !!keepDM && sub !== 'dm' && sub !== '';
@@ -1357,6 +1360,7 @@
     if (sub === 'dm') view.mode = 'dm';
     else if (cfgOf(sub)) { if (view.char !== sub) { view.tab = null; view.gopen = null; } view.mode = 'player'; view.char = sub; }
     else view.mode = 'pick';
+    if (view.mini && !['fiche', 'res', 'sorts'].includes(view.tab)) view.tab = 'fiche';
     render();
     const page = root && root.closest('.livepage'); if (page) page.scrollTop = 0;
   }

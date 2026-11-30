@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '213';
+const VER = '214';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,6 +23,8 @@ const KID_GROUPS = [
 const ACCENTS = { dominion: '#c44510', altera: '#4a8fd9', consortium: '#c9a84c', istra: '#d96a28', agran: '#1e4f9c' };
 
 let DB = [], BY = {}, KIDS = {}, NPC_AT = {}, REVERSE_REL = {};
+// Acces en lecture pour le module de scene (assets/scene.js) : listes MJ et paquets PNJ.
+window.__codex = { get DB() { return DB; }, get BY() { return BY; }, get KIDS() { return KIDS; }, sceneOf: (e) => sceneOf(e, null, 0), pnjsAt: pl => pnjsAt(pl) };
 /* Documents: catalogued props already found canonically by the party. */
 let DOCS = [], DOC_BY = {}, DOC_LINKS = {}, DOC_BACK = '', DOC_MOBILE_BROWSE = false;
 let DOC_CONTEXT = null; // Contextual reader preserves the original character/location panel.
@@ -1185,9 +1187,9 @@ async function route() {
   const id = decodeURIComponent(path || '');
   leavePatchNote();
   if (id === 'live' || id.startsWith('live/')) {
-    const sub = id === 'live' ? '' : id.slice(5);
-    if ($('.livepage', stageEl) && window.Liveplay) { window.Liveplay.go(sub); lpMark(sub); return; }
-    renderLive(my, sub); return;
+    const sub = id === 'live' ? '' : id.slice(5), subq = sub + (qs ? '?' + qs : '');
+    if ($('.livepage', stageEl) && window.Liveplay) { window.Liveplay.go(subq); lpMark(sub); return; }
+    renderLive(my, subq); return;
   }
   leaveLive();
   if (id === 'patch' || id.startsWith('patch/')) {
@@ -1668,7 +1670,7 @@ async function renderLive(my, sub) {
   const b = $('#lpbtn');
   if (b) b.classList.add('on');
   document.title = 'Liveplay - Thaldera Codex';
-  lpMark(sub);
+  lpMark(sub.split('?')[0]);
   window.Liveplay.mount(page.firstChild, sub);
 }
 const LP_WHO = [

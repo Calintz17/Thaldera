@@ -10840,7 +10840,9 @@
       }
     ],
     "attitude": "neutre",
-    "histoire": []
+    "histoire": [],
+    "img": "img/pnj/onaya.webp",
+    "ovl": "img/presentations/ovl/onaya.webp"
   },
   {
     "id": "sel-yaxal",

@@ -150,7 +150,7 @@ async def render(items, overlay=False):
                   const root=document.getElementById('c'); root.style.setProperty('--c',c); if(pw) root.style.setProperty('--pw',pw);
                   const T=document.getElementById('t'),S=document.getElementById('s'); T.textContent=t; S.textContent=s;
                   let n=ovl?1:2; const ok=()=>{if(--n===0)document.fonts.ready.then(()=>{
-                    const w=T.scrollWidth; if(w>560) T.style.fontSize=(93.5*560/w)+'px'; res();})};
+                    const w=T.scrollWidth; if(w>560) T.style.fontSize=(93.5*560/w)+'px'; let fs=62; while(S.offsetHeight>130&&fs>38){fs-=2;S.style.fontSize=fs+'px';S.style.lineHeight=fs+'px';} res();})};
                   const a=document.getElementById('bg'),b=document.getElementById('pnj');
                   b.onload=ok;b.onerror=ok;b.src=pnj;
                   if(!ovl){a.onload=ok;a.onerror=ok;a.src=bg;}})""",

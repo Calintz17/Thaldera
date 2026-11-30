@@ -1,0 +1,271 @@
+/* Scene en direct : le MJ pousse un paquet (PNJ + paysage + texte) ou un paysage seul en plein ecran chez tous les joueurs.
+   Etat partage via Supabase (table live_scene, ecriture par la fonction scene_set), acces libre comme le reste de Liveplay.
+   Mode MJ : s'active en ouvrant "Tour de controle" (#/live/dm) une fois sur l'appareil. */
+(function () {
+  'use strict';
+  const VER = ((document.currentScript && /[?&]v=(\d+)/.exec(document.currentScript.src)) || [])[1] || '';
+  const inFrame = window.top !== window.self;
+  const miniOn = () => /[?&]mini=1/.test(location.hash);
+  const syncMini = () => document.documentElement.classList.toggle('lp-mini', inFrame && miniOn());
+  // Dans le cadre de la mini-fiche : seulement le mode compact, aucun overlay.
+  if (inFrame) { syncMini(); window.addEventListener('hashchange', syncMini); return; }
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
+  const isGM = () => LS.get('lp-gm') === '1';
+  const me = () => LS.get('lp-me');
+  const $ = (s, r) => (r || document).querySelector(s);
+
+  let CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, gmBtn = null, reBtn = null, full = false;
+
+  /* ---------- identite : joueur ou MJ ---------- */
+  function trackWho() {
+    const m = /^#\/live\/([^/?]+)/.exec(location.hash);
+    if (!m) return;
+    if (m[1] === 'dm') { LS.set('lp-gm', '1'); mountGM(); return; }
+    if (!isGM()) { LS.set('lp-me', m[1]); if (ovEl) renderSide(); }
+  }
+
+  /* ---------- connexion ---------- */
+  const loadLib = () => new Promise((res, rej) => {
+    if (window.supabase) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    s.onload = res; s.onerror = () => rej(new Error('lib'));
+    document.head.appendChild(s);
+    setTimeout(() => rej(new Error('timeout')), 8000);
+  });
+  function apply(r) {
+    if (!r || r.rev === rev) return;
+    rev = r.rev; scene = r.data || {}; closed = false; show();
+  }
+  async function refetch() {
+    if (!sb) return;
+    try { const { data } = await sb.from('live_scene').select('data,rev').eq('id', 'main').single(); if (data) apply(data); } catch (e) { /* ignore */ }
+  }
+  async function connect() {
+    try {
+      CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
+      await loadLib();
+      sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
+      await refetch();
+      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => apply(p.new)).subscribe();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
+      setInterval(refetch, 20000);
+      if (ovEl) renderSide();
+    } catch (e) { /* hors ligne : pas de scene */ }
+  }
+  async function push(d) {
+    if (!sb) return toast('Hors ligne');
+    const { data, error } = await sb.rpc('scene_set', { p_data: d || {} });
+    if (error) return toast('Envoi impossible : ' + error.message);
+    apply({ rev: data, data: d || {} });
+  }
+  function toast(msg) {
+    let t = $('.sc-toast');
+    if (!t) { t = document.createElement('div'); t.className = 'sc-toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 3200);
+  }
+
+  /* ---------- affichage de la scene ---------- */
+  const slides = () => Array.isArray(scene.s) ? scene.s : [];
+  function show() {
+    if (!slides().length) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
+    if (closed) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
+    if (reBtn) reBtn.hidden = true;
+    if (!ovEl) buildOv();
+    paint();
+  }
+  function closeOv() { if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
+  function buildOv() {
+    ovEl = document.createElement('div');
+    ovEl.id = 'sc-ov';
+    ovEl.className = 'sc-ov' + (full ? ' full' : '') + (isGM() ? ' gm' : '');
+    ovEl.innerHTML = '<div class="sc-main"><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button>';
+    document.body.appendChild(ovEl);
+    document.body.classList.add('sc-open');
+    ovEl.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-sc]'); if (!b) return;
+      const a = b.dataset.sc;
+      if (a === 'who') { LS.set('lp-me', b.dataset.id); renderSide(); }
+      if (a === 'full') { full = !full; ovEl.classList.toggle('full', full); renderSide(); sizeFrame(); }
+      if (a === 'go') nav(+b.dataset.d);
+      if (a === 'dot') goTo(+b.dataset.i);
+    });
+    $('.sc-x', ovEl).addEventListener('click', () => { closed = true; show(); });
+    window.addEventListener('resize', sizeFrame);
+    renderSide();
+  }
+  function sizeFrame() {
+    const m = ovEl && $('.sc-main', ovEl); if (!m) return;
+    const w = Math.max(1, Math.floor(Math.min(m.clientWidth * .95, (m.clientHeight - 70) * 4 / 3)));
+    ovEl.style.setProperty('--sc-w', w + 'px');
+  }
+  function paint() {
+    const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
+    const bgs = $('.sc-bgs', ovEl), ovls = $('.sc-ovls', ovEl);
+    if (ovEl.dataset.rev !== String(scene.id) + '|' + sl.map(x => x.i).join(',')) {
+      ovEl.dataset.rev = String(scene.id) + '|' + sl.map(x => x.i).join(',');
+      bgs.innerHTML = sl.map((x, i) => `<img data-i="${i}" alt="" decoding="async">`).join('');
+      const uniq = [...new Set(sl.map(x => x.o).filter(Boolean))];
+      ovls.innerHTML = uniq.map(o => `<img data-o="${esc(o)}" src="${esc(o)}" alt="" decoding="async">`).join('');
+    }
+    bgs.querySelectorAll('img').forEach((im, i) => {
+      const near = [n - 1, n, n + 1].map(k => (k + sl.length) % sl.length).includes(i);
+      if (near && !im.getAttribute('src')) im.src = sl[i].i;
+      im.classList.toggle('on', i === n);
+    });
+    const cur = sl[n] || {};
+    ovls.querySelectorAll('img').forEach(im => im.classList.toggle('on', im.dataset.o === (cur.o || '')));
+    $('.sc-t', ovEl).textContent = cur.c || scene.t || '';
+    $('.sc-dots', ovEl).innerHTML = sl.length > 1 ? sl.map((_, i) => `<button type="button" data-sc="dot" data-i="${i}" class="${i === n ? 'on' : ''}" aria-label="Image ${i + 1}"></button>`).join('') + (isGM() ? '<button type="button" class="sc-nv" data-sc="go" data-d="-1" aria-label="Précédente">‹</button><button type="button" class="sc-nv" data-sc="go" data-d="1" aria-label="Suivante">›</button>' : '') : '';
+    sizeFrame();
+    if (gmEl) paintGMState();
+  }
+  const goTo = i => { if (!isGM()) return; push(Object.assign({}, scene, { n: ((i % slides().length) + slides().length) % slides().length })); };
+  const nav = d => goTo((scene.n | 0) + d);
+
+  /* ---------- panneau de droite : mini-fiche ---------- */
+  function renderSide() {
+    const side = ovEl && $('.sc-side', ovEl); if (!side) return;
+    if (isGM()) { side.innerHTML = ''; ovEl.classList.add('gm'); return; }
+    ovEl.classList.remove('gm');
+    const id = me(), chars = (CFG && CFG.chars) || [];
+    if (!id || (chars.length && !chars.some(c => c.id === id))) {
+      side.innerHTML = '<div class="sc-who"><h3>Qui es-tu ?</h3><p>Ta fiche s\'affichera ici.</p>' + (chars.length ? chars.map(c => `<button type="button" data-sc="who" data-id="${esc(c.id)}"><img src="${esc(c.chibi)}" alt=""><span>${esc(c.court)}</span></button>`).join('') : '<p>Chargement…</p>') + '</div>';
+      return;
+    }
+    const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
+    const src = `${base}#/live/${encodeURIComponent(id)}${full ? '' : '?mini=1'}`;
+    let fr = $('iframe', side);
+    const head = `<div class="sc-sh"><span>Ma fiche</span><button type="button" data-sc="full" title="${full ? 'Réduire' : 'Déplier la fiche'}">${full ? 'Réduire' : 'Déplier'}</button><button type="button" class="ch" data-sc="who" data-id="" title="Changer de personnage">Changer</button></div>`;
+    if (!fr || fr.dataset.id !== id) {
+      side.innerHTML = head + `<iframe title="Fiche de personnage" data-id="${esc(id)}" src="${esc(src)}"></iframe>`;
+    } else {
+      $('.sc-sh', side).outerHTML = head;
+      if (fr.dataset.full !== String(full)) fr.contentWindow.location.hash = src.slice(src.indexOf('#'));
+    }
+    $('iframe', side).dataset.full = String(full);
+  }
+
+  /* ---------- bouton de reouverture ---------- */
+  function mountReopen() {
+    reBtn = document.createElement('button');
+    reBtn.type = 'button'; reBtn.className = 'sc-reopen'; reBtn.hidden = true; reBtn.textContent = 'Scène en cours';
+    reBtn.addEventListener('click', () => { closed = false; show(); });
+    document.body.appendChild(reBtn);
+  }
+
+  /* ---------- mode MJ : selecteur ---------- */
+  const SEL_KEY = 'lp-gm-sel';
+  const sel = () => { try { return JSON.parse(LS.get(SEL_KEY) || '{}'); } catch (e) { return {}; } };
+  const setSel = o => LS.set(SEL_KEY, JSON.stringify(Object.assign(sel(), o)));
+  const CX = () => window.__codex;
+  const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
+  function mountGM() {
+    if (!isGM() || gmBtn) return;
+    gmBtn = document.createElement('button');
+    gmBtn.type = 'button'; gmBtn.className = 'sc-gmbtn'; gmBtn.textContent = 'MJ'; gmBtn.title = 'Pousser une scène aux joueurs';
+    gmBtn.addEventListener('click', () => { gmEl ? closeGM() : openGM(); });
+    document.body.appendChild(gmBtn);
+    if (ovEl) { ovEl.classList.add('gm'); renderSide(); }
+  }
+  function closeGM() { if (gmEl) { gmEl.remove(); gmEl = null; } }
+  function openGM() {
+    if (gmEl || !CX() || !CX().DB.length) return toast('Données du Codex en cours de chargement');
+    gmEl = document.createElement('div');
+    gmEl.className = 'sc-gm';
+    const pos = (() => { try { return JSON.parse(LS.get('lp-gm-pos') || 'null'); } catch (e) { return null; } })();
+    gmEl.style.left = (pos ? pos.x : Math.max(12, window.innerWidth - 420)) + 'px';
+    gmEl.style.top = (pos ? pos.y : 70) + 'px';
+    gmEl.innerHTML = '<header><b>Scène</b><span class="sc-gs"></span><button type="button" data-g="close" aria-label="Fermer le panneau">×</button></header><div class="sc-gb"></div>';
+    document.body.appendChild(gmEl);
+    const hd = $('header', gmEl);
+    hd.addEventListener('pointerdown', ev => {
+      if (ev.target.closest('button')) return;
+      const r = gmEl.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+      hd.setPointerCapture(ev.pointerId);
+      const mv = e => { gmEl.style.left = Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dx)) + 'px'; gmEl.style.top = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - dy)) + 'px'; };
+      const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); LS.set('lp-gm-pos', JSON.stringify({ x: parseInt(gmEl.style.left, 10), y: parseInt(gmEl.style.top, 10) })); };
+      hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up);
+    });
+    gmEl.addEventListener('click', onGMClick);
+    gmEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } });
+    gmEl.addEventListener('change', ev => {
+      const t = ev.target; if (!t.dataset.lvl) return;
+      const s = sel();
+      if (t.dataset.lvl === 'c') setSel({ c: t.value, r: '', l: '' });
+      if (t.dataset.lvl === 'r') setSel({ r: t.value, l: '' });
+      if (t.dataset.lvl === 'l') setSel({ l: t.value });
+      paintGM(); void s;
+    });
+    paintGM();
+  }
+  function paintGMState() {
+    const gs = gmEl && $('.sc-gs', gmEl); if (!gs) return;
+    gs.textContent = slides().length ? 'En cours : ' + (scene.t || '') : 'Aucune scène';
+    const stop = $('[data-g="stop"]', gmEl); if (stop) stop.disabled = !slides().length;
+  }
+  function paintGM() {
+    const b = $('.sc-gb', gmEl), s = sel(), cx = CX();
+    const conts = cx.DB.filter(e => e.type === 'continent' && !e.locked);
+    const regs = s.c ? kidsOf(s.c, ['region']) : [];
+    const parent = s.r || s.c;
+    const places = parent ? kidsOf(parent, ['ville', 'evenement', 'lieu', 'organisation', 'clan']) : [];
+    const opt = (list, v, ph) => `<option value="">${ph}</option>` + list.map(e => `<option value="${esc(e.id)}"${e.id === v ? ' selected' : ''}>${esc(e.nom)}</option>`).join('');
+    b.innerHTML = `<div class="sc-sel"><select data-lvl="c" aria-label="Continent">${opt(conts, s.c, 'Continent')}</select>${regs.length ? `<select data-lvl="r" aria-label="Région">${opt(regs, s.r, 'Région')}</select>` : ''}${places.length ? `<select data-lvl="l" aria-label="Ville ou lieu">${opt(places, s.l, 'Ville ou lieu')}</select>` : ''}</div>
+      <div class="sc-tabs"><button type="button" data-g="tab" data-v="pnj" class="${s.tab !== 'land' ? 'on' : ''}">Paquets PNJ</button><button type="button" data-g="tab" data-v="land" class="${s.tab === 'land' ? 'on' : ''}">Landscapes</button></div>
+      <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">
+      <div class="sc-list"></div>
+      <footer><button type="button" data-g="stop">Fermer la scène pour tous</button><button type="button" data-g="quit" class="ghost">Quitter le mode MJ</button></footer>`;
+    paintList(); paintGMState();
+  }
+  function descendants(root) {
+    const out = [root], seen = new Set([root.id]);
+    for (let i = 0; i < out.length; i++) kidsOf(out[i].id).forEach(k => { if (k.type !== 'pnj' && k.type !== 'pj' && !seen.has(k.id)) { seen.add(k.id); out.push(k); } });
+    return out;
+  }
+  function paintList() {
+    const list = $('.sc-list', gmEl); if (!list) return;
+    const s = sel(), cx = CX(), node = cx.BY[s.l || s.r || s.c];
+    if (!node) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville.</p>'; return; }
+    const q = (s.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
+    const places = descendants(node);
+    if (s.tab === 'land') {
+      const groups = places.filter(p => p.galerie && p.galerie.length && fit(p.nom)).map(p => `<section><h4>${esc(p.nom)}</h4><div class="sc-grid">${p.galerie.map((g, i) => `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(g.legende || p.nom)}"><img loading="lazy" decoding="async" src="${esc(g.img)}" alt=""><span>${esc(g.legende || '')}</span></button>`).join('')}</div></section>`);
+      list.innerHTML = groups.join('') || '<p class="sc-empty">Aucun landscape ici.</p>';
+      return;
+    }
+    const seen = new Set(), pn = [];
+    places.forEach(pl => cx.pnjsAt(pl).forEach(p => { if (!seen.has(p.id) && p.type === 'pnj' && !p.redirige && (p.ovl || (p.formes || []).some(f => f.ovl) || (p.etapes || []).some(f => f.ovl)) && fit(p.nom + ' ' + (p.titre || ''))) { seen.add(p.id); pn.push(p); } }));
+    pn.sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
+    list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span><b>${esc(p.nom)}</b><small>${esc(p.titre || '')}</small></span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
+  }
+  function onGMClick(ev) {
+    const b = ev.target.closest('[data-g]'); if (!b) return;
+    const a = b.dataset.g, cx = CX();
+    if (a === 'close') return closeGM();
+    if (a === 'quit') { LS.del('lp-gm'); closeGM(); if (gmBtn) { gmBtn.remove(); gmBtn = null; } if (ovEl) { ovEl.classList.remove('gm'); renderSide(); } return; }
+    if (a === 'stop') return push({});
+    if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
+    if (a === 'pnj') {
+      const e = cx.BY[b.dataset.id], s = cx.sceneOf(e), gal = (s && s.gallery) || [];
+      const sl = gal.map(g => ({ i: g.img, o: g.ovl || (g.cut && g.cut.ovl) || '', c: g.legende || '' })).filter(x => x.i);
+      if (!sl.some(x => x.o)) return toast('Pas de paquet pour ' + e.nom);
+      return push({ k: 'pnj', id: e.id, t: e.nom + (e.titre ? ', ' + e.titre : ''), s: sl, n: 0 });
+    }
+    if (a === 'land') {
+      const e = cx.BY[b.dataset.id], sl = (e.galerie || []).map(g => ({ i: g.img, o: '', c: g.legende || e.nom }));
+      return push({ k: 'land', id: e.id, t: e.nom, s: sl, n: +b.dataset.i || 0 });
+    }
+  }
+
+  /* ---------- demarrage ---------- */
+  function start() {
+    mountReopen(); trackWho(); window.addEventListener('hashchange', trackWho);
+    if (isGM()) mountGM();
+    connect();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
