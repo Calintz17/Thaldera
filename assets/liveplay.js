@@ -1265,17 +1265,58 @@
     return '<section class="lp-block rests"><button type="button" data-act="rest" data-type="court">Repos court</button><button type="button" data-act="rest" data-type="long">Repos long</button></section>';
   }
 
+  function hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) {
+    return `<div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
+          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
+          <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
+          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>`;
+  }
+  /* Mini-fiche (panneau de scene) : bulles titrees, une ligne par action, minimum vital pour jouer et lancer les des. */
+  function miniShape(c, st) {
+    const fm = formOf(c, st), r = resOf(c, 'ws'), rem = left(c, st, 'ws'), q = nrm0((view.q || '').trim());
+    const list = (WSJ ? WSJ.beasts : []).filter(b => !q || nrm0(b.n + ' ' + b.en).includes(q));
+    const rows = list.map(b => {
+      const active = fm && fm.b.id === b.id, ask = view.wsc === b.id, fs = formStats(c, st, b);
+      const ctrl = active ? '<span class="lp-mchip on">Active</span>' : ask
+        ? `<button type="button" class="lp-mbtn go" data-act="ws-go" data-id="${esc(b.id)}">Confirmer</button><button type="button" class="lp-mbtn" data-act="ws-ask" data-id="${esc(b.id)}">Annuler</button>`
+        : `<button type="button" class="lp-mbtn" data-act="ws-ask" data-id="${esc(b.id)}" ${rem <= 0 ? 'disabled' : ''}>${fm ? 'Changer' : 'Morph'}</button>`;
+      return `<div class="lp-mrow2 ${active ? 'on' : ''}"><b class="n" title="${esc(b.en || '')}">${esc(b.n)}</b><span><i>CA</i>${fs.ac.v}</span><span><i>PV</i>${b.hp}</span><span><i>Init</i>${signed(fs.init)}</span><div class="c">${ctrl}</div></div>`;
+    }).join('');
+    const cur = fm ? `<div class="lp-mrow2 on cur"><b class="n">${esc(fm.b.n)}</b><span><i>PV</i>${fm.f.hp}/${fm.f.max}</span><div class="c"><button type="button" class="lp-mbtn" data-act="ws-end">Reprendre sa forme</button></div></div>` : '';
+    return `<section class="lp-mb lp-mb-ws"><h3>Forme sauvage<span>${left(c, st, 'ws')}/${r.max} charges, ${wsHours(c)} h</span></h3>${cur}<input type="search" id="lp-q" class="lp-msearch" value="${esc(view.q)}" placeholder="Rechercher une forme" aria-label="Rechercher une forme"><div class="lp-mlist">${rows || '<p class="lp-empty">Aucune forme.</p>'}</div></section>`;
+  }
+  function miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb) {
+    const tabs = [['fiche', 'Fiche'], ['actions', 'Actions']].concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : []);
+    const tab = tabs.some(t => t[0] === view.tab) ? view.tab : 'fiche';
+    const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
+    const tile = (v, l, ic) => `<div class="lp-tile"><span>${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
+    const abil = (cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
+    const saves = (cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
+    const skills = (cv.skills || []).map(k => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
+    const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
+    const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
+      ${bubble('ab', 'Caractéristiques', `<div class="lp-r6">${abil}</div>`)}
+      ${bubble('gold', 'Monnaies', purse(S(c.id)))}
+      ${bubble('sv', 'Jets de sauvegarde', `<div class="lp-r6">${saves}</div>`)}
+      ${bubble('sk', 'Compétences', `<div class="lp-sk6">${skills}</div>`)}
+      ${bubble('res', 'Ressources', `<div class="lp-slots">${slotRows(c, st, false)}</div>`)}`;
+    const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
+    const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
+    return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
+      ${rollBanner()}${hb}
+      <div class="lp-tabs lp-mtabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
+      ${body}</div></div>`;
+  }
   function playerView() {
     const c = cfgOf(view.char), st = S(c.id), fm = formOf(c, st), ws = hasWS(c), cv = fm ? fm.cv : c;
     let tab = view.tab==='grim'?'sorts':view.tab==='objets'?'armes':view.tab||'actions';
     if (fm && tab === 'sorts') tab = 'actions';
-    if (view.mini && (!['fiche', 'res', 'sorts'].includes(tab) || (fm && tab === 'sorts'))) tab = 'fiche';
     if (tab === 'shape' && !ws) tab = 'actions';
     const ac = fm ? fm.fs.ac : acOf(c, st), sp = fm ? fm.fs.spd : spdOf(c, st);
     const hb = view.heal && view.heal.char === c.id ? `<div class="lp-healb"><span>${im('heal')}${esc(view.heal.name)} : <b>${view.heal.amt}</b> PV de soin</span><button type="button" data-act="healapply">Me soigner</button><button type="button" class="ghost" data-act="healno">Autre cible</button></div>` : '';
     const tile = (v, l, ic, t, sub) => `<div class="lp-tile" ${t ? `title="${esc(t)}"` : ''}><span>${({ca:bg3('save'),vit:bg3('move'),ini:bg3('initiative'),att:bg3('target'),mai:bg3('experience'),dd:bg3('save')})[ic] || ''}${esc(l)}</span><b>${esc(v)}</b>${sub ? `<em class="lp-tsub">${esc(sub)}</em>` : ''}</div>`;
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tabs = view.mini ? (fm ? [['fiche', 'Fiche'], ['res', 'Ressources']] : [['fiche', 'Fiche'], ['res', 'Ressources'], ['sorts', 'Sorts']]) : (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
+    const tabs = (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
     const formPill = fm ? `<span class="lp-formtab"><button type="button" data-act="tab" data-v="actions" title="Transformé en ${esc(fm.b.n)} (${fm.f.hp}/${fm.f.max} PV). Durée ${wsHours(c)} h."><span>${wsIco('jungle')}${esc(fm.b.n)}</span></button><button type="button" class="x" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
@@ -1284,20 +1325,17 @@
     const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
     const hpNow = fm ? fm.f.hp : st.hp, hpMax = fm ? fm.f.max : c.hp;
     const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
+    if (view.mini) return miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb);
     return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
       <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
-        <div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
-          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
-          <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
-          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>
+        ${hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct)}
         ${rests}${undoBtn}</header>
       ${rollBanner()}${hb}
       <section class="lp-stats lp-primary">
         <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '), sp.sub)}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
-      ${view.mini ? '' : fm ? formSummary(c, st, fm) : combatSummary(c,st)}
-      ${view.mini ? purse(st) : ''}
+      ${fm ? formSummary(c, st, fm) : combatSummary(c,st)}
       <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
         <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
@@ -1306,8 +1344,8 @@
 
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
-      ${view.mini ? '' : purse(st)}
-` : tab === 'res' ? `<section class="lp-block lp-resb"><h3>Emplacements et ressources</h3><div class="lp-slots">${slotRows(c,st,false)}</div></section>` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
+      ${purse(st)}
+` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
 
@@ -1360,7 +1398,7 @@
     if (sub === 'dm') view.mode = 'dm';
     else if (cfgOf(sub)) { if (view.char !== sub) { view.tab = null; view.gopen = null; } view.mode = 'player'; view.char = sub; }
     else view.mode = 'pick';
-    if (view.mini && !['fiche', 'res', 'sorts'].includes(view.tab)) view.tab = 'fiche';
+    if (view.mini && !['fiche', 'actions', 'shape', 'arsenal'].includes(view.tab)) view.tab = 'fiche';
     render();
     const page = root && root.closest('.livepage'); if (page) page.scrollTop = 0;
   }
