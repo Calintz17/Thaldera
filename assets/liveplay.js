@@ -1170,11 +1170,12 @@
     const ctrl = active ? `<span class="lp-slotchip on">Forme active</span>` : ask
       ? `<div class="lp-wsask"><span>Brûle 1 Forme sauvage (reste ${rem - 1}/${resOf(c, 'ws').max})</span><div><button type="button" class="lp-cast go" data-act="ws-go" data-id="${esc(b.id)}">Confirmer</button><button type="button" class="ghost" data-act="ws-ask" data-id="${esc(b.id)}">Annuler</button></div></div>`
       : `<button type="button" class="lp-cast lp-wsmorph" data-act="ws-ask" data-id="${esc(b.id)}" ${rem <= 0 ? 'disabled' : ''}>${fm ? 'Changer de forme' : 'Morph'}</button>`;
-    return `<article class="lp-wscard ${active ? 'on' : ''} ${b.special ? 'sp' : ''}">
-      <button type="button" class="lp-wsimg" data-act="detail" data-spec="b|${esc(b.id)}" aria-label="Détails : ${esc(b.n)}"><span class="ph">${wsIco(WSKEYICO[(b.tags || [])[0]] || 'plain')}</span>${b.img ? `<img src="img/liveplay/shapeshift/${esc(b.file)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="cr">FP ${esc(b.crt)}</span>${b.special ? '<span class="spb">Spécial</span>' : ''}</button>
+    const img = `<button type="button" class="lp-wsimg" data-act="detail" data-spec="b|${esc(b.id)}" aria-label="Détails : ${esc(b.n)}"><span class="ph">${wsIco(WSKEYICO[(b.tags || [])[0]] || 'plain')}</span>${b.img ? `<img src="img/liveplay/shapeshift/${esc(b.file)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</button>`;
+    return `<article class="lp-wscard ${active ? 'on' : ''} ${b.special ? 'sp' : ''}"><div class="lp-wstop">
       <div class="lp-wsbody"><h4>${esc(b.n)}${b.en ? `<small>${esc(b.en)}</small>` : ''}</h4>
+        <div class="lp-wsbadges"><span class="cr" title="Facteur de puissance">FP ${esc(b.crt)}</span>${b.special ? '<span class="spb">Spécial</span>' : ''}</div>
         <div class="lp-wsstats"><span title="Classe d'armure"><i>CA</i><b>${fs.ac.v}</b></span><span title="Points de vie de la forme"><i>PV</i><b>${b.hp}</b></span><span title="Initiative"><i>Init</i><b>${signed(fs.init)}</b></span></div>
-        <div class="lp-wsmv" title="${esc(sp.all)}">${mv}</div><div class="lp-wstg">${tg}</div></div>
+        <div class="lp-wsmv" title="${esc(sp.all)}">${mv}</div><div class="lp-wstg">${tg}</div></div>${img}</div>
       <div class="lp-wsact">${ctrl}</div></article>`;
   }
   function shapePanel(c, st) {
@@ -1296,7 +1297,7 @@
         <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '), sp.sub)}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
       ${fm ? formSummary(c, st, fm) : combatSummary(c,st)}
-      <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${k === 'shape' ? wsIco('jungle') : ''}${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
+      <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
         <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
         <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>

@@ -38,6 +38,60 @@
  ],
  "beasts": [
   {
+   "id": "armored",
+   "n": "Cuirassé",
+   "en": "Armored Rhinoceros",
+   "cr": 2,
+   "crt": "2",
+   "size": "Grande",
+   "file": "cuirasse",
+   "img": true,
+   "ac": 13,
+   "hp": 45,
+   "hd": "6d10+12",
+   "spd": {
+    "walk": 40
+   },
+   "abil": [
+    21,
+    8,
+    15,
+    2,
+    12,
+    6
+   ],
+   "skills": {},
+   "senses": [],
+   "tags": [
+    "plaine",
+    "desert",
+    "jungle"
+   ],
+   "special": true,
+   "homebrew": true,
+   "note": "Forme spéciale hors plafond de FP. Bâtie sur le rhinocéros du SRD, CA relevée à 13 pour la carapace.",
+   "traits": [
+    {
+     "n": "Charge",
+     "en": "Charge",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une cible puis la touche d'un coup de corne pendant le même tour, la cible subit 2d6 dégâts contondants supplémentaires. Si c'est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Coup de corne",
+     "en": "Gore",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d8",
+     "dtype": "contondants",
+     "id": "armored-0"
+    }
+   ]
+  },
+  {
    "id": "rakh",
    "n": "Rakh",
    "en": "",
@@ -45,7 +99,7 @@
    "crt": "2",
    "size": "Grande",
    "file": "rakh",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 52,
    "hd": "7d10+14",
@@ -123,6 +177,88 @@
    ]
   },
   {
+   "id": "giant-spider",
+   "n": "Araignée géante",
+   "en": "Giant Spider",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "araignee",
+   "img": true,
+   "ac": 14,
+   "hp": 26,
+   "hd": "4d10+4",
+   "spd": {
+    "walk": 30,
+    "climb": 30
+   },
+   "abil": [
+    14,
+    16,
+    12,
+    2,
+    11,
+    4
+   ],
+   "skills": {
+    "Discrétion": 7
+   },
+   "senses": [
+    "Vision dans le noir 60 ft",
+    "Vision aveugle 10 ft"
+   ],
+   "tags": [
+    "foret",
+    "jungle",
+    "montagne"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Escalade arachnéenne",
+     "en": "Spider Climb",
+     "d": "Escalade les surfaces difficiles, plafonds compris, sans test."
+    },
+    {
+     "n": "Perception de la toile",
+     "en": "Web Sense",
+     "d": "Connaît l'emplacement exact de toute créature en contact avec la même toile."
+    },
+    {
+     "n": "Marche sur toile",
+     "en": "Web Walker",
+     "d": "Ignore les restrictions de déplacement imposées par les toiles."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "dcab": "CON",
+     "extra": "La cible doit réussir un jet de sauvegarde de CON (DD {dc}) ou subir 2d8 dégâts de poison (moitié si réussi). Si ces dégâts réduisent la cible à 0 PV, elle est stable mais empoisonnée 1 heure et paralysée tant qu'elle est empoisonnée ainsi.",
+     "id": "giant-spider-0"
+    },
+    {
+     "n": "Toile",
+     "en": "Web",
+     "t": "Action",
+     "type": "text",
+     "dcab": "DEX",
+     "once": 1,
+     "extra": "Attaque à distance, portée 30/60 ft, créature visible. La cible est entravée par la toile. Elle s'en libère par un test de FOR DD {dc} ou en détruisant la toile (CA 10, 5 PV, vulnérable au feu). Réutilisable après un repos court.",
+     "id": "giant-spider-1"
+    }
+   ]
+  },
+  {
    "id": "giant-hyena",
    "n": "Hyène géante",
    "en": "Giant Hyena",
@@ -130,7 +266,7 @@
    "crt": "1",
    "size": "Grande",
    "file": "hyene-geante",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 45,
    "hd": "6d10+12",
@@ -187,7 +323,7 @@
    "crt": "1",
    "size": "Grande",
    "file": "lion",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 26,
    "hd": "4d10+4",
@@ -280,8 +416,8 @@
    "cr": 1,
    "crt": "1",
    "size": "Grande",
-   "file": "loup-sanguinaire",
-   "img": false,
+   "file": "loup",
+   "img": true,
    "ac": 14,
    "hp": 37,
    "hd": "5d10+10",
@@ -338,6 +474,82 @@
    ]
   },
   {
+   "id": "brown-bear",
+   "n": "Ours brun",
+   "en": "Brown Bear",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "ours",
+   "img": true,
+   "ac": 11,
+   "hp": 34,
+   "hd": "4d10+12",
+   "spd": {
+    "walk": 40,
+    "climb": 30
+   },
+   "abil": [
+    19,
+    10,
+    16,
+    2,
+    13,
+    7
+   ],
+   "skills": {
+    "Perception": 3
+   },
+   "senses": [],
+   "tags": [
+    "foret",
+    "montagne",
+    "neige"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Attaques multiples",
+     "en": "Multiattack",
+     "t": "Action",
+     "type": "text",
+     "extra": "L'ours porte deux attaques : une de morsure et une de griffes.",
+     "id": "brown-bear-0"
+    },
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "id": "brown-bear-1"
+    },
+    {
+     "n": "Griffes",
+     "en": "Claws",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d6",
+     "dtype": "tranchants",
+     "id": "brown-bear-2"
+    }
+   ]
+  },
+  {
    "id": "giant-octopus",
    "n": "Pieuvre géante",
    "en": "Giant Octopus",
@@ -345,7 +557,7 @@
    "crt": "1",
    "size": "Grande",
    "file": "pieuvre-geante",
-   "img": false,
+   "img": true,
    "ac": 11,
    "hp": 52,
    "hd": "8d10+8",
@@ -424,7 +636,7 @@
    "crt": "1",
    "size": "Grande",
    "file": "tigre",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 37,
    "hd": "5d10+10",
@@ -511,7 +723,7 @@
    "crt": "1/2",
    "size": "Moyenne",
    "file": "brochet",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 22,
    "hd": "4d8+4",
@@ -561,6 +773,65 @@
    ]
   },
   {
+   "id": "crocodile",
+   "n": "Crocodile",
+   "en": "Crocodile",
+   "cr": 0.5,
+   "crt": "1/2",
+   "size": "Grande",
+   "file": "crocodile",
+   "img": true,
+   "ac": 12,
+   "hp": 19,
+   "hd": "3d10+3",
+   "spd": {
+    "walk": 20,
+    "swim": 20
+   },
+   "abil": [
+    15,
+    10,
+    13,
+    2,
+    10,
+    5
+   ],
+   "skills": {
+    "Discrétion": 2
+   },
+   "senses": [],
+   "tags": [
+    "marais",
+    "jungle",
+    "ocean"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Retenir son souffle",
+     "en": "Hold Breath",
+     "d": "Peut retenir son souffle 15 minutes."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d10",
+     "dtype": "perforants",
+     "dcab": "FOR",
+     "extra": "Si la cible est une créature de taille Moyenne ou inférieure, elle est agrippée (évasion DD {dc}). Tant que l'agrippement dure, la cible est entravée et le crocodile ne peut pas mordre une autre cible.",
+     "id": "crocodile-0"
+    }
+   ]
+  },
+  {
    "id": "giant-wasp",
    "n": "Guêpe géante",
    "en": "Giant Wasp",
@@ -568,7 +839,7 @@
    "crt": "1/2",
    "size": "Moyenne",
    "file": "guepe-geante",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 13,
    "hd": "3d8",
@@ -611,6 +882,67 @@
    ]
   },
   {
+   "id": "reef-shark",
+   "n": "Requin de récif",
+   "en": "Reef Shark",
+   "cr": 0.5,
+   "crt": "1/2",
+   "size": "Moyenne",
+   "file": "requin",
+   "img": true,
+   "ac": 12,
+   "hp": 22,
+   "hd": "4d8+4",
+   "spd": {
+    "swim": 40
+   },
+   "abil": [
+    14,
+    13,
+    13,
+    1,
+    10,
+    4
+   ],
+   "skills": {
+    "Perception": 2
+   },
+   "senses": [
+    "Vision aveugle 30 ft"
+   ],
+   "tags": [
+    "ocean"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Tactique de meute",
+     "en": "Pack Tactics",
+     "d": "Avantage au jet d'attaque contre une créature si au moins un allié du requin se trouve à 5 ft de cette créature et n'est pas neutralisé."
+    },
+    {
+     "n": "Respiration aquatique",
+     "en": "Water Breathing",
+     "d": "Respire uniquement sous l'eau."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "id": "reef-shark-0"
+    }
+   ]
+  },
+  {
    "id": "ape",
    "n": "Singe",
    "en": "Ape",
@@ -618,7 +950,7 @@
    "crt": "1/2",
    "size": "Moyenne",
    "file": "singe",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 19,
    "hd": "3d8+6",
@@ -688,7 +1020,7 @@
    "crt": "1/4",
    "size": "Grande",
    "file": "cheval",
-   "img": false,
+   "img": true,
    "ac": 10,
    "hp": 13,
    "hd": "2d10+2",
@@ -734,7 +1066,7 @@
    "crt": "1/4",
    "size": "Grande",
    "file": "chouette-geante",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 19,
    "hd": "3d10+3",
@@ -798,7 +1130,7 @@
    "crt": "1/4",
    "size": "Moyenne",
    "file": "loup",
-   "img": false,
+   "img": true,
    "ac": 13,
    "hp": 11,
    "hd": "2d8+2",
@@ -862,7 +1194,7 @@
    "crt": "1/4",
    "size": "Moyenne",
    "file": "panthere",
-   "img": false,
+   "img": true,
    "ac": 12,
    "hp": 13,
    "hd": "3d8",
@@ -947,7 +1279,7 @@
    "crt": "1/4",
    "size": "Moyenne",
    "file": "serpent",
-   "img": false,
+   "img": true,
    "ac": 14,
    "hp": 11,
    "hd": "2d8+2",
@@ -994,6 +1326,121 @@
    ]
   },
   {
+   "id": "eagle",
+   "n": "Aigle",
+   "en": "Eagle",
+   "cr": 0,
+   "crt": "0",
+   "size": "Petite",
+   "file": "aigle",
+   "img": true,
+   "ac": 12,
+   "hp": 3,
+   "hd": "1d6",
+   "spd": {
+    "walk": 10,
+    "fly": 60
+   },
+   "abil": [
+    6,
+    15,
+    10,
+    2,
+    14,
+    7
+   ],
+   "skills": {
+    "Perception": 4
+   },
+   "senses": [],
+   "tags": [
+    "montagne",
+    "plaine",
+    "neige"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Vue aiguisée",
+     "en": "Keen Sight",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur la vue."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Serres",
+     "en": "Talons",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "dice": "1d4",
+     "dtype": "tranchants",
+     "id": "eagle-0"
+    }
+   ]
+  },
+  {
+   "id": "cat",
+   "n": "Chat",
+   "en": "Cat",
+   "cr": 0,
+   "crt": "0",
+   "size": "Minuscule",
+   "file": "chat",
+   "img": true,
+   "ac": 12,
+   "hp": 2,
+   "hd": "1d4",
+   "spd": {
+    "walk": 40,
+    "climb": 30
+   },
+   "abil": [
+    3,
+    15,
+    10,
+    3,
+    12,
+    7
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 4
+   },
+   "senses": [],
+   "tags": [
+    "plaine",
+    "foret",
+    "montagne"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Griffes",
+     "en": "Claws",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "fixed": 1,
+     "dtype": "tranchants",
+     "id": "cat-0"
+    }
+   ]
+  },
+  {
    "id": "owl",
    "n": "Chouette",
    "en": "Owl",
@@ -1001,7 +1448,7 @@
    "crt": "0",
    "size": "Minuscule",
    "file": "chouette",
-   "img": false,
+   "img": true,
    "ac": 11,
    "hp": 1,
    "hd": "1d4-1",
@@ -1058,6 +1505,66 @@
    ]
   },
   {
+   "id": "quipper",
+   "n": "Poisson carnassier",
+   "en": "Quipper",
+   "cr": 0,
+   "crt": "0",
+   "size": "Minuscule",
+   "file": "poisson",
+   "img": true,
+   "ac": 13,
+   "hp": 1,
+   "hd": "1d4-1",
+   "spd": {
+    "swim": 40
+   },
+   "abil": [
+    2,
+    16,
+    9,
+    1,
+    7,
+    2
+   ],
+   "skills": {},
+   "senses": [
+    "Vision dans le noir 60 ft"
+   ],
+   "tags": [
+    "ocean",
+    "marais"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Frénésie sanguinaire",
+     "en": "Blood Frenzy",
+     "d": "Avantage aux jets d'attaque au corps à corps contre une créature qui n'a pas tous ses PV."
+    },
+    {
+     "n": "Respiration aquatique",
+     "en": "Water Breathing",
+     "d": "Respire uniquement sous l'eau."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "dice": "1d4",
+     "dtype": "perforants",
+     "id": "quipper-0"
+    }
+   ]
+  },
+  {
    "id": "rat",
    "n": "Rat",
    "en": "Rat",
@@ -1065,7 +1572,7 @@
    "crt": "0",
    "size": "Minuscule",
    "file": "rat",
-   "img": false,
+   "img": true,
    "ac": 10,
    "hp": 1,
    "hd": "1d4-1",
@@ -1120,7 +1627,7 @@
    "crt": "0",
    "size": "Minuscule",
    "file": "scorpion",
-   "img": false,
+   "img": true,
    "ac": 11,
    "hp": 1,
    "hd": "1d4-1",
