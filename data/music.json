@@ -1,9 +1,59 @@
 {
  "tracks": [
   {
-   "t": "Balamor (crawling in your head)",
-   "tag": "Balamor",
+   "t": "Balamor : Main Theme v10",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/6ce670d5-0bf0-49a8-9dfa-927516617a57.mp3"
+  },
+  {
+   "t": "Balamor : Crawling in your head",
+   "tag": "Suno",
    "src": "https://cdn1.suno.ai/cf5985f6-28a7-4c1f-ba02-da96a2faa13e.mp3"
+  },
+  {
+   "t": "Balamor : World Wide Web",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/f0ed8f79-ddaa-4c5f-8252-96f0adfcd272.mp3"
+  },
+  {
+   "t": "Balamor : Balam Vantze",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/57a6c3d8-3c97-400d-af63-a7e26ac11d8e.mp3"
+  },
+  {
+   "t": "Balamor : Jungle Death",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/a22f4bcd-04cb-4ad3-8d51-51abbd41727a.mp3"
+  },
+  {
+   "t": "Balamor : Shopping",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/48b98f0a-2231-4549-82f6-5b64f2da6b3d.mp3"
+  },
+  {
+   "t": "Balamor : Coax Xolotine",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/c19b455b-5579-4c1e-acc7-51dde91ba3f0.mp3"
+  },
+  {
+   "t": "Balamor : Yaxune Temple",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/debf813d-b18c-4061-9afe-b7c5ad824d84.mp3"
+  },
+  {
+   "t": "Balamor : Jungle Path v2",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/71c4d515-772e-426e-bdc0-d6907fc0465b.mp3"
+  },
+  {
+   "t": "Balamor : Uruzal",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/01687b21-bac0-4fa1-8fd8-bee965f69eda.mp3"
+  },
+  {
+   "t": "Balamor : Ahalkun v3",
+   "tag": "Suno",
+   "src": "https://cdn1.suno.ai/28eabc7a-b8be-4fe2-b5cb-12ba31c1cfcb.mp3"
   }
  ]
 }
