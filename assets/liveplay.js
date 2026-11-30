@@ -664,8 +664,11 @@
     for(const g of (c.gear||[]).filter(g=>g.inventory&&g.recharge&&st.eq.includes(g.n)&&ownedGear(c,st,g.n))){
       const it=st.items.find(it=>it.n===g.n&&it.qty>0);if(!it||!it.max)continue;
       const u=it.used||0,icons=Array.from({length:it.max},(_,i)=>{const off=i>=it.max-u,cl='lp-gp '+(off?'used':'');return ro?`<span class="${cl}"><span class="lp-neutralpip"></span></span>`:`<button type="button" class="${cl}" data-act="itchg" data-id="${esc(it.id)}" data-d="${off?-1:1}" aria-label="${esc(it.n)}"><span class="lp-neutralpip"></span></button>`;}).join('');
-      h+=row(g.n,it.max,u,icons,'Long rest',g.note,'lp-otherpool');
+      h+=row(g.n,it.max,u,icons,'Long rest',g.note,'lp-otherpool lp-itemrow');
     }
+    if(ro){const have=new Set((c.gear||[]).filter(g=>g.inventory&&g.recharge).map(g=>g.n));
+      for(const it of inventoryCharges(c,st).filter(it=>it.qty>0&&!have.has(it.n)&&st.eq.includes(it.n))){
+        h+=row(it.n,it.max,it.used||0,itemChargePips(it,true),'',it.n,'lp-otherpool lp-itemrow');}}
     return h||'<span class="lp-none">Aucune ressource de combat</span>';
   }
   function equippedLinks(c,st,ro){
@@ -1352,7 +1355,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3><p>${esc(c.classe)}</p></div>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}</div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="tmpv${st.tmp ? ' on' : ''}" title="PV temporaires">${bg3('temp')}<b>${st.tmp}</b> temp</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>

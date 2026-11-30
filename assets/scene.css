@@ -366,7 +366,7 @@ html.gm .sc-xs .sc-gmsw { display: inline-flex; }
 .sc-music button.on { background: #d6b676; color: #0a1220; }
 .sc-music input[type=range] { width: 80px; accent-color: #d6b676; }
 /* tour de controle compacte (cadre integre) */
-html.lp-embed .lp-kicker, html.lp-embed .lp-title, html.lp-embed .lp-sub, html.lp-embed .lp-log, html.lp-embed .lp-eqline, html.lp-embed .lp-tmph.sm, html.lp-embed .lp-tbar:not(.on), html.lp-embed .lp-recharge, html.lp-embed .lp-resourcecount, html.lp-embed .lp-chargegroup, html.lp-embed .lp-otherpool { display: none !important; }
+html.lp-embed .lp-kicker, html.lp-embed .lp-title, html.lp-embed .lp-sub, html.lp-embed .lp-log, html.lp-embed .lp-eqline, html.lp-embed .lp-tmph.sm, html.lp-embed .lp-tbar:not(.on), html.lp-embed .lp-recharge, html.lp-embed .lp-resourcecount { display: none !important; }
 html.lp-embed .lp-dmwrap, html.lp-embed .lp-dmgrid { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; }
 html.lp-embed .lp-dmcard { padding: 8px 10px !important; margin: 0 !important; border-radius: 10px; gap: 4px; }
 html.lp-embed .lp-dmh { gap: 8px; } html.lp-embed .lp-dmh img { width: 30px !important; height: 30px !important; }
@@ -378,7 +378,6 @@ html.lp-embed .lp-dmslots .lp-sg { display: inline-flex !important; align-items:
 html.lp-embed .lp-dmslots .lp-slotlevel { font-size: 11px !important; }
 html.lp-embed .lp-dmslots .lp-gem, html.lp-embed .lp-dmslots .lp-gp { width: 16px !important; height: 16px !important; }
 html.lp-embed .lp-hero, html.lp-embed .lp-state { display: none !important; }
-html.lp-embed .lp-dmslots .lp-sg.lp-otherpool, html.lp-embed .lp-dmslots .lp-sg.lp-chargegroup { display: none !important; }
 html.lp-embed .lp-dmcard { position: relative; }
 html.lp-embed .lp-dmcard .lp-open { position: absolute !important; top: 8px; right: 10px; width: auto !important; height: 24px !important; min-height: 0 !important; padding: 0 10px !important; margin: 0 !important; display: inline-flex !important; align-items: center; font: 600 12px/1 system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
 html.lp-embed .lp-body, html.lp-embed .lp { padding: 8px !important; }
@@ -398,3 +397,16 @@ html.lp-embed .lp-body, html.lp-embed .lp { padding: 8px !important; }
 .mj-al i { font-style: normal; font-weight: 400; opacity: .65; }
 .mj-al:hover { border-color: #d6b676; color: #f2d78d; }
 .mj-al.act { background: #d6b676; border-color: #d6b676; color: #0a1220; }
+
+/* v226 tour de controle : PV temp et charges d'objets */
+.lp-hp .tmpv { display: none; }
+html.lp-embed .lp-hp.sm { display: flex; align-items: baseline; gap: 6px; }
+html.lp-embed .lp-hp.sm .tmpv { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; font: 600 12px/1 system-ui, sans-serif; color: #7d889b; align-self: center; }
+html.lp-embed .lp-hp.sm .tmpv svg, html.lp-embed .lp-hp.sm .tmpv .bg3 { width: 14px; height: 14px; }
+html.lp-embed .lp-hp.sm .tmpv.on { color: #7fd0ff; }
+html.lp-embed .lp-hp.sm .tmpv b { font-size: 14px; }
+html.lp-embed .lp-hp.sm .gold { margin-left: auto; }
+html.lp-embed .lp-dmslots .lp-sg .lp-slotlevel { white-space: nowrap; }
+html.lp-embed .lp-dmslots .lp-gp, html.lp-embed .lp-dmslots .lp-chargepip { width: 16px !important; height: 16px !important; }
+.sc-music input[type=range] { width: 150px; }
+html.lp-embed .lp-dmslots .lp-sg.lp-otherpool:not(.lp-itemrow) { display: none !important; }

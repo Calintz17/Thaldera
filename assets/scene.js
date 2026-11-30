@@ -169,7 +169,8 @@
 
   /* ---------- musique partagee ---------- */
   let mrev = -1, music = {}, aud = null, chip = null, locked = false;
-  const getVol = () => { const v = parseFloat(LS.get('lp-vol')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : .6; };
+  const getSlider = () => { const v = parseFloat(LS.get('lp-vol')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : .5; };
+  const getVol = () => Math.pow(getSlider(), 3);
   const isMuted = () => LS.get('lp-mute') === '1';
   const audio = () => { if (!aud) { aud = new Audio(); aud.preload = 'auto'; aud.addEventListener('error', () => { if (aud.dataset.src) toast('Piste indisponible : ' + (music.t || '')); }); } return aud; };
   function applyMusic(r) {
@@ -217,7 +218,7 @@
       chip.addEventListener('input', ev => { if (ev.target.dataset.m === 'vol') { LS.set('lp-vol', ev.target.value); audio().volume = getVol(); } });
       document.body.appendChild(chip);
     }
-    chip.innerHTML = `<span class="ic">${IC.vol}</span><span class="t">${esc(music.t || 'Musique')}</span>` + (locked ? '<button type="button" data-m="on" class="on">Activer le son</button>' : `<button type="button" data-m="mute" class="ib${isMuted() ? ' act' : ''}" aria-label="${isMuted() ? 'Réactiver le son' : 'Couper le son'}" title="${isMuted() ? 'Réactiver le son' : 'Couper le son'}">${isMuted() ? IC.mute : IC.vol}</button><input type="range" min="0" max="1" step="0.05" value="${getVol()}" data-m="vol" aria-label="Volume">`);
+    chip.innerHTML = `<span class="ic">${IC.vol}</span><span class="t">${esc(music.t || 'Musique')}</span>` + (locked ? '<button type="button" data-m="on" class="on">Activer le son</button>' : `<button type="button" data-m="mute" class="ib${isMuted() ? ' act' : ''}" aria-label="${isMuted() ? 'Réactiver le son' : 'Couper le son'}" title="${isMuted() ? 'Réactiver le son' : 'Couper le son'}">${isMuted() ? IC.mute : IC.vol}</button><input type="range" min="0" max="1" step="0.01" value="${getSlider()}" data-m="vol" aria-label="Volume">`);
   }
   // Les navigateurs exigent un geste de l'utilisateur : le premier clic relance la lecture bloquée.
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (locked) { locked = false; syncAudio(); } }, { capture: true }));
@@ -309,9 +310,12 @@
       if (error) throw error;
       LIB = (data || []).filter(f => /\.(mp3|m4a|ogg|wav)$/i.test(f.name)).map(f => ({ n: f.name, t: titleOf(f.name), album: albumOf(f.name), src: sb.storage.from('music').getPublicUrl(f.name).data.publicUrl }))
         .sort((x, y) => x.n.localeCompare(y.n, 'fr', { numeric: true }));
+      const seen = new Set(), norm = x => (x.album + '|' + x.t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      LIB = LIB.filter(x => { const k = norm(x); if (seen.has(k)) return false; seen.add(k); return true; });
     } catch (e) { LIB = []; }
     paintMusic();
   }
+  const loopPref = () => LS.get('lp-gm-loop') !== '0';
   const curAlbum = () => LS.get(ALK) || 'Tous';
   const tracks = () => LIB;
   function paintMusic(listOnly) {
@@ -325,7 +329,7 @@
     const cnt = a => a === 'Tous' ? LIB.length : LIB.filter(t => t.album === a).length;
     const present = ALBUMS.filter(a => cnt(a));
     const chips = ['Tous'].concat(present).map(a => `<button type="button" class="mj-al${a === al ? ' act' : ''}" data-g="malb" data-a="${esc(a)}">${esc(a)}<i>${cnt(a)}</i></button>`).join('');
-    b.innerHTML = `<div class="mj-ctl"><button type="button" class="ib" data-g="mpause" ${music.src ? '' : 'disabled'} aria-label="${music.on ? 'Pause' : 'Reprendre'}" title="${music.on ? 'Pause' : 'Reprendre'}">${music.on ? IC.pause : IC.play}</button><button type="button" class="ib${music.loop ? ' act' : ''}" data-g="mloop" aria-pressed="${!!music.loop}" aria-label="Boucle" title="Boucle">${IC.loop}</button><button type="button" class="ib stop" data-g="mstop" ${music.src ? '' : 'disabled'} aria-label="Arrêter la musique" title="Arrêter la musique">${IC.stop}</button></div>
+    b.innerHTML = `<div class="mj-ctl"><button type="button" class="ib" data-g="mpause" ${music.src ? '' : 'disabled'} aria-label="${music.on ? 'Pause' : 'Reprendre'}" title="${music.on ? 'Pause' : 'Reprendre'}">${music.on ? IC.pause : IC.play}</button><button type="button" class="ib${loopPref() ? ' act' : ''}" data-g="mloop" aria-pressed="${loopPref()}" aria-label="Boucle" title="Boucle">${IC.loop}</button><button type="button" class="ib stop" data-g="mstop" ${music.src ? '' : 'disabled'} aria-label="Arrêter la musique" title="Arrêter la musique">${IC.stop}</button></div>
       <div class="mj-als">${chips}</div>
       <input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off">
       <div class="mj-tl">${rows}</div>`;
@@ -375,9 +379,9 @@
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
     if (a === 'go') return nav(+b.dataset.d);
-    if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: !!music.loop, from: 0 });
+    if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: loopPref(), from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
-    if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: !music.loop, from: aud && music.on ? aud.currentTime : (music.pos || 0) });
+    if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });
     if (a === 'mstop') return pushMusic({});
     if (a === 'malb') { LS.set(ALK, b.dataset.a); return paintMusic(); }
     if (a === 'stop') return push({});
