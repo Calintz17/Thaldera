@@ -1127,7 +1127,7 @@
   }
   function beastBody(c, st, b) {
     const fs = formStats(c, st, b), sp = spdParts(b.spd);
-    let h = `<h3>${esc(b.n)}</h3>${b.en ? `<span class="lp-en">${esc(b.en)}</span>` : ''}<p class="lp-pm">${esc(b.size)} bête<i class="gap"></i>FP ${esc(b.crt)}${b.special ? '<i class="gap"></i>Forme spéciale' : ''}<i class="gap"></i>Durée ${wsHours(c)} h</p>`;
+    let h = `<h3>${esc(b.n)}</h3>${b.en ? `<span class="lp-en">${esc(b.en)}</span>` : ''}<p class="lp-pm">${esc(b.size)} bête<i class="gap"></i>FP ${esc(b.crt)}<i class="gap"></i>Durée ${wsHours(c)} h</p>`;
     h += `<p class="lp-sbline"><b>CA</b> ${fs.ac.v}<i class="gap"></i><b>PV</b> ${b.hp}<i class="gap"></i><b>Init</b> ${signed(fs.init)}<i class="gap"></i><b>Vitesse</b> ${esc(sp.all)}</p>`;
     h += `<div class="lp-sbab">${fs.ab.map(a => `<span><i>${esc(a[0])}</i><b>${esc(a[1])}</b><em>${esc(a[2])}</em></span>`).join('')}</div>`;
     h += `<p class="lp-pm">${esc(fs.senses.join(', ') || 'Aucun sens particulier')}<i class="gap"></i>Perception passive ${fs.pp}</p>`;
@@ -1165,17 +1165,16 @@
   }
   function wsCard(c, st, b, fm) {
     const active = fm && fm.b.id === b.id, rem = left(c, st, 'ws'), ask = view.wsc === b.id, sp = spdParts(b.spd), fs = formStats(c, st, b);
-    const mv = Object.keys(b.spd).map(k => `<span title="${esc(SPL[k])} ${b.spd[k]} ft">${wsIco(k === 'walk' ? 'plain' : k === 'fly' ? 'fly' : k === 'swim' ? 'swim' : 'climb')}${b.spd[k]}</span>`).join('');
+    const mv = Object.keys(b.spd).map(k => `<span title="${esc(SPL[k])} ${b.spd[k]} ft">${k === 'walk' ? bg3('move') : wsIco(k === 'fly' ? 'fly' : k === 'swim' ? 'swim' : 'climb')}${b.spd[k]}</span>`).join('');
     const tg = (b.tags || []).map(t => { const d = ((WSJ.terrains || []).find(x => x[0] === t) || [t, t])[1]; return `<span title="${esc(d)}">${wsIco(WSKEYICO[t])}</span>`; }).join('');
     const ctrl = active ? `<span class="lp-slotchip on">Forme active</span>` : ask
       ? `<div class="lp-wsask"><span>Brûle 1 Forme sauvage (reste ${rem - 1}/${resOf(c, 'ws').max})</span><div><button type="button" class="lp-cast go" data-act="ws-go" data-id="${esc(b.id)}">Confirmer</button><button type="button" class="ghost" data-act="ws-ask" data-id="${esc(b.id)}">Annuler</button></div></div>`
       : `<button type="button" class="lp-cast lp-wsmorph" data-act="ws-ask" data-id="${esc(b.id)}" ${rem <= 0 ? 'disabled' : ''}>${fm ? 'Changer de forme' : 'Morph'}</button>`;
-    const img = `<button type="button" class="lp-wsimg" data-act="detail" data-spec="b|${esc(b.id)}" aria-label="Détails : ${esc(b.n)}"><span class="ph">${wsIco(WSKEYICO[(b.tags || [])[0]] || 'plain')}</span>${b.img ? `<img src="img/liveplay/shapeshift/${esc(b.file)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</button>`;
-    return `<article class="lp-wscard ${active ? 'on' : ''} ${b.special ? 'sp' : ''}"><div class="lp-wstop">
+    return `<article class="lp-wscard ${active ? 'on' : ''}">
+      <button type="button" class="lp-wsimg" data-act="detail" data-spec="b|${esc(b.id)}" aria-label="Détails : ${esc(b.n)}"><span class="ph">${wsIco(WSKEYICO[(b.tags || [])[0]] || 'plain')}</span>${b.img ? `<img src="img/liveplay/shapeshift/${esc(b.file)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="cr">FP ${esc(b.crt)}</span></button>
       <div class="lp-wsbody"><h4>${esc(b.n)}${b.en ? `<small>${esc(b.en)}</small>` : ''}</h4>
-        <div class="lp-wsbadges"><span class="cr" title="Facteur de puissance">FP ${esc(b.crt)}</span>${b.special ? '<span class="spb">Spécial</span>' : ''}</div>
         <div class="lp-wsstats"><span title="Classe d'armure"><i>CA</i><b>${fs.ac.v}</b></span><span title="Points de vie de la forme"><i>PV</i><b>${b.hp}</b></span><span title="Initiative"><i>Init</i><b>${signed(fs.init)}</b></span></div>
-        <div class="lp-wsmv" title="${esc(sp.all)}">${mv}</div><div class="lp-wstg">${tg}</div></div>${img}</div>
+        <div class="lp-wsmv" title="${esc(sp.all)}">${mv}</div></div>
       <div class="lp-wsact">${ctrl}</div></article>`;
   }
   function shapePanel(c, st) {
@@ -1286,7 +1285,7 @@
     const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
     return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
-      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}</span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
+      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
         <div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>

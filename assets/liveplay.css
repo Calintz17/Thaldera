@@ -1738,21 +1738,13 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-dmelix .lp-elixpill{margin-left:0}
 .lp-elixpop .lp-chips{margin-top:10px}
 
-/* v208 Shapeshift : image a droite de taille fixe dans chaque carte, portrait pleine hauteur */
-.lp-wsgrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
-.lp-wstop{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:8px;align-items:stretch}
-.lp-wstop .lp-wsimg{order:2;width:124px;height:100%;min-height:150px;aspect-ratio:auto;align-self:stretch;border-left:1px solid #2a2f3c}
-.lp-wstop .lp-wsimg img{object-position:50% 60%;padding:6px;box-sizing:border-box}
-.lp-wsbadges{display:flex;flex-wrap:wrap;gap:6px}
-.lp-wsbadges .cr,.lp-wsbadges .spb{padding:1px 8px;border-radius:99px;font:700 11px var(--body)}
-.lp-wsbadges .cr{background:rgba(8,12,20,.85);border:1px solid #aa8c55;color:#ffe5af}
-.lp-wsbadges .spb{background:#342b21;border:1px solid #b99a63;color:#f5d99e;letter-spacing:.05em;text-transform:uppercase}
-.lp-artcol .lp-portrait.lp-formportrait{position:static!important;width:100%!important;height:calc(var(--lp-vh,100vh) - 72px)!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important}
-.lp-artcol{align-items:flex-end}
-@media (max-width:700px){
-  .lp-wsgrid{grid-template-columns:minmax(0,1fr);gap:10px}
-  .lp-wstop{grid-template-columns:minmax(0,1fr) 112px}
-  .lp-wstop .lp-wsimg{width:112px;aspect-ratio:auto}
-}
-.lp-wstop{align-items:start}
-.lp-wstop .lp-wsimg{height:160px;min-height:160px;align-self:start;border-radius:0 0 0 8px}
+/* v209 Shapeshift : portrait ancre en haut, forme en pleine hauteur sous les bulles, pilule de forme annulable */
+.lp-formpill{padding-right:4px}
+.lp-formpill button{border:0;background:none;color:inherit;font-size:15px;padding:0 5px;line-height:1;cursor:pointer}
+.lp-formpill button:hover{color:#fff}
+.lp-sheet .lp-artcol{align-items:flex-start!important;justify-content:flex-start!important;padding:0!important;z-index:0;overflow:visible}
+.lp-sheet .lp-main{position:relative;z-index:1}
+.lp-sheet .lp-artcol .lp-portrait:not(.lp-formportrait){width:100%!important;height:auto!important;max-height:var(--lp-vh,100vh)!important;object-fit:contain!important;object-position:center top!important}
+.lp-sheet .lp-artcol .lp-portrait.lp-formportrait{position:static!important;width:auto!important;max-width:62vw!important;height:var(--lp-vh,100vh)!important;max-height:none!important;object-fit:contain!important;object-position:left top!important}
+.lp-sheet .lp-artcol,.lp-sheet .lp-artcol *{pointer-events:none}
+.lp-sheet>*:not(.lp-artcol){position:relative;z-index:1}

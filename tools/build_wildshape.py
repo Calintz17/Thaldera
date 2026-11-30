@@ -101,7 +101,7 @@ B = [
                dict(n='Griffe', en='Claw', t='Action', type='melee', ab='FOR', reach='5 ft', dice='1d8', dtype='tranchants'),
                dict(n='Morsure après Bond', en='Pounce bite', t='Action bonus', type='melee', ab='FOR', reach='5 ft', dice='1d10', dtype='perforants',
                     extra="Seulement après un Bond réussi : la cible est à terre.")]),
- dict(id='rakh', srd='saber-toothed-tiger', n='Rakh', en='', file='rakh', tags=['jungle', 'foret', 'montagne'], special=True, homebrew=True,
+ dict(id='rakh', srd='saber-toothed-tiger', n='Rakh', en='Rakh', file='rakh', tags=['jungle', 'foret', 'montagne'], special=True, homebrew=True,
       note="Forme spéciale hors plafond de FP. Stats provisoires bâties sur le tigre à dents de sabre, à remplacer par celles du MJ.",
       traits=[T_ODORAT, T_BOND],
       actions=[dict(n='Morsure', en='Bite', t='Action', type='melee', ab='FOR', reach='5 ft', dice='1d10', dtype='perforants'),
@@ -137,10 +137,11 @@ B = [
                     extra="La cible doit réussir un jet de sauvegarde de CON (DD {dc}) ou subir 2d8 dégâts de poison (moitié si réussi). Si ces dégâts réduisent la cible à 0 PV, elle est stable mais empoisonnée 1 heure et paralysée tant qu'elle est empoisonnée ainsi."),
                dict(n='Toile', en='Web', t='Action', type='text', dcab='DEX', once=1,
                     extra="Attaque à distance, portée 30/60 ft, créature visible. La cible est entravée par la toile. Elle s'en libère par un test de FOR DD {dc} ou en détruisant la toile (CA 10, 5 PV, vulnérable au feu). Réutilisable après un repos court.")]),
- dict(id='armored', srd='rhinoceros', n='Cuirassé', en='Armored Rhinoceros', file='cuirasse', tags=['plaine', 'desert', 'jungle'], special=True, homebrew=True, ac=13,
-      note="Forme spéciale hors plafond de FP. Bâtie sur le rhinocéros du SRD, CA relevée à 13 pour la carapace.",
-      traits=[('Charge', 'Charge', "Si la bête se déplace d'au moins 20 ft en ligne droite vers une cible puis la touche d'un coup de corne pendant le même tour, la cible subit 2d6 dégâts contondants supplémentaires. Si c'est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre.")],
-      actions=[dict(n='Coup de corne', en='Gore', t='Action', type='melee', ab='FOR', reach='5 ft', dice='2d8', dtype='contondants')]),
+ dict(id='armored', srd='giant-boar', n='Cuirassé', en='Armored Boar', file='cuirasse', tags=['plaine', 'desert', 'jungle'], homebrew=True,
+      cr=1, ac=13, hp=34, hd='4d10+12', abil=[17, 8, 16, 2, 7, 5],
+      note="Forme sur mesure FP 1, bâtie sur le sanglier géant du SRD, ramenée à FP 1 avec une CA de 13 pour la carapace.",
+      traits=[('Charge', 'Charge', "Si la bête se déplace d'au moins 20 ft en ligne droite vers une cible puis la touche d'un coup de corne pendant le même tour, la cible subit 1d6 dégâts contondants supplémentaires. Si c'est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre.")],
+      actions=[dict(n='Coup de corne', en='Gore', t='Action', type='melee', ab='FOR', reach='5 ft', dice='2d6', dtype='contondants')]),
 ]
 
 def spd_ft(v):
@@ -152,7 +153,7 @@ for b in B:
     spd = {k: spd_ft(v) for k, v in m['speed'].items() if k not in b.get('drop_speeds', [])}
     if b['id'] == 'pike':
         spd = {'swim': 40}
-    cr = m['challenge_rating']
+    cr = b.get('cr', m['challenge_rating'])
     if b.get('special'):
         cr = 2
     senses = []
@@ -166,8 +167,8 @@ for b in B:
         a = dict(a); a['id'] = f"{b['id']}-{i}"; acts.append(a)
     out.append(dict(
         id=b['id'], n=b['n'], en=b['en'], cr=cr, crt=CRT.get(cr, str(cr)), size=SIZE[m['size']],
-        file=b['file'], img=os.path.exists(f"img/liveplay/shapeshift/{b['file']}.webp"), ac=b.get('ac', m['armor_class'][0]['value']), hp=m['hit_points'], hd=m['hit_points_roll'],
-        spd=spd, abil=[m['strength'], m['dexterity'], m['constitution'], m['intelligence'], m['wisdom'], m['charisma']],
+        file=b['file'], img=os.path.exists(f"img/liveplay/shapeshift/{b['file']}.webp"), ac=b.get('ac', m['armor_class'][0]['value']), hp=b.get('hp', m['hit_points']), hd=b.get('hd', m['hit_points_roll']),
+        spd=spd, abil=b.get('abil', [m['strength'], m['dexterity'], m['constitution'], m['intelligence'], m['wisdom'], m['charisma']]),
         skills=skills, senses=senses, tags=b['tags'], special=bool(b.get('special')), homebrew=bool(b.get('homebrew')),
         note=b.get('note', ''), traits=traits, actions=acts))
 

@@ -38,63 +38,9 @@
  ],
  "beasts": [
   {
-   "id": "armored",
-   "n": "Cuirassé",
-   "en": "Armored Rhinoceros",
-   "cr": 2,
-   "crt": "2",
-   "size": "Grande",
-   "file": "cuirasse",
-   "img": true,
-   "ac": 13,
-   "hp": 45,
-   "hd": "6d10+12",
-   "spd": {
-    "walk": 40
-   },
-   "abil": [
-    21,
-    8,
-    15,
-    2,
-    12,
-    6
-   ],
-   "skills": {},
-   "senses": [],
-   "tags": [
-    "plaine",
-    "desert",
-    "jungle"
-   ],
-   "special": true,
-   "homebrew": true,
-   "note": "Forme spéciale hors plafond de FP. Bâtie sur le rhinocéros du SRD, CA relevée à 13 pour la carapace.",
-   "traits": [
-    {
-     "n": "Charge",
-     "en": "Charge",
-     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une cible puis la touche d'un coup de corne pendant le même tour, la cible subit 2d6 dégâts contondants supplémentaires. Si c'est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre."
-    }
-   ],
-   "actions": [
-    {
-     "n": "Coup de corne",
-     "en": "Gore",
-     "t": "Action",
-     "type": "melee",
-     "ab": "FOR",
-     "reach": "5 ft",
-     "dice": "2d8",
-     "dtype": "contondants",
-     "id": "armored-0"
-    }
-   ]
-  },
-  {
    "id": "rakh",
    "n": "Rakh",
-   "en": "",
+   "en": "Rakh",
    "cr": 2,
    "crt": "2",
    "size": "Grande",
@@ -255,6 +201,60 @@
      "once": 1,
      "extra": "Attaque à distance, portée 30/60 ft, créature visible. La cible est entravée par la toile. Elle s'en libère par un test de FOR DD {dc} ou en détruisant la toile (CA 10, 5 PV, vulnérable au feu). Réutilisable après un repos court.",
      "id": "giant-spider-1"
+    }
+   ]
+  },
+  {
+   "id": "armored",
+   "n": "Cuirassé",
+   "en": "Armored Boar",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "cuirasse",
+   "img": true,
+   "ac": 13,
+   "hp": 34,
+   "hd": "4d10+12",
+   "spd": {
+    "walk": 40
+   },
+   "abil": [
+    17,
+    8,
+    16,
+    2,
+    7,
+    5
+   ],
+   "skills": {},
+   "senses": [],
+   "tags": [
+    "plaine",
+    "desert",
+    "jungle"
+   ],
+   "special": false,
+   "homebrew": true,
+   "note": "Forme sur mesure FP 1, bâtie sur le sanglier géant du SRD, ramenée à FP 1 avec une CA de 13 pour la carapace.",
+   "traits": [
+    {
+     "n": "Charge",
+     "en": "Charge",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une cible puis la touche d'un coup de corne pendant le même tour, la cible subit 1d6 dégâts contondants supplémentaires. Si c'est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Coup de corne",
+     "en": "Gore",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d6",
+     "dtype": "contondants",
+     "id": "armored-0"
     }
    ]
   },
