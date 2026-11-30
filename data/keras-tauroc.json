@@ -10716,6 +10716,11 @@
     "lieu": "balam-kaal",
     "galerie": [
       {
+        "img": "img/presentations/le-passeur.webp",
+        "legende": "Le Passeur, route vers Balamor",
+        "pres": true
+      },
+      {
         "img": "img/paysages/tzakar/balamor-balam-kaal.webp",
         "legende": "Le Balam Kaal"
       }

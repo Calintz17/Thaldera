@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '209';
+const VER = '210';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -666,7 +666,7 @@ function showGallery(imgs, title, ent) {
   clearGal(true);
   const g = document.createElement('div');
   g.className = 'gal';
-  g.innerHTML = imgs.map((im, i) => `<div class="sl${i === 0 ? ' act' : ''}"><div class="landscape-frame"><img ${i < 2 ? 'src' : 'data-src'}="${esc(im.img)}" decoding="async" alt="${esc(im.legende || title || '')}"></div></div>`).join('') +
+  g.innerHTML = imgs.map((im, i) => `<div class="sl${i === 0 ? ' act' : ''}"${im.pres ? ' data-pres="1"' : ''}><div class="landscape-frame"><img ${i < 2 ? 'src' : 'data-src'}="${esc(im.img)}" decoding="async" alt="${esc(im.legende || title || '')}"></div></div>`).join('') +
     `<div class="gcap"><span class="gt"></span>${imgs.length > 1 ? '<div class="gdots">' + imgs.map((_, i) => `<button type="button" data-i="${i}" aria-label="Illustration ${i + 1} sur ${imgs.length}"${i === 0 ? ' class="on"' : ''}></button>`).join('') + '</div><div class="gnav"><button data-d="-1" aria-label="Précédente">‹</button><button data-d="1" aria-label="Suivante">›</button></div>' : ''}</div>`;
   stageEl.insertBefore(g, $('.fog', stageEl));
   S.gal = g;
@@ -706,7 +706,7 @@ function showGallery(imgs, title, ent) {
     // A background-only slide must keep the same character overlay.
     // Only switching to another cast member or leaving the character gallery may clear it.
     const ownForm = ent && who === ent ? (S.curFormOf === ent.id ? S.curForm : (ent.formes && ent.formes[0])) : null;
-    const c = imgs[cur].cut || ownForm || (who && who.img ? { img: who.img } : null);
+    const c = imgs[cur].pres ? null : (imgs[cur].cut || ownForm || (who && who.img ? { img: who.img } : null));
     if (ent && ent.etapes && c) {
       $('.gt', g).textContent = `Étape ${cur + 1} sur ${imgs.length} : ${c.label}`;
       panelEl.querySelectorAll('.etape').forEach((x, i) => x.classList.toggle('on', i === cur));
@@ -758,6 +758,9 @@ function formeFor(e, ctx) {
 function hashSide(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 2; }
 function setCutout(e, form) {
   let c = $('.cutout', stageEl);
+  // Visuel de presentation : le PNJ est deja dans l'image, pas de second portrait par-dessus.
+  const actSlide = S.gal && $('.sl.act', S.gal);
+  if (actSlide && actSlide.dataset.pres) { if (c) c.remove(); S.cut = null; return; }
   if (!e || !S.gal || !((form && form.img) || e.img)) {
     if (c) c.remove();
     S.cut = null;

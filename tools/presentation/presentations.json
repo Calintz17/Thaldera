@@ -1,0 +1,11 @@
+[
+  {
+    "id": "le-passeur",
+    "paysage": "img/paysages/tzakar/balamor-balam-kaal.webp",
+    "pnj": "img/pnj/le-passeur-de-balam.webp",
+    "titre": "Le Passeur",
+    "sous": "Route vers Balamor",
+    "couleur": "#3B4D50",
+    "cote": "gauche"
+  }
+]
