@@ -162,7 +162,13 @@
   const setSel = o => LS.set(SEL_KEY, JSON.stringify(Object.assign(sel(), o)));
   const CX = () => window.__codex;
   const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
+  function tabBtn() {
+    const t = $('#mjbtn'); if (!t) return;
+    t.hidden = !isGM();
+    if (!t.dataset.on) { t.dataset.on = '1'; t.addEventListener('click', () => { gmEl ? closeGM() : openGM(); t.setAttribute('aria-expanded', String(!!gmEl)); }); }
+  }
   function mountGM() {
+    tabBtn();
     if (!isGM() || gmBtn) return;
     gmBtn = document.createElement('button');
     gmBtn.type = 'button'; gmBtn.className = 'sc-gmbtn'; gmBtn.textContent = 'MJ'; gmBtn.title = 'Pousser une scène aux joueurs';
@@ -246,7 +252,7 @@
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
     if (a === 'close') return closeGM();
-    if (a === 'quit') { LS.del('lp-gm'); closeGM(); if (gmBtn) { gmBtn.remove(); gmBtn = null; } if (ovEl) { ovEl.classList.remove('gm'); renderSide(); } return; }
+    if (a === 'quit') { LS.del('lp-gm'); closeGM(); tabBtn(); if (gmBtn) { gmBtn.remove(); gmBtn = null; } if (ovEl) { ovEl.classList.remove('gm'); renderSide(); } return; }
     if (a === 'stop') return push({});
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {
@@ -264,7 +270,7 @@
   /* ---------- demarrage ---------- */
   function start() {
     mountReopen(); trackWho(); window.addEventListener('hashchange', trackWho);
-    if (isGM()) mountGM();
+    tabBtn(); if (isGM()) mountGM();
     connect();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

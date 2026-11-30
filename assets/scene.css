@@ -80,3 +80,4 @@ body.sc-open { overflow: hidden; }
 html.lp-mini .topbar, html.lp-mini header.top, html.lp-mini nav, html.lp-mini .pn-back, html.lp-mini .lp-back, html.lp-mini #lpbtn { display: none !important; }
 html.lp-mini .lp-kicker, html.lp-mini .lp-restc, html.lp-mini .lp-undo, html.lp-mini .lp-artcol, html.lp-mini .lp-state { display: none !important; }
 html.lp-mini body, html.lp-mini .livepage { background: #0b0d14; }
+.nav #mjbtn[hidden], .sc-gmbtn[hidden] { display: none !important; }
