@@ -6,23 +6,25 @@
   const VER = ((document.currentScript && /[?&]v=(\d+)/.exec(document.currentScript.src)) || [])[1] || '';
   const inFrame = window.top !== window.self;
   const miniOn = () => /[?&]mini=1/.test(location.hash);
-  const syncMini = () => document.documentElement.classList.toggle('lp-mini', inFrame && miniOn());
+  const embedOn = () => /[?&]embed=1/.test(location.hash);
+  const syncMini = () => { document.documentElement.classList.toggle('lp-mini', inFrame && miniOn()); document.documentElement.classList.toggle('lp-embed', inFrame && embedOn()); };
   // Dans le cadre de la mini-fiche : seulement le mode compact, aucun overlay.
   if (inFrame) { syncMini(); window.addEventListener('hashchange', syncMini); return; }
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
-  const isGM = () => LS.get('lp-gm') === '1';
+  let gm = false; // toujours Joueur au chargement
+  const isGM = () => gm;
   const me = () => LS.get('lp-me');
   const $ = (s, r) => (r || document).querySelector(s);
 
-  let CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, gmBtn = null, reBtn = null, full = false;
+  let CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, boardEl = null, reBtn = null, full = false;
 
   /* ---------- identite : joueur ou MJ ---------- */
   function trackWho() {
     const m = /^#\/live\/([^/?]+)/.exec(location.hash);
     if (!m) return;
-    if (m[1] === 'dm') { LS.set('lp-gm', '1'); mountGM(); return; }
+    if (m[1] === 'dm') { setGM(true); return; }
     if (!isGM()) { LS.set('lp-me', m[1]); if (ovEl) renderSide(); }
   }
 
@@ -69,7 +71,10 @@
 
   /* ---------- affichage de la scene ---------- */
   const slides = () => Array.isArray(scene.s) ? scene.s : [];
+  const onBoard = () => /^#\/mj/.test(location.hash);
   function show() {
+    if (boardEl) paintBoard();
+    if (isGM() && onBoard()) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
     if (!slides().length) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
     if (closed) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
     if (reBtn) reBtn.hidden = true;
@@ -81,7 +86,7 @@
     ovEl = document.createElement('div');
     ovEl.id = 'sc-ov';
     ovEl.className = 'sc-ov' + (full ? ' full' : '') + (isGM() ? ' gm' : '');
-    ovEl.innerHTML = '<div class="sc-main"><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button>';
+    ovEl.innerHTML = '<div class="sc-main"><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><div class="sc-xs"><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button><button type="button" class="sc-stop" data-sc="stop">Arrêter le partage de la scène</button><button type="button" class="gmsw sc-gmsw" data-sc="gmsw" role="switch" aria-checked="' + gm + '" aria-label="Mode MJ"><span class="gl j">Joueur</span><i class="trk" aria-hidden="true"><b></b></i><span class="gl m">MJ</span></button></div>';
     document.body.appendChild(ovEl);
     document.body.classList.add('sc-open');
     ovEl.addEventListener('click', ev => {
@@ -90,6 +95,8 @@
       if (a === 'who') { LS.set('lp-me', b.dataset.id); renderSide(); }
       if (a === 'full') { full = !full; ovEl.classList.toggle('full', full); renderSide(); sizeFrame(); }
       if (a === 'go') nav(+b.dataset.d);
+      if (a === 'stop') push({});
+      if (a === 'gmsw') setGM(!gm);
       if (a === 'dot') goTo(+b.dataset.i);
     });
     $('.sc-x', ovEl).addEventListener('click', () => { closed = true; show(); });
@@ -156,60 +163,86 @@
     document.body.appendChild(reBtn);
   }
 
-  /* ---------- mode MJ : selecteur ---------- */
+  /* ---------- mode MJ : bascule et tableau de bord ---------- */
   const SEL_KEY = 'lp-gm-sel';
   const sel = () => { try { return JSON.parse(LS.get(SEL_KEY) || '{}'); } catch (e) { return {}; } };
   const setSel = o => LS.set(SEL_KEY, JSON.stringify(Object.assign(sel(), o)));
   const CX = () => window.__codex;
   const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
-  function tabBtn() {
-    const t = $('#mjbtn'); if (!t) return;
-    t.hidden = !isGM();
-    if (!t.dataset.on) { t.dataset.on = '1'; t.addEventListener('click', () => { gmEl ? closeGM() : openGM(); t.setAttribute('aria-expanded', String(!!gmEl)); }); }
+  function setGM(on) {
+    gm = !!on;
+    document.documentElement.classList.toggle('gm', gm);
+    document.querySelectorAll('.gmsw').forEach(el => el.setAttribute('aria-checked', String(gm)));
+    const t = $('#mjbtn'); if (t) t.hidden = !gm;
+    if (!gm) { closeBoard(); if (onBoard()) location.hash = '#/'; }
+    if (ovEl) { ovEl.classList.toggle('gm', gm); renderSide(); }
+    show();
+    window.dispatchEvent(new CustomEvent('codex:gm', { detail: { on: gm } }));
   }
-  function mountGM() {
-    tabBtn();
-    if (!isGM() || gmBtn) return;
-    gmBtn = document.createElement('button');
-    gmBtn.type = 'button'; gmBtn.className = 'sc-gmbtn'; gmBtn.textContent = 'MJ'; gmBtn.title = 'Pousser une scène aux joueurs';
-    gmBtn.addEventListener('click', () => { gmEl ? closeGM() : openGM(); });
-    document.body.appendChild(gmBtn);
-    if (ovEl) { ovEl.classList.add('gm'); renderSide(); }
+  function mountSwitch() {
+    const sw = $('#gmsw'); if (!sw || sw.dataset.on) return;
+    sw.dataset.on = '1';
+    sw.addEventListener('click', () => setGM(!gm));
+    const t = $('#mjbtn');
+    if (t) t.addEventListener('click', ev => { ev.preventDefault(); location.hash = '#/mj'; });
   }
-  function closeGM() { if (gmEl) { gmEl.remove(); gmEl = null; } }
-  function openGM() {
-    if (gmEl || !CX() || !CX().DB.length) return toast('Données du Codex en cours de chargement');
-    gmEl = document.createElement('div');
-    gmEl.className = 'sc-gm';
-    const pos = (() => { try { return JSON.parse(LS.get('lp-gm-pos') || 'null'); } catch (e) { return null; } })();
-    gmEl.style.left = (pos ? pos.x : Math.max(12, window.innerWidth - 420)) + 'px';
-    gmEl.style.top = (pos ? pos.y : 70) + 'px';
-    gmEl.innerHTML = '<header><b>Scène</b><span class="sc-gs"></span><button type="button" data-g="close" aria-label="Fermer le panneau">×</button></header><div class="sc-gb"></div>';
-    document.body.appendChild(gmEl);
-    const hd = $('header', gmEl);
-    hd.addEventListener('pointerdown', ev => {
-      if (ev.target.closest('button')) return;
-      const r = gmEl.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
-      hd.setPointerCapture(ev.pointerId);
-      const mv = e => { gmEl.style.left = Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dx)) + 'px'; gmEl.style.top = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - dy)) + 'px'; };
-      const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); LS.set('lp-gm-pos', JSON.stringify({ x: parseInt(gmEl.style.left, 10), y: parseInt(gmEl.style.top, 10) })); };
-      hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up);
-    });
-    gmEl.addEventListener('click', onGMClick);
-    gmEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } });
-    gmEl.addEventListener('change', ev => {
+  function route() {
+    const t = $('#mjbtn'); if (t) t.classList.toggle('on', isGM() && onBoard());
+    if (isGM() && onBoard()) openBoard(); else closeBoard();
+    show();
+  }
+  function closeBoard() { if (boardEl) { boardEl.remove(); boardEl = null; gmEl = null; document.body.classList.remove('mj-open'); } }
+  function openBoard() {
+    if (boardEl) return;
+    if (!CX() || !CX().DB.length) { setTimeout(() => { if (isGM() && onBoard()) openBoard(); }, 400); return; }
+    const top = $('header.top');
+    boardEl = document.createElement('div');
+    boardEl.id = 'mj-board'; boardEl.className = 'mj-board';
+    boardEl.style.setProperty('--mj-top', (top ? top.getBoundingClientRect().bottom : 60) + 'px');
+    const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
+    boardEl.innerHTML = `
+      <section class="mj-q mj-live"><header><b>En diffusion</b><span class="mj-st"></span></header><div class="mj-qb"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div></section>
+      <section class="mj-q mj-chars"><header><b>Personnages</b></header><div class="mj-qb"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></section>
+      <section class="mj-q mj-pick"><header><b>Choisir une scène</b><span class="sc-gs"></span></header><div class="mj-qb sc-gb"></div></section>
+      <section class="mj-q mj-music"><header><b>Musique</b></header><div class="mj-qb"></div></section>`;
+    document.body.appendChild(boardEl);
+    document.body.classList.add('mj-open');
+    gmEl = $('.mj-pick', boardEl);
+    boardEl.addEventListener('click', onGMClick);
+    boardEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } if (ev.target.id === 'mj-sp') paintMusic(); });
+    boardEl.addEventListener('change', ev => {
       const t = ev.target; if (!t.dataset.lvl) return;
-      const s = sel();
       if (t.dataset.lvl === 'c') setSel({ c: t.value, r: '', l: '' });
       if (t.dataset.lvl === 'r') setSel({ r: t.value, l: '' });
       if (t.dataset.lvl === 'l') setSel({ l: t.value });
-      paintGM(); void s;
+      paintGM();
     });
-    paintGM();
+    paintGM(); paintBoard(); paintMusic();
+  }
+  function paintBoard() {
+    if (!boardEl) return;
+    const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0)), cur = sl[n];
+    $('.mj-st', boardEl).textContent = sl.length ? (scene.t || '') : 'Aucune scène partagée';
+    const prev = $('.mj-prev', boardEl);
+    prev.classList.toggle('empty', !sl.length);
+    const bg = $('.bg', prev), ov = $('.ov', prev);
+    if (cur) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }
+    $('.mj-cap', prev).textContent = cur ? (cur.c || '') : 'Choisis une scène dans le panneau voisin.';
+    $('.mj-nav', prev).innerHTML = sl.length ? `${sl.length > 1 ? '<button type="button" data-g="go" data-d="-1" aria-label="Précédente">‹</button><span>' + (n + 1) + ' / ' + sl.length + '</span><button type="button" data-g="go" data-d="1" aria-label="Suivante">›</button>' : ''}<button type="button" class="stop" data-g="stop">Arrêter le partage de la scène</button>` : '';
+    paintGMState();
+  }
+  const SP_KEY = 'lp-gm-spotify';
+  function spEmbed(u) { const m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` : ''; }
+  function paintMusic() {
+    const b = boardEl && $('.mj-music .mj-qb', boardEl); if (!b) return;
+    const inp = $('#mj-sp', b), v = inp ? inp.value : (LS.get(SP_KEY) || '');
+    if (inp) { LS.set(SP_KEY, v); const e = spEmbed(v); const f = $('iframe', b); if (e && (!f || f.dataset.src !== e)) { if (f) f.remove(); b.insertAdjacentHTML('beforeend', `<iframe data-src="${esc(e)}" src="${esc(e)}" title="Lecteur Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`); } if (!e && f) f.remove(); return; }
+    b.innerHTML = `<input id="mj-sp" type="url" placeholder="Colle un lien Spotify (playlist, album, titre)" value="${esc(v)}" autocomplete="off"><p class="mj-note">Lecture réservée au MJ : Spotify ne diffuse pas le son vers les navigateurs des joueurs.</p>`;
+    if (v) paintMusic();
   }
   function paintGMState() {
     const gs = gmEl && $('.sc-gs', gmEl); if (!gs) return;
-    gs.textContent = slides().length ? 'En cours : ' + (scene.t || '') : 'Aucune scène';
+    gs.textContent = '';
     const stop = $('[data-g="stop"]', gmEl); if (stop) stop.disabled = !slides().length;
   }
   function paintGM() {
@@ -223,7 +256,7 @@
       <div class="sc-tabs"><button type="button" data-g="tab" data-v="pnj" class="${s.tab !== 'land' ? 'on' : ''}">Paquets PNJ</button><button type="button" data-g="tab" data-v="land" class="${s.tab === 'land' ? 'on' : ''}">Landscapes</button></div>
       <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">
       <div class="sc-list"></div>
-      <footer><button type="button" data-g="stop">Fermer la scène pour tous</button><button type="button" data-g="quit" class="ghost">Quitter le mode MJ</button></footer>`;
+      <footer><button type="button" data-g="stop">Arrêter le partage de la scène</button></footer>`;
     paintList(); paintGMState();
   }
   function descendants(root) {
@@ -251,8 +284,7 @@
   function onGMClick(ev) {
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
-    if (a === 'close') return closeGM();
-    if (a === 'quit') { LS.del('lp-gm'); closeGM(); tabBtn(); if (gmBtn) { gmBtn.remove(); gmBtn = null; } if (ovEl) { ovEl.classList.remove('gm'); renderSide(); } return; }
+    if (a === 'go') return nav(+b.dataset.d);
     if (a === 'stop') return push({});
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {
@@ -269,8 +301,8 @@
 
   /* ---------- demarrage ---------- */
   function start() {
-    mountReopen(); trackWho(); window.addEventListener('hashchange', trackWho);
-    tabBtn(); if (isGM()) mountGM();
+    mountReopen(); mountSwitch(); trackWho(); window.addEventListener('hashchange', () => { trackWho(); route(); });
+    route();
     connect();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
