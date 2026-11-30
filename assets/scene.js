@@ -354,7 +354,8 @@
     if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: !music.loop, from: aud && music.on ? aud.currentTime : (music.pos || 0) });
     if (a === 'mstop') return pushMusic({});
     if (a === 'madd') {
-      const t = $('#mj-an', boardEl).value.trim(), u = sunoUrl($('#mj-au', boardEl).value.trim());
+      const t = $('#mj-an', boardEl).value.trim(), raw = $('#mj-au', boardEl).value.trim(), u = sunoUrl(raw);
+      if (/suno\.com\/s\/[A-Za-z0-9]+\/?$/.test(raw) && u === raw) return toast('Lien court Suno : ouvre le morceau et colle l\'adresse suno.com/song/… ou envoie-moi le lien');
       if (!t || !/^https?:\/\//.test(u)) return toast('Titre et lien complets requis');
       LS.set(CUS_KEY, JSON.stringify(custom().concat([{ t, src: u }]))); return paintMusic();
     }
