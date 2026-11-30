@@ -196,7 +196,7 @@ html.lp-mini body::before, html.lp-mini body::after, html.lp-mini #scene::before
 .lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle { margin: 0 !important; padding: 0 !important; height: auto !important; }
 .lp-mini-sheet .lp-mb.act .lp-spell.spent .lp-sname, .lp-mini-sheet .lp-mb.act .lp-spell[class*="exh"] .lp-sname, .lp-mini-sheet .lp-mb.act .lp-spell[class*="disabled"] .lp-sname { opacity: .55; }
 .lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle b { color: #eef1f6 !important; -webkit-text-fill-color: #eef1f6 !important; opacity: 1; }
-.lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle { line-height: 1.2; transform: translateY(6px); }
+.lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle { line-height: 1.2; transform: none; }
 .lp-mini-sheet .lp-mb.act .lp-spell.spent { opacity: 1 !important; filter: none !important; background: #0f1828 !important; }
 .lp-mini-sheet .lp-mb.act .lp-spell.spent .lp-sname, .lp-mini-sheet .lp-mb.act .lp-spell.spent .lp-sname * { opacity: 1 !important; filter: none !important; color: #7d889b !important; -webkit-text-fill-color: #7d889b !important; visibility: visible !important; }
 /* monnaies : champ integre a la tuile, un seul cadre */
@@ -209,3 +209,49 @@ html.lp-mini body::before, html.lp-mini body::after, html.lp-mini #scene::before
 .lp-mini-sheet .lp-mb.gold .lp-pact input::placeholder { font-size: 13px; font-weight: 500; color: #6b778c; opacity: 1; }
 .lp-mini-sheet .lp-mb.gold .lp-pact input:focus { outline: none; border-color: #f0c24b; box-shadow: 0 0 0 2px rgba(240,194,75,.25); }
 .lp-mini-sheet .lp-mb button:focus-visible, .lp-mini-sheet .lp-tabs button:focus-visible { outline: 2px solid rgba(240,194,75,.6); outline-offset: 1px; }
+
+/* ===== v219 : espacements, bloc Caracteristiques unique, onglets pleine largeur ===== */
+.lp-mb { margin-bottom: 14px; }
+.lp-mini-sheet .lp-mtiles, .lp-mini-sheet .lp-r6 { gap: 6px !important; }
+.lp-mini-sheet .lp-sk6 { gap: 5px 8px !important; }
+.lp-mini-sheet .lp-mb.hp .lp-hpctl { gap: 8px !important; }
+.lp-mini-sheet .lp-mb.gold .lp-pcoins { gap: 6px !important; }
+.lp-mini-sheet .lp-mb.gold .lp-purse { gap: 8px !important; }
+.lp-mini-sheet .lp-mb.act .lp-grid { gap: 5px !important; }
+.lp-mb.res .lp-sg { margin-bottom: 5px !important; }
+.lp-msub { margin: 12px 0 6px !important; padding: 0 !important; font-size: 11px !important; font-weight: 700 !important; text-transform: uppercase; color: #6aa8ff !important; display: flex; align-items: center; gap: 8px; }
+.lp-msub::after { content: ''; flex: 1; height: 1px; background: rgba(106,168,255,.3); }
+.lp-mb.ab { --acc: #d6b676; }
+/* onglets : toute la largeur */
+.lp-mini-sheet .lp-tabs.lp-mtabs { display: flex !important; width: 100% !important; box-sizing: border-box; gap: 6px !important; padding: 4px !important; overflow: visible !important; }
+.lp-mini-sheet .lp-tabs.lp-mtabs button { flex: 1 1 0 !important; min-width: 0; height: 38px !important; font-size: 14px !important; display: inline-flex; align-items: center; justify-content: center; }
+/* tuiles : etiquette et valeur sur lignes fixes, meme hauteur pour tous */
+.lp-mini-sheet .lp-tile { display: grid !important; grid-template-rows: 12px 20px !important; row-gap: 3px !important; align-content: center !important; justify-items: center !important; height: 52px !important; padding: 0 2px !important; }
+.lp-mini-sheet .lp-tile span { height: 12px; }
+.lp-mini-sheet .lp-tile span:empty::before { content: ''; }
+.lp-mini-sheet .lp-tile b { height: 20px; display: inline-flex !important; align-items: center; justify-content: center; line-height: 1 !important; }
+.lp-mini-sheet .lp-tile.nolab span { font-size: 9px !important; }
+/* ressources : un seul standard d'icone (24 px, sans cadre), seul le motif change */
+.lp-mb.res .lp-sg { height: 38px !important; }
+.lp-mb.res .lp-slotgems { display: flex !important; align-items: center; gap: 2px !important; flex: none; flex-wrap: nowrap !important; max-width: none !important; }
+.lp-mb.res .lp-gem, .lp-mb.res .lp-gp, .lp-mb.res .lp-chargepip, .lp-mb.res .lp-gem.pact { box-sizing: border-box; display: inline-grid !important; place-items: center; width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; flex: none; cursor: pointer; transition: opacity .15s, filter .15s; }
+.lp-mb.res .lp-gem:hover, .lp-mb.res .lp-gp:hover, .lp-mb.res .lp-chargepip:hover { background: none !important; transform: none; filter: brightness(1.25); }
+.lp-mb.res .lp-gem svg, .lp-mb.res .lp-gp svg, .lp-mb.res .lp-chargepip svg, .lp-mb.res .lp-gem img, .lp-mb.res .lp-gp img, .lp-mb.res .lp-chargepip img , .lp-mb.res .lp-resource-art { width: 22px !important; height: 22px !important; max-width: none; object-fit: contain; display: block; margin: 0 !important; filter: none !important; }
+.lp-mb.res .lp-bg3 { width: 20px !important; height: 20px !important; transform: scale(1.2); transform-origin: center; margin: 0 !important; filter: none; }
+.lp-mb.res .lp-sg { padding-top: 0 !important; padding-bottom: 0 !important; }
+.lp-mb.res .lp-neutralpip { width: 16px !important; height: 16px !important; border-radius: 4px; }
+.lp-mb.res .used, .lp-mb.res .lp-gem.used, .lp-mb.res .lp-gp.used, .lp-mb.res .lp-chargepip.used { opacity: .3 !important; filter: grayscale(1) !important; }
+.lp-mb.res .lp-sg > :not(.lp-slotlevel):not(.lp-slotgems) { font-size: 12px !important; white-space: nowrap; color: #98a3b6; }
+.lp-mb.res .lp-sg .lp-slotcount, .lp-mb.res .lp-sg b { color: #eef1f6; font-weight: 700; font-size: 12.5px !important; }
+.lp-mb.res .lp-gem .lp-bg3 { display: none !important; }
+.lp-mb.res .lp-gem::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid #a4e3f7; background: linear-gradient(145deg,#c0f2fb 0%,#55b6d9 48%,#267a9c 100%); box-shadow: 0 0 6px rgba(92,190,220,.35); box-sizing: border-box; }
+.lp-mb.res .lp-gem.pact::before { border-color: #e5a8ff; background: linear-gradient(145deg,#edb7fa,#a94bd2 60%,#6a2891); box-shadow: 0 0 6px rgba(180,103,221,.4); }
+.lp-mb.res .lp-neutralpip { width: 18px !important; height: 18px !important; }
+.lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle { position: static !important; inset: auto !important; transform: none !important; display: block !important; }
+.lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle b { position: static !important; display: block; line-height: 1.25; }
+/* pastilles d'emplacements dans les titres de niveau : meme gemme que Ressources */
+.lp-mb.act .lp-headerpips { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
+.lp-mb.act .lp-headpip { display: inline-grid; place-items: center; width: 18px; height: 18px; }
+.lp-mb.act .lp-headpip .lp-bg3 { display: none !important; }
+.lp-mb.act .lp-headpip::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #a4e3f7; background: linear-gradient(145deg,#c0f2fb 0%,#55b6d9 48%,#267a9c 100%); box-sizing: border-box; }
+.lp-mb.act .lp-headpip[title^="Pacte"]::before { border-color: #e5a8ff; background: linear-gradient(145deg,#edb7fa,#a94bd2 60%,#6a2891); }

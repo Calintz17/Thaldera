@@ -1289,15 +1289,14 @@
     const tabs = [['fiche', 'Fiche'], ['actions', 'Actions']].concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : []);
     const tab = tabs.some(t => t[0] === view.tab) ? view.tab : 'fiche';
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tile = (v, l, ic) => `<div class="lp-tile"><span>${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
+    const tile = (v, l, ic) => `<div class="lp-tile ${ic === 'per' ? 'nolab' : ''}"><span>${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
     const abil = (cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
     const saves = (cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
     const skills = (cv.skills || []).map(k => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
     const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
-      ${bubble('ab', 'Caractéristiques', `<div class="lp-r6">${abil}</div>`)}
+      ${bubble('ab', 'Caractéristiques', `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`)}
       ${bubble('gold', 'Monnaies', purse(S(c.id)))}
-      ${bubble('sv', 'Jets de sauvegarde', `<div class="lp-r6">${saves}</div>`)}
       ${bubble('sk', 'Compétences', `<div class="lp-sk6">${skills}</div>`)}
       ${bubble('res', 'Ressources', `<div class="lp-slots">${slotRows(c, st, false)}</div>`)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
