@@ -1,17 +1,18 @@
 <!doctype html>
 <meta charset="utf-8">
 <style>
-/* Composition de presentation, repere 1125 x 843 px. Polices Amasis MT Pro Black Italic et Fairwater Script (fichiers locaux, non publies), tailles calees sur l'exemple du MJ : titre 93,5 px, sous-titre 68 px, contour blanc 3,7 px, bandeau blanc a 30 % d'opacite (70 % de transparence) incline de 10 degres. */
+/* Composition de presentation, repere 1125 x 843 px. Polices Amasis MT Pro Black Italic et Fairwater Script (fichiers locaux, non publies), tailles calees sur l'exemple du MJ : titre 93,5 px, sous-titre 62 px, contour blanc 3,7 px, bandeau blanc a 30 % d'opacite (70 % de transparence) incline de 10 degres. */
 @font-face{font-family:Titre;src:url(fonts/AmasisMTPro-BlackItalic.ttf),url(fonts/coustard-latin-900-normal.woff2);font-weight:900;font-style:italic}
 @font-face{font-family:Script;src:url(fonts/FairwaterScript-Regular.ttf),url(fonts/allura-latin-400-normal.woff2)}
 html,body{margin:0;background:#000}
 #c{position:relative;width:1125px;height:843px;overflow:hidden}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #band{position:absolute;left:-100px;top:505.6px;width:1500px;height:189.1px;background:rgba(255,255,255,.3);transform-origin:0 0;transform:rotate(-10deg)}
-#pnj{position:absolute;bottom:10px;width:562.5px;height:auto}
-#txt{position:absolute;top:439.4px;width:480px;transform:translate(-50%,-50%) rotate(-10deg);text-align:center}
+#pnj{position:absolute;bottom:10px;width:var(--pw,562.5px);height:auto;max-height:823px;object-fit:contain}
+.g #pnj{object-position:left bottom}.d #pnj{object-position:right bottom}
+#txt{position:absolute;top:439.4px;width:580px;transform:translate(-50%,-50%) rotate(-10deg);text-align:center}
 #t{font:900 italic 93.5px/1.1 Titre,serif;color:var(--c);-webkit-text-stroke:3.7px #fff;paint-order:normal;text-shadow:4.5px 4.5px 8px rgba(0,0,0,.45);white-space:nowrap}
-#s{font:400 68px/66px Script,cursive;color:#fff;margin-top:0;text-shadow:4.5px 4.5px 8px rgba(0,0,0,.5)}
+#s{font:400 62px/62px Script,cursive;color:#fff;margin-top:0;text-shadow:4.5px 4.5px 8px rgba(0,0,0,.5)}
 .g #pnj{left:0}.g #txt{left:820px}
 .d #pnj{right:0}.d #txt{left:305px}
 </style>

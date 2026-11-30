@@ -1344,7 +1344,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/noshka.webp"
   },
   {
     "id": "kirin-anadori",
@@ -1417,7 +1418,8 @@
     ],
     "attitude": "ennemi",
     "teinte": "#196975",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/genie-de-suie.webp"
   },
   {
     "id": "seiran-vale",
@@ -1643,7 +1645,8 @@
     ],
     "img": "img/pnj/roven-moto.webp",
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/roven-moto.webp"
   },
   {
     "id": "pillier",
@@ -2066,7 +2069,8 @@
     ],
     "img": "img/pnj/havoc-tsuren.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/havoc-tsuren.webp"
   },
   {
     "id": "rysei-tsuren",
@@ -2188,7 +2192,8 @@
     "teinte": "#753c19",
     "alias": [
       "Kynn"
-    ]
+    ],
+    "pres": "img/presentations/kynn-tsuren.webp"
   },
   {
     "id": "clan-kovacz",
@@ -2315,7 +2320,8 @@
     ],
     "img": "img/pnj/brodek-kovacz.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/brodek-kovacz.webp"
   },
   {
     "id": "ayano-kaben",
@@ -2364,7 +2370,8 @@
     ],
     "img": "img/pnj/ayano-kaben.webp",
     "attitude": "positif",
-    "teinte": "#751925"
+    "teinte": "#751925",
+    "pres": "img/presentations/ayano-kaben.webp"
   },
   {
     "id": "konya-sokabei",
@@ -2415,7 +2422,8 @@
     ],
     "img": "img/pnj/konya-sokabei.webp",
     "attitude": "positif",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/konya-sokabei.webp"
   },
   {
     "id": "clan-anadori",
@@ -2530,7 +2538,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/ankou-uramei.webp"
   },
   {
     "id": "sabake",
@@ -2554,7 +2563,8 @@
     "img": "img/pnj/sabake.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/sabake.webp"
   },
   {
     "id": "nyssra",
@@ -2578,7 +2588,8 @@
     "img": "img/pnj/nyssra.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/nyssra.webp"
   },
   {
     "id": "yurei-poison",
@@ -2699,7 +2710,8 @@
       "Tobia"
     ],
     "teinte": "#751925",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/tobiya.webp"
   },
   {
     "id": "clan-siharen",
@@ -2861,7 +2873,8 @@
     ],
     "img": "img/pnj/neryn-yosa.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/neryn-yosa.webp"
   },
   {
     "id": "ginko-noshi-buru",
@@ -2963,7 +2976,8 @@
     "img": "img/pnj/tessei-kanae.webp",
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/tessei-kanae.webp"
   },
   {
     "id": "oren-sidai",
@@ -3000,7 +3014,8 @@
     "img": "img/pnj/oren-sidai.webp",
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/oren-sidai.webp"
   },
   {
     "id": "saori-velmaka",
@@ -3035,7 +3050,8 @@
     "img": "img/pnj/saori-velmaka.webp",
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/saori-velmaka.webp"
   },
   {
     "id": "sumeren-daiko",
@@ -3073,7 +3089,8 @@
     ],
     "img": "img/pnj/sumeren-dai-ko.webp",
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/sumeren-daiko.webp"
   },
   {
     "id": "absalom",
@@ -3383,7 +3400,8 @@
     "img": "img/pnj/carnage.webp",
     "attitude": "ennemi",
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/carnage.webp"
   },
   {
     "id": "domaine-tsuren",
@@ -3503,7 +3521,8 @@
       }
     ],
     "attitude": "positif",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/kaoren-mishta.webp"
   },
   {
     "id": "temple-de-melora",
@@ -3569,7 +3588,8 @@
       }
     ],
     "attitude": "positif",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/takko-halvaki.webp"
   },
   {
     "id": "domaine-kovacz",
@@ -3739,7 +3759,8 @@
     "connu": [
       "Il se tient debout près de la fenêtre, les bras croisés, et ne dit rien."
     ],
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/kazen-sokabei.webp"
   },
   {
     "id": "wano-sokabei",
@@ -3764,7 +3785,8 @@
       "Elle coud dans un coin sans lever les yeux pendant que son fils parle, sans rien dire.",
       "C'est elle qui a vu quelqu'un rôder dans la rue."
     ],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/wano-sokabei.webp"
   },
   {
     "id": "domaine-kaben",
@@ -3814,7 +3836,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/doryen-kaben.webp"
   },
   {
     "id": "siona-kaben",
@@ -3851,7 +3874,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/siona-kaben.webp"
   },
   {
     "id": "maison-de-the",
@@ -3916,7 +3940,8 @@
     ],
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/hoshka.webp"
   },
   {
     "id": "orisa",
@@ -3938,7 +3963,8 @@
     "img": "img/pnj/orisa.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/orisa.webp"
   },
   {
     "id": "quartier-des-plaisirs",
@@ -3987,7 +4013,8 @@
     "img": "img/pnj/madame-renka.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/madame-renka.webp"
   },
   {
     "id": "curiosites-maven",
@@ -4038,7 +4065,8 @@
       "Il parle d'une longue-vue d'émeraude censée montrer les altérations et les mensonges de forme, sans garantir ce pouvoir."
     ],
     "histoire": [],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/maven-ako.webp"
   },
   {
     "id": "echoppe-ilvaro",
@@ -4087,7 +4115,8 @@
       "Un homme dans la quarantaine, visage buriné, manches roulées, voix rauque. Il déballe où il veut et plie bagage en un instant.",
       "Il connaît la rue et ses rumeurs à force d'y camper. Il dépanne en objets courants et en trouvailles improbables qu'aucune boutique respectable ne vendrait."
     ],
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/ilvaro.webp"
   },
   {
     "id": "orashay",
@@ -4118,7 +4147,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/orashay.webp"
   },
   {
     "id": "tasseren",
@@ -4140,7 +4170,8 @@
     "connu": [
       "Elle fait patienter les visiteurs dans la salle circulaire de la Magistrature, et ferme elle-même chaque soir la porte des archives de l'aile est."
     ],
-    "teinte": "#752519"
+    "teinte": "#752519",
+    "pres": "img/presentations/tasseren.webp"
   },
   {
     "id": "doku",
@@ -4162,7 +4193,8 @@
       "Il ne se confie vraiment qu'à Harfang. Il a compté quatre filles disparues et dit que Renka a fermé le robinet des visites à domicile.",
       "Il affirme que celui qui ramènera Tobiya à Yurëi aura une dette qui vaut de l'or, et refuse de parler de la Protectrice."
     ],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/doku.webp"
   },
   {
     "id": "bruska",
@@ -4198,7 +4230,8 @@
       }
     ],
     "attitude": "ennemi",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/bruska.webp"
   },
   {
     "id": "otta",
@@ -4219,7 +4252,8 @@
       "Il s'accroche au montant de la porte en jurant qu'il connaît le cousin du père et qu'on lui a promis un verre. Repoussé, il revient en geignant : « Faut être noble ? »",
       "Il n'a rien à voir avec les événements."
     ],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/otta.webp"
   },
   {
     "id": "maitre-siharen",
@@ -4242,7 +4276,8 @@
       "Il porte soie et métal précieux, casque ailé et visage lisse comme de la cire. On ne voit pas ses yeux sous le heaume, ni un cil ni un souffle. Harfang n'obtient l'audience qu'en jouant de son rang et de son galon.",
       "Au conseil, le clan Siharen rappelle que Roshen Buru a aussi des ennemis intérieurs, par exemple l'histoire de Balamor."
     ],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/maitre-siharen.webp"
   },
   {
     "id": "dame-teshima",
@@ -4278,7 +4313,8 @@
       "texte": "Approchez. Nous vous recevons. Soyez bref.",
       "qui": "Dame Teshima"
     },
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/dame-teshima.webp"
   },
   {
     "id": "clan-kaben",
@@ -4319,7 +4355,8 @@
     "connu": [
       "Elle travaille pour Madame Renka avec Lysha et Maeko, dans la maison éclairée de vert au bout de la ruelle."
     ],
-    "teinte": "#752519"
+    "teinte": "#752519",
+    "pres": "img/presentations/velsha.webp"
   },
   {
     "id": "lysha",
@@ -4343,7 +4380,8 @@
     "connu": [
       "Elle travaille pour Madame Renka avec Velsha et Maeko, dans la maison éclairée de vert au bout de la ruelle."
     ],
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/lysha.webp"
   },
   {
     "id": "sevaki",
@@ -4367,7 +4405,8 @@
     "connu": [
       "Il travaille pour Madame Renka. Sa clientèle lui donne accès aux confidences des nobles de la ville haute."
     ],
-    "teinte": "#752519"
+    "teinte": "#752519",
+    "pres": "img/presentations/sevaki.webp"
   },
   {
     "id": "venta",
@@ -4391,7 +4430,8 @@
     "connu": [
       "Il a été embauché après les disparitions de courtisanes, pour aider sur site. Il n'a pas bougé de la soirée : personne d'armé n'entre."
     ],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/venta.webp"
   },
   {
     "id": "muji",
@@ -4418,7 +4458,8 @@
     "relations": [],
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/muji.webp"
   },
   {
     "id": "nusei",
@@ -4447,7 +4488,8 @@
       "Interrogée par le groupe sur une femme en noir, elle ne connaît pas le nom d'Absalom, mais l'oriente vers une dame arrivée récemment, derrière le temple, juste à côté du sanctuaire. Elle conclut : « Moi j'dis ça, j'dis rien. »"
     ],
     "teinte": "#755219",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/nusei.webp"
   },
   {
     "id": "boutique-de-soko",
@@ -4502,7 +4544,8 @@
     "img": "img/pnj/soko.webp",
     "attitude": "neutre",
     "histoire": [],
-    "teinte": "#752519"
+    "teinte": "#752519",
+    "pres": "img/presentations/soko.webp"
   },
   {
     "id": "meshi",
@@ -4532,7 +4575,8 @@
       "Harfang monte en se présentant comme Tsuren. Ses compagnes montent avec lui, le garde note son nom et Harfang répond d'elles."
     ],
     "teinte": "#752519",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/meshi.webp"
   },
   {
     "id": "ohana",
@@ -4565,7 +4609,8 @@
       "Interrogée pendant l'enquête sur la disparition de Tobiya, elle dit l'avoir vu passer devant son étal trois jours plus tôt, pâle, marchant de travers, parlant tout seul. Il a refusé le bao gratuit qu'elle lui tendait, et elle a su que quelque chose clochait."
     ],
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/ohana.webp"
   },
   {
     "id": "bhamir",
@@ -4589,7 +4634,8 @@
         "img": "img/paysages/roshen-buru/rue.webp",
         "legende": "Une rue de Roshen Buru"
       }
-    ]
+    ],
+    "pres": "img/presentations/bhamir.webp"
   },
   {
     "id": "poki",
@@ -4619,7 +4665,8 @@
       "Interrogé pendant l'enquête sur la disparition de Tobiya, il signale qu'une odeur infâme s'échappe de la maison de Tobiya depuis quelques semaines. Il prend lui-même un bain par mois."
     ],
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/poki.webp"
   },
   {
     "id": "oni-aux-masques",
@@ -4656,7 +4703,8 @@
       "La liste cite Eamonn, Olyssane, Jane, Philippa et Ink. Le nom de Harfang y figure suivi d'un point d'interrogation."
     ],
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "pres": "img/presentations/oni-aux-masques.webp"
   },
   {
     "id": "porteur-de-hallebarde",
@@ -4673,7 +4721,8 @@
       "Il attaque la tour d'Eamonn avec l'Oni aux masques. Le groupe le vainc et récupère sa naginata."
     ],
     "img": "img/pnj/porteur-de-hallebarde.webp",
-    "teinte": "#753419"
+    "teinte": "#753419",
+    "pres": "img/presentations/porteur-de-hallebarde.webp"
   },
   {
     "id": "faucheuse-d-echos",
@@ -4690,7 +4739,8 @@
       "Elle attaque la tour d'Eamonn avec l'Oni aux masques. Le groupe la vainc."
     ],
     "img": "img/pnj/faucheuse-d-echos.webp",
-    "teinte": "#752f19"
+    "teinte": "#752f19",
+    "pres": "img/presentations/faucheuse-d-echos.webp"
   },
   {
     "id": "psa-87",
@@ -4786,7 +4836,8 @@
         "img": "img/paysages/agran/salle-de-l-orant.webp",
         "legende": "Orant des Failles"
       }
-    ]
+    ],
+    "pres": "img/presentations/orant-des-failles.webp"
   },
   {
     "id": "vexil",
@@ -4807,7 +4858,8 @@
       }
     ],
     "attitude": "neutre",
-    "teinte": "#527519"
+    "teinte": "#527519",
+    "pres": "img/presentations/vexil.webp"
   },
   {
     "id": "grimwald",
@@ -4827,7 +4879,8 @@
     ],
     "img": "img/pnj/grimwald.webp",
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/grimwald.webp"
   },
   {
     "id": "pere-niall",
@@ -4854,7 +4907,8 @@
     "histoire": [],
     "connu": [
       "Il explique au groupe comment tuer les ghoules des marées en gardant leur cœur au froid, pour le rituel d'Eamonn."
-    ]
+    ],
+    "pres": "img/presentations/pere-niall.webp"
   },
   {
     "id": "maeve",
@@ -4877,7 +4931,8 @@
     "histoire": [],
     "connu": [
       "Le groupe la voit attraper des têtards avec Ink, au bord d'une flaque, au milieu de Cap Cornes."
-    ]
+    ],
+    "pres": "img/presentations/maeve.webp"
   },
   {
     "id": "tormund",
@@ -4897,7 +4952,8 @@
     ],
     "img": "img/pnj/tormund.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/tormund.webp"
   },
   {
     "id": "rory",
@@ -4929,7 +4985,8 @@
     "histoire": [],
     "connu": [
       "Le groupe passe par sa pêcherie pour les clous rouillés demandés par Eamonn. Rory les fournit."
-    ]
+    ],
+    "pres": "img/presentations/rory.webp"
   },
   {
     "id": "sorcha",
@@ -4949,7 +5006,8 @@
     ],
     "img": "img/pnj/sorcha.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/sorcha.webp"
   },
   {
     "id": "madame-ari",
@@ -4968,7 +5026,8 @@
     ],
     "img": "img/pnj/madame-ari.webp",
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/madame-ari.webp"
   },
   {
     "id": "obore",
@@ -4997,7 +5056,8 @@
     "histoire": [],
     "connu": [
       "Il vend au groupe une carte de la forêt d'Azuren, 500 po, qui évite patrouilles et regards."
-    ]
+    ],
+    "pres": "img/presentations/obore.webp"
   },
   {
     "id": "doryo-kovacz",
@@ -5035,7 +5095,8 @@
     "connu": [
       "Il reçoit Harfang comme délégué et lui ouvre les registres de fret."
     ],
-    "lieux": []
+    "lieux": [],
+    "pres": "img/presentations/doryo-kovacz.webp"
   },
   {
     "id": "nuala",
@@ -5054,7 +5115,8 @@
     ],
     "img": "img/pnj/nuala.webp",
     "attitude": "neutre",
-    "teinte": "#751925"
+    "teinte": "#751925",
+    "pres": "img/presentations/nuala.webp"
   },
   {
     "id": "kanabe",
@@ -5076,7 +5138,8 @@
     ],
     "img": "img/pnj/kanabe.webp",
     "attitude": "neutre",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/kanabe.webp"
   },
   {
     "id": "rokka",
@@ -5095,7 +5158,8 @@
     ],
     "img": "img/pnj/rokka.webp",
     "attitude": "neutre",
-    "teinte": "#755219"
+    "teinte": "#755219",
+    "pres": "img/presentations/rokka.webp"
   },
   {
     "id": "le-goryo",
@@ -5127,7 +5191,8 @@
     ],
     "img": "img/pnj/le-goryo.webp",
     "attitude": "ennemi",
-    "teinte": "#753c19"
+    "teinte": "#753c19",
+    "pres": "img/presentations/le-goryo.webp"
   },
   {
     "id": "bourpif",
@@ -5160,7 +5225,8 @@
       }
     ],
     "histoire": [],
-    "img": "img/pnj/bourre-piff.webp"
+    "img": "img/pnj/bourre-piff.webp",
+    "pres": "img/presentations/bourpif.webp"
   },
   {
     "id": "kinoleon",
@@ -5182,7 +5248,8 @@
     ],
     "img": "img/pnj/pyrrah-kynoleon.webp",
     "attitude": "allie",
-    "teinte": "#754c19"
+    "teinte": "#754c19",
+    "pres": "img/presentations/kinoleon.webp"
   },
   {
     "id": "fukuro-kaen",
@@ -5257,7 +5324,8 @@
     ],
     "img": "img/pnj/karape.webp",
     "attitude": "neutre",
-    "teinte": "#697519"
+    "teinte": "#697519",
+    "pres": "img/presentations/karape.webp"
   },
   {
     "id": "comptoir-de-nuala",
@@ -5508,7 +5576,8 @@
     ],
     "statut": "inconnu",
     "attitude": "neutre",
-    "teinte": "#704c39"
+    "teinte": "#704c39",
+    "pres": "img/presentations/sahime-kaben.webp"
   },
   {
     "id": "sazed",
@@ -5524,7 +5593,8 @@
     "statut": "inconnu",
     "attitude": "neutre",
     "teinte": "#47746f",
-    "locked": true
+    "locked": true,
+    "pres": "img/presentations/sazed.webp"
   },
   {
     "id": "jarre-miren",

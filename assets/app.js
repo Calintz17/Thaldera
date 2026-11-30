@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '211';
+const VER = '212';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -328,6 +328,8 @@ function sceneOf(e, q, depth = 0) {
             gal = gal.map(g => ({ ...bg(e.formes[0], g), cut: e.formes[0] })).concat(e.formes.slice(1).map(f => ({ ...bg(f, gal[0]), cut: f })));
           }
         }
+        // Visuel de presentation du PNJ (paysage + portrait + titre) en premiere image.
+        if (e.pres && e.type === 'pnj') gal = [{ img: e.pres, legende: e.nom + (e.titre ? ', ' + e.titre : ''), pres: true }].concat(gal);
         s = { ...s, gallery: gal, cutout: e };
       } else if (s && e.type === 'evenement' && depth === 0 && e.galerie && e.galerie.length && s.kind === 'map') {
         s = withCast({ ...s, gallery: e.galerie }, e);
