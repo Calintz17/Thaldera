@@ -18,7 +18,7 @@
   const me = () => LS.get('lp-me');
   const $ = (s, r) => (r || document).querySelector(s);
 
-  let CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, boardEl = null, reBtn = null, full = false;
+  let LIB = [], CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, boardEl = null, reBtn = null, full = false;
 
   /* ---------- identite : joueur ou MJ ---------- */
   function trackWho() {
@@ -43,15 +43,19 @@
   }
   async function refetch() {
     if (!sb) return;
-    try { const { data } = await sb.from('live_scene').select('data,rev').eq('id', 'main').single(); if (data) apply(data); } catch (e) { /* ignore */ }
+    try {
+      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music']);
+      (data || []).forEach(r => r.id === 'music' ? applyMusic(r) : apply(r));
+    } catch (e) { /* ignore */ }
   }
   async function connect() {
     try {
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
+      fetch('data/music.json?v=' + VER).then(r => r.json()).then(j => { LIB = Array.isArray(j.tracks) ? j.tracks : []; paintMusic(); }).catch(() => {});
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
       await refetch();
-      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => apply(p.new)).subscribe();
+      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : apply(p.new))).subscribe();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
       setInterval(refetch, 20000);
       if (ovEl) renderSide();
@@ -163,6 +167,54 @@
     document.body.appendChild(reBtn);
   }
 
+  /* ---------- musique partagee ---------- */
+  let mrev = -1, music = {}, aud = null, chip = null, locked = false;
+  const getVol = () => { const v = parseFloat(LS.get('lp-vol')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : .6; };
+  const isMuted = () => LS.get('lp-mute') === '1';
+  const audio = () => { if (!aud) { aud = new Audio(); aud.preload = 'auto'; aud.addEventListener('error', () => { if (aud.dataset.src) toast('Piste indisponible : ' + (music.t || '')); }); } return aud; };
+  const sunoUrl = u => { const m = /suno\.com\/(?:song|s)\/([0-9a-f-]{20,})/i.exec(u || ''); return m ? `https://cdn1.suno.ai/${m[1]}.mp3` : u; };
+  function applyMusic(r) {
+    if (!r || r.rev === mrev) return;
+    mrev = r.rev; music = r.data || {};
+    syncAudio(); paintChip(); paintMusic();
+  }
+  function syncAudio() {
+    const a = audio();
+    if (!music.src || !music.on) { a.pause(); locked = false; return; }
+    if (a.dataset.src !== music.src) { a.src = music.src; a.dataset.src = music.src; }
+    a.loop = !!music.loop; a.volume = getVol(); a.muted = isMuted();
+    const go = () => {
+      let t = (music.from || 0) + Math.max(0, (Date.now() - (music.at || Date.now())) / 1000);
+      if (a.duration && isFinite(a.duration)) t = music.loop ? t % a.duration : Math.min(t, a.duration - .05);
+      try { a.currentTime = t; } catch (e) { /* ignore */ }
+      a.play().then(() => { locked = false; paintChip(); }).catch(() => { locked = true; paintChip(); });
+    };
+    if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+  }
+  async function pushMusic(d) {
+    if (!sb) return toast('Hors ligne');
+    const { data, error } = await sb.rpc('music_set', { p_data: d || {} });
+    if (error) return toast('Envoi impossible : ' + error.message);
+    applyMusic({ rev: data, data: Object.assign({}, d, { at: Date.now() }) });
+  }
+  function paintChip() {
+    const show = !!(music.src && music.on);
+    if (!show) { if (chip) { chip.remove(); chip = null; } return; }
+    if (!chip) {
+      chip = document.createElement('div'); chip.className = 'sc-music';
+      chip.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-m]'); if (!b) return;
+        if (b.dataset.m === 'on') { locked = false; syncAudio(); }
+        if (b.dataset.m === 'mute') { LS.set('lp-mute', isMuted() ? '0' : '1'); audio().muted = isMuted(); paintChip(); }
+      });
+      chip.addEventListener('input', ev => { if (ev.target.dataset.m === 'vol') { LS.set('lp-vol', ev.target.value); audio().volume = getVol(); } });
+      document.body.appendChild(chip);
+    }
+    chip.innerHTML = `<span class="ic">♪</span><span class="t">${esc(music.t || 'Musique')}</span>` + (locked ? '<button type="button" data-m="on" class="on">Activer le son</button>' : `<button type="button" data-m="mute" aria-label="${isMuted() ? 'Réactiver le son' : 'Couper le son'}">${isMuted() ? 'Son coupé' : 'Son'}</button><input type="range" min="0" max="1" step="0.05" value="${getVol()}" data-m="vol" aria-label="Volume">`);
+  }
+  // Les navigateurs exigent un geste de l'utilisateur : le premier clic relance la lecture bloquée.
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (locked) { locked = false; syncAudio(); } }, { capture: true }));
+
   /* ---------- mode MJ : bascule et tableau de bord ---------- */
   const SEL_KEY = 'lp-gm-sel';
   const sel = () => { try { return JSON.parse(LS.get(SEL_KEY) || '{}'); } catch (e) { return {}; } };
@@ -176,7 +228,7 @@
     const t = $('#mjbtn'); if (t) t.hidden = !gm;
     if (!gm) { closeBoard(); if (onBoard()) location.hash = '#/'; }
     if (ovEl) { ovEl.classList.toggle('gm', gm); renderSide(); }
-    show();
+    route();
     window.dispatchEvent(new CustomEvent('codex:gm', { detail: { on: gm } }));
   }
   function mountSwitch() {
@@ -201,15 +253,18 @@
     boardEl.style.setProperty('--mj-top', (top ? top.getBoundingClientRect().bottom : 60) + 'px');
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
     boardEl.innerHTML = `
-      <section class="mj-q mj-live"><header><b>En diffusion</b><span class="mj-st"></span></header><div class="mj-qb"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div></section>
-      <section class="mj-q mj-chars"><header><b>Personnages</b></header><div class="mj-qb"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></section>
-      <section class="mj-q mj-pick"><header><b>Choisir une scène</b><span class="sc-gs"></span></header><div class="mj-qb sc-gb"></div></section>
-      <section class="mj-q mj-music"><header><b>Musique</b></header><div class="mj-qb"></div></section>`;
+      <div class="mj-left">
+        <section class="mj-q mj-live"><header><b>En diffusion</b><span class="mj-st"></span></header><div class="mj-qb"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div></section>
+        <section class="mj-q mj-pick"><header><b>Choisir une scène</b><span class="sc-gs"></span></header><div class="mj-qb sc-gb"></div></section>
+        <section class="mj-q mj-music"><header><b>Musique</b><span class="mj-mst"></span></header><div class="mj-qb"></div></section>
+        <section class="mj-q mj-free"><header><b>Libre</b></header><div class="mj-qb"><p class="mj-note">Emplacement disponible pour un futur outil.</p></div></section>
+      </div>
+      <aside class="mj-q mj-chars"><header><b>Tour de contrôle</b></header><div class="mj-qb"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
     gmEl = $('.mj-pick', boardEl);
     boardEl.addEventListener('click', onGMClick);
-    boardEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } if (ev.target.id === 'mj-sp') paintMusic(); });
+    boardEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } if (ev.target.id === 'mj-mq') { mq = ev.target.value; paintMusic(true); } });
     boardEl.addEventListener('change', ev => {
       const t = ev.target; if (!t.dataset.lvl) return;
       if (t.dataset.lvl === 'c') setSel({ c: t.value, r: '', l: '' });
@@ -231,14 +286,23 @@
     $('.mj-nav', prev).innerHTML = sl.length ? `${sl.length > 1 ? '<button type="button" data-g="go" data-d="-1" aria-label="Précédente">‹</button><span>' + (n + 1) + ' / ' + sl.length + '</span><button type="button" data-g="go" data-d="1" aria-label="Suivante">›</button>' : ''}<button type="button" class="stop" data-g="stop">Arrêter le partage de la scène</button>` : '';
     paintGMState();
   }
-  const SP_KEY = 'lp-gm-spotify';
-  function spEmbed(u) { const m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(u || ''); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0` : ''; }
-  function paintMusic() {
+  let mq = '';
+  const CUS_KEY = 'lp-gm-music';
+  const custom = () => { try { return JSON.parse(LS.get(CUS_KEY) || '[]'); } catch (e) { return []; } };
+  const tracks = () => LIB.concat(custom());
+  function paintMusic(listOnly) {
     const b = boardEl && $('.mj-music .mj-qb', boardEl); if (!b) return;
-    const inp = $('#mj-sp', b), v = inp ? inp.value : (LS.get(SP_KEY) || '');
-    if (inp) { LS.set(SP_KEY, v); const e = spEmbed(v); const f = $('iframe', b); if (e && (!f || f.dataset.src !== e)) { if (f) f.remove(); b.insertAdjacentHTML('beforeend', `<iframe data-src="${esc(e)}" src="${esc(e)}" title="Lecteur Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`); } if (!e && f) f.remove(); return; }
-    b.innerHTML = `<input id="mj-sp" type="url" placeholder="Colle un lien Spotify (playlist, album, titre)" value="${esc(v)}" autocomplete="off"><p class="mj-note">Lecture réservée au MJ : Spotify ne diffuse pas le son vers les navigateurs des joueurs.</p>`;
-    if (v) paintMusic();
+    const now = music.src && music.on ? music.t : '';
+    const st = $('.mj-mst', boardEl); if (st) st.textContent = music.src ? (music.on ? 'En lecture : ' : 'En pause : ') + (music.t || '') : 'Silence';
+    const q = mq.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const list = tracks().filter(t => !q || (t.t + ' ' + (t.tag || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
+    const rows = list.map(t => `<div class="mj-trk${music.src === t.src && music.on ? ' on' : ''}"><span class="n">${esc(t.t)}${t.tag ? '<small>, ' + esc(t.tag) + '</small>' : ''}</span><button type="button" data-g="mplay" data-src="${esc(t.src)}" data-t="${esc(t.t)}">${music.src === t.src && music.on ? 'Rejouer' : 'Lancer'}</button></div>`).join('') || '<p class="mj-note">Aucune piste. Ajoute un lien mp3 (ex. un titre Suno) ci-dessous.</p>';
+    if (listOnly && $('.mj-tl', b)) { $('.mj-tl', b).innerHTML = rows; return; }
+    b.innerHTML = `<div class="mj-ctl"><button type="button" data-g="mpause" ${music.src ? '' : 'disabled'}>${music.on ? 'Pause' : 'Reprendre'}</button><button type="button" data-g="mloop" class="${music.loop ? 'act' : ''}" aria-pressed="${!!music.loop}">Boucle</button><button type="button" data-g="mstop" class="stop" ${music.src ? '' : 'disabled'}>Arrêter la musique</button></div>
+      <input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off">
+      <div class="mj-tl">${rows}</div>
+      <details class="mj-add"><summary>Ajouter une piste</summary><div><input id="mj-an" type="text" placeholder="Titre"><input id="mj-au" type="url" placeholder="Lien mp3 ou lien Suno"><button type="button" data-g="madd">Ajouter</button></div></details>`;
+    void now;
   }
   function paintGMState() {
     const gs = gmEl && $('.sc-gs', gmEl); if (!gs) return;
@@ -279,12 +343,21 @@
     const seen = new Set(), pn = [];
     places.forEach(pl => cx.pnjsAt(pl).forEach(p => { if (!seen.has(p.id) && p.type === 'pnj' && !p.redirige && (p.ovl || (p.formes || []).some(f => f.ovl) || (p.etapes || []).some(f => f.ovl)) && fit(p.nom + ' ' + (p.titre || ''))) { seen.add(p.id); pn.push(p); } }));
     pn.sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
-    list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span><b>${esc(p.nom)}</b><small>${esc(p.titre || '')}</small></span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
+    list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span class="t"><b>${esc(p.nom)}</b>${p.titre ? '<small>, ' + esc(p.titre) + '</small>' : ''}</span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
   }
   function onGMClick(ev) {
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
     if (a === 'go') return nav(+b.dataset.d);
+    if (a === 'mplay') return pushMusic({ src: sunoUrl(b.dataset.src), t: b.dataset.t, on: true, loop: !!music.loop, from: 0 });
+    if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
+    if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: !music.loop, from: aud && music.on ? aud.currentTime : (music.pos || 0) });
+    if (a === 'mstop') return pushMusic({});
+    if (a === 'madd') {
+      const t = $('#mj-an', boardEl).value.trim(), u = sunoUrl($('#mj-au', boardEl).value.trim());
+      if (!t || !/^https?:\/\//.test(u)) return toast('Titre et lien complets requis');
+      LS.set(CUS_KEY, JSON.stringify(custom().concat([{ t, src: u }]))); return paintMusic();
+    }
     if (a === 'stop') return push({});
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {

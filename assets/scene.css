@@ -280,7 +280,7 @@ html.lp-embed, html.lp-embed body, html.lp-embed .livepage, html.lp-embed #scene
 html.gm .sc-stop { display: inline-block; }
 .sc-ov.full .sc-xs { left: auto; right: 14px; align-items: flex-end; }
 /* tableau de bord MJ : quatre quadrants */
-.mj-board { position: fixed; z-index: 8000; left: 0; right: 0; bottom: 0; top: var(--mj-top, 60px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; padding: 12px; background: #090b11; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #eef1f6; }
+.mj-board { position: fixed; z-index: 8000; left: 0; right: 0; bottom: 0; top: var(--mj-top, 60px); display: flex; gap: 12px; padding: 12px; background: #090b11; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #eef1f6; }
 .mj-q { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid rgba(214,182,118,.3); border-radius: 10px; background: #0e1727; overflow: hidden; }
 .mj-q > header { display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 12px; background: rgba(214,182,118,.12); border-bottom: 1px solid rgba(214,182,118,.3); }
 .mj-q > header b { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #d6b676; }
@@ -308,7 +308,6 @@ html.gm .sc-stop { display: inline-block; }
 .mj-pick footer { flex: none; display: flex; }
 .mj-pick footer button { width: 100%; }
 body.mj-open { overflow: hidden; }
-@media (max-width: 900px) { .mj-board { grid-template-columns: 1fr; grid-template-rows: none; overflow-y: auto; } .mj-q { min-height: 420px; } }
 .gmsw { height: 30px; padding: 0 9px; gap: 6px; margin-left: 4px; font-size: 11px; }
 .gmsw .trk { width: 30px; height: 16px; } .gmsw .trk b { width: 10px; height: 10px; }
 .gmsw[aria-checked="true"] .trk b { transform: translateX(14px); }
@@ -321,3 +320,68 @@ body.mj-open { overflow: hidden; }
 @media (max-width: 900px) { .top > .gmsw { order: 3; margin: 2px 0 0; } }
 .sc-xs .sc-gmsw { order: 3; background: rgba(7,9,15,.78); }
 .sc-stop { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 600; letter-spacing: 0; }
+
+/* ===== v221 : colonne droite conservee, quadrants a gauche ===== */
+.mj-left { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.mj-chars { flex: none; width: min(460px, 34vw); }
+.mj-free { border-style: dashed; background: transparent; }
+.mj-free .mj-note { margin: auto; }
+@media (max-width: 900px) { .mj-board { flex-direction: column; overflow-y: auto; } .mj-left { grid-template-columns: 1fr; grid-template-rows: none; } .mj-q { min-height: 380px; } .mj-chars { width: auto; min-height: 520px; } }
+/* bascule dans l'overlay : seulement quand le mode MJ est actif */
+.sc-xs .sc-gmsw { display: none; }
+html.gm .sc-xs .sc-gmsw { display: inline-flex; }
+/* caracteristiques en bleu cote joueur */
+.lp-mb.ab { --acc: #6aa8ff; }
+/* selecteur compact : une ligne par PNJ */
+.mj-pick .sc-list { gap: 3px; }
+.sc-pnj { gap: 8px; padding: 3px 8px; border-radius: 6px; min-height: 0; }
+.sc-pnj img { width: 26px; height: 26px; }
+.sc-pnj .t { display: block; min-width: 0; flex: 1; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-pnj .t b { font-size: 13px; font-weight: 700; display: inline; }
+.sc-pnj .t small { display: inline; font-size: 13px; opacity: .7; white-space: nowrap; }
+.sc-pnj span.t { flex-direction: unset; }
+.sc-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
+/* musique MJ */
+.mj-mst { flex: 1; min-width: 0; font-size: 12px; color: #98a3b6; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-ctl { display: flex; gap: 6px; flex: none; }
+.mj-ctl button, .mj-trk button, .mj-add button { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid rgba(214,182,118,.5); background: rgba(214,182,118,.12); color: #f2d78d; font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0; cursor: pointer; }
+.mj-ctl button:hover:not(:disabled), .mj-trk button:hover, .mj-add button:hover { background: #d6b676; color: #0a1220; }
+.mj-ctl button.act { background: #d6b676; color: #0a1220; }
+.mj-ctl button.stop { margin-left: auto; border-color: rgba(224,112,127,.7); background: rgba(224,112,127,.12); color: #ffb3bd; }
+.mj-ctl button:disabled { opacity: .4; cursor: default; }
+.mj-tl { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.mj-trk { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 8px; border-radius: 6px; background: #131e33; border: 1px solid rgba(214,182,118,.16); }
+.mj-trk.on { border-color: #56d68a; background: rgba(86,214,138,.1); }
+.mj-trk .n { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mj-trk .n small { font-weight: 400; opacity: .7; }
+.mj-add { flex: none; font-size: 13px; color: #98a3b6; }
+.mj-add summary { cursor: pointer; padding: 2px 0; }
+.mj-add div { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 6px; margin-top: 6px; }
+.mj-music input[type=text], .mj-music input[type=url], .mj-music input[type=search] { height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(214,182,118,.35); background: #0a1220; color: #eef1f6; font: 13px system-ui, sans-serif; min-width: 0; width: 100%; }
+/* pastille musique cote joueur */
+.sc-music { position: fixed; z-index: 9800; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(214,182,118,.5); background: rgba(10,18,32,.94); color: #eef1f6; font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.sc-music .ic { color: #d6b676; }
+.sc-music .t { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-music button { height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(214,182,118,.5); background: rgba(214,182,118,.12); color: #f2d78d; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; }
+.sc-music button.on { background: #d6b676; color: #0a1220; }
+.sc-music input[type=range] { width: 80px; accent-color: #d6b676; }
+/* tour de controle compacte (cadre integre) */
+html.lp-embed .lp-kicker, html.lp-embed .lp-title, html.lp-embed .lp-sub, html.lp-embed .lp-log, html.lp-embed .lp-eqline, html.lp-embed .lp-tmph.sm, html.lp-embed .lp-tbar:not(.on), html.lp-embed .lp-recharge, html.lp-embed .lp-resourcecount, html.lp-embed .lp-chargegroup, html.lp-embed .lp-otherpool { display: none !important; }
+html.lp-embed .lp-dmwrap, html.lp-embed .lp-dmgrid { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; }
+html.lp-embed .lp-dmcard { padding: 8px 10px !important; margin: 0 !important; border-radius: 10px; gap: 4px; }
+html.lp-embed .lp-dmh { gap: 8px; } html.lp-embed .lp-dmh img { width: 30px !important; height: 30px !important; }
+html.lp-embed .lp-dmh h3 { font-size: 15px !important; margin: 0 !important; } html.lp-embed .lp-dmh p { font-size: 11px !important; margin: 0 !important; }
+html.lp-embed .lp-hp.sm { margin: 2px 0 !important; } html.lp-embed .lp-hp.sm .n { font-size: 20px !important; }
+html.lp-embed .lp-hpbar { height: 6px !important; margin: 2px 0 !important; }
+html.lp-embed .lp-dmslots { display: flex !important; flex-wrap: wrap; gap: 3px 12px; }
+html.lp-embed .lp-dmslots .lp-sg { display: inline-flex !important; align-items: center; gap: 4px; height: 22px !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; width: auto !important; }
+html.lp-embed .lp-dmslots .lp-slotlevel { font-size: 11px !important; }
+html.lp-embed .lp-dmslots .lp-gem, html.lp-embed .lp-dmslots .lp-gp { width: 16px !important; height: 16px !important; }
+html.lp-embed .lp-hero, html.lp-embed .lp-state { display: none !important; }
+html.lp-embed .lp-dmslots .lp-sg.lp-otherpool, html.lp-embed .lp-dmslots .lp-sg.lp-chargegroup { display: none !important; }
+html.lp-embed .lp-dmcard { position: relative; }
+html.lp-embed .lp-dmcard .lp-open { position: absolute !important; top: 8px; right: 10px; width: auto !important; height: 24px !important; min-height: 0 !important; padding: 0 10px !important; margin: 0 !important; display: inline-flex !important; align-items: center; font: 600 12px/1 system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.lp-embed .lp-body, html.lp-embed .lp { padding: 8px !important; }
+.sc-pnj { flex: none; min-height: 30px; padding-top: 2px; padding-bottom: 2px; }
+.sc-pnj img { width: 24px; height: 24px; }
+.mj-trk { flex: none; }
