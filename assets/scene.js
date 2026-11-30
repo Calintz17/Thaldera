@@ -290,13 +290,14 @@
   const CUS_KEY = 'lp-gm-music';
   const custom = () => { try { return JSON.parse(LS.get(CUS_KEY) || '[]'); } catch (e) { return []; } };
   const tracks = () => LIB.concat(custom());
+  const resolveSrc = u => /^sb:/.test(u || '') && CFG && CFG.supabase ? String(CFG.supabase.url).replace(/\/$/, '') + '/storage/v1/object/public/' + u.slice(3) : u;
   function paintMusic(listOnly) {
     const b = boardEl && $('.mj-music .mj-qb', boardEl); if (!b) return;
     const now = music.src && music.on ? music.t : '';
     const st = $('.mj-mst', boardEl); if (st) st.textContent = music.src ? (music.on ? 'En lecture : ' : 'En pause : ') + (music.t || '') : 'Silence';
     const q = mq.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const list = tracks().filter(t => !q || (t.t + ' ' + (t.tag || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
-    const rows = list.map(t => `<div class="mj-trk${music.src === t.src && music.on ? ' on' : ''}"><span class="n">${esc(t.t)}${t.tag ? '<small>, ' + esc(t.tag) + '</small>' : ''}</span><button type="button" data-g="mplay" data-src="${esc(t.src)}" data-t="${esc(t.t)}">${music.src === t.src && music.on ? 'Rejouer' : 'Lancer'}</button></div>`).join('') || '<p class="mj-note">Aucune piste. Ajoute un lien mp3 (ex. un titre Suno) ci-dessous.</p>';
+    const rows = list.map(t => `<div class="mj-trk${music.src === resolveSrc(t.src) && music.on ? ' on' : ''}"><span class="n">${esc(t.t)}${t.tag ? '<small>, ' + esc(t.tag) + '</small>' : ''}</span><button type="button" data-g="mplay" data-src="${esc(resolveSrc(t.src))}" data-t="${esc(t.t)}">${music.src === resolveSrc(t.src) && music.on ? 'Rejouer' : 'Lancer'}</button></div>`).join('') || '<p class="mj-note">Aucune piste. Ajoute un lien mp3 ci-dessous.</p>';
     if (listOnly && $('.mj-tl', b)) { $('.mj-tl', b).innerHTML = rows; return; }
     b.innerHTML = `<div class="mj-ctl"><button type="button" data-g="mpause" ${music.src ? '' : 'disabled'}>${music.on ? 'Pause' : 'Reprendre'}</button><button type="button" data-g="mloop" class="${music.loop ? 'act' : ''}" aria-pressed="${!!music.loop}">Boucle</button><button type="button" data-g="mstop" class="stop" ${music.src ? '' : 'disabled'}>Arrêter la musique</button></div>
       <input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off">
