@@ -258,6 +258,9 @@
     else if (c && k === 'r') { const r = resOf(c, a); if (r) { const f = (c.feats || []).find(x => x.res === a), it = r.src && [].concat(c.weapons || [], c.gear || []).find(x => x.n === r.src); h = `<h3>${esc(r.nom)}</h3>${f && f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p class="lp-pm">${r.a ? ico(typeOfPw(r.a)) + ' ' + esc(typeOfPw(r.a)) + '<i class="gap"></i>' : ''}${r.max} utilisation${r.max > 1 ? 's' : ''}<i class="gap"></i>${esc(REST_LABEL[r.reset] || r.reset)}${r.src ? '<i class="gap"></i>' + esc(r.src) : ''}</p><p>${nl(dcify(c, r.d || (f && f.d) || (it && it.note) || r.sub || ''))}</p>`; } }
     else if (c && k === 'w') { const w = [...c.weapons,...(c.gear||[])].find(x => x.n === a); if (w) h = `<h3>${esc(w.n)}</h3>${w.arc ? `<span class="lp-en">${esc(w.arc)}</span>` : ''}<p class="lp-pm">${w.hit ? 'Toucher '+esc(w.hit) : ''}${w.dmg ? ' / '+damageText(w.dmg) : ''}</p><p>${nl(dcify(c,w.note))}</p>${(w.pw||[]).filter(o=>typeof o==='object'&&/reliquary rend|attaque sournoise|sneak attack/i.test(o.n||'')).map(o=>`<p><b>${esc(o.n)}</b> : ${nl(dcify(c,o.d||''))}</p>`).join('')}`; }
     else if (c && k === 'i') { const st0 = S(c.id), it = (st0.items || []).find(x => x.id === a); if (it) { const L = libOf(it), cat = (c.items || []).find(x => x.n === it.n), rar = rarityOf(cat || it, c); h = `<h3>${esc(it.n)}</h3><span class="lp-en">${rarityLabel(rar)}${L && L.type ? ' · ' + esc(L.type) : ''}</span>${L && L.flavor ? `<p class="lp-pm"><em>${esc(L.flavor)}</em></p>` : ''}<p>${nl(dcify(c, itemDesc(c, it)))}</p>${it.max ? `<p class="lp-pm">${it.max - it.used}/${it.max} charges</p>` : `<p class="lp-pm">Quantité : ${it.qty}</p>`}`; } }
+    else if (c && k === 'b') { const bb = WSM[a]; if (bb) h = beastBody(c, S(c.id), bb); }
+    else if (c && k === 'ba') { const bb = WSM[a], ba = bb && bb.actions[+b]; if (ba) h = bActBody(c, bb, ba); }
+    else if (c && k === 'bt') { const bb = WSM[a], bt = bb && bb.traits[+b]; if (bt) h = `<h3>${esc(bt.n)}</h3>${bt.en ? `<span class="lp-en">${esc(bt.en)}</span>` : ''}<p class="lp-pm">Trait passif<i class="gap"></i>${esc(bb.n)}</p><p>${nl(bTraitText(c, bb, bt))}</p>`; }
     else if (c && k === 'f') { const f = (c.feats || [])[+a]; if (f) h = `<h3>${esc(f.n)}</h3>${f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p>${nl(dcify(c, f.d))}</p>`; }
     return h;
   }
@@ -282,7 +285,7 @@
   const rollBanner = () => view.roll && view.roll.char === view.char ? `<div class="lp-rollb" role="status"><div class="n">${esc(view.roll.big)}</div><div class="t"><b>${esc(view.roll.title)}</b>${view.roll.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><button type="button" data-act="rollx" aria-label="Fermer">×</button></div>` : '';
 
   /* ---------- etat ---------- */
-  function fresh(c) { return { hp: c.hp, tmp: 0, slots: {}, pact: 0, res: {}, gold: 0, conc: null, prep: null, eq: null, items: [], used: {}, rev: 0 }; }
+  function fresh(c) { return { hp: c.hp, tmp: 0, slots: {}, pact: 0, res: {}, gold: 0, conc: null, prep: null, eq: null, items: [], used: {}, rev: 0, form: null }; }
   function norm(c, s) {
     const o = Object.assign(fresh(c), s || {});
     o.slots = o.slots || {}; o.res = o.res || {}; o.used = o.used || {}; if (!Array.isArray(o.items)) o.items = [];
@@ -298,6 +301,7 @@
     pruneDefenses(c,o);
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
+    { const f = o.form; o.form = f && typeof f === 'object' && f.id ? { id: String(f.id), max: Math.max(1, Math.floor(+f.max || 1)), hp: 0, used: (f.used && typeof f.used === 'object') ? f.used : {} } : null; if (o.form) o.form.hp = Math.max(0, Math.min(o.form.max, Math.floor(+f.hp || 0))); }
     return o;
   }
   const PREV = {}, HIST = {};
@@ -405,18 +409,29 @@
     if (st.res[key] === u) return;
     return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})`, 'res');
   }
-  function hpAct(id, type, amt) {
+  function hpAct(id, type, amt, pre) {
     const c = cfgOf(id), st = S(id); amt = Math.max(0, Math.floor(+amt || 0)); if (!amt) return;
+    pre = pre || '';
+    const fm = formOf(c, st);
+    if (fm && type === 'dmg') {
+      let rest = amt; const t = Math.min(st.tmp, rest); st.tmp -= t; rest -= t;
+      const hit = Math.min(st.form.hp, rest); st.form.hp -= hit; rest -= hit;
+      if (st.form.hp > 0) return say(id, `${fm.b.n} subit ${amt} dégâts (${st.form.hp}/${st.form.max} PV de forme)`, 'hp');
+      st.form = null;
+      if (rest <= 0) return say(id, `${fm.b.n} tombe à 0 PV : Harfang reprend sa forme (${st.hp}/${c.hp} PV)`, 'hp');
+      return hpAct(id, 'dmg', rest, `${fm.b.n} tombe à 0 PV, ${rest} dégâts passent sur Harfang. `);
+    }
+    if (fm && type === 'heal') { st.form.hp = Math.min(st.form.max, st.form.hp + amt); return say(id, `${fm.b.n} récupère ${amt} PV (${st.form.hp}/${st.form.max} PV de forme)`, 'hp'); }
     if (type === 'dmg') {
       let rest = amt; const t = Math.min(st.tmp, rest); st.tmp -= t; rest -= t; const was = st.hp; st.hp = Math.max(0, st.hp - rest);
       if (st.hp === 0 && was > 0) {
         const lb = st.items.find(it => (st.libeq || []).includes(it.id) && it.qty > 0 && it.used < it.max && ((libOf(it) || {}).fx || {}).lastbreath);
         if (lb) {
           const loss = roll(libOf(lb).fx.lastbreath.loss); lb.used++; st.hpLoss = (st.hpLoss || 0) + loss; st.hp = 1;
-          return say(id, `Subit ${amt} dégâts et tombe à 0 PV : ${lb.n} le ramène à 1 PV (perd ${loss} PV, total perdu ${st.hpLoss})`, 'hp');
+          return say(id, `${pre}Subit ${amt} dégâts et tombe à 0 PV : ${lb.n} le ramène à 1 PV (perd ${loss} PV, total perdu ${st.hpLoss})`, 'hp');
         }
       }
-      return say(id, `Subit ${amt} dégâts (${st.hp}/${c.hp} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
+      return say(id, `${pre}Subit ${amt} dégâts (${st.hp}/${c.hp} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
     }
     if (type === 'heal') { st.hp = Math.min(mhp(c, st), st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${c.hp})`, 'hp'); }
     st.tmp = Math.max(st.tmp, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
@@ -453,7 +468,7 @@
     if (c.pact) st.pact = 0;
     st.defenseEffects=[];
     st.items.forEach(it => { if (it.max && type === 'long' && !isConsumable(c,it)) it.used = 0; });
-    if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; }
+    if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; st.form = null; }
     view.confirm = null;
     return say(id, type === 'long' ? 'Repos long' + (notes.length ? ' (' + notes.join(', ') + ')' : '') : 'Repos court', 'rest');
   }
@@ -1003,6 +1018,165 @@
       <details class="lp-custom"><summary>Objet personnalisé</summary><div class="lp-add"><input id="lp-in-n" type="text" placeholder="Nom de l'objet" aria-label="Nom"><input id="lp-in-q" type="number" min="1" inputmode="numeric" placeholder="Qté" aria-label="Quantité"><input id="lp-in-c" type="number" min="0" inputmode="numeric" placeholder="Charges" aria-label="Charges"><button type="button" data-act="itadd">Ajouter</button></div></details></div></div>`;
   }
 
+  /* ---------- Forme sauvage (Shapeshift) : catalogue, fiche de la bete, PV de forme ---------- */
+  let WSJ = null, WSM = {};
+  const WSAB = ['FOR', 'DEX', 'CON', 'INT', 'SAG', 'CHA'];
+  const WSSK = { Perception: 'SAG', 'Discrétion': 'DEX', 'Athlétisme': 'FOR' };
+  const SPL = { walk: 'sol', fly: 'vol', swim: 'nage', climb: 'escalade', burrow: 'fouissement' };
+  const wmod = s => Math.floor((s - 10) / 2);
+  const hasWS = c => !!WSJ && !!resOf(c, 'ws');
+  const pbOf = c => parseInt(((c.bonus || []).find(b => b[0] === 'Maîtrise') || [0, '+2'])[1], 10) || 2;
+  const wsHours = c => Math.max(1, Math.floor((((c.fiche || {}).niveau) || 2) / 2));
+  const wsPaths = {
+    fly: 'M2.5 8c3.5 0 6 1.6 9.5 6 3.5-4.4 6-6 9.5-6-.8 5.2-4.3 8.6-9.5 9.6C6.800 16.600 3.300 13.200 2.500 8z',
+    swim: 'M3 12c3-4.200 8-5 12-2l5.500-3.300v10.600L15 14c-4 3-9 2.200-12-2zM8.500 11.100h.01',
+    climb: 'M8 3v18M16 3v18M8 7.500h8M8 12h8M8 16.500h8',
+    snow: 'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.800L12 7.300l2.500-2.500M9.500 19.200L12 16.700l2.500 2.500',
+    jungle: 'M12 21V9M12 9c-.500-3.500-3-5.500-7.500-5.500.500 3.500 3 5.500 7.500 5.500zM12 9c.500-3.500 3-5.500 7.500-5.500-.500 3.500-3 5.500-7.500 5.500zM12 14c-1.500-2.500-4.500-3-7.500-2 1.800 2.800 4.800 3.500 7.500 2zM12 14c1.500-2.500 4.500-3 7.500-2-1.800 2.800-4.800 3.500-7.500 2z',
+    ocean: 'M2.500 9c2.500-3 5-3 7.500 0s5 3 7.500 0c1.500-1.800 2.800-2.200 4-1.800M2.500 15c2.500-3 5-3 7.500 0s5 3 7.500 0c1.500-1.800 2.800-2.200 4-1.800',
+    desert: 'M10.500 21V6a2 2 0 0 1 4 0v15M14.500 12.500h2.300a1.700 1.700 0 0 0 1.700-1.700V8.500M10.500 15.500H8.200a1.700 1.700 0 0 1-1.700-1.700V11M4 21h16',
+    forest: 'M12 3l5.500 7.500h-3.200L18.500 16H5.500l4.200-5.500H6.500zM12 16v5',
+    plain: 'M3 19h18M5.500 19c0-3.200.800-5.500 2-7M10 19c0-4.200 1-7.200 2.800-9.200M14.500 19c0-3.200.800-5.500 2.200-7M18.500 19c0-2.200.600-4 1.500-5.300',
+    marsh: 'M7 21V7M7 7c-1.200-.500-1.800-1.800-1.500-3.500 1.500.600 2.300 1.800 1.500 3.500zM13 21V5M13 5c-1.200-.500-1.800-1.800-1.500-3.500 1.500.600 2.300 1.800 1.500 3.500zM18 21V10M3 21h18',
+    mountain: 'M2.500 20l7-12.500 4 7 2.800-4L21.500 20z'
+  };
+  const wsIco = k => `<svg class="lp-hudsvg lp-wsico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${wsPaths[k] || wsPaths.plain}"/></svg>`;
+  const WSKEYICO = { vol: 'fly', nage: 'swim', escalade: 'climb', neige: 'snow', jungle: 'jungle', ocean: 'ocean', desert: 'desert', foret: 'forest', plaine: 'plain', marais: 'marsh', montagne: 'mountain' };
+  const wsHas = (b, k) => k === 'vol' ? !!b.spd.fly : k === 'nage' ? !!b.spd.swim : k === 'escalade' ? !!b.spd.climb : (b.tags || []).includes(k);
+  function spdParts(s) {
+    const ks = Object.keys(s), main = ks.reduce((m, k) => s[k] > s[m] ? k : m, s.walk != null ? 'walk' : ks[0]);
+    const others = ks.filter(k => k !== main).map(k => `${SPL[k]} ${s[k]} ft`);
+    return { v: s[main], main, sub: (main !== 'walk' ? [SPL[main]] : []).concat(others).join(', '), all: ks.map(k => `${SPL[k]} ${s[k]} ft`).join(', ') };
+  }
+  function formStats(c, st, b) {
+    const pb = pbOf(c), AB = { FOR: 0, DEX: 1, CON: 2, INT: 3, SAG: 4, CHA: 5 };
+    const ab = (c.abil || []).map((a, i) => i < 3 ? [a[0], b.abil[i], signed(wmod(b.abil[i]))] : a);
+    const mod = i => parseInt(ab[i][2], 10) || 0, omod = i => parseInt(c.abil[i][2], 10) || 0;
+    const saves = (c.saves || []).map((s, i) => i < 3 ? [s[0], signed(mod(i) + (s[2] ? pb : 0)), s[2]] : s);
+    const skills = (c.skills || []).map(k => {
+      let t = k[2]; const i = AB[k[1]]; if (i < 3) t += mod(i) - omod(i);
+      if (b.skills && b.skills[k[0]] != null) t = Math.max(t, mod(AB[WSSK[k[0]] || k[1]]) + pb);
+      return [k[0], k[1], t, k[3]];
+    });
+    const init0 = parseInt(((c.bonus || []).find(x => x[0] === 'Initiative') || [0, '+0'])[1], 10) || 0, init = init0 - omod(1) + mod(1);
+    const perc = skills.find(k => k[0] === 'Perception'), pp = 10 + (perc ? perc[2] : mod(4));
+    let acv = b.ac; const acp = [`${b.n} ${b.ac}`];
+    ((c.acfx || {}).form || []).forEach(([n, v]) => { if (isEq(c, st, n)) { acv += v; acp.push(`${n} +${v}`); } });
+    const sp = spdParts(b.spd), sv = {};
+    [].concat(((c.fiche || {}).sens) || [], b.senses || []).forEach(t => { const m = /^(.*?)\s+(\d+)\s*ft$/.exec(t); if (m) sv[m[1]] = Math.max(sv[m[1]] || 0, +m[2]); });
+    const senses = Object.keys(sv).map(k => `${k} ${sv[k]} ft`);
+    return { pb, ab, saves, skills, init, pp, ac: { v: acv, parts: acp }, spd: { v: sp.v, parts: [`Forme : ${sp.all}`], sub: sp.sub }, senses, mod };
+  }
+  function formOf(c, st) {
+    const f = st && st.form; if (!f || !WSM[f.id] || !resOf(c, 'ws')) return null;
+    const b = WSM[f.id], fs = formStats(c, st, b);
+    const cv = Object.assign({}, c, { abil: fs.ab, saves: fs.saves, skills: fs.skills, bonus: [['Maîtrise', '+' + fs.pb], ['Initiative', signed(fs.init)], ['Perc. passive', String(fs.pp)]] });
+    return { b, f, fs, cv };
+  }
+  function bAct(c, b, a) {
+    const pb = pbOf(c), m = x => wmod(b.abil[WSAB.indexOf(x)]), o = { dc: 0, hit: null, dmg: '', dice: '', flat: 0 };
+    if (a.type === 'melee' || a.type === 'ranged') {
+      o.hit = pb + m(a.ab);
+      if (a.fixed != null) { o.flat = a.fixed; o.dmg = `${a.fixed} ${a.dtype}`; }
+      else { o.dice = a.dice; o.flat = m(a.ab); o.dmg = `${a.dice}${o.flat ? signed(o.flat) : ''} ${a.dtype}`; }
+    }
+    if (a.dcab) o.dc = 8 + pb + m(a.dcab);
+    o.txt = String(a.extra || '').replace('{dc}', o.dc);
+    return o;
+  }
+  const bTraitText = (c, b, t) => String(t.d || '').replace('{dc}', 8 + pbOf(c) + wmod(b.abil[0]));
+  function bActBody(c, b, a) {
+    const o = bAct(c, b, a);
+    let h = `<h3>${esc(a.n)}</h3>${a.en ? `<span class="lp-en">${esc(a.en)}</span>` : ''}<p class="lp-pm">${ico(a.t)} ${esc(a.t)}<i class="gap"></i>${esc(b.n)}</p>`;
+    if (o.hit != null) h += `<p><b>${a.type === 'ranged' ? 'Attaque à distance' : 'Attaque au corps à corps'}</b> : toucher ${signed(o.hit)} (maîtrise ${pbOf(c)} + ${a.ab} ${signed(wmod(b.abil[WSAB.indexOf(a.ab)]))}), ${a.reach ? 'allonge ' + esc(a.reach) : 'portée ' + esc(a.rng)}, une cible. Touché : ${nl(o.dmg)}.</p>`;
+    if (o.txt) h += `<p>${nl(o.txt)}</p>`;
+    if (o.dc) h += `<p class="lp-pm">DD ${o.dc} = 8 + maîtrise ${pbOf(c)} + ${a.dcab} ${signed(wmod(b.abil[WSAB.indexOf(a.dcab)]))}</p>`;
+    return h;
+  }
+  function beastBody(c, st, b) {
+    const fs = formStats(c, st, b), sp = spdParts(b.spd);
+    let h = `<h3>${esc(b.n)}</h3>${b.en ? `<span class="lp-en">${esc(b.en)}</span>` : ''}<p class="lp-pm">${esc(b.size)} bête<i class="gap"></i>FP ${esc(b.crt)}${b.special ? '<i class="gap"></i>Forme spéciale' : ''}<i class="gap"></i>Durée ${wsHours(c)} h</p>`;
+    h += `<p class="lp-sbline"><b>CA</b> ${fs.ac.v}<i class="gap"></i><b>PV</b> ${b.hp}<i class="gap"></i><b>Init</b> ${signed(fs.init)}<i class="gap"></i><b>Vitesse</b> ${esc(sp.all)}</p>`;
+    h += `<div class="lp-sbab">${fs.ab.map(a => `<span><i>${esc(a[0])}</i><b>${esc(a[1])}</b><em>${esc(a[2])}</em></span>`).join('')}</div>`;
+    h += `<p class="lp-pm">${esc(fs.senses.join(', ') || 'Aucun sens particulier')}<i class="gap"></i>Perception passive ${fs.pp}</p>`;
+    if (b.note) h += `<p class="lp-hl">${esc(b.note)}</p>`;
+    (b.traits || []).forEach(t => { h += `<p><b>${esc(t.n)}</b> : ${nl(bTraitText(c, b, t))}</p>`; });
+    b.actions.forEach(a => { const o = bAct(c, b, a); h += `<p><b>${esc(a.n)}</b> (${esc(a.t)}) : ${o.hit != null ? `toucher ${signed(o.hit)}, ${nl(o.dmg)}. ` : ''}${nl(o.txt)}</p>`; });
+    return h + '<p class="lp-src">Formes bâties sur le SRD 5.1 (CC BY 4.0, Wizards of the Coast LLC). Maîtrise, DD et attaques recalculés avec la maîtrise de Harfang.</p>';
+  }
+  function wsMorph(id, bid) {
+    const c = cfgOf(id), st = S(id), b = WSM[bid], r = resOf(c, 'ws'); if (!b || !r) return;
+    if (left(c, st, 'ws') <= 0) return toast('Plus de Forme sauvage disponible');
+    const prev = formOf(c, st);
+    st.res.ws = (st.res.ws || 0) + 1; st.form = { id: b.id, hp: b.hp, max: b.hp, used: {} };
+    view.wsc = null; view.tab = 'actions'; view.q = ''; view.act = 'all';
+    return say(id, `Se transforme en ${b.n} (${b.hp} PV, reste ${left(c, st, 'ws')}/${r.max} Forme sauvage)${prev ? ', quitte ' + prev.b.n : ''}`, 'res');
+  }
+  function wsEnd(id) {
+    const c = cfgOf(id), st = S(id), fm = formOf(c, st); st.form = null; if (view.tab === 'shape') view.q = '';
+    return fm ? say(id, `Reprend sa forme (${st.hp}/${c.hp} PV)`, 'res') : save(id, null);
+  }
+  function jetBeast(id, aid) {
+    const c = cfgOf(id), st = S(id), fm = formOf(c, st); if (!fm) return;
+    const a = fm.b.actions.find(x => x.id === aid); if (!a) return;
+    const o = bAct(c, fm.b, a); if (o.hit == null) return toast('Pas de jet pour cette action');
+    const at = atkLine(o.hit), crit = at.nat === 20, L = [at.txt + (crit ? ' (critique)' : at.nat === 1 ? ' (échec critique)' : '')];
+    if (a.fixed != null) L.push(`Dégâts ${a.fixed}`);
+    else {
+      const m = /^(\d+)d(\d+)$/.exec(o.dice), n = (+m[1]) * (crit ? 2 : 1), rs = []; for (let i = 0; i < n; i++) rs.push(rd(+m[2]));
+      const tot = Math.max(1, rs.reduce((x, y) => x + y, 0) + o.flat); L.push(`Dégâts ${tot} (${n}d${m[2]} [${rs.join(', ')}]${o.flat ? ' ' + signed(o.flat) : ''})`);
+    }
+    return showRoll(id, `${a.n} (${fm.b.n})`, L, null, at.tot);
+  }
+  function wsFilterList() {
+    return [['vol', 'Volant'], ['nage', 'Nage'], ['escalade', 'Escalade']].concat(((WSJ && WSJ.terrains) || []).map(t => [t[0], t[1]]));
+  }
+  function wsCard(c, st, b, fm) {
+    const active = fm && fm.b.id === b.id, rem = left(c, st, 'ws'), ask = view.wsc === b.id, sp = spdParts(b.spd), fs = formStats(c, st, b);
+    const mv = Object.keys(b.spd).map(k => `<span title="${esc(SPL[k])} ${b.spd[k]} ft">${wsIco(k === 'walk' ? 'plain' : k === 'fly' ? 'fly' : k === 'swim' ? 'swim' : 'climb')}${b.spd[k]}</span>`).join('');
+    const tg = (b.tags || []).map(t => { const d = ((WSJ.terrains || []).find(x => x[0] === t) || [t, t])[1]; return `<span title="${esc(d)}">${wsIco(WSKEYICO[t])}</span>`; }).join('');
+    const ctrl = active ? `<span class="lp-slotchip on">Forme active</span>` : ask
+      ? `<div class="lp-wsask"><span>Brûle 1 Forme sauvage (reste ${rem - 1}/${resOf(c, 'ws').max})</span><div><button type="button" class="lp-cast go" data-act="ws-go" data-id="${esc(b.id)}">Confirmer</button><button type="button" class="ghost" data-act="ws-ask" data-id="${esc(b.id)}">Annuler</button></div></div>`
+      : `<button type="button" class="lp-cast lp-wsmorph" data-act="ws-ask" data-id="${esc(b.id)}" ${rem <= 0 ? 'disabled' : ''}>${fm ? 'Changer de forme' : 'Morph'}</button>`;
+    return `<article class="lp-wscard ${active ? 'on' : ''} ${b.special ? 'sp' : ''}">
+      <button type="button" class="lp-wsimg" data-act="detail" data-spec="b|${esc(b.id)}" aria-label="Détails : ${esc(b.n)}"><span class="ph">${wsIco(WSKEYICO[(b.tags || [])[0]] || 'plain')}</span>${b.img ? `<img src="img/liveplay/shapeshift/${esc(b.file)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="cr">FP ${esc(b.crt)}</span>${b.special ? '<span class="spb">Spécial</span>' : ''}</button>
+      <div class="lp-wsbody"><h4>${esc(b.n)}${b.en ? `<small>${esc(b.en)}</small>` : ''}</h4>
+        <div class="lp-wsstats"><span title="Classe d'armure"><i>CA</i><b>${fs.ac.v}</b></span><span title="Points de vie de la forme"><i>PV</i><b>${b.hp}</b></span><span title="Initiative"><i>Init</i><b>${signed(fs.init)}</b></span></div>
+        <div class="lp-wsmv" title="${esc(sp.all)}">${mv}</div><div class="lp-wstg">${tg}</div></div>
+      <div class="lp-wsact">${ctrl}</div></article>`;
+  }
+  function shapePanel(c, st) {
+    const fm = formOf(c, st), r = resOf(c, 'ws'), sel = view.wsf || [], q = nrm0((view.q || '').trim());
+    const terr = {}; ((WSJ && WSJ.terrains) || []).forEach(t => { terr[t[0]] = t[1]; });
+    const list = (WSJ ? WSJ.beasts : []).filter(b => sel.every(k => wsHas(b, k)) && (!q || nrm0(b.n + ' ' + b.en + ' ' + (b.tags || []).map(t => terr[t] || t).join(' ')).includes(q)));
+    const chips = wsFilterList().map(([k, l]) => `<button type="button" class="lp-chip ${sel.includes(k) ? 'on' : ''}" data-act="wsf" data-v="${esc(k)}" aria-pressed="${sel.includes(k)}" title="${esc(l)}">${wsIco(WSKEYICO[k])}${esc(l)}</button>`).join('');
+    const head = `<section class="lp-wshead"><div class="lp-wscount"><b>Forme sauvage</b><span class="lp-wsinline">${gpips(c, r, st.res.ws || 0, false)}</span><small>${left(c, st, 'ws')}/${r.max} restante${r.max > 1 ? 's' : ''}. Durée ${wsHours(c)} h. Une charge revient au repos court.</small></div>${fm ? `<div class="lp-wscur"><span>Transformé : <b>${esc(fm.b.n)}</b> ${fm.f.hp}/${fm.f.max} PV</span><button type="button" data-act="ws-end">Reprendre sa forme</button></div>` : ''}</section>`;
+    return `${head}<div class="lp-hudfilters lp-wsfilters"><input type="search" id="lp-q" value="${esc(view.q)}" placeholder="Rechercher une forme" aria-label="Rechercher une forme"><div class="lp-chips" aria-label="Filtrer les formes">${chips}</div></div>${list.length ? `<div class="lp-wsgrid">${list.map(b => wsCard(c, st, b, fm)).join('')}</div>` : '<p class="lp-empty">Aucune forme ne correspond à ces filtres.</p>'}`;
+  }
+  function formActions(c, st, fm) {
+    const b = fm.b, q = nrm0(view.q.trim()), filter = view.act, cols = { 'Action': [], 'Action bonus': [], 'Réaction': [] };
+    b.actions.forEach(a => {
+      const o = bAct(c, b, a), spec = `ba|${b.id}|${b.actions.indexOf(a)}`, used = a.once && (st.form.used || {})[a.id];
+      const meta = o.hit != null ? `<span class="lp-meta"><span title="Bonus au toucher">${hud('target')} ${signed(o.hit)}</span><span>${damageText(o.dmg)}</span></span>` : `<span class="lp-meta">${o.dc ? 'DD ' + o.dc : esc(a.type === 'text' ? 'Capacité' : '')}</span>`;
+      const ctrl = o.hit != null ? ctl('<span class="lp-slotchip lp-status">À volonté</span>', `<button type="button" class="lp-cast" data-act="bjet" data-id="${esc(a.id)}">Jet</button>`, '')
+        : a.once ? ctl(`<span class="lp-slotchip ${used ? 'off' : ''}">${used ? 'Utilisé' : 'Disponible'}</span>`, `<button type="button" class="lp-cast" data-act="bonce" data-id="${esc(a.id)}">${used ? 'Récupérer' : 'Utiliser'}</button>`, '')
+        : ctl('<span class="lp-slotchip lp-status">À volonté</span>', `<button type="button" class="lp-cast lp-detailbtn" data-act="detail" data-spec="${esc(spec)}">Détails</button>`, '');
+      const html = `<article class="lp-spell lp-act lp-hudcard lp-spellplain ${used ? 'spent' : ''}"><button type="button" class="lp-sname" data-act="detail" data-spec="${esc(spec)}" data-tip="${esc(spec)}"><span class="lp-cardtitle"><b title="${esc(a.n)}">${esc(a.n)}</b>${a.en ? `<small class="lp-en">${esc(a.en)}</small>` : ''}</span>${cardTags(a.t, false, false, false)}</button><div class="lp-mrow">${meta}</div><div class="lp-spellorigin" title="${esc(b.n)}">${esc(b.n)}</div>${ctrl}</article>`;
+      if (cols[a.t] && (filter === 'all' || filter === a.t) && (!q || nrm0(a.n + ' ' + (a.en || '') + ' ' + (a.extra || '')).includes(q))) cols[a.t].push(html);
+    });
+    const content = Object.keys(cols).filter(k => cols[k].length).map(k => `<section class="lp-actionband"><h3 class="lp-actionheading">${ico(k)}${esc(k)} <small>${cols[k].length}</small></h3><div class="lp-grid lp-hotgrid lp-spellgrid">${cols[k].join('')}</div></section>`).join('');
+    const tr = (b.traits || []).filter(t => !q || nrm0(t.n + ' ' + (t.en || '') + ' ' + t.d).includes(q)).map(t => `<article class="lp-spell lp-hudcard lp-spellplain lp-featcard"><button type="button" class="lp-sname" data-act="detail" data-spec="bt|${esc(b.id)}|${b.traits.indexOf(t)}" data-tip="bt|${esc(b.id)}|${b.traits.indexOf(t)}"><span class="lp-cardtitle"><b>${esc(t.n)}</b>${t.en ? `<small class="lp-en">${esc(t.en)}</small>` : ''}</span></button><p class="lp-featsummary">${esc(bTraitText(c, b, t))}</p>${ctl('<span class="lp-slotchip">Passif</span>', `<button type="button" class="lp-cast lp-detailbtn" data-act="detail" data-spec="bt|${esc(b.id)}|${b.traits.indexOf(t)}">Détails</button>`, '')}</article>`).join('');
+    const banner = `<p class="lp-formnote">Sous forme de ${esc(b.n.toLowerCase())}, les sorts, attaques d'armes et pouvoirs d'objets sont inactifs. Les bonus passifs et la concentration en cours sont conservés.</p>`;
+    return `${banner}${actionFilters(view.q, view.act, true)}${content || '<p class="lp-empty">Aucune action disponible.</p>'}${tr ? `<h4 class="lp-lvh lp-actionlevel">Traits de la forme</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${tr}</div>` : ''}`;
+  }
+  function formSummary(c, st, fm) {
+    const { b, f, fs, cv } = fm;
+    const chars = cv.abil.map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('');
+    const skills = cv.skills.map(k => `<div class="lp-sk ${k[3] || 'n'}"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
+    const rows = [['Forme', `${b.n} (${b.size.toLowerCase()}, FP ${b.crt})`], ['PV de forme', `${f.hp}/${f.max}`], ['PV de Harfang', `${st.hp}/${c.hp}`], ['Vitesse', fs.spd.parts[0].replace('Forme : ', '')], ['Sens', fs.senses.join(', ') || 'Aucun'], ['Durée', `${wsHours(c)} h`]];
+    return `<section class="lp-block lp-resb lp-combatsummary lp-formsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Forme sauvage</h3><dl class="lp-formdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences</h3><div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c, st, false)}</div>${defensePanel(c, st)}</div></section>`;
+  }
+  const BLOCKED_IN_FORM = ['cast', 'jetsp', 'pwuse', 'rpw', 'rhit', 'rdmg', 'itjet', 'ituse', 'libdrink', 'resd'];
   function actionsPanel(c, st) {
     const cols={'Action':[],'Action bonus':[],'Réaction':[]}, q=nrm0(view.q.trim()), filter=view.act;
     const add=(t,html,search,group=-1,off=false)=>{if(cols[t] && (filter==='all'||filter===t) && (!q||nrm0(search).includes(q))) cols[t].push({html,group,off});};
@@ -1060,42 +1234,46 @@
   }
 
   function playerView() {
-    const c = cfgOf(view.char), st = S(c.id);
-    const tab = view.tab==='grim'?'sorts':view.tab==='objets'?'armes':view.tab||'actions';
-    const ac = acOf(c, st), sp = spdOf(c, st);
+    const c = cfgOf(view.char), st = S(c.id), fm = formOf(c, st), ws = hasWS(c), cv = fm ? fm.cv : c;
+    let tab = view.tab==='grim'?'sorts':view.tab==='objets'?'armes':view.tab||'actions';
+    if (fm && tab === 'sorts') tab = 'actions';
+    if (tab === 'shape' && !ws) tab = 'actions';
+    const ac = fm ? fm.fs.ac : acOf(c, st), sp = fm ? fm.fs.spd : spdOf(c, st);
     const hb = view.heal && view.heal.char === c.id ? `<div class="lp-healb"><span>${im('heal')}${esc(view.heal.name)} : <b>${view.heal.amt}</b> PV de soin</span><button type="button" data-act="healapply">Me soigner</button><button type="button" class="ghost" data-act="healno">Autre cible</button></div>` : '';
-    const tile = (v, l, ic, t) => `<div class="lp-tile" ${t ? `title="${esc(t)}"` : ''}><span>${({ca:bg3('save'),vit:bg3('move'),ini:bg3('initiative'),att:bg3('target'),mai:bg3('experience'),dd:bg3('save')})[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
+    const tile = (v, l, ic, t, sub) => `<div class="lp-tile" ${t ? `title="${esc(t)}"` : ''}><span>${({ca:bg3('save'),vit:bg3('move'),ini:bg3('initiative'),att:bg3('target'),mai:bg3('experience'),dd:bg3('save')})[ic] || ''}${esc(l)}</span><b>${esc(v)}</b>${sub ? `<em class="lp-tsub">${esc(sub)}</em>` : ''}</div>`;
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tabs = [['actions', 'Actions'], ['sorts', 'Sorts']].concat(c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
+    const tabs = (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
+    const formPill = fm ? `<span class="lp-formtab"><button type="button" data-act="tab" data-v="actions" title="Transformé en ${esc(fm.b.n)} (${fm.f.hp}/${fm.f.max} PV). Durée ${wsHours(c)} h."><span>${wsIco('jungle')}${esc(fm.b.n)}</span></button><button type="button" class="x" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court">${bg3('rest')}Repos court</button><button type="button" data-act="rest" data-type="long">${im('rest-long')}Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
     const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
-    const pct = Math.max(0, Math.min(100, st.hp / c.hp * 100)), lostPct = Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
-    return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol"><img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async"></aside>
+    const hpNow = fm ? fm.f.hp : st.hp, hpMax = fm ? fm.f.max : c.hp;
+    const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
+    return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
-      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}</p></div>
-        <div class="lp-hpc"><div class="lp-hpline"><span class="l">PV</span><b>${st.hp}</b><span>/ ${c.hp}</span>${st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
-          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
+      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}</span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}</p></div>
+        <div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
+          <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
           <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>
         ${rests}${undoBtn}</header>
       ${rollBanner()}${hb}
       <section class="lp-stats lp-primary">
-        <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '))}${(c.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${tile(c.dc, 'DD sorts', 'dd')}${tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
+        <div class="lp-srow"><h3>Bonus</h3><div class="lp-r7">${tile(ac.v, 'CA', 'ca', ac.parts.join(', '))}${tile(sp.v + ' ft', 'Vitesse', 'vit', sp.parts.join(', '), sp.sub)}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div></div>
       </section>
-      ${combatSummary(c,st)}
-      <div class="lp-main"><div class="lp-tabs ${tabs.length>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
+      ${fm ? formSummary(c, st, fm) : combatSummary(c,st)}
+      <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${k === 'shape' ? wsIco('jungle') : ''}${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
-        <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(c.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
-        <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(c.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
+        <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
+        <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
       </section>
 
-      <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(c.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
+      <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${purse(st)}
-` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'actions' ? actionsPanel(c, st) : spellsPanel(c, st)}</div></div></div>`;
+` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
 
@@ -1103,7 +1281,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3><p>${esc(c.classe)}</p></div>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}</div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>
@@ -1160,6 +1338,13 @@
     if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
     if (a === 'detail') { hideTip(); view.popsp = null; view.poppw = null; view.popdetail = b.dataset.spec; return render(); }
     if (!c) return;
+    if (a === 'ws-ask') { view.wsc = view.wsc === b.dataset.id ? null : b.dataset.id; return render(); }
+    if (a === 'ws-go') return wsMorph(c, b.dataset.id);
+    if (a === 'ws-end') return wsEnd(c);
+    if (a === 'wsf') { const l = view.wsf || [], k = b.dataset.v; view.wsf = l.includes(k) ? l.filter(x => x !== k) : l.concat(k); return render(); }
+    if (a === 'bjet') return jetBeast(c, b.dataset.id);
+    if (a === 'bonce') { const st = S(c); if (!st.form) return; st.form.used = st.form.used || {}; const on = !st.form.used[b.dataset.id]; st.form.used[b.dataset.id] = on; if (!on) delete st.form.used[b.dataset.id]; return say(c, `${on ? 'Utilise' : 'Récupère'} ${(formOf(cfgOf(c), st).b.actions.find(x => x.id === b.dataset.id) || {}).n || 'une capacité'}`, 'res'); }
+    if (BLOCKED_IN_FORM.includes(a) && formOf(cfgOf(c), S(c))) return toast('Impossible sous forme de bête');
     if(a==='endspell'){const st=S(c),sp=cfgOf(c).spells.find(s=>s.n===b.dataset.key&&s.defense);if(!sp)return;st.defenseEffects=(st.defenseEffects||[]).filter(e=>e.spell!==sp.n);return say(c,'Termine '+sp.n,'effect');}
     if (a === 'pip') return togglePip(c, b.dataset.kind, b.dataset.key, +b.dataset.idx);
     if (a === 'resd') return resDelta(c, b.dataset.key, +b.dataset.d);
@@ -1226,6 +1411,7 @@
     if (!CFG) CFG = await fetch('data/liveplay.json?v=' + (window.__VER || '')).then(r => r.json());
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
+    if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
     go(sub);
     await connect();

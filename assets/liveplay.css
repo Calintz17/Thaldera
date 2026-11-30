@@ -1651,3 +1651,79 @@ body>.lp-tip p {margin:5px 0;}
 /* v205 Liveplay mobile : la scene du site a touch-action:none (pan/zoom de la carte). Dans la fiche, le doigt doit pouvoir defiler. */
 body.live-reading .stage, body.live-reading #scene .stage, body.live-reading .livepage { touch-action: pan-y pinch-zoom !important; }
 body.live-reading .livepage { touch-action: manipulation !important; }
+
+/* v206 Forme sauvage : onglet Shapeshift, bouton de forme active, fiche de la bete */
+.lp-wsico{width:18px;height:18px}
+.lp-formtab{position:relative;display:inline-flex;flex:1 1 auto;min-width:0}
+.lp-tabs .lp-formtab>button:first-child{flex:1 1 auto;padding-right:30px;color:#bfe9c9;border-color:#4f8a62;background:#15281d}
+.lp-tabs .lp-formtab.on>button:first-child{color:#e8fbe9;border-color:#7fd197;background:#21412c;box-shadow:inset 0 -2px #7fd197}
+.lp-tabs .lp-formtab>button.x{position:absolute;top:3px;right:3px;width:20px;height:20px;min-width:0!important;min-height:0!important;padding:0!important;flex:none!important;border-radius:50%;border:1px solid #7fd197;background:#0e1c14;color:#bfe9c9;font:700 14px/1 var(--body)!important;display:inline-flex;align-items:center;justify-content:center}
+.lp-tabs .lp-formtab>button.x:hover{background:#7fd197;color:#0e1c14}
+.lp-formpill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(127,209,151,.16);border:1px solid #5aa874;color:#d6f5de;font-size:12px}
+.lp-formpill .lp-wsico{width:14px;height:14px}
+.lp-hbase{display:block;margin:2px 0 0;color:#a9b3c4}
+.lp-formportrait{object-fit:contain!important}
+.lp-formname{position:absolute;left:12px;bottom:10px;z-index:3;padding:3px 11px;border-radius:99px;background:rgba(10,24,16,.82);border:1px solid #5aa874;color:#d6f5de;font:700 13px var(--body);letter-spacing:.04em}
+.lp-tile .lp-tsub{display:block;font:600 10px/1.15 var(--body);font-style:normal;color:var(--lp-mut);text-align:center;max-width:100%;white-space:normal}
+.lp-formnote{margin:0 0 10px;padding:8px 12px;border-radius:6px;border:1px solid #3f6b4d;background:rgba(63,107,77,.14);color:#cfe9d6;font:600 13px/1.4 var(--body)}
+.lp-formdl{display:grid;gap:6px;margin:0}
+.lp-formdl>div{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.04)}
+.lp-formdl dt{font:700 10px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--lp-gold);align-self:center}
+.lp-formdl dd{margin:0;font:700 14px var(--body);color:#fff;text-align:right}
+.lp-dmform{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0;padding:4px 8px;border-radius:6px;background:rgba(127,209,151,.12);border:1px solid #5aa874;color:#d6f5de;font:600 12px var(--body)}
+.lp-dmform .lp-wsico{width:14px;height:14px}
+
+/* page Shapeshift */
+.lp-wshead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding:10px 12px;border:1px solid #3e3b43;border-radius:6px;background:#0e131d}
+.lp-wscount{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.lp-wscount b{font:700 15px var(--body);color:#f6dfaa}
+.lp-wscount small{font:600 12px var(--body);color:var(--lp-mut)}
+.lp-wscur{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#d6f5de;font:600 13px var(--body)}
+.lp-wscur button{border:1px solid #7fd197;background:rgba(127,209,151,.14);color:#e8fbe9;border-radius:6px;padding:7px 12px;font:700 13px var(--body)}
+.lp-wscur button:hover{background:rgba(127,209,151,.3)}
+.lp-wsfilters{margin-bottom:12px}
+.lp-wsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.lp-wscard{display:flex;flex-direction:column;border:1px solid #393d49;border-radius:8px;background:#141a26;overflow:hidden;min-width:0}
+.lp-wscard.on{border-color:#7fd197;box-shadow:0 0 0 1px #7fd197 inset}
+.lp-wscard.sp{border-color:#b99a63}
+.lp-wsimg{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;background:radial-gradient(ellipse at 50% 85%,rgba(214,182,118,.18),transparent 70%),#0a0f19;overflow:hidden;cursor:pointer}
+.lp-wsimg .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(214,182,118,.28)}
+.lp-wsimg .ph .lp-wsico{width:54px;height:54px}
+.lp-wsimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 70%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
+.lp-wsimg .cr{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;background:rgba(8,12,20,.85);border:1px solid #aa8c55;color:#ffe5af;font:700 12px var(--body)}
+.lp-wsimg .spb{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:99px;background:#342b21;border:1px solid #b99a63;color:#f5d99e;font:700 11px var(--body);letter-spacing:.05em;text-transform:uppercase}
+.lp-wsbody{display:flex;flex-direction:column;gap:6px;padding:9px 10px 4px;min-width:0}
+.lp-wsbody h4{margin:0;font:700 15px/1.2 var(--body);color:#fff;overflow-wrap:anywhere}
+.lp-wsbody h4 small{display:block;font:600 11px var(--body);color:var(--lp-mut);letter-spacing:.04em}
+.lp-wsstats{display:flex;gap:6px}
+.lp-wsstats span{flex:1 1 0;display:flex;flex-direction:column;align-items:center;padding:3px 2px;border-radius:5px;background:rgba(255,255,255,.04)}
+.lp-wsstats i{font:700 9px var(--body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--lp-gold)}
+.lp-wsstats b{font:700 16px/1.15 var(--body);color:#fff;font-variant-numeric:tabular-nums}
+.lp-wsmv,.lp-wstg{display:flex;flex-wrap:wrap;gap:8px;color:#c3c4cf;font:700 12px var(--body)}
+.lp-wsmv span{display:inline-flex;align-items:center;gap:3px}
+.lp-wstg{color:#a9c5a2}
+.lp-wsmv .lp-wsico,.lp-wstg .lp-wsico{width:16px;height:16px}
+.lp-wsact{margin-top:auto;padding:8px 10px 10px}
+.lp-wsact .lp-cast{width:100%;min-height:36px}
+.lp-wsact .lp-cast:disabled{opacity:.45;cursor:not-allowed}
+.lp-wsask{display:grid;gap:6px;font:600 12px/1.3 var(--body);color:#cfe9d6}
+.lp-wsask>div{display:flex;gap:6px}
+.lp-wsask button{flex:1 1 0;min-height:34px;border-radius:6px;font:700 13px var(--body)}
+.lp-wsask .go{border:1px solid #7fd197;background:rgba(127,209,151,.2);color:#e8fbe9}
+.lp-wsask .ghost{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--lp-mut)}
+.lp-wsact .lp-slotchip.on{display:block;text-align:center;border-color:#7fd197;color:#d6f5de;background:rgba(127,209,151,.14)}
+
+/* fiche de la bete dans les popups */
+.lp-sbline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.lp-sbline b{color:var(--lp-gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.lp-sbab{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}
+.lp-sbab span{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:6px;background:rgba(255,255,255,.05)}
+.lp-sbab i{font:700 9px var(--body);font-style:normal;letter-spacing:.1em;color:var(--lp-gold)}
+.lp-sbab b{font:700 16px/1.1 var(--body);color:#fff}
+.lp-sbab em{font:700 12px var(--body);font-style:normal;color:#bfe9c9}
+@media (max-width:700px){
+  .lp-wsgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lp-wsimg{aspect-ratio:1/1}
+  .lp-tabs .lp-formtab{flex:0 0 auto!important;order:-1}
+  .lp-tabs .lp-formtab>button:first-child{padding-right:30px!important}
+}

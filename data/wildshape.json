@@ -1,0 +1,1167 @@
+{
+ "version": 1,
+ "source": "Chiffres : SRD 5.1 (CC BY 4.0, Wizards of the Coast LLC). Textes en français : Thaldera.",
+ "note": "Ordre des caracteristiques : FOR DEX CON INT SAG CHA. Vitesses en ft. cr = facteur de puissance. tags = terrains.",
+ "terrains": [
+  [
+   "neige",
+   "Neige"
+  ],
+  [
+   "jungle",
+   "Jungle"
+  ],
+  [
+   "ocean",
+   "Océan"
+  ],
+  [
+   "desert",
+   "Désert"
+  ],
+  [
+   "foret",
+   "Forêt"
+  ],
+  [
+   "plaine",
+   "Plaine"
+  ],
+  [
+   "marais",
+   "Marais"
+  ],
+  [
+   "montagne",
+   "Montagne et souterrain"
+  ]
+ ],
+ "beasts": [
+  {
+   "id": "rakh",
+   "n": "Rakh",
+   "en": "",
+   "cr": 2,
+   "crt": "2",
+   "size": "Grande",
+   "file": "rakh",
+   "img": false,
+   "ac": 12,
+   "hp": 52,
+   "hd": "7d10+14",
+   "spd": {
+    "walk": 40
+   },
+   "abil": [
+    18,
+    14,
+    15,
+    3,
+    12,
+    8
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 6
+   },
+   "senses": [],
+   "tags": [
+    "jungle",
+    "foret",
+    "montagne"
+   ],
+   "special": true,
+   "homebrew": true,
+   "note": "Forme spéciale hors plafond de FP. Stats provisoires bâties sur le tigre à dents de sabre, à remplacer par celles du MJ.",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    },
+    {
+     "n": "Bond",
+     "en": "Pounce",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une créature puis la touche d'une griffe pendant le même tour, la cible doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre. Si la cible est à terre, la bête peut porter une attaque de morsure contre elle en action bonus."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d10",
+     "dtype": "perforants",
+     "id": "rakh-0"
+    },
+    {
+     "n": "Griffe",
+     "en": "Claw",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d4",
+     "dtype": "tranchants",
+     "id": "rakh-1"
+    },
+    {
+     "n": "Morsure après Bond",
+     "en": "Pounce bite",
+     "t": "Action bonus",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d10",
+     "dtype": "perforants",
+     "extra": "Seulement après un Bond réussi : la cible est à terre.",
+     "id": "rakh-2"
+    }
+   ]
+  },
+  {
+   "id": "giant-hyena",
+   "n": "Hyène géante",
+   "en": "Giant Hyena",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "hyene-geante",
+   "img": false,
+   "ac": 12,
+   "hp": 45,
+   "hd": "6d10+12",
+   "spd": {
+    "walk": 50
+   },
+   "abil": [
+    16,
+    14,
+    14,
+    2,
+    12,
+    7
+   ],
+   "skills": {
+    "Perception": 3
+   },
+   "senses": [],
+   "tags": [
+    "desert",
+    "plaine"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d6",
+     "dtype": "perforants",
+     "id": "giant-hyena-0"
+    },
+    {
+     "n": "Ravage",
+     "en": "Rampage",
+     "t": "Action bonus",
+     "type": "text",
+     "extra": "Quand la hyène réduit une créature à 0 PV avec une attaque au corps à corps pendant son tour, elle peut se déplacer de la moitié de sa vitesse et porter une attaque de morsure.",
+     "id": "giant-hyena-1"
+    }
+   ]
+  },
+  {
+   "id": "lion",
+   "n": "Lion",
+   "en": "Lion",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "lion",
+   "img": false,
+   "ac": 12,
+   "hp": 26,
+   "hd": "4d10+4",
+   "spd": {
+    "walk": 50
+   },
+   "abil": [
+    17,
+    15,
+    13,
+    3,
+    12,
+    8
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 6
+   },
+   "senses": [],
+   "tags": [
+    "plaine",
+    "desert"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    },
+    {
+     "n": "Tactique de meute",
+     "en": "Pack Tactics",
+     "d": "Avantage au jet d'attaque contre une créature si au moins un allié de la bête se trouve à 5 ft de cette créature et n'est pas neutralisé."
+    },
+    {
+     "n": "Bond",
+     "en": "Pounce",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une créature puis la touche d'une griffe pendant le même tour, la cible doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre. Si la cible est à terre, la bête peut porter une attaque de morsure contre elle en action bonus."
+    },
+    {
+     "n": "Saut avec élan",
+     "en": "Running Leap",
+     "d": "Avec 10 ft d'élan, peut faire un saut en longueur de 25 ft."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "id": "lion-0"
+    },
+    {
+     "n": "Griffe",
+     "en": "Claw",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d6",
+     "dtype": "tranchants",
+     "id": "lion-1"
+    },
+    {
+     "n": "Morsure après Bond",
+     "en": "Pounce bite",
+     "t": "Action bonus",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "extra": "Seulement après un Bond réussi : la cible est à terre.",
+     "id": "lion-2"
+    }
+   ]
+  },
+  {
+   "id": "dire-wolf",
+   "n": "Loup sanguinaire",
+   "en": "Dire Wolf",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "loup-sanguinaire",
+   "img": false,
+   "ac": 14,
+   "hp": 37,
+   "hd": "5d10+10",
+   "spd": {
+    "walk": 50
+   },
+   "abil": [
+    17,
+    15,
+    15,
+    3,
+    12,
+    7
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 4
+   },
+   "senses": [],
+   "tags": [
+    "foret",
+    "neige",
+    "plaine"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Ouïe et odorat aiguisés",
+     "en": "Keen Hearing and Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'ouïe ou l'odorat."
+    },
+    {
+     "n": "Tactique de meute",
+     "en": "Pack Tactics",
+     "d": "Avantage au jet d'attaque contre une créature si au moins un allié de la bête se trouve à 5 ft de cette créature et n'est pas neutralisé."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d6",
+     "dtype": "perforants",
+     "dcab": "FOR",
+     "extra": "Si la cible est une créature, elle doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre.",
+     "id": "dire-wolf-0"
+    }
+   ]
+  },
+  {
+   "id": "giant-octopus",
+   "n": "Pieuvre géante",
+   "en": "Giant Octopus",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "pieuvre-geante",
+   "img": false,
+   "ac": 11,
+   "hp": 52,
+   "hd": "8d10+8",
+   "spd": {
+    "walk": 10,
+    "swim": 60
+   },
+   "abil": [
+    17,
+    13,
+    13,
+    4,
+    10,
+    4
+   ],
+   "skills": {
+    "Perception": 4,
+    "Discrétion": 5
+   },
+   "senses": [
+    "Vision dans le noir 60 ft"
+   ],
+   "tags": [
+    "ocean"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Retenir son souffle",
+     "en": "Hold Breath",
+     "d": "Hors de l'eau, peut retenir son souffle 1 heure."
+    },
+    {
+     "n": "Camouflage aquatique",
+     "en": "Underwater Camouflage",
+     "d": "Avantage aux tests de Dextérité (Discrétion) sous l'eau."
+    },
+    {
+     "n": "Respiration aquatique",
+     "en": "Water Breathing",
+     "d": "Respire uniquement sous l'eau."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Tentacules",
+     "en": "Tentacles",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "15 ft",
+     "dice": "2d6",
+     "dtype": "contondants",
+     "dcab": "FOR",
+     "extra": "Si la cible est une créature, elle est agrippée (évasion DD {dc}). Tant que l'agrippement dure, la cible est entravée et la pieuvre ne peut pas utiliser ses tentacules contre une autre cible.",
+     "id": "giant-octopus-0"
+    },
+    {
+     "n": "Nuage d'encre",
+     "en": "Ink Cloud",
+     "t": "Action",
+     "type": "text",
+     "once": 1,
+     "extra": "Sous l'eau, un nuage d'encre de 20 ft de rayon s'étend autour de la pieuvre. La zone est très obscurcie pendant 1 minute, sauf fort courant. Ensuite, la pieuvre peut Foncer en action bonus. Une fois par repos court.",
+     "id": "giant-octopus-1"
+    }
+   ]
+  },
+  {
+   "id": "tiger",
+   "n": "Tigre",
+   "en": "Tiger",
+   "cr": 1,
+   "crt": "1",
+   "size": "Grande",
+   "file": "tigre",
+   "img": false,
+   "ac": 12,
+   "hp": 37,
+   "hd": "5d10+10",
+   "spd": {
+    "walk": 40
+   },
+   "abil": [
+    17,
+    15,
+    14,
+    3,
+    12,
+    8
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 6
+   },
+   "senses": [
+    "Vision dans le noir 60 ft"
+   ],
+   "tags": [
+    "jungle",
+    "foret",
+    "plaine"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    },
+    {
+     "n": "Bond",
+     "en": "Pounce",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une créature puis la touche d'une griffe pendant le même tour, la cible doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre. Si la cible est à terre, la bête peut porter une attaque de morsure contre elle en action bonus."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d10",
+     "dtype": "perforants",
+     "id": "tiger-0"
+    },
+    {
+     "n": "Griffe",
+     "en": "Claw",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "tranchants",
+     "id": "tiger-1"
+    },
+    {
+     "n": "Morsure après Bond",
+     "en": "Pounce bite",
+     "t": "Action bonus",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d10",
+     "dtype": "perforants",
+     "extra": "Seulement après un Bond réussi : la cible est à terre.",
+     "id": "tiger-2"
+    }
+   ]
+  },
+  {
+   "id": "pike",
+   "n": "Brochet",
+   "en": "Pike",
+   "cr": 0.5,
+   "crt": "1/2",
+   "size": "Moyenne",
+   "file": "brochet",
+   "img": false,
+   "ac": 12,
+   "hp": 22,
+   "hd": "4d8+4",
+   "spd": {
+    "swim": 40
+   },
+   "abil": [
+    14,
+    13,
+    13,
+    1,
+    10,
+    4
+   ],
+   "skills": {
+    "Perception": 2
+   },
+   "senses": [
+    "Vision aveugle 30 ft"
+   ],
+   "tags": [
+    "ocean",
+    "marais"
+   ],
+   "special": false,
+   "homebrew": true,
+   "note": "Forme sur mesure, bâtie sur le requin de récif du SRD (sans Tactique de meute).",
+   "traits": [
+    {
+     "n": "Respiration aquatique",
+     "en": "Water Breathing",
+     "d": "Respire uniquement sous l'eau."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d8",
+     "dtype": "perforants",
+     "id": "pike-0"
+    }
+   ]
+  },
+  {
+   "id": "giant-wasp",
+   "n": "Guêpe géante",
+   "en": "Giant Wasp",
+   "cr": 0.5,
+   "crt": "1/2",
+   "size": "Moyenne",
+   "file": "guepe-geante",
+   "img": false,
+   "ac": 12,
+   "hp": 13,
+   "hd": "3d8",
+   "spd": {
+    "walk": 10,
+    "fly": 50
+   },
+   "abil": [
+    10,
+    14,
+    10,
+    1,
+    10,
+    3
+   ],
+   "skills": {},
+   "senses": [],
+   "tags": [
+    "jungle",
+    "foret"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Dard",
+     "en": "Sting",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "dice": "1d6",
+     "dtype": "perforants",
+     "dcab": "CON",
+     "extra": "La cible doit réussir un jet de sauvegarde de CON (DD {dc}) ou subir 3d6 dégâts de poison (moitié si réussi). Si ces dégâts de poison la réduisent à 0 PV, elle est stable mais empoisonnée 1 heure, même après avoir regagné des PV, et paralysée tant qu'elle est empoisonnée ainsi.",
+     "id": "giant-wasp-0"
+    }
+   ]
+  },
+  {
+   "id": "ape",
+   "n": "Singe",
+   "en": "Ape",
+   "cr": 0.5,
+   "crt": "1/2",
+   "size": "Moyenne",
+   "file": "singe",
+   "img": false,
+   "ac": 12,
+   "hp": 19,
+   "hd": "3d8+6",
+   "spd": {
+    "walk": 30,
+    "climb": 30
+   },
+   "abil": [
+    16,
+    14,
+    14,
+    6,
+    12,
+    7
+   ],
+   "skills": {
+    "Athlétisme": 5,
+    "Perception": 3
+   },
+   "senses": [],
+   "tags": [
+    "jungle",
+    "foret"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Attaques multiples",
+     "en": "Multiattack",
+     "t": "Action",
+     "type": "text",
+     "extra": "Le singe porte deux attaques de poing.",
+     "id": "ape-0"
+    },
+    {
+     "n": "Poing",
+     "en": "Fist",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d6",
+     "dtype": "contondants",
+     "id": "ape-1"
+    },
+    {
+     "n": "Rocher",
+     "en": "Rock",
+     "t": "Action",
+     "type": "ranged",
+     "ab": "FOR",
+     "rng": "25/50 ft",
+     "dice": "1d6",
+     "dtype": "contondants",
+     "id": "ape-2"
+    }
+   ]
+  },
+  {
+   "id": "riding-horse",
+   "n": "Cheval de selle",
+   "en": "Riding Horse",
+   "cr": 0.25,
+   "crt": "1/4",
+   "size": "Grande",
+   "file": "cheval",
+   "img": false,
+   "ac": 10,
+   "hp": 13,
+   "hd": "2d10+2",
+   "spd": {
+    "walk": 60
+   },
+   "abil": [
+    16,
+    10,
+    12,
+    2,
+    11,
+    7
+   ],
+   "skills": {},
+   "senses": [],
+   "tags": [
+    "plaine"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Sabots",
+     "en": "Hooves",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d4",
+     "dtype": "contondants",
+     "id": "riding-horse-0"
+    }
+   ]
+  },
+  {
+   "id": "giant-owl",
+   "n": "Chouette géante",
+   "en": "Giant Owl",
+   "cr": 0.25,
+   "crt": "1/4",
+   "size": "Grande",
+   "file": "chouette-geante",
+   "img": false,
+   "ac": 12,
+   "hp": 19,
+   "hd": "3d10+3",
+   "spd": {
+    "walk": 5,
+    "fly": 60
+   },
+   "abil": [
+    13,
+    15,
+    12,
+    8,
+    13,
+    10
+   ],
+   "skills": {
+    "Perception": 5,
+    "Discrétion": 4
+   },
+   "senses": [
+    "Vision dans le noir 120 ft"
+   ],
+   "tags": [
+    "foret",
+    "neige"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Vol rasant",
+     "en": "Flyby",
+     "d": "Ne provoque pas d'attaque d'opportunité quand elle quitte en volant la portée d'un ennemi."
+    },
+    {
+     "n": "Ouïe et vue aiguisées",
+     "en": "Keen Hearing and Sight",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'ouïe ou la vue."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Serres",
+     "en": "Talons",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "2d6",
+     "dtype": "tranchants",
+     "id": "giant-owl-0"
+    }
+   ]
+  },
+  {
+   "id": "wolf",
+   "n": "Loup",
+   "en": "Wolf",
+   "cr": 0.25,
+   "crt": "1/4",
+   "size": "Moyenne",
+   "file": "loup",
+   "img": false,
+   "ac": 13,
+   "hp": 11,
+   "hd": "2d8+2",
+   "spd": {
+    "walk": 40
+   },
+   "abil": [
+    12,
+    15,
+    12,
+    3,
+    12,
+    6
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 4
+   },
+   "senses": [],
+   "tags": [
+    "foret",
+    "neige",
+    "plaine"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Ouïe et odorat aiguisés",
+     "en": "Keen Hearing and Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'ouïe ou l'odorat."
+    },
+    {
+     "n": "Tactique de meute",
+     "en": "Pack Tactics",
+     "d": "Avantage au jet d'attaque contre une créature si au moins un allié de la bête se trouve à 5 ft de cette créature et n'est pas neutralisé."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "dice": "2d4",
+     "dtype": "perforants",
+     "dcab": "FOR",
+     "extra": "La cible doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre.",
+     "id": "wolf-0"
+    }
+   ]
+  },
+  {
+   "id": "panther",
+   "n": "Panthère",
+   "en": "Panther",
+   "cr": 0.25,
+   "crt": "1/4",
+   "size": "Moyenne",
+   "file": "panthere",
+   "img": false,
+   "ac": 12,
+   "hp": 13,
+   "hd": "3d8",
+   "spd": {
+    "walk": 50,
+    "climb": 40
+   },
+   "abil": [
+    14,
+    15,
+    10,
+    3,
+    14,
+    7
+   ],
+   "skills": {
+    "Perception": 4,
+    "Discrétion": 6
+   },
+   "senses": [],
+   "tags": [
+    "jungle",
+    "foret"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    },
+    {
+     "n": "Bond",
+     "en": "Pounce",
+     "d": "Si la bête se déplace d'au moins 20 ft en ligne droite vers une créature puis la touche d'une griffe pendant le même tour, la cible doit réussir un jet de sauvegarde de FOR (DD {dc}) ou tomber à terre. Si la cible est à terre, la bête peut porter une attaque de morsure contre elle en action bonus."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d6",
+     "dtype": "perforants",
+     "id": "panther-0"
+    },
+    {
+     "n": "Griffe",
+     "en": "Claw",
+     "t": "Action",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d4",
+     "dtype": "tranchants",
+     "id": "panther-1"
+    },
+    {
+     "n": "Morsure après Bond",
+     "en": "Pounce bite",
+     "t": "Action bonus",
+     "type": "melee",
+     "ab": "FOR",
+     "reach": "5 ft",
+     "dice": "1d6",
+     "dtype": "perforants",
+     "extra": "Seulement après un Bond réussi : la cible est à terre.",
+     "id": "panther-2"
+    }
+   ]
+  },
+  {
+   "id": "giant-poisonous-snake",
+   "n": "Serpent venimeux géant",
+   "en": "Giant Poisonous Snake",
+   "cr": 0.25,
+   "crt": "1/4",
+   "size": "Moyenne",
+   "file": "serpent",
+   "img": false,
+   "ac": 14,
+   "hp": 11,
+   "hd": "2d8+2",
+   "spd": {
+    "walk": 30,
+    "swim": 30
+   },
+   "abil": [
+    10,
+    18,
+    13,
+    2,
+    10,
+    3
+   ],
+   "skills": {
+    "Perception": 2
+   },
+   "senses": [
+    "Vision aveugle 10 ft"
+   ],
+   "tags": [
+    "jungle",
+    "marais"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "10 ft",
+     "dice": "1d4",
+     "dtype": "perforants",
+     "dcab": "CON",
+     "extra": "La cible doit réussir un jet de sauvegarde de CON (DD {dc}) ou subir 3d6 dégâts de poison (moitié si réussi).",
+     "id": "giant-poisonous-snake-0"
+    }
+   ]
+  },
+  {
+   "id": "owl",
+   "n": "Chouette",
+   "en": "Owl",
+   "cr": 0,
+   "crt": "0",
+   "size": "Minuscule",
+   "file": "chouette",
+   "img": false,
+   "ac": 11,
+   "hp": 1,
+   "hd": "1d4-1",
+   "spd": {
+    "walk": 5,
+    "fly": 60
+   },
+   "abil": [
+    3,
+    13,
+    8,
+    2,
+    12,
+    7
+   ],
+   "skills": {
+    "Perception": 3,
+    "Discrétion": 3
+   },
+   "senses": [
+    "Vision dans le noir 120 ft"
+   ],
+   "tags": [
+    "foret",
+    "neige"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Vol rasant",
+     "en": "Flyby",
+     "d": "Ne provoque pas d'attaque d'opportunité quand elle quitte en volant la portée d'un ennemi."
+    },
+    {
+     "n": "Ouïe et vue aiguisées",
+     "en": "Keen Hearing and Sight",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'ouïe ou la vue."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Serres",
+     "en": "Talons",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "fixed": 1,
+     "dtype": "tranchants",
+     "id": "owl-0"
+    }
+   ]
+  },
+  {
+   "id": "rat",
+   "n": "Rat",
+   "en": "Rat",
+   "cr": 0,
+   "crt": "0",
+   "size": "Minuscule",
+   "file": "rat",
+   "img": false,
+   "ac": 10,
+   "hp": 1,
+   "hd": "1d4-1",
+   "spd": {
+    "walk": 20
+   },
+   "abil": [
+    2,
+    11,
+    9,
+    2,
+    10,
+    4
+   ],
+   "skills": {},
+   "senses": [
+    "Vision dans le noir 30 ft"
+   ],
+   "tags": [
+    "marais",
+    "montagne"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [
+    {
+     "n": "Odorat aiguisé",
+     "en": "Keen Smell",
+     "d": "Avantage aux tests de Sagesse (Perception) qui reposent sur l'odorat."
+    }
+   ],
+   "actions": [
+    {
+     "n": "Morsure",
+     "en": "Bite",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "fixed": 1,
+     "dtype": "perforants",
+     "id": "rat-0"
+    }
+   ]
+  },
+  {
+   "id": "scorpion",
+   "n": "Scorpion",
+   "en": "Scorpion",
+   "cr": 0,
+   "crt": "0",
+   "size": "Minuscule",
+   "file": "scorpion",
+   "img": false,
+   "ac": 11,
+   "hp": 1,
+   "hd": "1d4-1",
+   "spd": {
+    "walk": 10
+   },
+   "abil": [
+    2,
+    11,
+    8,
+    1,
+    8,
+    2
+   ],
+   "skills": {},
+   "senses": [
+    "Vision aveugle 10 ft"
+   ],
+   "tags": [
+    "desert",
+    "montagne"
+   ],
+   "special": false,
+   "homebrew": false,
+   "note": "",
+   "traits": [],
+   "actions": [
+    {
+     "n": "Dard",
+     "en": "Sting",
+     "t": "Action",
+     "type": "melee",
+     "ab": "DEX",
+     "reach": "5 ft",
+     "fixed": 1,
+     "dtype": "perforants",
+     "dcab": "CON",
+     "extra": "La cible doit réussir un jet de sauvegarde de CON (DD {dc}) ou subir 1d8 dégâts de poison (moitié si réussi).",
+     "id": "scorpion-0"
+    }
+   ]
+  }
+ ]
+}
