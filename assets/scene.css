@@ -199,3 +199,13 @@ html.lp-mini body::before, html.lp-mini body::after, html.lp-mini #scene::before
 .lp-mini-sheet .lp-mb.act .lp-sname .lp-cardtitle { line-height: 1.2; transform: translateY(6px); }
 .lp-mini-sheet .lp-mb.act .lp-spell.spent { opacity: 1 !important; filter: none !important; background: #0f1828 !important; }
 .lp-mini-sheet .lp-mb.act .lp-spell.spent .lp-sname, .lp-mini-sheet .lp-mb.act .lp-spell.spent .lp-sname * { opacity: 1 !important; filter: none !important; color: #7d889b !important; -webkit-text-fill-color: #7d889b !important; visibility: visible !important; }
+/* monnaies : champ integre a la tuile, un seul cadre */
+.lp-mb.gold .lp-pcoin { background: #131e33 !important; border: 1px solid rgba(214,182,118,.18) !important; box-shadow: none !important; transition: border-color .15s, background .15s; cursor: text; }
+.lp-mb.gold .lp-pcoin.on { border-color: rgba(240,194,75,.7) !important; background: rgba(240,194,75,.08) !important; }
+.lp-mb.gold .lp-pcoin:focus-within { border-color: #f0c24b !important; box-shadow: 0 0 0 2px rgba(240,194,75,.25) !important; }
+.lp-mini-sheet .lp-mb.gold .lp-pcoin input, .lp-mini-sheet .lp-mb.gold .lp-pcoin input:focus { outline: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; height: 22px !important; padding: 0 !important; color: #eef1f6; -moz-appearance: textfield; appearance: textfield; }
+.lp-mb.gold .lp-pcoin input::-webkit-outer-spin-button, .lp-mb.gold .lp-pcoin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lp-mini-sheet .lp-mb.gold .lp-pact input { font-size: 13px !important; font-weight: 500 !important; }
+.lp-mini-sheet .lp-mb.gold .lp-pact input::placeholder { font-size: 13px; font-weight: 500; color: #6b778c; opacity: 1; }
+.lp-mini-sheet .lp-mb.gold .lp-pact input:focus { outline: none; border-color: #f0c24b; box-shadow: 0 0 0 2px rgba(240,194,75,.25); }
+.lp-mini-sheet .lp-mb button:focus-visible, .lp-mini-sheet .lp-tabs button:focus-visible { outline: 2px solid rgba(240,194,75,.6); outline-offset: 1px; }
