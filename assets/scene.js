@@ -51,9 +51,9 @@
   async function connect() {
     try {
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
-      fetch('data/music.json?v=' + VER).then(r => r.json()).then(j => { LIB = Array.isArray(j.tracks) ? j.tracks : []; paintMusic(); }).catch(() => {});
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
+      loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : apply(p.new))).subscribe();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
@@ -172,7 +172,6 @@
   const getVol = () => { const v = parseFloat(LS.get('lp-vol')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : .6; };
   const isMuted = () => LS.get('lp-mute') === '1';
   const audio = () => { if (!aud) { aud = new Audio(); aud.preload = 'auto'; aud.addEventListener('error', () => { if (aud.dataset.src) toast('Piste indisponible : ' + (music.t || '')); }); } return aud; };
-  const sunoUrl = u => { const m = /suno\.com\/(?:song|s)\/([0-9a-f-]{20,})/i.exec(u || ''); return m ? `https://cdn1.suno.ai/${m[1]}.mp3` : u; };
   function applyMusic(r) {
     if (!r || r.rev === mrev) return;
     mrev = r.rev; music = r.data || {};
@@ -197,6 +196,14 @@
     if (error) return toast('Envoi impossible : ' + error.message);
     applyMusic({ rev: data, data: Object.assign({}, d, { at: Date.now() }) });
   }
+  const IC = {
+    play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>',
+    loop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg>'
+  };
   function paintChip() {
     const show = !!(music.src && music.on);
     if (!show) { if (chip) { chip.remove(); chip = null; } return; }
@@ -210,7 +217,7 @@
       chip.addEventListener('input', ev => { if (ev.target.dataset.m === 'vol') { LS.set('lp-vol', ev.target.value); audio().volume = getVol(); } });
       document.body.appendChild(chip);
     }
-    chip.innerHTML = `<span class="ic">♪</span><span class="t">${esc(music.t || 'Musique')}</span>` + (locked ? '<button type="button" data-m="on" class="on">Activer le son</button>' : `<button type="button" data-m="mute" aria-label="${isMuted() ? 'Réactiver le son' : 'Couper le son'}">${isMuted() ? 'Son coupé' : 'Son'}</button><input type="range" min="0" max="1" step="0.05" value="${getVol()}" data-m="vol" aria-label="Volume">`);
+    chip.innerHTML = `<span class="ic">${IC.vol}</span><span class="t">${esc(music.t || 'Musique')}</span>` + (locked ? '<button type="button" data-m="on" class="on">Activer le son</button>' : `<button type="button" data-m="mute" class="ib${isMuted() ? ' act' : ''}" aria-label="${isMuted() ? 'Réactiver le son' : 'Couper le son'}" title="${isMuted() ? 'Réactiver le son' : 'Couper le son'}">${isMuted() ? IC.mute : IC.vol}</button><input type="range" min="0" max="1" step="0.05" value="${getVol()}" data-m="vol" aria-label="Volume">`);
   }
   // Les navigateurs exigent un geste de l'utilisateur : le premier clic relance la lecture bloquée.
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (locked) { locked = false; syncAudio(); } }, { capture: true }));
@@ -287,23 +294,41 @@
     paintGMState();
   }
   let mq = '';
-  const CUS_KEY = 'lp-gm-music';
-  const custom = () => { try { return JSON.parse(LS.get(CUS_KEY) || '[]'); } catch (e) { return []; } };
-  const tracks = () => LIB.concat(custom());
-  const resolveSrc = u => /^sb:/.test(u || '') && CFG && CFG.supabase ? String(CFG.supabase.url).replace(/\/$/, '') + '/storage/v1/object/public/' + u.slice(3) : u;
+  const ALBUMS = ['Balamor', 'Minauros', 'Dis', 'Roshen Buru', 'Havre Noir', 'Port Doëlan', 'Individuelle'];
+  const ALK = 'lp-gm-album';
+  const albumOf = n => /^(\d+[.\s]+)?Balamor/i.test(n) ? 'Balamor' : /Minauros/i.test(n) ? 'Minauros' : /^Dis\b/.test(n) ? 'Dis' : /Roshen Buru/i.test(n) ? 'Roshen Buru' : /^Havre Noir/i.test(n) ? 'Havre Noir' : /^Port Do[eë]lan/i.test(n) ? 'Port Doëlan' : 'Individuelle';
+  const titleOf = n => {
+    let t = n.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\((?:\d+(?:\.\d+)?x|\d)\)/g, '').replace(/^\d+[.\s]+\s*/, '').replace(/\s+/g, ' ').trim();
+    const al = albumOf(n);
+    if (al !== 'Individuelle') { t = t.replace(/^(?:Hell\s*-\s*)?(?:Balamor|Dis|Minauros|Roshen Buru|Havre Noir|Port Do[eë]lan)\s*(?:-\s*)?/i, '').trim(); const m = /^\((.*)\)(.*)$/.exec(t); if (m) t = (m[1] + m[2]).trim(); }
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : n;
+  };
+  async function loadTracks() {
+    try {
+      const { data, error } = await sb.storage.from('music').list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+      if (error) throw error;
+      LIB = (data || []).filter(f => /\.(mp3|m4a|ogg|wav)$/i.test(f.name)).map(f => ({ n: f.name, t: titleOf(f.name), album: albumOf(f.name), src: sb.storage.from('music').getPublicUrl(f.name).data.publicUrl }))
+        .sort((x, y) => x.n.localeCompare(y.n, 'fr', { numeric: true }));
+    } catch (e) { LIB = []; }
+    paintMusic();
+  }
+  const curAlbum = () => LS.get(ALK) || 'Tous';
+  const tracks = () => LIB;
   function paintMusic(listOnly) {
     const b = boardEl && $('.mj-music .mj-qb', boardEl); if (!b) return;
-    const now = music.src && music.on ? music.t : '';
     const st = $('.mj-mst', boardEl); if (st) st.textContent = music.src ? (music.on ? 'En lecture : ' : 'En pause : ') + (music.t || '') : 'Silence';
     const q = mq.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const list = tracks().filter(t => !q || (t.t + ' ' + (t.tag || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
-    const rows = list.map(t => `<div class="mj-trk${music.src === resolveSrc(t.src) && music.on ? ' on' : ''}"><span class="n">${esc(t.t)}${t.tag ? '<small>, ' + esc(t.tag) + '</small>' : ''}</span><button type="button" data-g="mplay" data-src="${esc(resolveSrc(t.src))}" data-t="${esc(t.t)}">${music.src === resolveSrc(t.src) && music.on ? 'Rejouer' : 'Lancer'}</button></div>`).join('') || '<p class="mj-note">Aucune piste. Ajoute un lien mp3 ci-dessous.</p>';
+    const al = curAlbum();
+    const list = tracks().filter(t => (al === 'Tous' || t.album === al) && (!q || (t.t + ' ' + t.album).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
+    const rows = list.map(t => { const on = music.src === t.src && music.on; return `<div class="mj-trk${on ? ' on' : ''}"><span class="n">${esc(t.t)}${al === 'Tous' ? '<small>, ' + esc(t.album) + '</small>' : ''}</span><button type="button" class="ib" data-g="mplay" data-src="${esc(t.src)}" data-t="${esc(t.t)}" aria-label="Lancer ${esc(t.t)}" title="Lancer">${IC.play}</button></div>`; }).join('') || '<p class="mj-note">Aucune piste dans ce filtre.</p>';
     if (listOnly && $('.mj-tl', b)) { $('.mj-tl', b).innerHTML = rows; return; }
-    b.innerHTML = `<div class="mj-ctl"><button type="button" data-g="mpause" ${music.src ? '' : 'disabled'}>${music.on ? 'Pause' : 'Reprendre'}</button><button type="button" data-g="mloop" class="${music.loop ? 'act' : ''}" aria-pressed="${!!music.loop}">Boucle</button><button type="button" data-g="mstop" class="stop" ${music.src ? '' : 'disabled'}>Arrêter la musique</button></div>
+    const cnt = a => a === 'Tous' ? LIB.length : LIB.filter(t => t.album === a).length;
+    const present = ALBUMS.filter(a => cnt(a));
+    const chips = ['Tous'].concat(present).map(a => `<button type="button" class="mj-al${a === al ? ' act' : ''}" data-g="malb" data-a="${esc(a)}">${esc(a)}<i>${cnt(a)}</i></button>`).join('');
+    b.innerHTML = `<div class="mj-ctl"><button type="button" class="ib" data-g="mpause" ${music.src ? '' : 'disabled'} aria-label="${music.on ? 'Pause' : 'Reprendre'}" title="${music.on ? 'Pause' : 'Reprendre'}">${music.on ? IC.pause : IC.play}</button><button type="button" class="ib${music.loop ? ' act' : ''}" data-g="mloop" aria-pressed="${!!music.loop}" aria-label="Boucle" title="Boucle">${IC.loop}</button><button type="button" class="ib stop" data-g="mstop" ${music.src ? '' : 'disabled'} aria-label="Arrêter la musique" title="Arrêter la musique">${IC.stop}</button></div>
+      <div class="mj-als">${chips}</div>
       <input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off">
-      <div class="mj-tl">${rows}</div>
-      <details class="mj-add"><summary>Ajouter une piste</summary><div><input id="mj-an" type="text" placeholder="Titre"><input id="mj-au" type="url" placeholder="Lien mp3 ou lien Suno"><button type="button" data-g="madd">Ajouter</button></div></details>`;
-    void now;
+      <div class="mj-tl">${rows}</div>`;
   }
   function paintGMState() {
     const gs = gmEl && $('.sc-gs', gmEl); if (!gs) return;
@@ -350,16 +375,11 @@
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
     if (a === 'go') return nav(+b.dataset.d);
-    if (a === 'mplay') return pushMusic({ src: sunoUrl(b.dataset.src), t: b.dataset.t, on: true, loop: !!music.loop, from: 0 });
+    if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: !!music.loop, from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
     if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: !music.loop, from: aud && music.on ? aud.currentTime : (music.pos || 0) });
     if (a === 'mstop') return pushMusic({});
-    if (a === 'madd') {
-      const t = $('#mj-an', boardEl).value.trim(), raw = $('#mj-au', boardEl).value.trim(), u = sunoUrl(raw);
-      if (/suno\.com\/s\/[A-Za-z0-9]+\/?$/.test(raw) && u === raw) return toast('Lien court Suno : ouvre le morceau et colle l\'adresse suno.com/song/… ou envoie-moi le lien');
-      if (!t || !/^https?:\/\//.test(u)) return toast('Titre et lien complets requis');
-      LS.set(CUS_KEY, JSON.stringify(custom().concat([{ t, src: u }]))); return paintMusic();
-    }
+    if (a === 'malb') { LS.set(ALK, b.dataset.a); return paintMusic(); }
     if (a === 'stop') return push({});
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {

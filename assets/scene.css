@@ -385,3 +385,16 @@ html.lp-embed .lp-body, html.lp-embed .lp { padding: 8px !important; }
 .sc-pnj { flex: none; min-height: 30px; padding-top: 2px; padding-bottom: 2px; }
 .sc-pnj img { width: 24px; height: 24px; }
 .mj-trk { flex: none; }
+
+/* v224 lecteur : icones media, albums */
+.mj-ctl button.ib, .mj-trk button.ib, .sc-music button.ib { width: 32px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.mj-ctl button.stop { margin-left: 0; }
+.mj-ctl button.ib svg, .mj-trk button.ib svg, .sc-music svg { display: block; }
+.sc-music .ic { display: inline-flex; }
+.sc-music button.ib { height: 26px; width: 30px; }
+.sc-music button.ib.act { background: rgba(224,112,127,.2); border-color: rgba(224,112,127,.7); color: #ffb3bd; }
+.mj-als { display: flex; flex-wrap: wrap; gap: 4px; flex: none; }
+.mj-al { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(214,182,118,.35); background: transparent; color: #c9d1de; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.mj-al i { font-style: normal; font-weight: 400; opacity: .65; }
+.mj-al:hover { border-color: #d6b676; color: #f2d78d; }
+.mj-al.act { background: #d6b676; border-color: #d6b676; color: #0a1220; }
