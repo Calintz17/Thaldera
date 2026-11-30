@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '212';
+const VER = '213';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -328,8 +328,8 @@ function sceneOf(e, q, depth = 0) {
             gal = gal.map(g => ({ ...bg(e.formes[0], g), cut: e.formes[0] })).concat(e.formes.slice(1).map(f => ({ ...bg(f, gal[0]), cut: f })));
           }
         }
-        // Visuel de presentation du PNJ (paysage + portrait + titre) en premiere image.
-        if (e.pres && e.type === 'pnj') gal = [{ img: e.pres, legende: e.nom + (e.titre ? ', ' + e.titre : ''), pres: true }].concat(gal);
+        // Calque de presentation du PNJ (bandeau + portrait + titre), fixe au-dessus des paysages qui defilent.
+        if (e.ovl && e.type === 'pnj') gal = gal.map(g => (g.cut || g.who) ? g : { ...g, ovl: e.ovl });
         s = { ...s, gallery: gal, cutout: e };
       } else if (s && e.type === 'evenement' && depth === 0 && e.galerie && e.galerie.length && s.kind === 'map') {
         s = withCast({ ...s, gallery: e.galerie }, e);
@@ -668,7 +668,10 @@ function showGallery(imgs, title, ent) {
   clearGal(true);
   const g = document.createElement('div');
   g.className = 'gal';
-  g.innerHTML = imgs.map((im, i) => `<div class="sl${i === 0 ? ' act' : ''}"${im.pres ? ' data-pres="1"' : ''}><div class="landscape-frame"><img ${i < 2 ? 'src' : 'data-src'}="${esc(im.img)}" decoding="async" alt="${esc(im.legende || title || '')}"></div></div>`).join('') +
+  const ovOf = im => im.ovl || (im.cut && im.cut.ovl) || '';
+  const ovls = [...new Set(imgs.map(ovOf).filter(Boolean))];
+  g.innerHTML = imgs.map((im, i) => `<div class="sl${i === 0 ? ' act' : ''}"><div class="landscape-frame"><img ${i < 2 ? 'src' : 'data-src'}="${esc(im.img)}" decoding="async" alt="${esc(im.legende || title || '')}"></div></div>`).join('') +
+    (ovls.length ? `<div class="pres-wrap"><div class="pres-ov">${ovls.map(o => `<img src="${esc(o)}" data-ov="${esc(o)}" alt="" decoding="async">`).join('')}</div></div>` : '') +
     `<div class="gcap"><span class="gt"></span>${imgs.length > 1 ? '<div class="gdots">' + imgs.map((_, i) => `<button type="button" data-i="${i}" aria-label="Illustration ${i + 1} sur ${imgs.length}"${i === 0 ? ' class="on"' : ''}></button>`).join('') + '</div><div class="gnav"><button data-d="-1" aria-label="Précédente">‹</button><button data-d="1" aria-label="Suivante">›</button></div>' : ''}</div>`;
   stageEl.insertBefore(g, $('.fog', stageEl));
   S.gal = g;
@@ -708,7 +711,10 @@ function showGallery(imgs, title, ent) {
     // A background-only slide must keep the same character overlay.
     // Only switching to another cast member or leaving the character gallery may clear it.
     const ownForm = ent && who === ent ? (S.curFormOf === ent.id ? S.curForm : (ent.formes && ent.formes[0])) : null;
-    const c = imgs[cur].pres ? null : (imgs[cur].cut || ownForm || (who && who.img ? { img: who.img } : null));
+    const ov = ovOf(imgs[cur]);
+    g.dataset.ov = ov ? '1' : '';
+    g.querySelectorAll('.pres-ov img').forEach(x => x.classList.toggle('on', x.dataset.ov === ov));
+    const c = imgs[cur].cut || ownForm || (who && who.img ? { img: who.img } : null);
     if (ent && ent.etapes && c) {
       $('.gt', g).textContent = `Étape ${cur + 1} sur ${imgs.length} : ${c.label}`;
       panelEl.querySelectorAll('.etape').forEach((x, i) => x.classList.toggle('on', i === cur));
@@ -760,9 +766,8 @@ function formeFor(e, ctx) {
 function hashSide(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 2; }
 function setCutout(e, form) {
   let c = $('.cutout', stageEl);
-  // Visuel de presentation : le PNJ est deja dans l'image, pas de second portrait par-dessus.
-  const actSlide = S.gal && $('.sl.act', S.gal);
-  if (actSlide && actSlide.dataset.pres) { if (c) c.remove(); S.cut = null; return; }
+  // Calque de presentation actif : le PNJ est deja dans le calque, pas de second portrait par-dessus.
+  if (S.gal && S.gal.dataset.ov) { if (c) c.remove(); S.cut = null; return; }
   if (!e || !S.gal || !((form && form.img) || e.img)) {
     if (c) c.remove();
     S.cut = null;

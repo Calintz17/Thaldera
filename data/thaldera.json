@@ -1158,7 +1158,8 @@
         "label": "Forme humaine",
         "lieux": [],
         "img": "img/pnj/argonath-repos-des-e-pe-es-argonath-human-form.webp",
-        "teinte": "#754c19"
+        "teinte": "#754c19",
+        "ovl": "img/presentations/ovl/argonath__0.webp"
       },
       {
         "label": "Forme démoniaque",
@@ -1166,7 +1167,8 @@
           "coeur-de-la-corruption"
         ],
         "img": "img/pnj/argonath-repos-des-e-pe-es-argonath-demon-form.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/argonath__1.webp"
       }
     ],
     "img": "img/pnj/argonath-repos-des-e-pe-es-argonath-human-form.webp",
@@ -1294,7 +1296,8 @@
     "histoire": [],
     "img": "img/pnj/teka.webp",
     "teinte": "#754319",
-    "pres": "img/presentations/teka.webp"
+    "pres": "img/presentations/teka.webp",
+    "ovl": "img/presentations/ovl/teka.webp"
   },
   {
     "id": "planches-camont",
@@ -1350,7 +1353,8 @@
     "attitude": "neutre",
     "img": "img/pnj/eve.webp",
     "teinte": "#755019",
-    "pres": "img/presentations/eve.webp"
+    "pres": "img/presentations/eve.webp",
+    "ovl": "img/presentations/ovl/eve.webp"
   },
   {
     "id": "irna",
@@ -1381,7 +1385,8 @@
       "Tilda",
       "Cleff"
     ],
-    "pres": "img/presentations/irna.webp"
+    "pres": "img/presentations/irna.webp",
+    "ovl": "img/presentations/ovl/irna.webp"
   },
   {
     "id": "ssilik",
@@ -1414,7 +1419,8 @@
     "histoire": [],
     "img": "img/pnj/ssilik.webp",
     "teinte": "#754919",
-    "pres": "img/presentations/ssilik.webp"
+    "pres": "img/presentations/ssilik.webp",
+    "ovl": "img/presentations/ovl/ssilik.webp"
   },
   {
     "id": "silos-camont",
@@ -1481,7 +1487,8 @@
     "attitude": "allie",
     "img": "img/pnj/iris.webp",
     "teinte": "#754919",
-    "pres": "img/presentations/iris.webp"
+    "pres": "img/presentations/iris.webp",
+    "ovl": "img/presentations/ovl/iris.webp"
   },
   {
     "id": "dome-camont",
@@ -1575,7 +1582,8 @@
     "attitude": "ennemi",
     "img": "img/pnj/nix.webp",
     "teinte": "#754919",
-    "pres": "img/presentations/nix.webp"
+    "pres": "img/presentations/nix.webp",
+    "ovl": "img/presentations/ovl/nix.webp"
   },
   {
     "id": "porte-ville-haute",
@@ -1628,7 +1636,8 @@
     "histoire": [],
     "img": "img/pnj/capitaine-gardes-gris.webp",
     "teinte": "#754c19",
-    "pres": "img/presentations/capitaine-gardes-gris.webp"
+    "pres": "img/presentations/capitaine-gardes-gris.webp",
+    "ovl": "img/presentations/ovl/capitaine-gardes-gris.webp"
   },
   {
     "id": "potion-shop-camont",
@@ -1686,7 +1695,8 @@
     "attitude": "neutre",
     "img": "img/pnj/arin-veyr.webp",
     "teinte": "#755119",
-    "pres": "img/presentations/arin-veyr.webp"
+    "pres": "img/presentations/arin-veyr.webp",
+    "ovl": "img/presentations/ovl/arin-veyr.webp"
   },
   {
     "id": "villa-graham",
@@ -1759,7 +1769,8 @@
     "histoire": [],
     "img": "img/pnj/graham-gonn.webp",
     "teinte": "#756119",
-    "pres": "img/presentations/graham-gonn.webp"
+    "pres": "img/presentations/graham-gonn.webp",
+    "ovl": "img/presentations/ovl/graham-gonn.webp"
   },
   {
     "id": "vira",
@@ -1779,7 +1790,8 @@
     "attitude": "neutre",
     "img": "img/pnj/vira.webp",
     "teinte": "#754c19",
-    "pres": "img/presentations/vira.webp"
+    "pres": "img/presentations/vira.webp",
+    "ovl": "img/presentations/ovl/vira.webp"
   },
   {
     "id": "nibb",
@@ -1799,7 +1811,8 @@
     "histoire": [],
     "img": "img/pnj/nibb.webp",
     "teinte": "#754619",
-    "pres": "img/presentations/nibb.webp"
+    "pres": "img/presentations/nibb.webp",
+    "ovl": "img/presentations/ovl/nibb.webp"
   },
   {
     "id": "ash",
@@ -1819,7 +1832,8 @@
     "histoire": [],
     "img": "img/pnj/ash.webp",
     "teinte": "#755419",
-    "pres": "img/presentations/ash.webp"
+    "pres": "img/presentations/ash.webp",
+    "ovl": "img/presentations/ovl/ash.webp"
   },
   {
     "id": "port-blanc",
@@ -1929,7 +1943,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/susie.webp"
+    "pres": "img/presentations/susie.webp",
+    "ovl": "img/presentations/ovl/susie.webp"
   },
   {
     "id": "boon",
@@ -2002,7 +2017,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/june.webp"
+    "pres": "img/presentations/june.webp",
+    "ovl": "img/presentations/ovl/june.webp"
   },
   {
     "id": "prison-port-blanc",
@@ -2062,7 +2078,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/wyatt-hale.webp"
+    "pres": "img/presentations/wyatt-hale.webp",
+    "ovl": "img/presentations/ovl/wyatt-hale.webp"
   },
   {
     "id": "mara-callahan",
@@ -2091,7 +2108,8 @@
     "img": "img/pnj/port-blanc-mara.webp",
     "attitude": "allie",
     "teinte": "#753c19",
-    "pres": "img/presentations/mara-callahan.webp"
+    "pres": "img/presentations/mara-callahan.webp",
+    "ovl": "img/presentations/ovl/mara-callahan.webp"
   },
   {
     "id": "enclos-port-blanc",
@@ -2148,7 +2166,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/harlan.webp"
+    "pres": "img/presentations/harlan.webp",
+    "ovl": "img/presentations/ovl/harlan.webp"
   },
   {
     "id": "quatre-familles",
@@ -2234,7 +2253,8 @@
     "histoire": [],
     "img": "img/pnj/qadim-al-makir.webp",
     "teinte": "#753f19",
-    "pres": "img/presentations/qadim-al-makir.webp"
+    "pres": "img/presentations/qadim-al-makir.webp",
+    "ovl": "img/presentations/ovl/qadim-al-makir.webp"
   },
   {
     "id": "magdalena",
@@ -2269,7 +2289,8 @@
         "label": "À Port Doëlan",
         "lieux": [],
         "img": "img/pnj/port-doe-lan-magdalena.webp",
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/magdalena__0.webp"
       },
       {
         "label": "Pendant la caravane",
@@ -2277,7 +2298,8 @@
           "caravane-port-doelan"
         ],
         "img": "img/pnj/la-caravane-magdalena.webp",
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/magdalena__1.webp"
       }
     ]
   },
@@ -2306,13 +2328,15 @@
         "img": "img/pnj/port-doe-lan-barok-de-guise.webp",
         "label": "Déguisé en garde du corps",
         "lieux": [],
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/barok__0.webp"
       },
       {
         "img": "img/pnj/port-doe-lan-barok-vrai-forme.webp",
         "label": "Vraie apparence",
         "lieux": [],
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/barok__1.webp"
       },
       {
         "img": "img/pnj/barok-la-caravane-barok-de-guise.webp",
@@ -2320,7 +2344,8 @@
         "lieux": [
           "caravane-port-doelan"
         ],
-        "teinte": "#756819"
+        "teinte": "#756819",
+        "ovl": "img/presentations/ovl/barok__2.webp"
       }
     ],
     "attitude": "positif",
@@ -2351,13 +2376,15 @@
         "img": "img/pnj/port-doe-lan-almar-de-guise-e.webp",
         "label": "Déguisée en chanteuse",
         "lieux": [],
-        "teinte": "#756919"
+        "teinte": "#756919",
+        "ovl": "img/presentations/ovl/almar__0.webp"
       },
       {
         "img": "img/pnj/port-doe-lan-almar-vrai-forme.webp",
         "label": "Vraie apparence",
         "lieux": [],
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/almar__1.webp"
       },
       {
         "img": "img/pnj/almar-la-caravane-almar.webp",
@@ -2365,7 +2392,8 @@
         "lieux": [
           "caravane-port-doelan"
         ],
-        "teinte": "#757119"
+        "teinte": "#757119",
+        "ovl": "img/presentations/ovl/almar__2.webp"
       }
     ],
     "relations": [
@@ -2419,7 +2447,8 @@
         "label": "À Port Doëlan",
         "lieux": [],
         "img": "img/pnj/port-doe-lan-umberto-hevalan.webp",
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/umberto-hevalan__0.webp"
       },
       {
         "label": "Pendant la caravane",
@@ -2427,7 +2456,8 @@
           "caravane-port-doelan"
         ],
         "img": "img/pnj/la-caravane-umberto-hevalan.webp",
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/umberto-hevalan__1.webp"
       }
     ]
   },
@@ -2589,13 +2619,15 @@
         "label": "Brise-Pavois",
         "lieux": [],
         "img": "img/pnj/sycomore-brise-pavois-havre-noir-sycomore-brise-pavois.webp",
-        "teinte": "#755c19"
+        "teinte": "#755c19",
+        "ovl": "img/presentations/ovl/sycomore-brise-pavois__0.webp"
       },
       {
         "label": "Vraie forme",
         "lieux": [],
         "img": "img/pnj/sycomore-brise-pavois-havre-noir-sycomore-brise-pavois-true-form-reveal.webp",
-        "teinte": "#754a19"
+        "teinte": "#754a19",
+        "ovl": "img/presentations/ovl/sycomore-brise-pavois__1.webp"
       }
     ]
   },
@@ -2622,7 +2654,8 @@
     "attitude": "neutre",
     "img": "img/pnj/thargan.webp",
     "teinte": "#756519",
-    "pres": "img/presentations/thargan.webp"
+    "pres": "img/presentations/thargan.webp",
+    "ovl": "img/presentations/ovl/thargan.webp"
   },
   {
     "id": "pavillon-vert",
@@ -2712,7 +2745,8 @@
         "texte": "Philippa la rencontre dans sa fleuristerie de la cité mouvante. Liora quitte ensuite la ville et part errer dans le sud de Thaldera.",
         "lieux": [],
         "teinte": "#754e19",
-        "fond": "img/paysages/malquessar/fleuristerie-de-liora.webp"
+        "fond": "img/paysages/malquessar/fleuristerie-de-liora.webp",
+        "ovl": "img/presentations/ovl/liora__0.webp"
       },
       {
         "label": "Esclave de la Griffe à l'Île aux Moines",
@@ -2721,7 +2755,8 @@
         "img": "img/pnj/liora-liora-rescape-e-de-lile-aux-moines.webp",
         "texte": "La Griffe l'a capturée, enchaînée et réduite en esclavage. Philippa la découvre à peine vivante dans une salle de survivants alignés comme du bétail et la libère.",
         "lieux": [],
-        "teinte": "#753b19"
+        "teinte": "#753b19",
+        "ovl": "img/presentations/ovl/liora__1.webp"
       },
       {
         "label": "Le Pavillon Vert à ses débuts",
@@ -2731,7 +2766,8 @@
         "texte": "À Havre Noir, elle dispose ses premiers pots sur une table récupérée. Elle propose un troc : bourgeons rares, semences étranges ou plantes inhabituelles contre compositions florales. Elle offre trois Bandle Scouts au groupe.",
         "lieux": [],
         "fond": "img/paysages/havre-noir/pavillon-vert-interieur.webp",
-        "teinte": "#755019"
+        "teinte": "#755019",
+        "ovl": "img/presentations/ovl/liora__2.webp"
       },
       {
         "label": "Le Pavillon Vert florissant",
@@ -2742,7 +2778,8 @@
         "texte": "Philippa finance l'agrandissement. Liora livre des plantes à Olyssane pour ses reboisements au Repos des Épées, et la boutique a triplé. Elle veut maintenant se diversifier vers l'alchimie.",
         "lieux": [],
         "statut": "vivant",
-        "teinte": "#755019"
+        "teinte": "#755019",
+        "ovl": "img/presentations/ovl/liora__3.webp"
       }
     ],
     "formes": [
@@ -2867,7 +2904,8 @@
         "legende": "La taverne du Harpon Rouge"
       }
     ],
-    "pres": "img/presentations/wilhelm-der-treue.webp"
+    "pres": "img/presentations/wilhelm-der-treue.webp",
+    "ovl": "img/presentations/ovl/wilhelm-der-treue.webp"
   },
   {
     "id": "voros",
@@ -2982,7 +3020,8 @@
     "histoire": [],
     "img": "img/pnj/mezzek.webp",
     "teinte": "#755a19",
-    "pres": "img/presentations/mezzek.webp"
+    "pres": "img/presentations/mezzek.webp",
+    "ovl": "img/presentations/ovl/mezzek.webp"
   },
   {
     "id": "silex",
@@ -3007,7 +3046,8 @@
         "legende": "Silex à Lunsk"
       }
     ],
-    "pres": "img/presentations/silex.webp"
+    "pres": "img/presentations/silex.webp",
+    "ovl": "img/presentations/ovl/silex.webp"
   },
   {
     "id": "selva",
@@ -3040,7 +3080,8 @@
     ],
     "img": "img/pnj/selva.webp",
     "teinte": "#755119",
-    "pres": "img/presentations/selva.webp"
+    "pres": "img/presentations/selva.webp",
+    "ovl": "img/presentations/ovl/selva.webp"
   },
   {
     "id": "mirek-trois-pierres",
@@ -3059,7 +3100,8 @@
     ],
     "img": "img/pnj/mirek-trois-pierres.webp",
     "teinte": "#754419",
-    "pres": "img/presentations/mirek-trois-pierres.webp"
+    "pres": "img/presentations/mirek-trois-pierres.webp",
+    "ovl": "img/presentations/ovl/mirek-trois-pierres.webp"
   },
   {
     "id": "ile-aux-moines",
@@ -3112,7 +3154,8 @@
       "Le journal de Frère Septim, trouvé dans le bureau du frère supérieur, raconte la chute d'Augustus : Septim le soupçonnait déjà de psalmodier la nuit, dans la salle du reliquaire, une prière plus ancienne et plus noire que celle de l'Aube."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/frere-augustus-carrow.webp"
+    "pres": "img/presentations/frere-augustus-carrow.webp",
+    "ovl": "img/presentations/ovl/frere-augustus-carrow.webp"
   },
   {
     "id": "temple-brumeux",
@@ -3185,7 +3228,8 @@
       "Elles le détruisent. Le pentacle du sous-sol s'éteint, les chaînes noires se fissurent et le Reliquaire de Lathandre, intact, réapparaît au centre du sanctuaire."
     ],
     "teinte": "#196975",
-    "pres": "img/presentations/barakel.webp"
+    "pres": "img/presentations/barakel.webp",
+    "ovl": "img/presentations/ovl/barakel.webp"
   },
   {
     "id": "agran",
@@ -3309,7 +3353,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/thaloor.webp"
+    "pres": "img/presentations/thaloor.webp",
+    "ovl": "img/presentations/ovl/thaloor.webp"
   },
   {
     "id": "la-suuraal",
@@ -3347,7 +3392,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/la-suuraal.webp"
+    "pres": "img/presentations/la-suuraal.webp",
+    "ovl": "img/presentations/ovl/la-suuraal.webp"
   },
   {
     "id": "algari",
@@ -3378,7 +3424,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/algari.webp"
+    "pres": "img/presentations/algari.webp",
+    "ovl": "img/presentations/ovl/algari.webp"
   },
   {
     "id": "glooglugogg",
@@ -3409,7 +3456,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/glooglugogg.webp"
+    "pres": "img/presentations/glooglugogg.webp",
+    "ovl": "img/presentations/ovl/glooglugogg.webp"
   },
   {
     "id": "pyrrah",
@@ -3481,7 +3529,8 @@
     "histoire": [],
     "img": "img/pnj/kaldros-emberforge.webp",
     "teinte": "#754919",
-    "pres": "img/presentations/kaldros-emberforge.webp"
+    "pres": "img/presentations/kaldros-emberforge.webp",
+    "ovl": "img/presentations/ovl/kaldros-emberforge.webp"
   },
   {
     "id": "l-incarnat",
@@ -3510,7 +3559,8 @@
         "legende": "Basilique d'Héliandros"
       }
     ],
-    "pres": "img/presentations/l-incarnat.webp"
+    "pres": "img/presentations/l-incarnat.webp",
+    "ovl": "img/presentations/ovl/l-incarnat.webp"
   },
   {
     "id": "talisman-de-la-premiere-flamme",
@@ -3581,7 +3631,8 @@
         "legende": "Chez Ashur, autre vue"
       }
     ],
-    "pres": "img/presentations/ashur.webp"
+    "pres": "img/presentations/ashur.webp",
+    "ovl": "img/presentations/ovl/ashur.webp"
   },
   {
     "id": "chateau-spezza",
@@ -3665,13 +3716,15 @@
         "img": "img/pnj/port-doe-lan-bartolomeo-spezza-p1.webp",
         "label": "Forme humaine",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/spezza__0.webp"
       },
       {
         "img": "img/pnj/port-doe-lan-bartolomeo-spezza-p2.webp",
         "label": "Forme démoniaque",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/spezza__1.webp"
       }
     ],
     "relations": [
@@ -3716,13 +3769,15 @@
         "img": "img/pnj/port-doe-lan-le-pe-cheur-forme-humaine.webp",
         "label": "Le Pêcheur, forme humaine",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/naberoth__0.webp"
       },
       {
         "img": "img/pnj/port-doe-lan-naberoth-le-pe-cheur-forme-de-mon-vassago.webp",
         "label": "Forme démon",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/naberoth__1.webp"
       }
     ],
     "attitude": "ennemi",
@@ -3811,7 +3866,8 @@
     ],
     "attitude": "positif",
     "teinte": "#753c19",
-    "pres": "img/presentations/makandral-toussaint.webp"
+    "pres": "img/presentations/makandral-toussaint.webp",
+    "ovl": "img/presentations/ovl/makandral-toussaint.webp"
   },
   {
     "id": "maison-de-vespera",
@@ -3950,7 +4006,8 @@
         "texte": "Elle dirige le bordel de Port Doëlan avec Tina et Nina et contrôle les rumeurs. Son arrière-boutique accueille les activités locales de la Griffe. Elle se range pourtant du côté du groupe par loyauté envers Jane, sa sœur d'orphelinat.",
         "lieux": [],
         "fond": "img/paysages/port-doelan/maison-de-vespera.webp",
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/vespera-merigold__0.webp"
       },
       {
         "label": "Cheffe de Port Doëlan sur le chantier",
@@ -3960,7 +4017,8 @@
         "fond": "img/paysages/port-doelan/ancien-quartier-brule.webp",
         "texte": "Après la chute de Spezza, la ville est à elle, avec Tina, Nina, Kralik et Nesk pour garde. Elle appelle le groupe pour les raids de mercenaires et propose un roadtrip vers Leyenmil.",
         "lieux": [],
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/vespera-merigold__1.webp"
       },
       {
         "label": "Prétendante au trône, en difficulté",
@@ -3971,7 +4029,8 @@
         "texte": "Elle veut devenir la prochaine seigneure pirate. Les villes sujettes se détachent, Havre Noir et Rivegard courtisent les satellites, et des navires de l'Impératrice passent dans la baie. Elle a besoin des livraisons de matériaux rares d'Istra.",
         "lieux": [],
         "statut": "vivant",
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/vespera-merigold__2.webp"
       }
     ],
     "teinte": "#752519"
@@ -4001,7 +4060,8 @@
         "legende": "L'officine de l'alchimiste"
       }
     ],
-    "pres": "img/presentations/lirenne.webp"
+    "pres": "img/presentations/lirenne.webp",
+    "ovl": "img/presentations/ovl/lirenne.webp"
   },
   {
     "id": "matthias-holbrekt",
@@ -4035,13 +4095,15 @@
         "img": "img/pnj/matthias-holbrekt-la-caravane-matthias-holbrekt-vivant.webp",
         "label": "Vivant, pendant la caravane",
         "lieux": [],
-        "teinte": "#753819"
+        "teinte": "#753819",
+        "ovl": "img/presentations/ovl/matthias-holbrekt__0.webp"
       },
       {
         "img": "img/pnj/port-doe-lan-matthias-holbrekt-mort.webp",
         "label": "Mort à Port Doëlan",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/matthias-holbrekt__1.webp"
       }
     ]
   },
@@ -4076,7 +4138,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/serna.webp"
+    "pres": "img/presentations/serna.webp",
+    "ovl": "img/presentations/ovl/serna.webp"
   },
   {
     "id": "isuun-des-profondeurs",
@@ -4113,7 +4176,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/isuun-des-profondeurs.webp"
+    "pres": "img/presentations/isuun-des-profondeurs.webp",
+    "ovl": "img/presentations/ovl/isuun-des-profondeurs.webp"
   },
   {
     "id": "leyenmil",
@@ -4221,7 +4285,8 @@
     "attitude": "ennemi",
     "teinte": "#75193c",
     "histoire": [],
-    "pres": "img/presentations/la-rectrice.webp"
+    "pres": "img/presentations/la-rectrice.webp",
+    "ovl": "img/presentations/ovl/la-rectrice.webp"
   },
   {
     "id": "edmund-von-kornwald",
@@ -4247,7 +4312,8 @@
     "attitude": "neutre",
     "teinte": "#752519",
     "histoire": [],
-    "pres": "img/presentations/edmund-von-kornwald.webp"
+    "pres": "img/presentations/edmund-von-kornwald.webp",
+    "ovl": "img/presentations/ovl/edmund-von-kornwald.webp"
   },
   {
     "id": "soren",
@@ -4272,7 +4338,8 @@
     "histoire": [],
     "img": "img/pnj/soren.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/soren.webp"
+    "pres": "img/presentations/soren.webp",
+    "ovl": "img/presentations/ovl/soren.webp"
   },
   {
     "id": "luka",
@@ -4302,7 +4369,8 @@
         "inverse": "protège"
       }
     ],
-    "pres": "img/presentations/luka.webp"
+    "pres": "img/presentations/luka.webp",
+    "ovl": "img/presentations/ovl/luka.webp"
   },
   {
     "id": "m-falken",
@@ -4339,7 +4407,8 @@
     "attitude": "ennemi",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/m-falken.webp"
+    "pres": "img/presentations/m-falken.webp",
+    "ovl": "img/presentations/ovl/m-falken.webp"
   },
   {
     "id": "rocher-aux-noeuds",
@@ -4415,7 +4484,8 @@
     "histoire": [],
     "img": "img/pnj/brask-le-clocheur.webp",
     "teinte": "#754619",
-    "pres": "img/presentations/brask-le-clocheur.webp"
+    "pres": "img/presentations/brask-le-clocheur.webp",
+    "ovl": "img/presentations/ovl/brask-le-clocheur.webp"
   },
   {
     "id": "taverne-harpon-rouge",
@@ -4456,7 +4526,8 @@
     ],
     "img": "img/pnj/ergott.webp",
     "teinte": "#755019",
-    "pres": "img/presentations/ergott.webp"
+    "pres": "img/presentations/ergott.webp",
+    "ovl": "img/presentations/ovl/ergott.webp"
   },
   {
     "id": "maison-crochemer",
@@ -4505,7 +4576,8 @@
     "histoire": [],
     "img": "img/pnj/alrik-crochemer.webp",
     "teinte": "#755319",
-    "pres": "img/presentations/alrik-crochemer.webp"
+    "pres": "img/presentations/alrik-crochemer.webp",
+    "ovl": "img/presentations/ovl/alrik-crochemer.webp"
   },
   {
     "id": "ruelle-des-cordages",
@@ -4559,7 +4631,8 @@
     "histoire": [],
     "img": "img/pnj/melior-skarne.webp",
     "teinte": "#754a19",
-    "pres": "img/presentations/melior-skarne.webp"
+    "pres": "img/presentations/melior-skarne.webp",
+    "ovl": "img/presentations/ovl/melior-skarne.webp"
   },
   {
     "id": "registres-du-port",
@@ -4621,7 +4694,8 @@
     "histoire": [],
     "img": "img/pnj/arvik-denholm.webp",
     "teinte": "#754419",
-    "pres": "img/presentations/arvik-denholm.webp"
+    "pres": "img/presentations/arvik-denholm.webp",
+    "ovl": "img/presentations/ovl/arvik-denholm.webp"
   },
   {
     "id": "maison-derek-varn",
@@ -4680,7 +4754,8 @@
     "histoire": [],
     "img": "img/pnj/derek-varn.webp",
     "teinte": "#754619",
-    "pres": "img/presentations/derek-varn.webp"
+    "pres": "img/presentations/derek-varn.webp",
+    "ovl": "img/presentations/ovl/derek-varn.webp"
   },
   {
     "id": "eldran-korr",
@@ -4712,7 +4787,8 @@
     "attitude": "ennemi",
     "img": "img/pnj/eldran-korr.webp",
     "teinte": "#195a75",
-    "pres": "img/presentations/eldran-korr.webp"
+    "pres": "img/presentations/eldran-korr.webp",
+    "ovl": "img/presentations/ovl/eldran-korr.webp"
   },
   {
     "id": "pont-du-jugement",
@@ -4774,7 +4850,8 @@
     "histoire": [],
     "img": "img/pnj/filver-brandepoix.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/filver-brandepoix.webp"
+    "pres": "img/presentations/filver-brandepoix.webp",
+    "ovl": "img/presentations/ovl/filver-brandepoix.webp"
   },
   {
     "id": "caverne-aux-butins",
@@ -4833,7 +4910,8 @@
     "histoire": [],
     "img": "img/pnj/marek-le-calfat.webp",
     "teinte": "#754f19",
-    "pres": "img/presentations/marek-le-calfat.webp"
+    "pres": "img/presentations/marek-le-calfat.webp",
+    "ovl": "img/presentations/ovl/marek-le-calfat.webp"
   },
   {
     "id": "gueule-de-feu",
@@ -4893,7 +4971,8 @@
     "histoire": [],
     "img": "img/pnj/korga-brise-lame.webp",
     "teinte": "#755419",
-    "pres": "img/presentations/korga-brise-lame.webp"
+    "pres": "img/presentations/korga-brise-lame.webp",
+    "ovl": "img/presentations/ovl/korga-brise-lame.webp"
   },
   {
     "id": "ponton-assemblage",
@@ -4948,19 +5027,22 @@
         "label": "Lapidès",
         "lieux": [],
         "img": "img/pnj/lapides-garde-havre-noir-un-lapides.webp",
-        "teinte": "#756319"
+        "teinte": "#756319",
+        "ovl": "img/presentations/ovl/lapides-garde__0.webp"
       },
       {
         "label": "Lapidès, seconde vue",
         "lieux": [],
         "img": "img/pnj/lapides-garde-havre-noir-un-lapides-2.webp",
-        "teinte": "#754a19"
+        "teinte": "#754a19",
+        "ovl": "img/presentations/ovl/lapides-garde__1.webp"
       },
       {
         "label": "Lapidès, troisième vue",
         "lieux": [],
         "img": "img/pnj/lapides-garde-havre-noir-un-lapides-3.webp",
-        "teinte": "#755119"
+        "teinte": "#755119",
+        "ovl": "img/presentations/ovl/lapides-garde__2.webp"
       }
     ],
     "img": "img/pnj/lapides-garde-havre-noir-un-lapides.webp",
@@ -5136,7 +5218,8 @@
     "histoire": [],
     "img": "img/pnj/le-gratte-papier.webp",
     "teinte": "#755119",
-    "pres": "img/presentations/le-gratte-papier.webp"
+    "pres": "img/presentations/le-gratte-papier.webp",
+    "ovl": "img/presentations/ovl/le-gratte-papier.webp"
   },
   {
     "id": "draven-corbeal",
@@ -5154,7 +5237,8 @@
     "histoire": [],
     "img": "img/pnj/draven-corbeal.webp",
     "teinte": "#754119",
-    "pres": "img/presentations/draven-corbeal.webp"
+    "pres": "img/presentations/draven-corbeal.webp",
+    "ovl": "img/presentations/ovl/draven-corbeal.webp"
   },
   {
     "id": "les-yeux",
@@ -5356,7 +5440,8 @@
     ],
     "histoire": [],
     "img": "img/pnj/camont-garde-de-la-salle-des-coffres.webp",
-    "pres": "img/presentations/vieux-garde-graham.webp"
+    "pres": "img/presentations/vieux-garde-graham.webp",
+    "ovl": "img/presentations/ovl/vieux-garde-graham.webp"
   },
   {
     "id": "sadie",
@@ -5393,7 +5478,8 @@
     "attitude": "neutre",
     "teinte": "#2d2d2d",
     "histoire": [],
-    "pres": "img/presentations/sadie.webp"
+    "pres": "img/presentations/sadie.webp",
+    "ovl": "img/presentations/ovl/sadie.webp"
   },
   {
     "id": "abattoirs-de-chaux",
@@ -5454,7 +5540,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/tiberius.webp"
+    "pres": "img/presentations/tiberius.webp",
+    "ovl": "img/presentations/ovl/tiberius.webp"
   },
   {
     "id": "ezekiel",
@@ -5491,7 +5578,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/ezekiel.webp"
+    "pres": "img/presentations/ezekiel.webp",
+    "ovl": "img/presentations/ovl/ezekiel.webp"
   },
   {
     "id": "marche-aux-bestiaux",
@@ -5544,7 +5632,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/abby.webp"
+    "pres": "img/presentations/abby.webp",
+    "ovl": "img/presentations/ovl/abby.webp"
   },
   {
     "id": "tanneries-port-blanc",
@@ -5593,7 +5682,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/cornelius.webp"
+    "pres": "img/presentations/cornelius.webp",
+    "ovl": "img/presentations/ovl/cornelius.webp"
   },
   {
     "id": "general-store-port-blanc",
@@ -5641,7 +5731,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/royce.webp"
+    "pres": "img/presentations/royce.webp",
+    "ovl": "img/presentations/ovl/royce.webp"
   },
   {
     "id": "marechal-ferrant-port-blanc",
@@ -5689,7 +5780,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/otis.webp"
+    "pres": "img/presentations/otis.webp",
+    "ovl": "img/presentations/ovl/otis.webp"
   },
   {
     "id": "cercle-des-eleveurs",
@@ -5771,7 +5863,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/edrin-boeuf-cendre.webp"
+    "pres": "img/presentations/edrin-boeuf-cendre.webp",
+    "ovl": "img/presentations/ovl/edrin-boeuf-cendre.webp"
   },
   {
     "id": "betes-dorees",
@@ -5853,7 +5946,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/clint-mercer.webp"
+    "pres": "img/presentations/clint-mercer.webp",
+    "ovl": "img/presentations/ovl/clint-mercer.webp"
   },
   {
     "id": "gue-port-blanc",
@@ -5942,7 +6036,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/gorok.webp"
+    "pres": "img/presentations/gorok.webp",
+    "ovl": "img/presentations/ovl/gorok.webp"
   },
   {
     "id": "portes-doelan",
@@ -5995,7 +6090,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/garde-de-doelan.webp"
+    "pres": "img/presentations/garde-de-doelan.webp",
+    "ovl": "img/presentations/ovl/garde-de-doelan.webp"
   },
   {
     "id": "ancre-seche",
@@ -6055,7 +6151,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/raffaele-orsini.webp"
+    "pres": "img/presentations/raffaele-orsini.webp",
+    "ovl": "img/presentations/ovl/raffaele-orsini.webp"
   },
   {
     "id": "comptoir-de-l-ether",
@@ -6115,7 +6212,8 @@
     ],
     "teinte": "#521975",
     "histoire": [],
-    "pres": "img/presentations/korvin-lustracier.webp"
+    "pres": "img/presentations/korvin-lustracier.webp",
+    "ovl": "img/presentations/ovl/korvin-lustracier.webp"
   },
   {
     "id": "forge-maison-du-fer",
@@ -6172,7 +6270,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/giorgio-malvento.webp"
+    "pres": "img/presentations/giorgio-malvento.webp",
+    "ovl": "img/presentations/ovl/giorgio-malvento.webp"
   },
   {
     "id": "officine",
@@ -6242,7 +6341,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/lina.webp"
+    "pres": "img/presentations/lina.webp",
+    "ovl": "img/presentations/ovl/lina.webp"
   },
   {
     "id": "port-et-jetee-doelan",
@@ -6304,7 +6404,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/falco.webp"
+    "pres": "img/presentations/falco.webp",
+    "ovl": "img/presentations/ovl/falco.webp"
   },
   {
     "id": "mirella",
@@ -6329,7 +6430,8 @@
     "citation": "« Deux femmes qu'il traquerait… des folles, paraît-il. »",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/mirella.webp"
+    "pres": "img/presentations/mirella.webp",
+    "ovl": "img/presentations/ovl/mirella.webp"
   },
   {
     "id": "phare-doelan",
@@ -6407,7 +6509,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/amon-haute-vigie.webp"
+    "pres": "img/presentations/amon-haute-vigie.webp",
+    "ovl": "img/presentations/ovl/amon-haute-vigie.webp"
   },
   {
     "id": "cesare",
@@ -6450,7 +6553,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/cesare.webp"
+    "pres": "img/presentations/cesare.webp",
+    "ovl": "img/presentations/ovl/cesare.webp"
   },
   {
     "id": "rue-marchande-doelan",
@@ -6517,7 +6621,8 @@
         "img": "img/pnj/port-doe-lan-eloi-a-la-rue.webp",
         "label": "Dans la rue",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/eloi-bonbarique__0.webp"
       },
       {
         "img": "img/pnj/eloi-bonbarique-la-caravane-eloi-bombarique.webp",
@@ -6525,7 +6630,8 @@
         "lieux": [
           "caravane-port-doelan"
         ],
-        "teinte": "#752e19"
+        "teinte": "#752e19",
+        "ovl": "img/presentations/ovl/eloi-bonbarique__1.webp"
       }
     ],
     "lieux": [
@@ -6607,7 +6713,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/tomas.webp"
+    "pres": "img/presentations/tomas.webp",
+    "ovl": "img/presentations/ovl/tomas.webp"
   },
   {
     "id": "malka",
@@ -6638,7 +6745,8 @@
     "attitude": "allie",
     "teinte": "#193c75",
     "histoire": [],
-    "pres": "img/presentations/malka.webp"
+    "pres": "img/presentations/malka.webp",
+    "ovl": "img/presentations/ovl/malka.webp"
   },
   {
     "id": "tina-et-nina",
@@ -6700,7 +6808,8 @@
         "texte": "Les joueurs les rencontrent comme prostituées dans la maison de Madame Vespera.",
         "lieux": [],
         "fond": "img/paysages/port-doelan/maison-de-vespera.webp",
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/tina-et-nina__0.webp"
       },
       {
         "label": "Garde de Vespera à Port Doëlan",
@@ -6711,7 +6820,8 @@
         "texte": "Elles montent la garde autour de Vespera, en armure de fortune, pendant la reconstruction.",
         "lieux": [],
         "statut": "vivant",
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/tina-et-nina__1.webp"
       }
     ],
     "teinte": "#753c19",
@@ -6764,7 +6874,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/cassiopee-vorn.webp"
+    "pres": "img/presentations/cassiopee-vorn.webp",
+    "ovl": "img/presentations/ovl/cassiopee-vorn.webp"
   },
   {
     "id": "mine-d-argent-doelan",
@@ -6826,7 +6937,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/aldo.webp"
+    "pres": "img/presentations/aldo.webp",
+    "ovl": "img/presentations/ovl/aldo.webp"
   },
   {
     "id": "carriere-de-pierre-doelan",
@@ -6878,7 +6990,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/maela.webp"
+    "pres": "img/presentations/maela.webp",
+    "ovl": "img/presentations/ovl/maela.webp"
   },
   {
     "id": "voile-doelan",
@@ -6936,7 +7049,8 @@
     "attitude": "ennemi",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/korrash.webp"
+    "pres": "img/presentations/korrash.webp",
+    "ovl": "img/presentations/ovl/korrash.webp"
   },
   {
     "id": "saphir",
@@ -6960,7 +7074,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/saphir.webp"
+    "pres": "img/presentations/saphir.webp",
+    "ovl": "img/presentations/ovl/saphir.webp"
   },
   {
     "id": "bains-publics-doelan",
@@ -7009,7 +7124,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/octavia.webp"
+    "pres": "img/presentations/octavia.webp",
+    "ovl": "img/presentations/ovl/octavia.webp"
   },
   {
     "id": "barbier-edouardo",
@@ -7059,7 +7175,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/edouardo.webp"
+    "pres": "img/presentations/edouardo.webp",
+    "ovl": "img/presentations/ovl/edouardo.webp"
   },
   {
     "id": "boulangerie-rossi",
@@ -7103,7 +7220,8 @@
         "legende": "La rue de la boulangerie"
       }
     ],
-    "pres": "img/presentations/bruno-rossi.webp"
+    "pres": "img/presentations/bruno-rossi.webp",
+    "ovl": "img/presentations/ovl/bruno-rossi.webp"
   },
   {
     "id": "fleurs-nicea",
@@ -7146,7 +7264,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/nicea.webp"
+    "pres": "img/presentations/nicea.webp",
+    "ovl": "img/presentations/ovl/nicea.webp"
   },
   {
     "id": "chantier-naval-doelan",
@@ -7200,7 +7319,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/enzo.webp"
+    "pres": "img/presentations/enzo.webp",
+    "ovl": "img/presentations/ovl/enzo.webp"
   },
   {
     "id": "fortin-des-mercenaires",
@@ -7257,7 +7377,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/capitaine-krezz.webp"
+    "pres": "img/presentations/capitaine-krezz.webp",
+    "ovl": "img/presentations/ovl/capitaine-krezz.webp"
   },
   {
     "id": "terrier-de-malka",
@@ -7317,7 +7438,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/kralik.webp"
+    "pres": "img/presentations/kralik.webp",
+    "ovl": "img/presentations/ovl/kralik.webp"
   },
   {
     "id": "nesk",
@@ -7348,7 +7470,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/nesk.webp"
+    "pres": "img/presentations/nesk.webp",
+    "ovl": "img/presentations/ovl/nesk.webp"
   },
   {
     "id": "krelia",
@@ -7380,7 +7503,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/krelia.webp"
+    "pres": "img/presentations/krelia.webp",
+    "ovl": "img/presentations/ovl/krelia.webp"
   },
   {
     "id": "nissek",
@@ -7411,7 +7535,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/nissek.webp"
+    "pres": "img/presentations/nissek.webp",
+    "ovl": "img/presentations/ovl/nissek.webp"
   },
   {
     "id": "anquiri-di-velarossa",
@@ -7438,7 +7563,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/anquiri-di-velarossa.webp"
+    "pres": "img/presentations/anquiri-di-velarossa.webp",
+    "ovl": "img/presentations/ovl/anquiri-di-velarossa.webp"
   },
   {
     "id": "bravala-compagnie-navale",
@@ -7506,7 +7632,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/giovanni-bravala.webp"
+    "pres": "img/presentations/giovanni-bravala.webp",
+    "ovl": "img/presentations/ovl/giovanni-bravala.webp"
   },
   {
     "id": "dario-bravala",
@@ -7530,7 +7657,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/dario-bravala.webp"
+    "pres": "img/presentations/dario-bravala.webp",
+    "ovl": "img/presentations/ovl/dario-bravala.webp"
   },
   {
     "id": "titan-inc",
@@ -7583,7 +7711,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/lucio-bellanera.webp"
+    "pres": "img/presentations/lucio-bellanera.webp",
+    "ovl": "img/presentations/ovl/lucio-bellanera.webp"
   },
   {
     "id": "l-invicta-sentinella",
@@ -7673,7 +7802,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/pam.webp"
+    "pres": "img/presentations/pam.webp",
+    "ovl": "img/presentations/ovl/pam.webp"
   },
   {
     "id": "monique",
@@ -7699,7 +7829,8 @@
     ],
     "teinte": "#756919",
     "histoire": [],
-    "pres": "img/presentations/monique.webp"
+    "pres": "img/presentations/monique.webp",
+    "ovl": "img/presentations/ovl/monique.webp"
   },
   {
     "id": "capitaine-kessler",
@@ -7736,7 +7867,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/capitaine-kessler.webp"
+    "pres": "img/presentations/capitaine-kessler.webp",
+    "ovl": "img/presentations/ovl/capitaine-kessler.webp"
   },
   {
     "id": "bibliotheque-de-port-doelan",
@@ -7794,7 +7926,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/aurelian-thorex.webp"
+    "pres": "img/presentations/aurelian-thorex.webp",
+    "ovl": "img/presentations/ovl/aurelian-thorex.webp"
   },
   {
     "id": "crique-du-sous-marin",
@@ -7868,7 +8001,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/borim-brise-montagne.webp"
+    "pres": "img/presentations/borim-brise-montagne.webp",
+    "ovl": "img/presentations/ovl/borim-brise-montagne.webp"
   },
   {
     "id": "la-faille-d-agran",
@@ -7944,7 +8078,8 @@
     "attitude": "neutre",
     "teinte": "#197569",
     "histoire": [],
-    "pres": "img/presentations/reshaar.webp"
+    "pres": "img/presentations/reshaar.webp",
+    "ovl": "img/presentations/ovl/reshaar.webp"
   },
   {
     "id": "ghor",
@@ -7963,7 +8098,8 @@
     ],
     "teinte": "#752519",
     "histoire": [],
-    "pres": "img/presentations/ghor.webp"
+    "pres": "img/presentations/ghor.webp",
+    "ovl": "img/presentations/ovl/ghor.webp"
   },
   {
     "id": "auberge-d-agran",
@@ -8079,7 +8215,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/peraalys.webp"
+    "pres": "img/presentations/peraalys.webp",
+    "ovl": "img/presentations/ovl/peraalys.webp"
   },
   {
     "id": "kel",
@@ -8105,7 +8242,8 @@
     "teinte": "#755219",
     "histoire": [],
     "tailleAsset": "mini",
-    "pres": "img/presentations/kel.webp"
+    "pres": "img/presentations/kel.webp",
+    "ovl": "img/presentations/ovl/kel.webp"
   },
   {
     "id": "atelier-de-drisuun",
@@ -8153,7 +8291,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/drisuun.webp"
+    "pres": "img/presentations/drisuun.webp",
+    "ovl": "img/presentations/ovl/drisuun.webp"
   },
   {
     "id": "salle-de-l-orant",
@@ -8214,7 +8353,8 @@
     "attitude": "positif",
     "teinte": "#196975",
     "histoire": [],
-    "pres": "img/presentations/uruukaysal.webp"
+    "pres": "img/presentations/uruukaysal.webp",
+    "ovl": "img/presentations/ovl/uruukaysal.webp"
   },
   {
     "id": "epave-du-grauwacht",
@@ -8286,13 +8426,15 @@
         "img": "img/pnj/agran-ossyraal-p1.webp",
         "label": "Première forme",
         "lieux": [],
-        "teinte": "#196975"
+        "teinte": "#196975",
+        "ovl": "img/presentations/ovl/ossyraal__0.webp"
       },
       {
         "img": "img/pnj/agran-ossyraal-p2.webp",
         "label": "Seconde forme",
         "lieux": [],
-        "teinte": "#197552"
+        "teinte": "#197552",
+        "ovl": "img/presentations/ovl/ossyraal__1.webp"
       }
     ],
     "relations": [],
@@ -8417,7 +8559,8 @@
     "histoire": [],
     "img": "img/pnj/serevya.webp",
     "teinte": "#753119",
-    "pres": "img/presentations/serevya.webp"
+    "pres": "img/presentations/serevya.webp",
+    "ovl": "img/presentations/ovl/serevya.webp"
   },
   {
     "id": "temple-des-ardeurs",
@@ -8478,7 +8621,8 @@
     "histoire": [],
     "img": "img/pnj/kaldon.webp",
     "teinte": "#752b19",
-    "pres": "img/presentations/kaldon.webp"
+    "pres": "img/presentations/kaldon.webp",
+    "ovl": "img/presentations/ovl/kaldon.webp"
   },
   {
     "id": "koressa",
@@ -8507,7 +8651,8 @@
     "histoire": [],
     "img": "img/pnj/koressa.webp",
     "teinte": "#753019",
-    "pres": "img/presentations/koressa.webp"
+    "pres": "img/presentations/koressa.webp",
+    "ovl": "img/presentations/ovl/koressa.webp"
   },
   {
     "id": "thaleia",
@@ -8525,7 +8670,8 @@
     "histoire": [],
     "img": "img/pnj/thaleia.webp",
     "teinte": "#753919",
-    "pres": "img/presentations/thaleia.webp"
+    "pres": "img/presentations/thaleia.webp",
+    "ovl": "img/presentations/ovl/thaleia.webp"
   },
   {
     "id": "taverne-de-la-griffe-pyrrah",
@@ -8590,7 +8736,8 @@
     "histoire": [],
     "img": "img/pnj/morve.webp",
     "teinte": "#756619",
-    "pres": "img/presentations/morve.webp"
+    "pres": "img/presentations/morve.webp",
+    "ovl": "img/presentations/ovl/morve.webp"
   },
   {
     "id": "vire",
@@ -8628,7 +8775,8 @@
     "histoire": [],
     "img": "img/pnj/vire.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/vire.webp"
+    "pres": "img/presentations/vire.webp",
+    "ovl": "img/presentations/ovl/vire.webp"
   },
   {
     "id": "ishra",
@@ -8660,7 +8808,8 @@
     "histoire": [],
     "img": "img/pnj/ishra.webp",
     "teinte": "#755719",
-    "pres": "img/presentations/ishra.webp"
+    "pres": "img/presentations/ishra.webp",
+    "ovl": "img/presentations/ovl/ishra.webp"
   },
   {
     "id": "forge-eternelle-pyrrah",
@@ -8704,7 +8853,8 @@
     "histoire": [],
     "img": "img/pnj/fyra.webp",
     "teinte": "#754019",
-    "pres": "img/presentations/fyra.webp"
+    "pres": "img/presentations/fyra.webp",
+    "ovl": "img/presentations/ovl/fyra.webp"
   },
   {
     "id": "mine-de-pyrrah",
@@ -8744,7 +8894,8 @@
     "histoire": [],
     "img": "img/pnj/milos.webp",
     "teinte": "#753219",
-    "pres": "img/presentations/milos.webp"
+    "pres": "img/presentations/milos.webp",
+    "ovl": "img/presentations/ovl/milos.webp"
   },
   {
     "id": "athanor-d-ashkalyon",
@@ -8799,7 +8950,8 @@
     "histoire": [],
     "img": "img/pnj/ashkalyon.webp",
     "teinte": "#753319",
-    "pres": "img/presentations/ashkalyon.webp"
+    "pres": "img/presentations/ashkalyon.webp",
+    "ovl": "img/presentations/ovl/ashkalyon.webp"
   },
   {
     "id": "brasero-aux-merveilles",
@@ -8846,7 +8998,8 @@
     "histoire": [],
     "img": "img/pnj/krixis.webp",
     "teinte": "#754319",
-    "pres": "img/presentations/krixis.webp"
+    "pres": "img/presentations/krixis.webp",
+    "ovl": "img/presentations/ovl/krixis.webp"
   },
   {
     "id": "thermes-solaires",
@@ -8891,7 +9044,8 @@
     "histoire": [],
     "img": "img/pnj/pyrokles.webp",
     "teinte": "#754419",
-    "pres": "img/presentations/pyrokles.webp"
+    "pres": "img/presentations/pyrokles.webp",
+    "ovl": "img/presentations/ovl/pyrokles.webp"
   },
   {
     "id": "basilique-d-heliandros",
@@ -9015,7 +9169,8 @@
     ],
     "attitude": "positif",
     "teinte": "#753c19",
-    "pres": "img/presentations/nolbrim.webp"
+    "pres": "img/presentations/nolbrim.webp",
+    "ovl": "img/presentations/ovl/nolbrim.webp"
   },
   {
     "id": "harpe-de-chair",
@@ -9121,7 +9276,8 @@
     "img": "img/pnj/zababa-mahir.webp",
     "teinte": "#754d19",
     "redirige": "ur-kalmesh",
-    "pres": "img/presentations/zababa-mahir.webp"
+    "pres": "img/presentations/zababa-mahir.webp",
+    "ovl": "img/presentations/ovl/zababa-mahir.webp"
   },
   {
     "id": "ur-kalmesh",
@@ -9157,11 +9313,13 @@
     "formes": [
       {
         "label": "Ur Kalmesh",
-        "img": "img/pnj/ur-kalmesh.webp"
+        "img": "img/pnj/ur-kalmesh.webp",
+        "ovl": "img/presentations/ovl/ur-kalmesh__0.webp"
       },
       {
         "label": "Autre portrait attribué à Zababa Mahir, à confirmer",
-        "img": "img/pnj/zababa-mahir.webp"
+        "img": "img/pnj/zababa-mahir.webp",
+        "ovl": "img/presentations/ovl/ur-kalmesh__1.webp"
       }
     ]
   },
@@ -9203,7 +9361,8 @@
     "histoire": [],
     "img": "img/pnj/ashran.webp",
     "teinte": "#755919",
-    "pres": "img/presentations/ashran.webp"
+    "pres": "img/presentations/ashran.webp",
+    "ovl": "img/presentations/ovl/ashran.webp"
   },
   {
     "id": "tanneur-peau-de-sable",
@@ -9245,7 +9404,8 @@
     "histoire": [],
     "img": "img/pnj/maara-namtarun.webp",
     "teinte": "#754719",
-    "pres": "img/presentations/maara-namtarun.webp"
+    "pres": "img/presentations/maara-namtarun.webp",
+    "ovl": "img/presentations/ovl/maara-namtarun.webp"
   },
   {
     "id": "atelier-sahrim",
@@ -9288,7 +9448,8 @@
     "histoire": [],
     "img": "img/pnj/sahrim.webp",
     "teinte": "#754e19",
-    "pres": "img/presentations/sahrim.webp"
+    "pres": "img/presentations/sahrim.webp",
+    "ovl": "img/presentations/ovl/sahrim.webp"
   },
   {
     "id": "bibliotheque-enfouie",
@@ -9347,7 +9508,8 @@
     "histoire": [],
     "img": "img/pnj/aram-sharun.webp",
     "teinte": "#754d19",
-    "pres": "img/presentations/aram-sharun.webp"
+    "pres": "img/presentations/aram-sharun.webp",
+    "ovl": "img/presentations/ovl/aram-sharun.webp"
   },
   {
     "id": "cle-d-anachronie",
@@ -9407,7 +9569,8 @@
         "legende": "Al Batun, ver des sables"
       }
     ],
-    "pres": "img/presentations/al-batun.webp"
+    "pres": "img/presentations/al-batun.webp",
+    "ovl": "img/presentations/ovl/al-batun.webp"
   },
   {
     "id": "la-gueule-des-sables",
@@ -9499,7 +9662,8 @@
     ],
     "img": "img/pnj/tique-d-arcane.webp",
     "teinte": "#754c19",
-    "pres": "img/presentations/tique-d-arcane.webp"
+    "pres": "img/presentations/tique-d-arcane.webp",
+    "ovl": "img/presentations/ovl/tique-d-arcane.webp"
   },
   {
     "id": "grands-mages-du-desert",
@@ -9675,7 +9839,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/m-copperworth.webp"
+    "pres": "img/presentations/m-copperworth.webp",
+    "ovl": "img/presentations/ovl/m-copperworth.webp"
   },
   {
     "id": "otto",
@@ -9756,19 +9921,22 @@
         "img": "img/pnj/temple-brumeux-statue-paladinis.webp",
         "label": "Statue Paladinis",
         "lieux": [],
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/statues-gardiennes-lathandre__0.webp"
       },
       {
         "img": "img/pnj/temple-brumeux-statue-clericalis.webp",
         "label": "Statue Clericalis",
         "lieux": [],
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/statues-gardiennes-lathandre__1.webp"
       },
       {
         "img": "img/pnj/temple-brumeux-statue-de-clerc.webp",
         "label": "Statue de Clerc",
         "lieux": [],
-        "teinte": "#756919"
+        "teinte": "#756919",
+        "ovl": "img/presentations/ovl/statues-gardiennes-lathandre__2.webp"
       }
     ],
     "attitude": "ennemi",
@@ -9815,25 +9983,29 @@
         "label": "L'abomination aux yeux",
         "lieux": [],
         "img": "img/pnj/abomination-des-yeux.webp",
-        "teinte": "#753b19"
+        "teinte": "#753b19",
+        "ovl": "img/presentations/ovl/abomination-des-yeux__0.webp"
       },
       {
         "label": "Forme larvaire 1",
         "lieux": [],
         "img": "img/pnj/repos-des-e-pe-es-abomination-larvaire1.webp",
-        "teinte": "#753b19"
+        "teinte": "#753b19",
+        "ovl": "img/presentations/ovl/abomination-des-yeux__1.webp"
       },
       {
         "label": "Forme larvaire 2",
         "lieux": [],
         "img": "img/pnj/repos-des-e-pe-es-abomination-larvaire-2.webp",
-        "teinte": "#753b19"
+        "teinte": "#753b19",
+        "ovl": "img/presentations/ovl/abomination-des-yeux__2.webp"
       },
       {
         "label": "Forme larvaire 3",
         "lieux": [],
         "img": "img/pnj/repos-des-e-pe-es-abomination-larvaire-3.webp",
-        "teinte": "#753b19"
+        "teinte": "#753b19",
+        "ovl": "img/presentations/ovl/abomination-des-yeux__3.webp"
       }
     ]
   },
@@ -9924,7 +10096,8 @@
     "histoire": [],
     "img": "img/pnj/dimir.webp",
     "teinte": "#754e19",
-    "pres": "img/presentations/dimir.webp"
+    "pres": "img/presentations/dimir.webp",
+    "ovl": "img/presentations/ovl/dimir.webp"
   },
   {
     "id": "iulia",
@@ -9953,7 +10126,8 @@
     "histoire": [],
     "img": "img/pnj/iulia.webp",
     "teinte": "#754819",
-    "pres": "img/presentations/iulia.webp"
+    "pres": "img/presentations/iulia.webp",
+    "ovl": "img/presentations/ovl/iulia.webp"
   },
   {
     "id": "spano",
@@ -9982,7 +10156,8 @@
     "histoire": [],
     "img": "img/pnj/spano.webp",
     "teinte": "#755019",
-    "pres": "img/presentations/spano.webp"
+    "pres": "img/presentations/spano.webp",
+    "ovl": "img/presentations/ovl/spano.webp"
   },
   {
     "id": "ivy",
@@ -10019,7 +10194,8 @@
     "histoire": [],
     "img": "img/pnj/ivy.webp",
     "teinte": "#752419",
-    "pres": "img/presentations/ivy.webp"
+    "pres": "img/presentations/ivy.webp",
+    "ovl": "img/presentations/ovl/ivy.webp"
   },
   {
     "id": "constance-brisemousse",
@@ -10049,7 +10225,8 @@
     "histoire": [],
     "img": "img/pnj/constance-brisemousse.webp",
     "teinte": "#753719",
-    "pres": "img/presentations/constance-brisemousse.webp"
+    "pres": "img/presentations/constance-brisemousse.webp",
+    "ovl": "img/presentations/ovl/constance-brisemousse.webp"
   },
   {
     "id": "solkah-barrow",
@@ -10074,7 +10251,8 @@
     "alias": [
       "Seravine"
     ],
-    "pres": "img/presentations/solkah-barrow.webp"
+    "pres": "img/presentations/solkah-barrow.webp",
+    "ovl": "img/presentations/ovl/solkah-barrow.webp"
   },
   {
     "id": "sanctuaire-de-la-maree",
@@ -10140,7 +10318,8 @@
     ],
     "teinte": "#195275",
     "histoire": [],
-    "pres": "img/presentations/boru-pretre-de-brakka.webp"
+    "pres": "img/presentations/boru-pretre-de-brakka.webp",
+    "ovl": "img/presentations/ovl/boru-pretre-de-brakka.webp"
   },
   {
     "id": "fumerie-de-shoba",
@@ -10238,7 +10417,8 @@
       "Le nid était vide quand le groupe est monté au sommet du monastère des steppes. Le Roc revient, et le groupe l'affronte pour récupérer un œuf du rituel de Sevik."
     ],
     "statut": "vaincu",
-    "pres": "img/presentations/oeuf-de-roc.webp"
+    "pres": "img/presentations/oeuf-de-roc.webp",
+    "ovl": "img/presentations/ovl/oeuf-de-roc.webp"
   },
   {
     "id": "ashvur-tesh",
@@ -10521,7 +10701,8 @@
       }
     ],
     "histoire": [],
-    "pres": "img/presentations/golems-d-arcane.webp"
+    "pres": "img/presentations/golems-d-arcane.webp",
+    "ovl": "img/presentations/ovl/golems-d-arcane.webp"
   },
   {
     "id": "aubergiste-du-harpon-rouge",
@@ -10540,7 +10721,8 @@
     "histoire": [],
     "img": "img/pnj/havre-noir-aubergiste-du-harpon-rouge.webp",
     "teinte": "#753c19",
-    "pres": "img/presentations/aubergiste-du-harpon-rouge.webp"
+    "pres": "img/presentations/aubergiste-du-harpon-rouge.webp",
+    "ovl": "img/presentations/ovl/aubergiste-du-harpon-rouge.webp"
   },
   {
     "id": "habitantes-de-havre-noir",
@@ -10563,7 +10745,8 @@
       "texte": "Ici, on chante qu'pour l'goudron. Sycomore lui a montré la sortie à coups de torches, et basta.",
       "qui": "Charpentier borgne"
     },
-    "pres": "img/presentations/habitantes-de-havre-noir.webp"
+    "pres": "img/presentations/habitantes-de-havre-noir.webp",
+    "ovl": "img/presentations/ovl/habitantes-de-havre-noir.webp"
   },
   {
     "id": "corruptions-volantes",
@@ -10581,7 +10764,8 @@
     "histoire": [],
     "img": "img/pnj/le-repos-des-e-pe-es-corruption-volantes.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/corruptions-volantes.webp"
+    "pres": "img/presentations/corruptions-volantes.webp",
+    "ovl": "img/presentations/ovl/corruptions-volantes.webp"
   },
   {
     "id": "corruptions-rampantes",
@@ -10599,7 +10783,8 @@
     "histoire": [],
     "img": "img/pnj/le-repos-des-e-pe-es-corruptions-rampantes.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/corruptions-rampantes.webp"
+    "pres": "img/presentations/corruptions-rampantes.webp",
+    "ovl": "img/presentations/ovl/corruptions-rampantes.webp"
   },
   {
     "id": "arbre-maudit",
@@ -10617,7 +10802,8 @@
     "histoire": [],
     "img": "img/pnj/repos-des-e-pe-es-arbre-maudit.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/arbre-maudit.webp"
+    "pres": "img/presentations/arbre-maudit.webp",
+    "ovl": "img/presentations/ovl/arbre-maudit.webp"
   },
   {
     "id": "bandits-de-la-caravane",
@@ -10635,7 +10821,8 @@
     "histoire": [],
     "img": "img/pnj/la-caravane-attaque-de-bandits.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/bandits-de-la-caravane.webp"
+    "pres": "img/presentations/bandits-de-la-caravane.webp",
+    "ovl": "img/presentations/ovl/bandits-de-la-caravane.webp"
   },
   {
     "id": "gobelins-wargs-caravane",
@@ -10653,7 +10840,8 @@
     "histoire": [],
     "img": "img/pnj/la-caravane-attaque-de-gobelin.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/gobelins-wargs-caravane.webp"
+    "pres": "img/presentations/gobelins-wargs-caravane.webp",
+    "ovl": "img/presentations/ovl/gobelins-wargs-caravane.webp"
   },
   {
     "id": "marchands-de-la-caravane",
@@ -10671,7 +10859,8 @@
     "histoire": [],
     "img": "img/pnj/la-caravane-le-groupe.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/marchands-de-la-caravane.webp"
+    "pres": "img/presentations/marchands-de-la-caravane.webp",
+    "ovl": "img/presentations/ovl/marchands-de-la-caravane.webp"
   },
   {
     "id": "loup-corrompu-du-vignoble",
@@ -10689,7 +10878,8 @@
     "histoire": [],
     "img": "img/pnj/le-vignoble-loup-corrompu.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/loup-corrompu-du-vignoble.webp"
+    "pres": "img/presentations/loup-corrompu-du-vignoble.webp",
+    "ovl": "img/presentations/ovl/loup-corrompu-du-vignoble.webp"
   },
   {
     "id": "chevaux-du-vignoble",
@@ -10707,7 +10897,8 @@
     "histoire": [],
     "img": "img/pnj/le-vignoble-chevaux.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/chevaux-du-vignoble.webp"
+    "pres": "img/presentations/chevaux-du-vignoble.webp",
+    "ovl": "img/presentations/ovl/chevaux-du-vignoble.webp"
   },
   {
     "id": "plante-vivante-malquessar",
@@ -10725,7 +10916,8 @@
     "histoire": [],
     "img": "img/pnj/malquessar-plante-carnivore.webp",
     "teinte": "#6a3a8a",
-    "pres": "img/presentations/plante-vivante-malquessar.webp"
+    "pres": "img/presentations/plante-vivante-malquessar.webp",
+    "ovl": "img/presentations/ovl/plante-vivante-malquessar.webp"
   },
   {
     "id": "mineurs-de-pyrrah",
@@ -10743,7 +10935,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-mineurs.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/mineurs-de-pyrrah.webp"
+    "pres": "img/presentations/mineurs-de-pyrrah.webp",
+    "ovl": "img/presentations/ovl/mineurs-de-pyrrah.webp"
   },
   {
     "id": "guerrier-griffe-mezzek",
@@ -10761,7 +10954,8 @@
     "histoire": [],
     "img": "img/pnj/soldat-de-la-griffe1.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/guerrier-griffe-mezzek.webp"
+    "pres": "img/presentations/guerrier-griffe-mezzek.webp",
+    "ovl": "img/presentations/ovl/guerrier-griffe-mezzek.webp"
   },
   {
     "id": "sorcier-griffe-mezzek",
@@ -10779,7 +10973,8 @@
     "histoire": [],
     "img": "img/pnj/soldat-de-la-griffe2.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/sorcier-griffe-mezzek.webp"
+    "pres": "img/presentations/sorcier-griffe-mezzek.webp",
+    "ovl": "img/presentations/ovl/sorcier-griffe-mezzek.webp"
   },
   {
     "id": "eviscerateur-griffe-mezzek",
@@ -10797,7 +10992,8 @@
     "histoire": [],
     "img": "img/pnj/soldat-de-la-griffe3.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/eviscerateur-griffe-mezzek.webp"
+    "pres": "img/presentations/eviscerateur-griffe-mezzek.webp",
+    "ovl": "img/presentations/ovl/eviscerateur-griffe-mezzek.webp"
   },
   {
     "id": "guerriers-de-la-griffe-voros",
@@ -10821,13 +11017,15 @@
         "label": "Guerriers de la Griffe",
         "lieux": [],
         "img": "img/pnj/guerrier-de-la-griffe-4.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/guerriers-de-la-griffe-voros__0.webp"
       },
       {
         "label": "Chef de la Griffe",
         "lieux": [],
         "img": "img/pnj/guerrier-de-la-griffe-5.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/guerriers-de-la-griffe-voros__1.webp"
       }
     ]
   },
@@ -10852,25 +11050,29 @@
         "label": "Gobelins des sables",
         "lieux": [],
         "img": "img/pnj/khazad-maruun-gobelin-des-sables.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/gobelins-des-sables__0.webp"
       },
       {
         "label": "Gobelin des sables, rôdeur",
         "lieux": [],
         "img": "img/pnj/khazad-maruun-gobelin-des-sables2.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/gobelins-des-sables__1.webp"
       },
       {
         "label": "Gobelin des sables, guetteur",
         "lieux": [],
         "img": "img/pnj/khazad-maruun-gobelin-des-sables-3.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/gobelins-des-sables__2.webp"
       },
       {
         "label": "Gobelin des sables, brute",
         "lieux": [],
         "img": "img/pnj/khazad-maruun-gobelin-des-sables-4.webp",
-        "teinte": "#752d19"
+        "teinte": "#752d19",
+        "ovl": "img/presentations/ovl/gobelins-des-sables__3.webp"
       }
     ]
   },
@@ -10890,7 +11092,8 @@
     "histoire": [],
     "img": "img/pnj/mercenaire-gobelin-lile-aux-moines.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/mercenaire-gobelin-ile-aux-moines.webp"
+    "pres": "img/presentations/mercenaire-gobelin-ile-aux-moines.webp",
+    "ovl": "img/presentations/ovl/mercenaire-gobelin-ile-aux-moines.webp"
   },
   {
     "id": "gang-de-la-ruche",
@@ -10908,7 +11111,8 @@
     "histoire": [],
     "img": "img/pnj/camont-gang-de-la-ruche.webp",
     "teinte": "#755219",
-    "pres": "img/presentations/gang-de-la-ruche.webp"
+    "pres": "img/presentations/gang-de-la-ruche.webp",
+    "ovl": "img/presentations/ovl/gang-de-la-ruche.webp"
   },
   {
     "id": "landsknecht-de-camont",
@@ -10926,7 +11130,8 @@
     "histoire": [],
     "img": "img/pnj/camont-landsknecht.webp",
     "teinte": "#7a2a19",
-    "pres": "img/presentations/landsknecht-de-camont.webp"
+    "pres": "img/presentations/landsknecht-de-camont.webp",
+    "ovl": "img/presentations/ovl/landsknecht-de-camont.webp"
   },
   {
     "id": "faune-de-cap-cornes",
@@ -10944,7 +11149,8 @@
     "histoire": [],
     "img": "img/pnj/faune-locale-de-cap-corne.webp",
     "teinte": "#4a6a2a",
-    "pres": "img/presentations/faune-de-cap-cornes.webp"
+    "pres": "img/presentations/faune-de-cap-cornes.webp",
+    "ovl": "img/presentations/ovl/faune-de-cap-cornes.webp"
   },
   {
     "id": "ghoules-des-marees",
@@ -10962,7 +11168,8 @@
     "histoire": [],
     "img": "img/pnj/hag-des-mare-es-ghoules.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/ghoules-des-marees.webp"
+    "pres": "img/presentations/ghoules-des-marees.webp",
+    "ovl": "img/presentations/ovl/ghoules-des-marees.webp"
   },
   {
     "id": "astral-dreadnaught",
@@ -10980,7 +11187,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-astral-dreadnaught.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/astral-dreadnaught.webp"
+    "pres": "img/presentations/astral-dreadnaught.webp",
+    "ovl": "img/presentations/ovl/astral-dreadnaught.webp"
   },
   {
     "id": "elementaire-de-feu-pyrrah",
@@ -10998,7 +11206,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-elementaire-de-feu.webp",
     "teinte": "#b5521a",
-    "pres": "img/presentations/elementaire-de-feu-pyrrah.webp"
+    "pres": "img/presentations/elementaire-de-feu-pyrrah.webp",
+    "ovl": "img/presentations/ovl/elementaire-de-feu-pyrrah.webp"
   },
   {
     "id": "emberron-pyrrah",
@@ -11016,7 +11225,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-emberron.webp",
     "teinte": "#b5521a",
-    "pres": "img/presentations/emberron-pyrrah.webp"
+    "pres": "img/presentations/emberron-pyrrah.webp",
+    "ovl": "img/presentations/ovl/emberron-pyrrah.webp"
   },
   {
     "id": "magmins-pyrrah",
@@ -11034,7 +11244,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-magmins-invoque-s.webp",
     "teinte": "#b5521a",
-    "pres": "img/presentations/magmins-pyrrah.webp"
+    "pres": "img/presentations/magmins-pyrrah.webp",
+    "ovl": "img/presentations/ovl/magmins-pyrrah.webp"
   },
   {
     "id": "pyrodrakon-pyrrah",
@@ -11052,7 +11263,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-pyrodrakon.webp",
     "teinte": "#b5521a",
-    "pres": "img/presentations/pyrodrakon-pyrrah.webp"
+    "pres": "img/presentations/pyrodrakon-pyrrah.webp",
+    "ovl": "img/presentations/ovl/pyrodrakon-pyrrah.webp"
   },
   {
     "id": "pyrrithe-pyrrah",
@@ -11070,7 +11282,8 @@
     "histoire": [],
     "img": "img/pnj/pyrrah-pyrrithe.webp",
     "teinte": "#b5521a",
-    "pres": "img/presentations/pyrrithe-pyrrah.webp"
+    "pres": "img/presentations/pyrrithe-pyrrah.webp",
+    "ovl": "img/presentations/ovl/pyrrithe-pyrrah.webp"
   },
   {
     "id": "lathandre-dieu",
@@ -11088,7 +11301,8 @@
     "histoire": [],
     "img": "img/pnj/lathandre.webp",
     "teinte": "#8a6a19",
-    "pres": "img/presentations/lathandre-dieu.webp"
+    "pres": "img/presentations/lathandre-dieu.webp",
+    "ovl": "img/presentations/ovl/lathandre-dieu.webp"
   },
   {
     "id": "oni-au-tambour",
@@ -11106,7 +11320,8 @@
     "histoire": [],
     "img": "img/pnj/oni-au-tambour.webp",
     "teinte": "#752d19",
-    "pres": "img/presentations/oni-au-tambour.webp"
+    "pres": "img/presentations/oni-au-tambour.webp",
+    "ovl": "img/presentations/ovl/oni-au-tambour.webp"
   },
   {
     "id": "silencieuse-garde-gardienne",
@@ -11124,7 +11339,8 @@
     "histoire": [],
     "img": "img/pnj/silencieuse-garde-rapproche-e-de-la-gardienne.webp",
     "teinte": "#2a2a3a",
-    "pres": "img/presentations/silencieuse-garde-gardienne.webp"
+    "pres": "img/presentations/silencieuse-garde-gardienne.webp",
+    "ovl": "img/presentations/ovl/silencieuse-garde-gardienne.webp"
   },
   {
     "id": "gardes-de-la-caserne",
@@ -11142,7 +11358,8 @@
     "histoire": [],
     "img": "img/pnj/gardes-de-la-caserne.webp",
     "teinte": "#7a2a19",
-    "pres": "img/presentations/gardes-de-la-caserne.webp"
+    "pres": "img/presentations/gardes-de-la-caserne.webp",
+    "ovl": "img/presentations/ovl/gardes-de-la-caserne.webp"
   },
   {
     "id": "garde-de-la-magistrature",
@@ -11160,6 +11377,7 @@
     "histoire": [],
     "img": "img/pnj/garde-de-la-magistrature-roshen-buru.webp",
     "teinte": "#7a2a19",
-    "pres": "img/presentations/garde-de-la-magistrature.webp"
+    "pres": "img/presentations/garde-de-la-magistrature.webp",
+    "ovl": "img/presentations/ovl/garde-de-la-magistrature.webp"
   }
 ]

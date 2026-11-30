@@ -708,3 +708,10 @@ body.journal-open .qlog .qwin{min-height:0}
 .rel-item{align-items:center}
 .rpic{flex:none;width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:#0b0e14;border:1px solid rgba(196,163,106,.45)}
 body.journal-open .rel-item p{font-size:16px;margin-top:2px}
+
+/* v213: calque de presentation fixe (bandeau, portrait, titre) au-dessus des paysages qui defilent. Meme boite que .landscape-frame. */
+.gal .pres-wrap { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.gal .pres-ov { position:relative; flex:none; width:var(--landscape-width, 90%); aspect-ratio:4 / 3; max-width:94%; max-height:88%; border:1px solid transparent; overflow:hidden; }
+.gal .pres-ov img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .5s ease; }
+.gal .pres-ov img.on { opacity:1; }
+@media(prefers-reduced-motion:reduce) { .gal .pres-ov img { transition:none; } }

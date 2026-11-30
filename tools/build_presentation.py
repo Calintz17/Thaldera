@@ -18,6 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'img/presentations'
+OVL = OUT / 'ovl'
 SCALE = 1600 / 1125
 FILES = ['data/thaldera.json', 'data/keras-tauroc.json', 'data/roshen-buru.json', 'data/monde.json']
 PH = 'placeholder'
@@ -72,7 +73,7 @@ def subtitle(by, e, short):
     lieu = by.get(e.get('lieu'))
     ln = clean(lieu['nom']) if lieu else ''
     if t and len(t) <= 20 and ln:
-        m = re.match(r"^(Le|La|Les|L')\s*(.+)$", ln)
+        m = re.match(r"^(Les|Le|La|L')\s*(.+)$", ln)
         words = [w for w in re.findall(r"\w+", t.lower()) if len(w) > 3]
         if m and not any(w in ln.lower() for w in words) and ln.lower() not in nom.lower():
             art, rest = m.groups()
@@ -111,10 +112,29 @@ def jobs(by, only):
                         couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini'))
     return out, skipped
 
-async def render(items):
+def ovl_jobs(by, only):
+    """Calques transparents (bandeau + PNJ + texte) : un par PNJ, un par forme ou etape."""
+    ov = json.load(open(ROOT / 'tools/presentation/overrides.json', encoding='utf-8'))
+    short = json.load(open(ROOT / 'tools/presentation/sous-titres.json', encoding='utf-8'))
+    out = []
+    for i, e in by.items():
+        if e.get('type') != 'pnj' or (only and i not in only): continue
+        o = ov.get(i, {})
+        base = dict(titre=o.get('titre') or clean(e['nom']), couleur=o.get('couleur'),
+                    cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini')
+        steps = e.get('etapes') or (e.get('formes') if e.get('formes') and len(e['formes']) > 1 else None)
+        if steps:
+            for k, f in enumerate(steps):
+                if f.get('img') and (ROOT / f['img']).exists():
+                    out.append(dict(base, id=f'{i}__{k}', pnj=f['img'], sous=f.get('label') or ''))
+        elif e.get('img') and (ROOT / e['img']).exists():
+            out.append(dict(base, id=i, pnj=e['img'], sous=o.get('sous') or subtitle(by, e, short)))
+    return out
+
+async def render(items, overlay=False):
     from playwright.async_api import async_playwright
     tpl = (ROOT / 'tools/presentation/template.html').resolve().as_uri()
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OVL if overlay else OUT).mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(4)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--allow-file-access-from-files'])
@@ -125,20 +145,22 @@ async def render(items):
                 col = it.get('couleur') or dominant(pnj)
                 side = 'd' if it['cote'] == 'droite' else 'g'
                 await pg.goto(tpl)
-                await pg.evaluate("""([bg,pnj,t,s,c,side,pw])=>new Promise(res=>{
-                  document.body.className=side;
+                await pg.evaluate("""([bg,pnj,t,s,c,side,pw,ovl])=>new Promise(res=>{
+                  document.body.className=side+(ovl?' o':'');
                   const root=document.getElementById('c'); root.style.setProperty('--c',c); if(pw) root.style.setProperty('--pw',pw);
                   const T=document.getElementById('t'),S=document.getElementById('s'); T.textContent=t; S.textContent=s;
-                  let n=2; const ok=()=>{if(--n===0)document.fonts.ready.then(()=>{
+                  let n=ovl?1:2; const ok=()=>{if(--n===0)document.fonts.ready.then(()=>{
                     const w=T.scrollWidth; if(w>560) T.style.fontSize=(93.5*560/w)+'px'; res();})};
                   const a=document.getElementById('bg'),b=document.getElementById('pnj');
-                  a.onload=ok;b.onload=ok;a.onerror=ok;b.onerror=ok;a.src=bg;b.src=pnj;})""",
-                    [(ROOT / it['paysage']).resolve().as_uri(), pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else None])
+                  b.onload=ok;b.onerror=ok;b.src=pnj;
+                  if(!ovl){a.onload=ok;a.onerror=ok;a.src=bg;}})""",
+                    [(ROOT / it['paysage']).resolve().as_uri() if not overlay else '', pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else None, overlay])
                 await pg.wait_for_timeout(150)
-                png = OUT / (it['id'] + '.png')
-                await pg.locator('#c').screenshot(path=str(png))
-                im = Image.open(png).convert('RGB').resize((1600, 1200), Image.LANCZOS)
-                im.save(OUT / (it['id'] + '.webp'), 'WEBP', quality=84, method=4)
+                d = OVL if overlay else OUT
+                png = d / (it['id'] + '.png')
+                await pg.locator('#c').screenshot(path=str(png), omit_background=overlay)
+                im = Image.open(png).convert('RGBA' if overlay else 'RGB').resize((1600, 1200), Image.LANCZOS)
+                im.save(d / (it['id'] + '.webp'), 'WEBP', quality=86 if overlay else 84, method=4)
                 png.unlink(); await pg.close()
                 print(it['id'], col, it['sous'], flush=True)
         await asyncio.gather(*(one(i) for i in items))
@@ -158,9 +180,33 @@ def wire(by, where, raw, ids):
         out = json.dumps(d, ensure_ascii=False, indent=2) + ('\n' if txt.endswith('\n') else '')
         (ROOT / f).write_text(out, encoding='utf-8')
 
+def wire_ovl(by, where, raw):
+    touched = {}
+    def path(i): return f'img/presentations/ovl/{i}.webp'
+    for i, e in by.items():
+        if e.get('type') != 'pnj': continue
+        steps = e.get('etapes') or (e.get('formes') if e.get('formes') and len(e['formes']) > 1 else None)
+        if steps:
+            for k, f in enumerate(steps):
+                if (OVL / f'{i}__{k}.webp').exists(): f['ovl'] = path(f'{i}__{k}'); touched[where[i]] = True
+        elif (OVL / f'{i}.webp').exists():
+            e['ovl'] = path(i); touched[where[i]] = True
+    for f in touched:
+        txt = raw[f]; d = [e for e in by.values() if where[e['id']] == f]
+        # reecrire dans l'ordre d'origine du fichier
+        orig = json.loads(txt)
+        out = [by[e['id']] if isinstance(e, dict) and e.get('id') in by else e for e in orig]
+        (ROOT / f).write_text(json.dumps(out, ensure_ascii=False, indent=2) + ('\n' if txt.endswith('\n') else ''), encoding='utf-8')
+    return len(touched)
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     by, where, raw = load()
+    if '--ovl' in sys.argv:
+        oi = ovl_jobs(by, set(args)); print(len(oi), 'calques')
+        asyncio.run(render(oi, overlay=True)); sys.exit()
+    if '--wire-ovl' in sys.argv:
+        print(wire_ovl(by, where, raw), 'fichiers'); sys.exit()
     items, skipped = jobs(by, set(args))
     if '--wire' in sys.argv:
         done = [i['id'] for i in items if (OUT / (i['id'] + '.webp')).exists()]

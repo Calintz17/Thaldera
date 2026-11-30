@@ -2027,7 +2027,8 @@
         "legende": "Eryndel"
       }
     ],
-    "pres": "img/presentations/eryndel.webp"
+    "pres": "img/presentations/eryndel.webp",
+    "ovl": "img/presentations/ovl/eryndel.webp"
   },
   {
     "id": "architectes",

@@ -1345,7 +1345,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/noshka.webp"
+    "pres": "img/presentations/noshka.webp",
+    "ovl": "img/presentations/ovl/noshka.webp"
   },
   {
     "id": "kirin-anadori",
@@ -1385,7 +1386,8 @@
         "img": "img/pnj/kirin.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/kirin-anadori__0.webp"
       },
       {
         "img": "img/pnj/kirin-son-miren.webp",
@@ -1393,7 +1395,8 @@
         "lieux": [
           "temple-du-tenraku"
         ],
-        "teinte": "#196975"
+        "teinte": "#196975",
+        "ovl": "img/presentations/ovl/kirin-anadori__1.webp"
       }
     ],
     "attitude": "ennemi",
@@ -1419,7 +1422,8 @@
     "attitude": "ennemi",
     "teinte": "#196975",
     "histoire": [],
-    "pres": "img/presentations/genie-de-suie.webp"
+    "pres": "img/presentations/genie-de-suie.webp",
+    "ovl": "img/presentations/ovl/genie-de-suie.webp"
   },
   {
     "id": "seiran-vale",
@@ -1646,7 +1650,8 @@
     "img": "img/pnj/roven-moto.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/roven-moto.webp"
+    "pres": "img/presentations/roven-moto.webp",
+    "ovl": "img/presentations/ovl/roven-moto.webp"
   },
   {
     "id": "pillier",
@@ -2070,7 +2075,8 @@
     "img": "img/pnj/havoc-tsuren.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/havoc-tsuren.webp"
+    "pres": "img/presentations/havoc-tsuren.webp",
+    "ovl": "img/presentations/ovl/havoc-tsuren.webp"
   },
   {
     "id": "rysei-tsuren",
@@ -2127,7 +2133,8 @@
         "img": "img/pnj/rysei-tsuren.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/rysei-tsuren__0.webp"
       },
       {
         "img": "img/pnj/rysei-tsuren-miren.webp",
@@ -2136,7 +2143,8 @@
           "temple-du-tenraku",
           "terrain-d-entrainement-tsuren"
         ],
-        "teinte": "#196975"
+        "teinte": "#196975",
+        "ovl": "img/presentations/ovl/rysei-tsuren__1.webp"
       }
     ],
     "attitude": "negatif",
@@ -2193,7 +2201,8 @@
     "alias": [
       "Kynn"
     ],
-    "pres": "img/presentations/kynn-tsuren.webp"
+    "pres": "img/presentations/kynn-tsuren.webp",
+    "ovl": "img/presentations/ovl/kynn-tsuren.webp"
   },
   {
     "id": "clan-kovacz",
@@ -2268,7 +2277,8 @@
         "img": "img/pnj/darrek-kovacz.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/darrek-kovacz__0.webp"
       },
       {
         "img": "img/pnj/darrek-kovacz-miren.webp",
@@ -2276,7 +2286,8 @@
         "lieux": [
           "temple-du-tenraku"
         ],
-        "teinte": "#196975"
+        "teinte": "#196975",
+        "ovl": "img/presentations/ovl/darrek-kovacz__1.webp"
       }
     ],
     "attitude": "ennemi",
@@ -2321,7 +2332,8 @@
     "img": "img/pnj/brodek-kovacz.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/brodek-kovacz.webp"
+    "pres": "img/presentations/brodek-kovacz.webp",
+    "ovl": "img/presentations/ovl/brodek-kovacz.webp"
   },
   {
     "id": "ayano-kaben",
@@ -2371,7 +2383,8 @@
     "img": "img/pnj/ayano-kaben.webp",
     "attitude": "positif",
     "teinte": "#751925",
-    "pres": "img/presentations/ayano-kaben.webp"
+    "pres": "img/presentations/ayano-kaben.webp",
+    "ovl": "img/presentations/ovl/ayano-kaben.webp"
   },
   {
     "id": "konya-sokabei",
@@ -2423,7 +2436,8 @@
     "img": "img/pnj/konya-sokabei.webp",
     "attitude": "positif",
     "teinte": "#753c19",
-    "pres": "img/presentations/konya-sokabei.webp"
+    "pres": "img/presentations/konya-sokabei.webp",
+    "ovl": "img/presentations/ovl/konya-sokabei.webp"
   },
   {
     "id": "clan-anadori",
@@ -2539,7 +2553,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/ankou-uramei.webp"
+    "pres": "img/presentations/ankou-uramei.webp",
+    "ovl": "img/presentations/ovl/ankou-uramei.webp"
   },
   {
     "id": "sabake",
@@ -2564,7 +2579,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/sabake.webp"
+    "pres": "img/presentations/sabake.webp",
+    "ovl": "img/presentations/ovl/sabake.webp"
   },
   {
     "id": "nyssra",
@@ -2589,7 +2605,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/nyssra.webp"
+    "pres": "img/presentations/nyssra.webp",
+    "ovl": "img/presentations/ovl/nyssra.webp"
   },
   {
     "id": "yurei-poison",
@@ -2656,13 +2673,15 @@
         "label": "Yurëi",
         "lieux": [],
         "img": "img/pnj/yurei.webp",
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/yurei-poison__0.webp"
       },
       {
         "label": "Portrait",
         "lieux": [],
         "img": "img/istra-belig/roshen-buru/pnj/yurei-poison.webp",
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/yurei-poison__1.webp"
       }
     ]
   },
@@ -2711,7 +2730,8 @@
     ],
     "teinte": "#751925",
     "histoire": [],
-    "pres": "img/presentations/tobiya.webp"
+    "pres": "img/presentations/tobiya.webp",
+    "ovl": "img/presentations/ovl/tobiya.webp"
   },
   {
     "id": "clan-siharen",
@@ -2795,7 +2815,8 @@
         "img": "img/pnj/anaru-miren-buru.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#195275"
+        "teinte": "#195275",
+        "ovl": "img/presentations/ovl/anaru-miren-buru__0.webp"
       },
       {
         "img": "img/pnj/anaru-miren-buru-miren.webp",
@@ -2803,7 +2824,8 @@
         "lieux": [
           "temple-du-tenraku"
         ],
-        "teinte": "#197569"
+        "teinte": "#197569",
+        "ovl": "img/presentations/ovl/anaru-miren-buru__1.webp"
       }
     ],
     "attitude": "neutre",
@@ -2874,7 +2896,8 @@
     "img": "img/pnj/neryn-yosa.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/neryn-yosa.webp"
+    "pres": "img/presentations/neryn-yosa.webp",
+    "ovl": "img/presentations/ovl/neryn-yosa.webp"
   },
   {
     "id": "ginko-noshi-buru",
@@ -2927,13 +2950,15 @@
         "label": "Forme habituelle",
         "lieux": [],
         "img": "img/pnj/ginko-noshi-buru-khazad-maruun-ginko-noshi-buru-normal-form.webp",
-        "teinte": "#75194c"
+        "teinte": "#75194c",
+        "ovl": "img/presentations/ovl/ginko-noshi-buru__0.webp"
       },
       {
         "label": "Forme Miren",
         "lieux": [],
         "img": "img/pnj/ginko-noshi-buru-khazad-maruun-ginko-noshi-buru-miren-form.webp",
-        "teinte": "#196d75"
+        "teinte": "#196d75",
+        "ovl": "img/presentations/ovl/ginko-noshi-buru__1.webp"
       }
     ],
     "img": "img/pnj/ginko-noshi-buru-khazad-maruun-ginko-noshi-buru-normal-form.webp",
@@ -2977,7 +3002,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#753c19",
-    "pres": "img/presentations/tessei-kanae.webp"
+    "pres": "img/presentations/tessei-kanae.webp",
+    "ovl": "img/presentations/ovl/tessei-kanae.webp"
   },
   {
     "id": "oren-sidai",
@@ -3015,7 +3041,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#755219",
-    "pres": "img/presentations/oren-sidai.webp"
+    "pres": "img/presentations/oren-sidai.webp",
+    "ovl": "img/presentations/ovl/oren-sidai.webp"
   },
   {
     "id": "saori-velmaka",
@@ -3051,7 +3078,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#753c19",
-    "pres": "img/presentations/saori-velmaka.webp"
+    "pres": "img/presentations/saori-velmaka.webp",
+    "ovl": "img/presentations/ovl/saori-velmaka.webp"
   },
   {
     "id": "sumeren-daiko",
@@ -3090,7 +3118,8 @@
     "img": "img/pnj/sumeren-dai-ko.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/sumeren-daiko.webp"
+    "pres": "img/presentations/sumeren-daiko.webp",
+    "ovl": "img/presentations/ovl/sumeren-daiko.webp"
   },
   {
     "id": "absalom",
@@ -3222,7 +3251,8 @@
         "img": "img/istra-belig/roshen-buru/pnj/absalom.webp",
         "texte": "Boss de l'île, elle organise le trafic d'êtres humains pour la Griffe. Le groupe la met en déroute et elle s'enfuit blessée.",
         "lieux": [],
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/absalom__0.webp"
       },
       {
         "label": "Sadie, au saloon de Port Blanc",
@@ -3232,7 +3262,8 @@
         "texte": "Elle se fait passer pour une prostituée nommée Sadie. Le groupe ne comprend qui elle était que plus tard, à Port Doëlan.",
         "lieux": [],
         "fond": "img/paysages/port-blanc/saloon.webp",
-        "teinte": "#2d2d2d"
+        "teinte": "#2d2d2d",
+        "ovl": "img/presentations/ovl/absalom__1.webp"
       },
       {
         "label": "Chez Makandral, à Port Doëlan",
@@ -3242,7 +3273,8 @@
         "fond": "img/paysages/port-doelan/ancien-quartier-brule.webp",
         "texte": "Elle révèle qui elle est et propose une alliance de circonstance contre Naberoth. Elle hait toujours le groupe.",
         "lieux": [],
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/absalom__2.webp"
       },
       {
         "label": "À Keras Tauroc",
@@ -3252,7 +3284,8 @@
         "texte": "Le groupe la poursuit jusqu'à Keras Tauroc, où elle efface un mois de sa mémoire.",
         "lieux": [],
         "fond": "img/paysages/keras-tauroc/rue-passant-ivre.webp",
-        "teinte": "#755219"
+        "teinte": "#755219",
+        "ovl": "img/presentations/ovl/absalom__3.webp"
       },
       {
         "label": "Au Temple du Tenraku",
@@ -3263,7 +3296,8 @@
         "lieux": [],
         "fond": "img/paysages/roshen-buru/temple-du-tenraku-ceremonie.webp",
         "statut": "inconnu",
-        "teinte": "#752519"
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/absalom__4.webp"
       }
     ],
     "teinte": "#755219"
@@ -3365,19 +3399,22 @@
         "img": "img/pnj/gran-brijit.webp",
         "label": "Au manoir",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/gran-brijit__0.webp"
       },
       {
         "img": "img/pnj/gran-brijit-gran-brijit-premie-re-apparition.webp",
         "label": "Première apparition",
         "lieux": [],
-        "teinte": "#755719"
+        "teinte": "#755719",
+        "ovl": "img/presentations/ovl/gran-brijit__1.webp"
       },
       {
         "img": "img/pnj/gran-brijit-kazad-maruun-gran-brijit.webp",
         "label": "À Kazad Marunn",
         "lieux": [],
-        "teinte": "#755619"
+        "teinte": "#755619",
+        "ovl": "img/presentations/ovl/gran-brijit__2.webp"
       }
     ]
   },
@@ -3401,7 +3438,8 @@
     "attitude": "ennemi",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/carnage.webp"
+    "pres": "img/presentations/carnage.webp",
+    "ovl": "img/presentations/ovl/carnage.webp"
   },
   {
     "id": "domaine-tsuren",
@@ -3522,7 +3560,8 @@
     ],
     "attitude": "positif",
     "teinte": "#753c19",
-    "pres": "img/presentations/kaoren-mishta.webp"
+    "pres": "img/presentations/kaoren-mishta.webp",
+    "ovl": "img/presentations/ovl/kaoren-mishta.webp"
   },
   {
     "id": "temple-de-melora",
@@ -3589,7 +3628,8 @@
     ],
     "attitude": "positif",
     "teinte": "#753c19",
-    "pres": "img/presentations/takko-halvaki.webp"
+    "pres": "img/presentations/takko-halvaki.webp",
+    "ovl": "img/presentations/ovl/takko-halvaki.webp"
   },
   {
     "id": "domaine-kovacz",
@@ -3690,7 +3730,8 @@
         "img": "img/pnj/caspian-anadori.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#753c19"
+        "teinte": "#753c19",
+        "ovl": "img/presentations/ovl/caspian-anadori__0.webp"
       },
       {
         "img": "img/pnj/caspian-anadori-miren.webp",
@@ -3698,7 +3739,8 @@
         "lieux": [
           "temple-du-tenraku"
         ],
-        "teinte": "#195275"
+        "teinte": "#195275",
+        "ovl": "img/presentations/ovl/caspian-anadori__1.webp"
       }
     ],
     "attitude": "neutre",
@@ -3760,7 +3802,8 @@
       "Il se tient debout près de la fenêtre, les bras croisés, et ne dit rien."
     ],
     "teinte": "#755219",
-    "pres": "img/presentations/kazen-sokabei.webp"
+    "pres": "img/presentations/kazen-sokabei.webp",
+    "ovl": "img/presentations/ovl/kazen-sokabei.webp"
   },
   {
     "id": "wano-sokabei",
@@ -3786,7 +3829,8 @@
       "C'est elle qui a vu quelqu'un rôder dans la rue."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/wano-sokabei.webp"
+    "pres": "img/presentations/wano-sokabei.webp",
+    "ovl": "img/presentations/ovl/wano-sokabei.webp"
   },
   {
     "id": "domaine-kaben",
@@ -3837,7 +3881,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/doryen-kaben.webp"
+    "pres": "img/presentations/doryen-kaben.webp",
+    "ovl": "img/presentations/ovl/doryen-kaben.webp"
   },
   {
     "id": "siona-kaben",
@@ -3875,7 +3920,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/siona-kaben.webp"
+    "pres": "img/presentations/siona-kaben.webp",
+    "ovl": "img/presentations/ovl/siona-kaben.webp"
   },
   {
     "id": "maison-de-the",
@@ -3941,7 +3987,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#753c19",
-    "pres": "img/presentations/hoshka.webp"
+    "pres": "img/presentations/hoshka.webp",
+    "ovl": "img/presentations/ovl/hoshka.webp"
   },
   {
     "id": "orisa",
@@ -3964,7 +4011,8 @@
     "attitude": "neutre",
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/orisa.webp"
+    "pres": "img/presentations/orisa.webp",
+    "ovl": "img/presentations/ovl/orisa.webp"
   },
   {
     "id": "quartier-des-plaisirs",
@@ -4014,7 +4062,8 @@
     "attitude": "neutre",
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/madame-renka.webp"
+    "pres": "img/presentations/madame-renka.webp",
+    "ovl": "img/presentations/ovl/madame-renka.webp"
   },
   {
     "id": "curiosites-maven",
@@ -4066,7 +4115,8 @@
     ],
     "histoire": [],
     "teinte": "#753c19",
-    "pres": "img/presentations/maven-ako.webp"
+    "pres": "img/presentations/maven-ako.webp",
+    "ovl": "img/presentations/ovl/maven-ako.webp"
   },
   {
     "id": "echoppe-ilvaro",
@@ -4116,7 +4166,8 @@
       "Il connaît la rue et ses rumeurs à force d'y camper. Il dépanne en objets courants et en trouvailles improbables qu'aucune boutique respectable ne vendrait."
     ],
     "teinte": "#755219",
-    "pres": "img/presentations/ilvaro.webp"
+    "pres": "img/presentations/ilvaro.webp",
+    "ovl": "img/presentations/ovl/ilvaro.webp"
   },
   {
     "id": "orashay",
@@ -4148,7 +4199,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/orashay.webp"
+    "pres": "img/presentations/orashay.webp",
+    "ovl": "img/presentations/ovl/orashay.webp"
   },
   {
     "id": "tasseren",
@@ -4171,7 +4223,8 @@
       "Elle fait patienter les visiteurs dans la salle circulaire de la Magistrature, et ferme elle-même chaque soir la porte des archives de l'aile est."
     ],
     "teinte": "#752519",
-    "pres": "img/presentations/tasseren.webp"
+    "pres": "img/presentations/tasseren.webp",
+    "ovl": "img/presentations/ovl/tasseren.webp"
   },
   {
     "id": "doku",
@@ -4194,7 +4247,8 @@
       "Il affirme que celui qui ramènera Tobiya à Yurëi aura une dette qui vaut de l'or, et refuse de parler de la Protectrice."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/doku.webp"
+    "pres": "img/presentations/doku.webp",
+    "ovl": "img/presentations/ovl/doku.webp"
   },
   {
     "id": "bruska",
@@ -4231,7 +4285,8 @@
     ],
     "attitude": "ennemi",
     "teinte": "#755219",
-    "pres": "img/presentations/bruska.webp"
+    "pres": "img/presentations/bruska.webp",
+    "ovl": "img/presentations/ovl/bruska.webp"
   },
   {
     "id": "otta",
@@ -4253,7 +4308,8 @@
       "Il n'a rien à voir avec les événements."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/otta.webp"
+    "pres": "img/presentations/otta.webp",
+    "ovl": "img/presentations/ovl/otta.webp"
   },
   {
     "id": "maitre-siharen",
@@ -4277,7 +4333,8 @@
       "Au conseil, le clan Siharen rappelle que Roshen Buru a aussi des ennemis intérieurs, par exemple l'histoire de Balamor."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/maitre-siharen.webp"
+    "pres": "img/presentations/maitre-siharen.webp",
+    "ovl": "img/presentations/ovl/maitre-siharen.webp"
   },
   {
     "id": "dame-teshima",
@@ -4314,7 +4371,8 @@
       "qui": "Dame Teshima"
     },
     "teinte": "#753c19",
-    "pres": "img/presentations/dame-teshima.webp"
+    "pres": "img/presentations/dame-teshima.webp",
+    "ovl": "img/presentations/ovl/dame-teshima.webp"
   },
   {
     "id": "clan-kaben",
@@ -4356,7 +4414,8 @@
       "Elle travaille pour Madame Renka avec Lysha et Maeko, dans la maison éclairée de vert au bout de la ruelle."
     ],
     "teinte": "#752519",
-    "pres": "img/presentations/velsha.webp"
+    "pres": "img/presentations/velsha.webp",
+    "ovl": "img/presentations/ovl/velsha.webp"
   },
   {
     "id": "lysha",
@@ -4381,7 +4440,8 @@
       "Elle travaille pour Madame Renka avec Velsha et Maeko, dans la maison éclairée de vert au bout de la ruelle."
     ],
     "teinte": "#755219",
-    "pres": "img/presentations/lysha.webp"
+    "pres": "img/presentations/lysha.webp",
+    "ovl": "img/presentations/ovl/lysha.webp"
   },
   {
     "id": "sevaki",
@@ -4406,7 +4466,8 @@
       "Il travaille pour Madame Renka. Sa clientèle lui donne accès aux confidences des nobles de la ville haute."
     ],
     "teinte": "#752519",
-    "pres": "img/presentations/sevaki.webp"
+    "pres": "img/presentations/sevaki.webp",
+    "ovl": "img/presentations/ovl/sevaki.webp"
   },
   {
     "id": "venta",
@@ -4431,7 +4492,8 @@
       "Il a été embauché après les disparitions de courtisanes, pour aider sur site. Il n'a pas bougé de la soirée : personne d'armé n'entre."
     ],
     "teinte": "#753c19",
-    "pres": "img/presentations/venta.webp"
+    "pres": "img/presentations/venta.webp",
+    "ovl": "img/presentations/ovl/venta.webp"
   },
   {
     "id": "muji",
@@ -4459,7 +4521,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#753c19",
-    "pres": "img/presentations/muji.webp"
+    "pres": "img/presentations/muji.webp",
+    "ovl": "img/presentations/ovl/muji.webp"
   },
   {
     "id": "nusei",
@@ -4489,7 +4552,8 @@
     ],
     "teinte": "#755219",
     "histoire": [],
-    "pres": "img/presentations/nusei.webp"
+    "pres": "img/presentations/nusei.webp",
+    "ovl": "img/presentations/ovl/nusei.webp"
   },
   {
     "id": "boutique-de-soko",
@@ -4545,7 +4609,8 @@
     "attitude": "neutre",
     "histoire": [],
     "teinte": "#752519",
-    "pres": "img/presentations/soko.webp"
+    "pres": "img/presentations/soko.webp",
+    "ovl": "img/presentations/ovl/soko.webp"
   },
   {
     "id": "meshi",
@@ -4576,7 +4641,8 @@
     ],
     "teinte": "#752519",
     "histoire": [],
-    "pres": "img/presentations/meshi.webp"
+    "pres": "img/presentations/meshi.webp",
+    "ovl": "img/presentations/ovl/meshi.webp"
   },
   {
     "id": "ohana",
@@ -4610,7 +4676,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/ohana.webp"
+    "pres": "img/presentations/ohana.webp",
+    "ovl": "img/presentations/ovl/ohana.webp"
   },
   {
     "id": "bhamir",
@@ -4635,7 +4702,8 @@
         "legende": "Une rue de Roshen Buru"
       }
     ],
-    "pres": "img/presentations/bhamir.webp"
+    "pres": "img/presentations/bhamir.webp",
+    "ovl": "img/presentations/ovl/bhamir.webp"
   },
   {
     "id": "poki",
@@ -4666,7 +4734,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/poki.webp"
+    "pres": "img/presentations/poki.webp",
+    "ovl": "img/presentations/ovl/poki.webp"
   },
   {
     "id": "oni-aux-masques",
@@ -4704,7 +4773,8 @@
     ],
     "teinte": "#753c19",
     "histoire": [],
-    "pres": "img/presentations/oni-aux-masques.webp"
+    "pres": "img/presentations/oni-aux-masques.webp",
+    "ovl": "img/presentations/ovl/oni-aux-masques.webp"
   },
   {
     "id": "porteur-de-hallebarde",
@@ -4722,7 +4792,8 @@
     ],
     "img": "img/pnj/porteur-de-hallebarde.webp",
     "teinte": "#753419",
-    "pres": "img/presentations/porteur-de-hallebarde.webp"
+    "pres": "img/presentations/porteur-de-hallebarde.webp",
+    "ovl": "img/presentations/ovl/porteur-de-hallebarde.webp"
   },
   {
     "id": "faucheuse-d-echos",
@@ -4740,7 +4811,8 @@
     ],
     "img": "img/pnj/faucheuse-d-echos.webp",
     "teinte": "#752f19",
-    "pres": "img/presentations/faucheuse-d-echos.webp"
+    "pres": "img/presentations/faucheuse-d-echos.webp",
+    "ovl": "img/presentations/ovl/faucheuse-d-echos.webp"
   },
   {
     "id": "psa-87",
@@ -4837,7 +4909,8 @@
         "legende": "Orant des Failles"
       }
     ],
-    "pres": "img/presentations/orant-des-failles.webp"
+    "pres": "img/presentations/orant-des-failles.webp",
+    "ovl": "img/presentations/ovl/orant-des-failles.webp"
   },
   {
     "id": "vexil",
@@ -4859,7 +4932,8 @@
     ],
     "attitude": "neutre",
     "teinte": "#527519",
-    "pres": "img/presentations/vexil.webp"
+    "pres": "img/presentations/vexil.webp",
+    "ovl": "img/presentations/ovl/vexil.webp"
   },
   {
     "id": "grimwald",
@@ -4880,7 +4954,8 @@
     "img": "img/pnj/grimwald.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/grimwald.webp"
+    "pres": "img/presentations/grimwald.webp",
+    "ovl": "img/presentations/ovl/grimwald.webp"
   },
   {
     "id": "pere-niall",
@@ -4908,7 +4983,8 @@
     "connu": [
       "Il explique au groupe comment tuer les ghoules des marées en gardant leur cœur au froid, pour le rituel d'Eamonn."
     ],
-    "pres": "img/presentations/pere-niall.webp"
+    "pres": "img/presentations/pere-niall.webp",
+    "ovl": "img/presentations/ovl/pere-niall.webp"
   },
   {
     "id": "maeve",
@@ -4932,7 +5008,8 @@
     "connu": [
       "Le groupe la voit attraper des têtards avec Ink, au bord d'une flaque, au milieu de Cap Cornes."
     ],
-    "pres": "img/presentations/maeve.webp"
+    "pres": "img/presentations/maeve.webp",
+    "ovl": "img/presentations/ovl/maeve.webp"
   },
   {
     "id": "tormund",
@@ -4953,7 +5030,8 @@
     "img": "img/pnj/tormund.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/tormund.webp"
+    "pres": "img/presentations/tormund.webp",
+    "ovl": "img/presentations/ovl/tormund.webp"
   },
   {
     "id": "rory",
@@ -4986,7 +5064,8 @@
     "connu": [
       "Le groupe passe par sa pêcherie pour les clous rouillés demandés par Eamonn. Rory les fournit."
     ],
-    "pres": "img/presentations/rory.webp"
+    "pres": "img/presentations/rory.webp",
+    "ovl": "img/presentations/ovl/rory.webp"
   },
   {
     "id": "sorcha",
@@ -5007,7 +5086,8 @@
     "img": "img/pnj/sorcha.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/sorcha.webp"
+    "pres": "img/presentations/sorcha.webp",
+    "ovl": "img/presentations/ovl/sorcha.webp"
   },
   {
     "id": "madame-ari",
@@ -5027,7 +5107,8 @@
     "img": "img/pnj/madame-ari.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/madame-ari.webp"
+    "pres": "img/presentations/madame-ari.webp",
+    "ovl": "img/presentations/ovl/madame-ari.webp"
   },
   {
     "id": "obore",
@@ -5057,7 +5138,8 @@
     "connu": [
       "Il vend au groupe une carte de la forêt d'Azuren, 500 po, qui évite patrouilles et regards."
     ],
-    "pres": "img/presentations/obore.webp"
+    "pres": "img/presentations/obore.webp",
+    "ovl": "img/presentations/ovl/obore.webp"
   },
   {
     "id": "doryo-kovacz",
@@ -5096,7 +5178,8 @@
       "Il reçoit Harfang comme délégué et lui ouvre les registres de fret."
     ],
     "lieux": [],
-    "pres": "img/presentations/doryo-kovacz.webp"
+    "pres": "img/presentations/doryo-kovacz.webp",
+    "ovl": "img/presentations/ovl/doryo-kovacz.webp"
   },
   {
     "id": "nuala",
@@ -5116,7 +5199,8 @@
     "img": "img/pnj/nuala.webp",
     "attitude": "neutre",
     "teinte": "#751925",
-    "pres": "img/presentations/nuala.webp"
+    "pres": "img/presentations/nuala.webp",
+    "ovl": "img/presentations/ovl/nuala.webp"
   },
   {
     "id": "kanabe",
@@ -5139,7 +5223,8 @@
     "img": "img/pnj/kanabe.webp",
     "attitude": "neutre",
     "teinte": "#753c19",
-    "pres": "img/presentations/kanabe.webp"
+    "pres": "img/presentations/kanabe.webp",
+    "ovl": "img/presentations/ovl/kanabe.webp"
   },
   {
     "id": "rokka",
@@ -5159,7 +5244,8 @@
     "img": "img/pnj/rokka.webp",
     "attitude": "neutre",
     "teinte": "#755219",
-    "pres": "img/presentations/rokka.webp"
+    "pres": "img/presentations/rokka.webp",
+    "ovl": "img/presentations/ovl/rokka.webp"
   },
   {
     "id": "le-goryo",
@@ -5192,7 +5278,8 @@
     "img": "img/pnj/le-goryo.webp",
     "attitude": "ennemi",
     "teinte": "#753c19",
-    "pres": "img/presentations/le-goryo.webp"
+    "pres": "img/presentations/le-goryo.webp",
+    "ovl": "img/presentations/ovl/le-goryo.webp"
   },
   {
     "id": "bourpif",
@@ -5226,7 +5313,8 @@
     ],
     "histoire": [],
     "img": "img/pnj/bourre-piff.webp",
-    "pres": "img/presentations/bourpif.webp"
+    "pres": "img/presentations/bourpif.webp",
+    "ovl": "img/presentations/ovl/bourpif.webp"
   },
   {
     "id": "kinoleon",
@@ -5249,7 +5337,8 @@
     "img": "img/pnj/pyrrah-kynoleon.webp",
     "attitude": "allie",
     "teinte": "#754c19",
-    "pres": "img/presentations/kinoleon.webp"
+    "pres": "img/presentations/kinoleon.webp",
+    "ovl": "img/presentations/ovl/kinoleon.webp"
   },
   {
     "id": "fukuro-kaen",
@@ -5325,7 +5414,8 @@
     "img": "img/pnj/karape.webp",
     "attitude": "neutre",
     "teinte": "#697519",
-    "pres": "img/presentations/karape.webp"
+    "pres": "img/presentations/karape.webp",
+    "ovl": "img/presentations/ovl/karape.webp"
   },
   {
     "id": "comptoir-de-nuala",
@@ -5577,7 +5667,8 @@
     "statut": "inconnu",
     "attitude": "neutre",
     "teinte": "#704c39",
-    "pres": "img/presentations/sahime-kaben.webp"
+    "pres": "img/presentations/sahime-kaben.webp",
+    "ovl": "img/presentations/ovl/sahime-kaben.webp"
   },
   {
     "id": "sazed",
@@ -5594,7 +5685,8 @@
     "attitude": "neutre",
     "teinte": "#47746f",
     "locked": true,
-    "pres": "img/presentations/sazed.webp"
+    "pres": "img/presentations/sazed.webp",
+    "ovl": "img/presentations/ovl/sazed.webp"
   },
   {
     "id": "jarre-miren",
@@ -5689,13 +5781,15 @@
         "img": "img/pnj/ina.webp",
         "label": "Normal",
         "lieux": [],
-        "teinte": "#754919"
+        "teinte": "#754919",
+        "ovl": "img/presentations/ovl/ina__0.webp"
       },
       {
         "img": "img/pnj/ina-miren.webp",
         "label": "Avec son Miren",
         "lieux": [],
-        "teinte": "#754519"
+        "teinte": "#754519",
+        "ovl": "img/presentations/ovl/ina__1.webp"
       }
     ],
     "galerie": [
