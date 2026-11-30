@@ -1727,3 +1727,13 @@ body.live-reading .livepage { touch-action: manipulation !important; }
   .lp-tabs .lp-formtab{flex:0 0 auto!important;order:-1}
   .lp-tabs .lp-formtab>button:first-child{padding-right:30px!important}
 }
+
+/* v207 Elixirs : une bulle par potion a effet durable, comme la concentration */
+.lp-elixpill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 4px 2px 9px;border-radius:99px;background:rgba(214,140,60,.16);border:1px solid #c88a3a;color:#ffe3b8;font-size:12px;max-width:100%}
+.lp-elixpill svg{width:14px;height:14px;flex:none}
+.lp-elixpill small{font:600 10px var(--body);color:#e8c48e;letter-spacing:.03em}
+.lp-elixpill button{border:0;background:none;color:inherit;font-size:15px;padding:0 5px;line-height:1;cursor:pointer}
+.lp-elixpill button:hover{color:#fff}
+.lp-dmelix{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.lp-dmelix .lp-elixpill{margin-left:0}
+.lp-elixpop .lp-chips{margin-top:10px}

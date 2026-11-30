@@ -1,0 +1,292 @@
+{
+ "version": 1,
+ "note": "Elixirs : potions a effet durable. m = regex sur le nom sans accents ni majuscules. h = duree en heures (le repos court retire h<=1, le repos long h<=8). def = resistances ou immunites actives. ac = bonus de CA. thp = PV temporaires a la prise. pick = type a choisir.",
+ "elixirs": [
+  {
+   "id": "res-feu",
+   "m": "resistance au feu",
+   "l": "Résistance au feu",
+   "h": 1,
+   "d": "1 h",
+   "def": [
+    [
+     "resist",
+     "Feu"
+    ]
+   ]
+  },
+  {
+   "id": "res-poison",
+   "m": "resistance au poison",
+   "l": "Résistance au poison",
+   "h": 1,
+   "d": "1 h",
+   "def": [
+    [
+     "resist",
+     "Poison"
+    ]
+   ]
+  },
+  {
+   "id": "res-foudre",
+   "m": "resistance.*foudre",
+   "l": "Résistance à la foudre",
+   "h": 1,
+   "d": "1 h",
+   "def": [
+    [
+     "resist",
+     "Foudre"
+    ]
+   ]
+  },
+  {
+   "id": "res-elem",
+   "m": "resistance aux elements",
+   "l": "Résistance élémentaire",
+   "h": 1,
+   "d": "1 h",
+   "pick": [
+    "Feu",
+    "Froid",
+    "Foudre",
+    "Tonnerre",
+    "Acide"
+   ]
+  },
+  {
+   "id": "res",
+   "m": "^potion (de|of) resistance$",
+   "l": "Résistance",
+   "h": 1,
+   "d": "1 h",
+   "pick": [
+    "Feu",
+    "Froid",
+    "Foudre",
+    "Tonnerre",
+    "Acide",
+    "Poison",
+    "Nécrotique",
+    "Radiant",
+    "Force",
+    "Psychique",
+    "Contondant",
+    "Perforant",
+    "Tranchant"
+   ]
+  },
+  {
+   "id": "res-chaleur",
+   "m": "resistance a la chaleur",
+   "l": "Résistance à la chaleur",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "invuln",
+   "m": "invulnerabilite",
+   "l": "Invulnérabilité",
+   "h": 0.0167,
+   "d": "1 min",
+   "def": [
+    [
+     "resist",
+     "Tous les dégâts"
+    ]
+   ]
+  },
+  {
+   "id": "vitesse",
+   "m": "potion de vitesse|potion of speed",
+   "l": "Vitesse (Hâte)",
+   "h": 0.0167,
+   "d": "1 min",
+   "ac": 2
+  },
+  {
+   "id": "armure",
+   "m": "potion d'armure",
+   "l": "Armure",
+   "h": 6,
+   "d": "6 h",
+   "ac": 5
+  },
+  {
+   "id": "heroisme",
+   "m": "heroisme|heroism",
+   "l": "Héroïsme",
+   "h": 1,
+   "d": "1 h",
+   "def": [
+    [
+     "immune",
+     "Peur"
+    ]
+   ],
+   "thp": 10
+  },
+  {
+   "id": "antitoxine",
+   "m": "antitoxine",
+   "l": "Antitoxine",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "force",
+   "m": "^potion de force$",
+   "l": "Force +4",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "geant-collines",
+   "m": "geant des collines",
+   "l": "Force de géant des collines",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "geant-nuages",
+   "m": "geant des nuages",
+   "l": "Force de géant des nuages",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "veteran",
+   "m": "elixir du veteran",
+   "l": "Élixir du Vétéran",
+   "h": 24,
+   "d": "24 h"
+  },
+  {
+   "id": "vision-noir",
+   "m": "vision dans le noir",
+   "l": "Vision dans le noir",
+   "h": 8,
+   "d": "8 h"
+  },
+  {
+   "id": "escalade",
+   "m": "potion d'escalade|potion of climbing",
+   "l": "Escalade",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "souffle-eau",
+   "m": "respiration aquatique",
+   "l": "Respiration aquatique",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "reptation",
+   "m": "reptation",
+   "l": "Reptation",
+   "h": 3,
+   "d": "3 h"
+  },
+  {
+   "id": "dissimulation",
+   "m": "dissimulation",
+   "l": "Dissimulation",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "musique",
+   "m": "potion de musique",
+   "l": "Musique",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "entrees",
+   "m": "entrees dramatiques",
+   "l": "Entrées dramatiques",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "regeneration",
+   "m": "regeneration",
+   "l": "Régénération",
+   "h": 0.0167,
+   "d": "1 min"
+  },
+  {
+   "id": "levitation",
+   "m": "levitation",
+   "l": "Lévitation",
+   "h": 0.1667,
+   "d": "10 min"
+  },
+  {
+   "id": "invisibilite",
+   "m": "invisibilite",
+   "l": "Invisibilité",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "gazeuse",
+   "m": "forme gazeuse|gaseous form",
+   "l": "Forme gazeuse",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "growth",
+   "m": "potion of growth",
+   "l": "Agrandissement",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "flying",
+   "m": "potion of flying|potion de vol",
+   "l": "Vol",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "crocs",
+   "m": "potion des crocs",
+   "l": "Crocs et griffes",
+   "h": 24,
+   "d": "24 h"
+  },
+  {
+   "id": "rongeur",
+   "m": "potion du rongeur",
+   "l": "Rongeur",
+   "h": 1,
+   "d": "1 h"
+  },
+  {
+   "id": "avant-poste",
+   "m": "avant-poste",
+   "l": "Barrière de l'Avant-Poste",
+   "h": 8,
+   "d": "jusqu'au repos long"
+  },
+  {
+   "id": "endurance",
+   "m": "potion d'endurance",
+   "l": "Endurance",
+   "h": 8,
+   "d": "8 h"
+  },
+  {
+   "id": "masse",
+   "m": "potion de masse",
+   "l": "Masse",
+   "h": 1,
+   "d": "1 h"
+  }
+ ]
+}

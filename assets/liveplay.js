@@ -218,7 +218,8 @@
     const r = rollStr(cat.roll); return showRoll(id, it.n, [`${r.tot} (${r.det})`], null, r.tot);
   }
   function acOf(c, st) {
-    const f = c.acfx; if (!f) return { v: c.ca, parts: [] };
+    const f = c.acfx, elx = (st.elixirs || []).filter(x => x.ac), ex = elx.reduce((a, x) => a + x.ac, 0), exp = elx.map(x => `${x.n} +${x.ac}`);
+    if (!f) return { v: c.ca + ex, parts: exp };
     let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isEq(c, st, n) && v > base) { base = v; bn = n; } });
     let add = 0; const extra = [];
     (c.gear || []).filter(g => g._lib && g.ac && isEq(c, st, g.n)).forEach(g => {
@@ -229,7 +230,7 @@
     const heavyOn = (c.gear || []).some(g => isEq(c, st, g.n) && (((g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield'))) || (g.tags || []).includes('bouclier') || ((g.tags || []).includes('armure') && (g.tags || []).includes('lourde')))) || (f.heavy || []).some(n => isEq(c, st, n));
     (f.add || []).forEach(([n, v, cond]) => { if (!isEq(c, st, n)) return; if (cond === 'nolourd' && heavyOn) { parts.push(`${n} inactif (armure lourde ou bouclier)`); return; } add += v; parts.push(`${n} +${v}`); });
     if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
-    return { v: base + add, parts };
+    return { v: base + add + ex, parts: parts.concat(exp) };
   }
   function spdOf(c, st) {
     const f = c.spd || { base: 30, add: [] }; let v = f.base; const parts = [`base ${f.base}`];
@@ -301,6 +302,7 @@
     pruneDefenses(c,o);
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
+    o.elixirs = (Array.isArray(o.elixirs) ? o.elixirs : []).filter(x => x && x.id && x.n).map(x => ({ id: String(x.id), k: x.k || '', n: String(x.n), h: +x.h || 0, d: String(x.d || ''), def: Array.isArray(x.def) ? x.def.filter(y => Array.isArray(y) && y.length === 2) : [], ac: +x.ac || 0, pick: x.pick || '' }));
     { const f = o.form; o.form = f && typeof f === 'object' && f.id ? { id: String(f.id), max: Math.max(1, Math.floor(+f.max || 1)), hp: 0, used: (f.used && typeof f.used === 'object') ? f.used : {} } : null; if (o.form) o.form.hp = Math.max(0, Math.min(o.form.max, Math.floor(+f.hp || 0))); }
     return o;
   }
@@ -469,6 +471,7 @@
     st.defenseEffects=[];
     st.items.forEach(it => { if (it.max && type === 'long' && !isConsumable(c,it)) it.used = 0; });
     if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; st.form = null; }
+    { const lim = type === 'long' ? 8 : 1, gone = (st.elixirs || []).filter(x => x.h <= lim); if (gone.length) { st.elixirs = st.elixirs.filter(x => x.h > lim); notes.push('fin : ' + gone.map(x => x.n).join(', ')); } }
     view.confirm = null;
     return say(id, type === 'long' ? 'Repos long' + (notes.length ? ' (' + notes.join(', ') + ')' : '') : 'Repos court', 'rest');
   }
@@ -529,6 +532,23 @@
     pruneDefenses(c,st);
     return say(id, `${on ? 'Range' : 'Équipe'} ${name}`, 'eq');
   }
+  /* elixirs : potions a effet durable, une bulle par effet en cours (data/elixirs.json) */
+  let ELX = [];
+  const elixirOf = it => { const L = libOf(it), hay = [it.n || '', (L && L.n) || ''].filter(Boolean).map(nrm0); return ELX.find(e => hay.some(h => e.rx.test(h))) || null; };
+  function startElixir(st, e, pick) {
+    const label = pick ? `${e.l} (${pick})` : e.l, def = (e.def || []).slice();
+    if (pick && /^res/.test(e.id)) def.push(['resist', pick]);
+    st.elixirs = (st.elixirs || []).filter(x => x.k !== e.id || x.pick !== (pick || ''));
+    st.elixirs.push({ id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 99), k: e.id, n: label, h: e.h, d: e.d, def, ac: e.ac || 0, pick: pick || '' });
+    let extra = ''; if (e.thp) { st.tmp = Math.max(st.tmp, e.thp); extra = `, ${e.thp} PV temporaires`; }
+    return ` : élixir ${label} actif (${e.d})${extra}`;
+  }
+  const elixPills = (st, ro) => (st.elixirs || []).map(x => `<span class="lp-elixpill" title="${esc('Élixir : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></svg>${esc(x.n)}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endelix" data-id="${esc(x.id)}" aria-label="Terminer l'élixir ${esc(x.n)}">×</button>`}</span>`).join('');
+  function elixPick() {
+    const c = view.char && cfgOf(view.char), it = view.elix && c && S(c.id).items.find(x => x.id === view.elix.id), e = it && elixirOf(it);
+    if (!e || !e.pick) return '';
+    return `<div class="lp-ov" data-act="kwx"><div class="lp-pop lp-elixpop" role="dialog" aria-modal="true"><button type="button" class="lp-px" data-act="kwx" aria-label="Fermer">×</button><h3>${esc(it.n)}</h3><p class="lp-pm">Choisis le type de dégâts de la résistance (1 h)</p><div class="lp-chips">${e.pick.map(t => `<button type="button" class="lp-chip" data-act="elixpick" data-id="${esc(it.id)}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></div>`;
+  }
   function itemAct(id, a, d) {
     const st = S(id), c=cfgOf(id);
     if (a === 'add') {
@@ -550,7 +570,16 @@
     if (a === 'libeq' && (() => { const L0 = libOf(it); return L0 && (L0.weapon || L0.ac || L0.spd); })()) return toggleEq(id, it.n);
     if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
     if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV perdus restaurés${g ? ' (+' + g + ' PV)' : ''} (reste ${it.qty})`, 'item'); }
-    if (a === 'use') { if (it.max) { if (it.used >= it.max) return; it.used++; return say(id, `Utilise ${it.n} (${it.max - it.used}/${it.max})`, 'item'); } if (it.qty <= 0) return; it.qty--; return say(id, `Utilise ${it.n} (reste ${it.qty})`, 'item'); }
+    if (a === 'use') {
+      const ex = elixirOf(it);
+      if (ex && ex.pick && !d.pick) { if (it.qty <= 0 && !it.max) return; view.elix = { id: it.id }; return render(); }
+      view.elix = null;
+      let msg;
+      if (it.max) { if (it.used >= it.max) return; it.used++; msg = `Utilise ${it.n} (${it.max - it.used}/${it.max})`; }
+      else { if (it.qty <= 0) return; it.qty--; msg = `Utilise ${it.n} (reste ${it.qty})`; }
+      const eff = ex ? startElixir(st, ex, d.pick) : '';
+      return say(id, msg + eff, 'item');
+    }
     if (a === 'qty') { it.qty = Math.max(0, it.qty + d.d); return say(id, `${it.n} : ${it.qty}`, 'item'); }
     if (a === 'chg') { if(isConsumable(c,it)&&d.d<0)return; it.used = Math.max(0, Math.min(it.max, it.used + d.d)); return say(id, `${it.n} : ${it.max - it.used}/${it.max} charges`, 'item'); }
     if (a === 'del') { st.items = st.items.filter(x => x.id !== d.id); st.libeq = (st.libeq || []).filter(x => x !== d.id); return say(id, `Retire l'objet ${it.n}`, 'item'); }
@@ -662,6 +691,7 @@
     if(eqNames(c,st).includes('Hat of Refuge'))base.push(['immune','Bannissement','Hat of Refuge']);
     if(st.conc==='Ombre de Moil')base.push(['resist','Radiant','Ombre de Moil']);
     pruneDefenses(c,st);
+    (st.elixirs||[]).forEach(x=>(x.def||[]).forEach(([k,n])=>base.push([k,n,'Élixir : '+x.n])));
     return base.concat(st.defenseEffects.map(e=>[e.k,e.n,e.spell]));
   }
   function defenseIcon(k,n){
@@ -1062,6 +1092,8 @@
     const perc = skills.find(k => k[0] === 'Perception'), pp = 10 + (perc ? perc[2] : mod(4));
     let acv = b.ac; const acp = [`${b.n} ${b.ac}`];
     ((c.acfx || {}).form || []).forEach(([n, v]) => { if (isEq(c, st, n)) { acv += v; acp.push(`${n} +${v}`); } });
+    (c.gear || []).filter(g => g._lib && g.ac && g.ac.add && !g.ac.cat && isEq(c, st, g.n)).forEach(g => { acv += g.ac.add; acp.push(`${g.n} +${g.ac.add}`); });
+    (st.elixirs || []).filter(x => x.ac).forEach(x => { acv += x.ac; acp.push(`${x.n} +${x.ac}`); });
     const sp = spdParts(b.spd), sv = {};
     [].concat(((c.fiche || {}).sens) || [], b.senses || []).forEach(t => { const m = /^(.*?)\s+(\d+)\s*ft$/.exec(t); if (m) sv[m[1]] = Math.max(sv[m[1]] || 0, +m[2]); });
     const senses = Object.keys(sv).map(k => `${k} ${sv[k]} ft`);
@@ -1176,7 +1208,7 @@
     const rows = [['Forme', `${b.n} (${b.size.toLowerCase()}, FP ${b.crt})`], ['PV de forme', `${f.hp}/${f.max}`], ['PV de Harfang', `${st.hp}/${c.hp}`], ['Vitesse', fs.spd.parts[0].replace('Forme : ', '')], ['Sens', fs.senses.join(', ') || 'Aucun'], ['Durée', `${wsHours(c)} h`]];
     return `<section class="lp-block lp-resb lp-combatsummary lp-formsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Forme sauvage</h3><dl class="lp-formdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences</h3><div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c, st, false)}</div>${defensePanel(c, st)}</div></section>`;
   }
-  const BLOCKED_IN_FORM = ['cast', 'jetsp', 'pwuse', 'rpw', 'rhit', 'rdmg', 'itjet', 'ituse', 'libdrink', 'resd'];
+  const BLOCKED_IN_FORM = ['cast', 'jetsp', 'pwuse', 'rpw', 'rhit', 'rdmg', 'itjet', 'ituse', 'libdrink', 'resd', 'elixpick'];
   function actionsPanel(c, st) {
     const cols={'Action':[],'Action bonus':[],'Réaction':[]}, q=nrm0(view.q.trim()), filter=view.act;
     const add=(t,html,search,group=-1,off=false)=>{if(cols[t] && (filter==='all'||filter===t) && (!q||nrm0(search).includes(q))) cols[t].push({html,group,off});};
@@ -1253,7 +1285,7 @@
     const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
     return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
-      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}</span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}</p></div>
+      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}</span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
         <div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
@@ -1281,7 +1313,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3><p>${esc(c.classe)}</p></div>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}</div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>
@@ -1306,7 +1338,7 @@
     const ae = document.activeElement, keep = ae && root.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
     const llist = root.querySelector('.lp-liblist'), lscroll = llist ? llist.scrollTop : 0, vals = {}; ['lp-hp-amt', 'lp-in-n', 'lp-in-q', 'lp-in-c', 'lp-debit-amt'].forEach(i => { const e = root.querySelector('#' + i); if (e) vals[i] = e.value; });
     const body = view.mode === 'dm' ? dmView() : view.mode === 'player' ? playerView() : pickView();
-    root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
+    root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}${elixPick()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
     Object.keys(vals).forEach(i => { const e = root.querySelector('#' + i); if (e) e.value = vals[i]; });
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
     if (page) { page.scrollTop = top; root.style.setProperty('--lp-vh', page.clientHeight + 'px'); }
@@ -1335,9 +1367,11 @@
     if (a.indexOf('ars-') === 0) return arsClick(a, b);
     if (a === 'kw') { view.pop = b.dataset.id; return render(); }
     if (a === 'libopen') { view.libopen = true; view.libq = ''; render(); const i = root.querySelector('#lp-libq'); if (i) i.focus(); return; }
-    if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
+    if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.elix = null; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
     if (a === 'detail') { hideTip(); view.popsp = null; view.poppw = null; view.popdetail = b.dataset.spec; return render(); }
     if (!c) return;
+    if (a === 'endelix') { const st = S(c), x = (st.elixirs || []).find(y => y.id === b.dataset.id); if (!x) return; st.elixirs = st.elixirs.filter(y => y.id !== x.id); return say(c, `Fin de l'élixir ${x.n}`, 'item'); }
+    if (a === 'elixpick') return itemAct(c, 'use', { id: b.dataset.id, pick: b.dataset.v });
     if (a === 'ws-ask') { view.wsc = view.wsc === b.dataset.id ? null : b.dataset.id; return render(); }
     if (a === 'ws-go') return wsMorph(c, b.dataset.id);
     if (a === 'ws-end') return wsEnd(c);
@@ -1412,6 +1446,7 @@
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
+    if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }
     if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
     go(sub);
     await connect();
