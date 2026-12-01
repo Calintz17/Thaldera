@@ -1748,3 +1748,28 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-sheet .lp-artcol .lp-portrait.lp-formportrait{position:static!important;width:auto!important;max-width:62vw!important;height:var(--lp-vh,100vh)!important;max-height:none!important;object-fit:contain!important;object-position:left top!important}
 .lp-sheet .lp-artcol,.lp-sheet .lp-artcol *{pointer-events:none}
 .lp-sheet>*:not(.lp-artcol){position:relative;z-index:1}
+
+/* v237 : statuts de combat */
+.lp-stline { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.lp-stpill { --sc: #d6b676; margin-left: 0; border: 1px solid var(--sc); padding-left: 8px; cursor: help; }
+.lp-stpill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sc); flex: none; }
+.lp-stpill.s-bane { --sc: #b58cff; } .lp-stpill.s-cursed { --sc: #9b6bff; } .lp-stpill.s-blinded { --sc: #9aa6b8; } .lp-stpill.s-charmed { --sc: #ff82b8; } .lp-stpill.s-paralyzed { --sc: #e0a800; }
+.lp-stpill.s-poisoned { --sc: #4fb84f; } .lp-stpill.s-burning { --sc: #ff8a3d; } .lp-stpill.s-unsettled { --sc: #4aa8e0; } .lp-stpill.s-hex { --sc: #c04ee8; }
+.lp-stpill button { min-width: 24px; min-height: 24px; }
+.lp-st-paralyzed [data-act="cast"],
+.lp-st-paralyzed [data-act="bjet"],
+.lp-st-paralyzed [data-act="bonce"],
+.lp-st-paralyzed [data-act="jetsp"],
+.lp-st-paralyzed [data-act="ituse"],
+.lp-st-paralyzed [data-act="itjet"],
+.lp-st-paralyzed [data-act="use"],
+.lp-st-paralyzed [data-act="pwuse"],
+.lp-st-paralyzed [data-act="rollx"],
+.lp-st-paralyzed [data-act="rhit"],
+.lp-st-paralyzed [data-act="rdmg"],
+.lp-st-paralyzed [data-act="rsk"],
+.lp-st-paralyzed [data-act="rpw"],
+.lp-st-paralyzed [data-act="libdrink"],
+.lp-st-paralyzed [data-act="actf"],
+.lp-st-paralyzed [data-act="wsf"],
+.lp-st-paralyzed [data-act="elixpick"] { opacity: .38; filter: grayscale(1); cursor: not-allowed; }

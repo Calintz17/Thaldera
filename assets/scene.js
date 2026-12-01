@@ -61,7 +61,7 @@
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
@@ -126,7 +126,7 @@
   function mapIn(host) { const V = window.__vtt; if (!V) return; V.setMap({ id: String(scene.id), src: slides()[0].i, title: scene.t }); V.mount(host); }
   function paint() {
     ovEl.classList.toggle('map', isMap());
-    if (isMap()) { mapIn($('.sc-vtt', ovEl)); if (gmEl) paintGMState(); return; }
+    if (isMap()) { mapIn($('.sc-vtt', ovEl)); paintPlayerInit(); if (gmEl) paintGMState(); return; }
     if (window.__vtt && window.__vtt.host() === $('.sc-vtt', ovEl)) window.__vtt.unmount();
     const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
     const bgs = $('.sc-bgs', ovEl), ovls = $('.sc-ovls', ovEl);
@@ -145,7 +145,7 @@
     ovls.querySelectorAll('img').forEach(im => im.classList.toggle('on', im.dataset.o === (cur.o || '')));
     $('.sc-t', ovEl).textContent = cur.c || scene.t || '';
     $('.sc-dots', ovEl).innerHTML = sl.length > 1 ? sl.map((_, i) => `<button type="button" data-sc="dot" data-i="${i}" class="${i === n ? 'on' : ''}" aria-label="Image ${i + 1}"></button>`).join('') + (isGM() ? '<button type="button" class="sc-nv" data-sc="go" data-d="-1" aria-label="Précédente">‹</button><button type="button" class="sc-nv" data-sc="go" data-d="1" aria-label="Suivante">›</button>' : '') : '';
-    sizeFrame();
+    sizeFrame(); paintPlayerInit();
     if (gmEl) paintGMState();
   }
   const goTo = i => { if (!isGM()) return; push(Object.assign({}, scene, { n: ((i % slides().length) + slides().length) % slides().length })); };
@@ -249,12 +249,14 @@
   const setSel = o => LS.set(SEL_KEY, JSON.stringify(Object.assign(sel(), o)));
   const CX = () => window.__codex;
   const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
+  let resumeBoard = false;
   function setGM(on) {
     gm = !!on;
     document.documentElement.classList.toggle('gm', gm);
     document.querySelectorAll('.gmsw').forEach(el => el.setAttribute('aria-checked', String(gm)));
     const t = $('#mjbtn'); if (t) t.hidden = !gm;
-    if (!gm) { closeBoard(); if (onBoard()) location.hash = '#/'; }
+    if (!gm) { if (onBoard()) { resumeBoard = true; location.hash = '#/'; } closeBoard(); }
+    else if (resumeBoard) { resumeBoard = false; if (!onBoard()) location.hash = '#/mj'; }
     if (ovEl) { ovEl.classList.toggle('gm', gm); renderSide(); }
     route();
     window.dispatchEvent(new CustomEvent('codex:gm', { detail: { on: gm } }));
@@ -291,7 +293,8 @@
         <div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
-    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh">Initiative</header><div class="mj-qb"></div>';
+    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button></header><div class="mj-qb"></div>';
+    iniEl.classList.toggle('edit', LS.get('lp-ini-edit') === '1'); iniDrag();
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
     gmEl = pickEl; layout();
@@ -319,7 +322,8 @@
     if (!boardEl || !pickEl) return;
     const map = mode === 'map', quad = $('.mj-quad', boardEl), pane = $('.mj-pane.ctl', boardEl);
     const slot = (el, q) => { const host = map ? pane : $('.' + q, quad); if (el.parentNode !== host) host.appendChild(el); };
-    slot(pickEl, 'q-pick'); slot(musEl, 'q-music'); slot(iniEl, 'q-init');
+    slot(pickEl, 'q-pick'); slot(musEl, 'q-music');
+    { const host = map ? $('.mj-stage', boardEl) : $('.q-init', quad); if (iniEl.parentNode !== host) host.appendChild(iniEl); iniEl.classList.toggle('float', map); if (map) iniPlace(); }
     boardEl.classList.toggle('m-map', map); boardEl.classList.toggle('m-assets', !map);
     boardEl.querySelectorAll('[data-g="mode"]').forEach(b => { b.classList.toggle('on', b.dataset.v === mode); b.setAttribute('aria-pressed', String(b.dataset.v === mode)); });
     const pn = LS.get('lp-gm-pane') || 'ctl', showCtl = map && pn === 'ctl';
@@ -418,6 +422,30 @@
   }
 
   /* ---------- initiative ---------- */
+  /* le bloc flotte au-dessus de la map (poste MJ), deplacable par son titre ; position memorisee */
+  function iniPlace() {
+    const st = iniEl && iniEl.parentNode; if (!st || !iniEl.classList.contains('float')) return;
+    let p = null; try { p = JSON.parse(LS.get('lp-ini-pos') || 'null'); } catch (e) { p = null; }
+    if (!p) { iniEl.style.left = ''; iniEl.style.top = ''; return; }
+    const W = st.clientWidth, H = st.clientHeight, w = iniEl.offsetWidth || 180, h = iniEl.offsetHeight || 120;
+    iniEl.style.right = 'auto'; iniEl.style.left = Math.max(0, Math.min(W - w, p.x)) + 'px'; iniEl.style.top = Math.max(0, Math.min(H - 40, p.y)) + 'px';
+  }
+  function iniDrag() {
+    const hd = $('header.bh', iniEl); let g = null;
+    hd.addEventListener('pointerdown', ev => {
+      if (!iniEl.classList.contains('float') || ev.target.closest('button')) return;
+      const st = iniEl.parentNode, r = iniEl.getBoundingClientRect(), sr = st.getBoundingClientRect();
+      g = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, sr }; hd.setPointerCapture(ev.pointerId); ev.preventDefault();
+    });
+    hd.addEventListener('pointermove', ev => {
+      if (!g) return; const st = iniEl.parentNode, W = st.clientWidth, H = st.clientHeight;
+      const x = Math.max(0, Math.min(W - iniEl.offsetWidth, ev.clientX - g.sr.left - g.dx)), y = Math.max(0, Math.min(H - 40, ev.clientY - g.sr.top - g.dy));
+      iniEl.style.right = 'auto'; iniEl.style.left = x + 'px'; iniEl.style.top = y + 'px'; g.p = { x, y };
+    });
+    const up = () => { if (g && g.p) LS.set('lp-ini-pos', JSON.stringify(g.p)); g = null; };
+    hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  }
+  const iDown = x => { const V = window.__vtt; return !!(V && V.isDown && V.isDown(x.tk, x.pj)); };
   let init = { r: 1, cur: '', l: [] }, irev = -1;
   const iSorted = () => init.l.slice().sort((a, b) => (+b.v || 0) - (+a.v || 0));
   function applyInit(r) {
@@ -456,11 +484,20 @@
     V.tokenList().forEach(t => { if (init.l.some(x => x.tk === t.id)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.id; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.id }); });
     if (!init.cur && init.l.length) init.cur = init.l[0].id; saveInit();
   }
+  /* liste compacte cote joueur : ordre d'initiative, tour en cours encadre de vert, creatures hors combat en rouge */
+  function paintPlayerInit() {
+    if (!ovEl) return;
+    let el = $('.sc-ini', ovEl);
+    if (!(isMap() && init.l.length)) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'sc-ini'; $('.sc-main', ovEl).appendChild(el); }
+    el.innerHTML = `<div class="si-r">Round ${init.r}</div>` + iSorted().map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
+  }
   function paintInit() {
+    paintPlayerInit();
     const b = boardEl && iniEl && $('.mj-qb', iniEl); if (!b) return;
     const l = iSorted(), keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i === 'nm' ? document.activeElement.value : null;
     b.innerHTML = `<div class="in-h"><span class="in-r">Round ${init.r}</span><div class="in-nav"><button type="button" class="ib" data-g="iprev" aria-label="Précédent" title="Précédent">${IC.prev}</button><button type="button" class="ib act" data-g="inext" aria-label="Suivant" title="Suivant">${IC.next}</button></div></div>
-      <div class="in-l">${l.map(x => `<div class="in-row${x.id === init.cur ? ' cur' : ''}"><span class="in-dot"></span><span class="in-n" title="${esc(x.n)}">${esc(x.n)}</span><input class="in-v" type="text" inputmode="numeric" value="${x.v || 0}" data-i="v" data-id="${esc(x.id)}" aria-label="Initiative de ${esc(x.n)}" autocomplete="off"><button type="button" class="ib sm" data-g="idel" data-id="${esc(x.id)}" aria-label="Retirer ${esc(x.n)}" title="Retirer">${IC.x}</button></div>`).join('') || '<p class="mj-note">Ajoute les joueurs et les créatures du combat.</p>'}</div>
+      <div class="in-l">${l.map(x => `<div class="in-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><span class="in-dot"></span><span class="in-n" title="${esc(x.n)}">${esc(x.n)}</span><input class="in-v" type="text" inputmode="numeric" value="${x.v || 0}" data-i="v" data-id="${esc(x.id)}" aria-label="Initiative de ${esc(x.n)}" autocomplete="off"><button type="button" class="ib sm" data-g="idel" data-id="${esc(x.id)}" aria-label="Retirer ${esc(x.n)}" title="Retirer">${IC.x}</button></div>`).join('') || '<p class="mj-note">Ajoute les joueurs et les créatures du combat.</p>'}</div>
       <div class="in-f"><input type="text" data-i="nm" placeholder="Nom" autocomplete="off"><input type="text" data-i="nv" inputmode="numeric" placeholder="Init" autocomplete="off"><button type="button" class="ib txt" data-g="iadd">Ajouter</button></div>
       <div class="in-b"><button type="button" class="ib txt" data-g="ipj">Joueurs</button><button type="button" class="ib txt" data-g="imap">Tokens de la map</button><button type="button" class="ib txt" data-g="iclr">Vider</button></div>`;
     if (keep != null) { const e = $('[data-i="nm"]', b); if (e) { e.value = keep; } }
@@ -582,6 +619,7 @@
     if (a === 'mode') { mode = b.dataset.v; LS.set('lp-gm-mode', mode); layout(); return paintBoard(); }
     if (a === 'tgo') return tAct(!timer.on || !timer.run ? 'start' : 'pause');
     if (a === 'tstop') return tAct('stop');
+    if (a === 'iedit') { const on = iniEl.classList.toggle('edit'); LS.set('lp-ini-edit', on ? '1' : '0'); return; }
     if (a === 'iprev') return initStep(-1);
     if (a === 'inext') return initStep(1);
     if (a === 'idel') { init.l = init.l.filter(x => x.id !== b.dataset.id); if (init.cur === b.dataset.id) init.cur = (iSorted()[0] || {}).id || ''; return saveInit(); }

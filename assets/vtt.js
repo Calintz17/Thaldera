@@ -12,12 +12,27 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex']];
+  V.STATUS = STATUS;
+  const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
     const c = ((CFG && CFG.chars) || []).find(x => x.id === pj), st = S.chars[pj]; if (!c || !st) return null;
     const f = st.form;
-    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: clamp01((+st.tmp || 0) / f.max) };
-    return { pct: clamp01((+st.hp || 0) / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: clamp01((+st.tmp || 0) / c.hp) };
+    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: clamp01((+st.tmp || 0) / f.max), cur: Math.max(0, Math.floor(+f.hp || 0)), max: f.max, hasTmp: (+st.tmp || 0) > 0 };
+    const cur = Math.max(0, Math.floor(+st.hp || 0)), max = Math.max(1, c.hp - (+st.hpLoss || 0));
+    return { pct: clamp01(cur / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: clamp01((+st.tmp || 0) / c.hp), cur, max, hasTmp: (+st.tmp || 0) > 0 };
   }
+  /* PV d'un token : PJ = fiche Liveplay ; autre = valeurs posees a la main (1/1 par defaut), visibles du MJ seul */
+  function hpView(d, gm) {
+    if (d.pj) return hpOf(d.pj);
+    if (!gm) return null;
+    const max = Math.max(1, Math.floor(d.hm == null ? 1 : +d.hm) || 1), cur = Math.max(0, Math.min(max, Math.floor(d.hc == null ? max : +d.hc) || 0));
+    return { pct: cur / max, lost: 0, tmp: 0, cur, max, hasTmp: false };
+  }
+  const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && (+d.hc || 0) <= 0);
+  const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
+  V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
+  let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
   function srcOf(d) {
     const st = d.pj && S.chars[d.pj], f = st && st.form;
     return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : d.src;
@@ -133,7 +148,7 @@
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -195,14 +210,21 @@
       const d = t.d;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
-        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s></b><b class="tp"><i></i></b></span><i class="vtt-rz" title="Redimensionner"></i>';
+        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i>';
         tks.appendChild(el); els.set(id, el);
       }
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
       $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
-      const hv = S.opt.hp && d.pj ? hpOf(d.pj) : null;
-      el.classList.toggle('hpv', !!hv);
-      if (hv) { $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.tp i', el).style.width = hv.tmp * 100 + '%'; }
+      const hv = hpView(d, gm);
+      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d));
+      if (hv) {
+        const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
+        $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.cur + '/' + hv.max;
+        el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = Math.max(hv.tmp, hv.hasTmp ? .04 : 0) * 100 + '%';
+      }
+      const sts = statusOf(d), stEl = $('.vtt-st', el), sk = sts.join(',');
+      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
+      { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w });
       el.style.zIndex = 10 + ((d.z || 0) % 100000);
@@ -236,6 +258,7 @@
     root.addEventListener('pointerdown', ev => {
       if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu')) return;
       closeMenu();
+      if (hpEd && tool === 'sel' && !pop.hidden) { pop.hidden = true; hpEd = ''; }
       if (ev.button === 2) return;
       ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       root.setPointerCapture(ev.pointerId);
@@ -260,6 +283,7 @@
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
+        if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
@@ -314,6 +338,7 @@
       if (g.type === 'pinch') { if (ptrs.size < 2) gesture = ptrs.size ? { type: 'pan', x: [...ptrs.values()][0].x, y: [...ptrs.values()][0].y, cx: cam.x, cy: cam.y } : null; return; }
       gesture = null;
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snap(t.d.x, t.d.y, +t.d.w || cell()); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
+      if (g.type === 'hpc') { if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 6) popHp(g.id); return; }
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
       if (g.type === 'ruler') { if (meas) send('meas', meas); return; }
@@ -354,15 +379,50 @@
         if (V.hooks.addInit) items.push(['Ajouter à l\'initiative', () => { V.hooks.addInit([...sel].map(i => { const x = S.tokens.get(i); return x && { tk: i, n: x.d.n || '', pj: x.d.pj || '' }; }).filter(Boolean)); }]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
+        items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
+        const have = new Set(statusOf(t.d));
+        STATUS.forEach(([k, n]) => items.push([n, () => { const on = !have.has(k); [...sel].forEach(i => setStatus(i, k, on)); }, 'st' + (have.has(k) ? ' on' : ''), k]));
+        items.push(['Remove', () => { [...sel].forEach(i => setStatus(i, null, false)); }, 'strm']);
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
       }
       if (!items.length) return;
-      menu.innerHTML = items.map((it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`).join('');
-      menu.hidden = false; menu.style.left = Math.min(ev.clientX - r.left, r.width - 260) + 'px'; menu.style.top = Math.min(ev.clientY - r.top, r.height - items.length * 36 - 8) + 'px';
+      const mb = (it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`;
+      const main = items.map((it, i) => [it, i]).filter(([it]) => !/^st/.test(it[2] || '') ), sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || ''));
+      menu.innerHTML = main.map(([it, i]) => mb(it, i)).join('') + (sts.length ? `<div class="ms"><b>Status</b><div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}</div>` : '');
+      menu.hidden = false; menu.style.left = Math.min(ev.clientX - r.left, r.width - 260) + 'px'; menu.style.top = Math.max(4, Math.min(ev.clientY - r.top, r.height - (main.length * 36 + (sts.length ? 36 * 6 : 0)) - 8)) + 'px';
       menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
+    }
+
+    /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */
+    function setStatus(id, key, on) {
+      const t = S.tokens.get(id); if (!t) return;
+      const cur = statusOf(t.d); let nx = key == null ? [] : on ? (cur.includes(key) ? cur : cur.concat(key)) : cur.filter(k => k !== key);
+      if (t.d.pj) {
+        const pj = t.d.pj, ns = Object.assign({}, S.chars[pj] || {}, { status: nx }); S.chars[pj] = ns; paintAll();
+        if (sb) call('lp_save', { p_char: pj, p_state: ns, p_event: { kind: 'action', label: key == null ? 'Statuts retirés par le MJ' : (on ? 'Statut : ' : 'Fin du statut : ') + stName(key) }, p_actor: 'dm' }, 'statut');
+        return;
+      }
+      t.d.st = nx; paint(id); saveTok(id);
+    }
+    /* points de vie d'un token non PJ */
+    let hpEd = '';
+    function popHp(id) {
+      const t = S.tokens.get(id); if (!t || t.d.pj || !gm) return;
+      hpEd = id; const v = hpView(t.d, true);
+      if (tool !== 'sel') setTool('sel');
+      pop.hidden = false;
+      { const el = els.get(id), r = rect(), b = el ? el.getBoundingClientRect() : null;
+        if (b) { pop.style.left = Math.max(8, Math.min(r.width - 270, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 230, b.top - r.top - 20)) + 'px'; } }
+      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<span class="st"><button type="button" data-k="hpd" data-v="-5">-5</button><button type="button" data-k="hpd" data-v="-1">-1</button><input type="text" inputmode="numeric" data-k="hpc" value="${v.cur}" autocomplete="off" aria-label="PV actuels"><button type="button" data-k="hpd" data-v="1">+1</button><button type="button" data-k="hpd" data-v="5">+5</button></span></label>
+        <label>PV maximum<span class="st"><input type="text" inputmode="numeric" data-k="hpm" value="${v.max}" autocomplete="off"></span></label><div class="pr"><button type="button" data-k="hpfull">Pleine santé</button><button type="button" data-k="hpzero" class="red">0 PV</button></div>`;
+    }
+    function hpSet(cur, max) {
+      const t = S.tokens.get(hpEd); if (!t) return;
+      const m = Math.max(1, Math.floor(max == null ? (t.d.hm == null ? 1 : +t.d.hm) : max) || 1), c = Math.max(0, Math.min(m, Math.floor(cur == null ? (t.d.hc == null ? m : +t.d.hc) : cur) || 0));
+      t.d.hm = m; t.d.hc = c; paint(hpEd); saveTok(hpEd);
     }
 
     /* murs, fenetres, portes, lumieres, brouillard */
@@ -480,8 +540,8 @@
       vs.forEach(t => {
         const poly = visPoly(t.d.x, t.d.y, R, sight); if (poly.length < 3) return;
         m.save(); path(poly); m.clip();
-        m.beginPath(); m.arc(t.d.x, t.d.y, px(+S.opt.vr || 60), 0, Math.PI * 2); m.fill();
-        lamps.forEach(l => { if (l.poly.length < 3) return; m.save(); path(l.poly); m.clip(); m.beginPath(); m.arc(l.x, l.y, l.r, 0, Math.PI * 2); m.fill(); m.restore(); });
+        { const rr = px(+S.opt.vr || 60), g = m.createRadialGradient(t.d.x, t.d.y, rr * .62, t.d.x, t.d.y, rr); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); m.fillStyle = g; m.beginPath(); m.arc(t.d.x, t.d.y, rr, 0, Math.PI * 2); m.fill(); m.fillStyle = '#fff'; }
+        lamps.forEach(l => { if (l.poly.length < 3) return; m.save(); path(l.poly); m.clip(); { const g = m.createRadialGradient(l.x, l.y, l.r * .5, l.x, l.y, l.r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); m.fillStyle = g; } m.beginPath(); m.arc(l.x, l.y, l.r, 0, Math.PI * 2); m.fill(); m.fillStyle = '#fff'; m.restore(); });
         m.restore();
       });
       if (!S.expl || S.expl.id !== S.id || S.expl.c.width !== cw) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; S.expl = { id: S.id, c }; }
@@ -546,7 +606,7 @@
 
     /* barre d'outils et reglages de grille */
     function setTool(t) {
-      tool = t; closeMenu();
+      tool = t; closeMenu(); pop.style.left = pop.style.top = '';
       root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
       if (pen) { pen = null; paintPen(); }
@@ -565,6 +625,7 @@
     }
     pop.addEventListener('input', ev => {
       const k = ev.target.dataset.k; if (!k) return;
+      if (k === 'hpc' || k === 'hpm') { const v = parseInt(ev.target.value, 10); if (v >= 0 && isFinite(v)) { if (k === 'hpc') hpSet(v, null); else hpSet(null, Math.max(1, v)); } return; }
       if (k === 'vis') { S.opt.vis = ev.target.checked; saveMap(); paintFog(); return; }
       if (k === 'prev') { prevFog = ev.target.checked; paintFog(); return; }
       if (k === 'lock' || k === 'sec') { penOpts[k] = ev.target.checked; return; }
@@ -575,6 +636,9 @@
     });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'hpd') { const t = S.tokens.get(hpEd); if (t) { const v = hpView(t.d, true); hpSet(v.cur + (+b.dataset.v), v.max); popHp(hpEd); } return; }
+      if (b.dataset.k === 'hpfull') { const t = S.tokens.get(hpEd); if (t) { hpSet(hpView(t.d, true).max, null); popHp(hpEd); } return; }
+      if (b.dataset.k === 'hpzero') { hpSet(0, null); popHp(hpEd); return; }
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
       if (b.dataset.k === 'mk') { measKind = b.dataset.v; if (meas) { meas = null; renderMeas(); send('meas', { k: null }); } popMeas(); return; }
       if (b.dataset.k === 'mw') { measW = +b.dataset.v; popMeas(); return; }
@@ -590,7 +654,6 @@
       if (t === 'zin') { const r = rect(); zoomAt(1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
-      else if (t === 'hp') { S.opt.hp = !S.opt.hp; b.classList.toggle('on', S.opt.hp); paintAll(); saveMap(); }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
       else setTool(t);

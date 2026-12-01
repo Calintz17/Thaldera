@@ -78,6 +78,21 @@
   let LIBS = [], LIBID = {}, LIBN = {};
   function buildLib(j) { LIBS = (j && j.items) || []; LIBID = {}; LIBN = {}; LIBS.forEach(x => { LIBID[x.id] = x; [x.n].concat(x.alias || []).forEach(n => { LIBN[nrm0(n)] = x; }); }); }
   const libOf = it => (it && (LIBID[it.lib] || LIBN[nrm0(it.n || '')])) || null;
+  /* statuts de combat : poses par le MJ (clic droit sur le token), retirables a la main depuis la fiche */
+  const STATUS_INFO = {
+    bane: ['Bane', 'Malédiction de bénédiction inversée : retire 1d4 à chaque jet d\'attaque et de sauvegarde.'],
+    cursed: ['Cursed', 'Maudit : suit les effets décidés par le MJ.'],
+    blinded: ['Blinded', 'Aveuglé : échoue aux tests de vue, désavantage à tes attaques, avantage contre toi.'],
+    charmed: ['Charmed', 'Charmé : tu ne peux pas attaquer ton charmeur ni le cibler avec un effet nuisible.'],
+    paralyzed: ['Paralyzed', 'Paralysé : aucune action ni réaction, jets de Force et Dextérité ratés. Actions bloquées.'],
+    poisoned: ['Poisonned', 'Empoisonné : désavantage aux jets d\'attaque et aux tests de caractéristique.'],
+    burning: ['Burning', 'En feu : subit des dégâts de feu au début de son tour, action pour éteindre.'],
+    unsettled: ['Unsettled', 'Déstabilisé : effet décidé par le MJ.'],
+    hex: ['Hex', 'Hexé : dégâts supplémentaires de la cible du Maléfice.']
+  };
+  const BLOCKED_BY = { paralyzed: ['cast', 'bjet', 'bonce', 'jetsp', 'ituse', 'itjet', 'use', 'pwuse', 'rollx', 'rhit', 'rdmg', 'rsk', 'rpw', 'libdrink', 'actf', 'wsf', 'elixpick'] };
+  const isBlocked = (st, act) => (st.status || []).some(k => (BLOCKED_BY[k] || []).includes(act));
+  const statusPills = (st, ro) => (st.status || []).map(k => `<span class="lp-elixpill lp-stpill s-${k}" title="${esc(STATUS_INFO[k][0] + ' : ' + STATUS_INFO[k][1])}" data-tip="${esc(STATUS_INFO[k][1])}">${esc(STATUS_INFO[k][0])}${ro ? '' : `<button type="button" data-act="endstatus" data-k="${k}" aria-label="Retirer le statut ${esc(STATUS_INFO[k][0])}">×</button>`}</span>`).join('');
   const mhp = (c, st) => Math.max(1, c.hp - ((st && st.hpLoss) || 0));
   const abMod = (c, k) => { const a = (c.abil || []).find(x => x[0] === k); return a ? (parseInt(a[2], 10) || 0) : 0; };
   const profOf = c => parseInt(((c.bonus || []).find(b => /ma[iî]trise/i.test(b[0])) || [0, '+0'])[1], 10) || 0;
@@ -303,6 +318,7 @@
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
     o.elixirs = (Array.isArray(o.elixirs) ? o.elixirs : []).filter(x => x && x.id && x.n).map(x => ({ id: String(x.id), k: x.k || '', n: String(x.n), h: +x.h || 0, d: String(x.d || ''), def: Array.isArray(x.def) ? x.def.filter(y => Array.isArray(y) && y.length === 2) : [], ac: +x.ac || 0, pick: x.pick || '' }));
+    o.status = (Array.isArray(o.status) ? o.status : []).filter((k, i, a) => STATUS_INFO[k] && a.indexOf(k) === i);
     { const f = o.form; o.form = f && typeof f === 'object' && f.id ? { id: String(f.id), max: Math.max(1, Math.floor(+f.max || 1)), hp: 0, used: (f.used && typeof f.used === 'object') ? f.used : {} } : null; if (o.form) o.form.hp = Math.max(0, Math.min(o.form.max, Math.floor(+f.hp || 0))); }
     return o;
   }
@@ -1269,8 +1285,9 @@
   }
 
   function hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) {
-    return `<div class="lp-hpc"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
+    return `<div class="lp-hpc${(st.status || []).length ? ' has-st' : ''}"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
+          ${(st.status || []).length ? `<div class="lp-stline">${statusPills(st)}</div>` : ''}
           <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
           <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>`;
   }
@@ -1304,7 +1321,7 @@
       ${bubble('res', 'Ressources', `<div class="lp-slots">${slotRows(c, st, false)}</div>`)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
     const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
-    return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
+    return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
       ${rollBanner()}${hb}
       <div class="lp-tabs lp-mtabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>`).join('')}</div>
       ${body}</div></div>`;
@@ -1328,7 +1345,7 @@
     const hpNow = fm ? fm.f.hp : st.hp, hpMax = fm ? fm.f.max : c.hp;
     const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
     if (view.mini) return miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb);
-    return `<div class="lp-sheet lp-char-${esc(c.id)}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
+    return `<div class="lp-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
       <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
         ${hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct)}
@@ -1414,6 +1431,8 @@
     if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.elix = null; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
     if (a === 'detail') { hideTip(); view.popsp = null; view.poppw = null; view.popdetail = b.dataset.spec; return render(); }
     if (!c) return;
+    if (a === 'endstatus') { const st = S(c), k = b.dataset.k; if (!(st.status || []).includes(k)) return; st.status = st.status.filter(x => x !== k); return say(c, `Fin du statut ${STATUS_INFO[k][0]}`, 'item'); }
+    if (isBlocked(S(c), a)) { toast(`${STATUS_INFO.paralyzed[0]} : aucune action possible tant que le statut dure`); return; }
     if (a === 'endelix') { const st = S(c), x = (st.elixirs || []).find(y => y.id === b.dataset.id); if (!x) return; st.elixirs = st.elixirs.filter(y => y.id !== x.id); return say(c, `Fin de l'élixir ${x.n}`, 'item'); }
     if (a === 'elixpick') return itemAct(c, 'use', { id: b.dataset.id, pick: b.dataset.v });
     if (a === 'ws-ask') { view.wsc = view.wsc === b.dataset.id ? null : b.dataset.id; return render(); }

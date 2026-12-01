@@ -113,3 +113,37 @@
 }
 .vtt > .vtt-tks .vtt-nm:empty {display:none;}
 .vtt > .vtt-tks .vtt-tk.hpv .vtt-nm {margin-top:26px;}
+
+/* v237 | PV des tokens, hors combat, statuts, menu de statuts */
+.vtt > .vtt-tks .vtt-hp { margin-top: 4px; gap: 3px; }
+.vtt > .vtt-tks .vtt-hp b { height: 16px; border-radius: 4px; position: relative; }
+.vtt > .vtt-tks .vtt-hp .tp { display: none; height: 7px; border-radius: 3px; }
+.vtt > .vtt-tks .vtt-tk.tmp .vtt-hp .tp { display: flex; }
+.vtt-hp .hp { background: var(--td-track, #231d28); }
+.vtt-hp .hp.ok i { background: linear-gradient(90deg, #397b60, #67b38b); }
+.vtt-hp .hp.mid i { background: linear-gradient(90deg, #ae7532, #d8b56a); }
+.vtt-hp .hp.low i { background: linear-gradient(90deg, #a53630, #d2604e); }
+.vtt-hp .hp em { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px/1 'Inter', system-ui, sans-serif; font-style: normal; color: #fff; letter-spacing: .02em; text-shadow: 0 0 3px #000, 0 1px 1px #000; pointer-events: none; font-variant-numeric: tabular-nums; }
+.vtt > .vtt-tks .vtt-tk.hpv .vtt-nm { margin-top: 26px; }
+.vtt > .vtt-tks .vtt-tk.hpv.tmp .vtt-nm { margin-top: 34px; }
+.vtt-tk.hpe .vtt-hp { pointer-events: auto; cursor: text; }
+.vtt-tk.hpe .vtt-hp::before { content: ''; position: absolute; inset: -4px -2px; }
+.vtt-tk.down img { filter: grayscale(.7) brightness(.75); }
+.vtt-tk.down::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: rgba(220, 38, 38, .42); pointer-events: none; }
+
+.vtt-st { position: absolute; left: 100%; top: 0; margin-left: 1px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; pointer-events: none; z-index: 2; }
+.vtt-st:empty { display: none; }
+.vtt-st i { --sc: #d6b676; font: 700 11px/1.25 'Inter', system-ui, sans-serif; font-style: normal; white-space: nowrap; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--sc); background: rgba(10, 18, 32, .92); color: #fff8e9; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.vtt-st i::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--sc); vertical-align: 0; }
+.vtt-st i:nth-child(2) { margin-left: 6px; } .vtt-st i:nth-child(3) { margin-left: 8px; } .vtt-st i:nth-child(4) { margin-left: 6px; } .vtt-st i:nth-child(5) { margin-left: 2px; }
+.vtt-st .s-bane { --sc: #b58cff; } .vtt-st .s-cursed { --sc: #9b6bff; } .vtt-st .s-blinded { --sc: #9aa6b8; } .vtt-st .s-charmed { --sc: #ff82b8; } .vtt-st .s-paralyzed { --sc: #ffd24d; }
+.vtt-st .s-poisoned { --sc: #6fd96f; } .vtt-st .s-burning { --sc: #ff8a3d; } .vtt-st .s-unsettled { --sc: #7fd0ff; } .vtt-st .s-hex { --sc: #d06bff; }
+
+.vtt-menu .ms { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--tdc-374); }
+.vtt-menu .ms b { display: block; padding: 0 10px 4px; font: 700 11px 'Inter', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--tdc-372); opacity: .7; }
+.vtt-menu .sg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.vtt-menu .sg button { height: 30px; padding: 0 8px; font-size: 12px; }
+.vtt-menu .sg button.on { background: var(--tdc-435); box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.vtt-menu .sg button.on::before { content: '\2713\00a0'; }
+.vtt-menu button.strm { width: 100%; margin-top: 2px; height: 30px; font-size: 12px; color: var(--tdc-758); }
+.sc-ov.gm .vtt-tools.vtt-tools, .sc-ov.gm .vtt-pop.vtt-pop { top: 150px; }
