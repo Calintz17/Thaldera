@@ -8,7 +8,7 @@
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
   let sb = null, isGM = () => false, toast = () => {}, CFG = null, chan = null;
   const DEF_GRID = { on: false, size: 100, ox: 0, oy: 0, col: '#ffffff', op: .35 };
-  const S = { id: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), gmShow: true, mapRev: -1 };
+  const S = { id: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), walls: new Map(), gmShow: true, mapRev: -1 };
   let view = null;
   const rid = () => Math.random().toString(36).slice(2, 12);
   const me = () => LS.get('lp-me') || '';
@@ -21,8 +21,14 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_token' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.tokens.delete(id) && view) view.drop(id); return; }
         const r = p.new; if (!r || r.map !== S.id) return;
-        const cur = S.tokens.get(r.id); if (cur && cur.rev >= r.rev) return;
+        const cur = S.tokens.get(r.id); if (cur && (cur.rev >= r.rev || cur.dirty)) return; saved.add(r.id);
         S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); if (view) view.paint(r.id);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_wall' }, p => {
+        if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.walls.delete(id) && view) view.paintWalls(); return; }
+        const r = p.new; if (!r || r.map !== S.id) return;
+        const cur = S.walls.get(r.id); if (cur && cur.rev >= r.rev) return;
+        S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); if (view) view.paintWalls();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_map' }, p => {
         const r = p.new; if (!r || r.id !== S.id || r.rev <= S.mapRev) return;
@@ -40,28 +46,36 @@
   async function load() {
     if (!sb || !S.id) return;
     try {
-      const [m, t] = await Promise.all([
+      const [m, t, w] = await Promise.all([
         sb.from('vtt_map').select('id,data,rev').eq('id', S.id),
-        sb.from('vtt_token').select('id,data,rev').eq('map', S.id)
+        sb.from('vtt_token').select('id,data,rev').eq('map', S.id),
+        sb.from('vtt_wall').select('id,data,rev').eq('map', S.id)
       ]);
+      if (w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
       const row = (m.data || [])[0];
       if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); if (view) view.paintGrid(); }
       if (t.data) {
         const ids = new Set(t.data.map(r => r.id));
-        t.data.forEach(r => { const cur = S.tokens.get(r.id); if (!cur || cur.rev < r.rev) S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); });
-        [...S.tokens.keys()].forEach(id => { if (!ids.has(id)) S.tokens.delete(id); });
+        t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); });
+        [...S.tokens.keys()].forEach(id => { const c = S.tokens.get(id); if (!ids.has(id) && saved.has(id) && !(c && c.dirty)) { S.tokens.delete(id); saved.delete(id); } });
         if (view) view.paintAll();
       }
     } catch (e) { /* ignore */ }
   }
   let saveT = 0;
-  const saveMap = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (sb && S.id) sb.rpc('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid } }); }, 250); };
-  const saveTok = id => { const t = S.tokens.get(id); if (t && sb) sb.rpc('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }); };
-  const delTok = id => { S.tokens.delete(id); if (view) view.drop(id); if (sb) sb.rpc('vtt_token_del', { p_id: id }); };
+  /* le builder supabase est paresseux : il faut .then() pour que la requete parte */
+  const call = (fn, args, what) => { if (!sb) return Promise.resolve(); return Promise.resolve(sb.rpc(fn, args)).then(r => { if (r && r.error) { toast('Sauvegarde impossible (' + what + ') : ' + (r.error.message || '')); } return r; }, e => { toast('Sauvegarde impossible (' + what + ')'); }); };
+  V.call = call;
+  const saved = new Set();
+  const saveMap = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid } }, 'grille'); }, 250); };
+  const saveTok = id => { const t = S.tokens.get(id); if (!t) return; t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
+  const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.id, p_data: w.d }, 'mur'); };
+  const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
+  const delTok = id => { S.tokens.delete(id); saved.delete(id); if (view) view.drop(id); call('vtt_token_del', { p_id: id }, 'token'); };
 
   V.setMap = m => {
     if (!m || !m.id) return;
-    if (m.id !== S.id) { S.id = m.id; S.tokens = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; if (view) view.reset(); load(); }
+    if (m.id !== S.id) { S.id = m.id; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; if (view) view.reset(); load(); }
     S.src = m.src; S.title = m.title || ''; if (view) view.setSrc();
   };
   V.mounted = () => !!view;
@@ -73,6 +87,7 @@
   };
   V.addToken = (d, at) => view && view.add(d, at);
   V.count = () => S.tokens.size;
+  V.tokenList = () => [...S.tokens.values()].map(t => ({ id: t.id, n: t.d.n || '', pj: t.d.pj || '', gm: !!t.d.gm }));
 
   /* ---------- icones ---------- */
   const I = {
@@ -80,6 +95,7 @@
     ping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.7 4.7a10.4 10.4 0 0 0 0 14.6M19.3 4.7a10.4 10.4 0 0 1 0 14.6"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -91,20 +107,20 @@
   function build(host) {
     const gm = isGM();
     host.classList.add('vtt-host');
-    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><div class="vtt-tks"></div><div class="vtt-fx"></div></div>
+    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><div class="vtt-tks"></div><div class="vtt-fx"></div></div>
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Règle : glisser pour mesurer">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Stylo : murs, fenêtres, portes">${I.pen}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
-    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
-    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); };
+    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (gm && wallsEl.firstChild) paintWalls(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -119,7 +135,7 @@
     function setSrc() {
       if (img.dataset.src === S.src) return;
       img.dataset.src = S.src; msg.textContent = 'Chargement de la map…'; msg.hidden = false;
-      img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; world.style.width = W + 'px'; world.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); };
+      img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; world.style.width = W + 'px'; world.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); };
       img.onerror = () => { msg.textContent = 'Map introuvable'; };
       img.src = S.src;
     }
@@ -187,6 +203,17 @@
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
       if (ev.button === 2) return;
       const w = toWorld(ev.clientX, ev.clientY);
+      if (gm && tool === 'pen') {
+        const wl = ev.target.closest && ev.target.closest('.vtt-wl');
+        if (penKind === 'erase') { if (wl) delWall(wl.dataset.id); return; }
+        const p = penPt(w.x, w.y, ev.shiftKey);
+        if (!pen) { pen = p; gesture = { type: 'pen', sx: ev.clientX, sy: ev.clientY, a: p }; paintWalls(); return; }
+        addWall(pen, p); pen = p; penPrev = null; gesture = { type: 'pen', sx: ev.clientX, sy: ev.clientY, a: p }; paintWalls(); return;
+      }
+      if (gm && tool === 'sel') {
+        const wl = ev.target.closest && ev.target.closest('.vtt-wl');
+        if (wl) { const x = S.walls.get(wl.dataset.id); if (x && x.d.k === 'door') { x.d.open = !x.d.open; saveWall(x.id); paintWalls(); return; } }
+      }
       if (tool === 'ping') { doPing(w.x, w.y, false); return; }
       if (tool === 'ruler') { gesture = { type: 'ruler', a: w, sx: ev.clientX, sy: ev.clientY }; return; }
       if (tool === 'calib') { gesture = { type: 'calib', a: w }; return; }
@@ -205,6 +232,7 @@
     });
     root.addEventListener('pointermove', ev => {
       if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (!gesture && tool === 'pen' && pen) { const q = penPt(toWorld(ev.clientX, ev.clientY).x, toWorld(ev.clientX, ev.clientY).y, ev.shiftKey); penPrev = { x1: pen.x, y1: pen.y, x2: q.x, y2: q.y }; paintWalls(); return; }
       if (!gesture) return;
       const g = gesture;
       if (g.type === 'pinch' && ptrs.size >= 2) {
@@ -213,6 +241,7 @@
       }
       if (g.type === 'pan') { cam.x = g.cx + ev.clientX - g.x; cam.y = g.cy + ev.clientY - g.y; apply(); return; }
       const w = toWorld(ev.clientX, ev.clientY);
+      if (g.type === 'pen') { penPrev = pen ? { x1: pen.x, y1: pen.y, x2: penPt(w.x, w.y, ev.shiftKey).x, y2: penPt(w.x, w.y, ev.shiftKey).y } : null; paintWalls(); return; }
       if (g.type === 'drag') {
         if (!g.moved && Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 4) return;
         g.moved = true;
@@ -245,6 +274,7 @@
       gesture = null;
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; const p = snap(t.d.x, t.d.y, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
+      if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
       if (g.type === 'ruler') rl.hidden = true;
       if (g.type === 'calib') {
         rl.hidden = true;
@@ -269,7 +299,8 @@
     function closeMenu() { menu.hidden = true; }
     function openMenu(ev) {
       const tk = ev.target.closest('.vtt-tk'), w = toWorld(ev.clientX, ev.clientY), r = rect();
-      const items = [];
+      const items = [], wl = gm && ev.target.closest && ev.target.closest('.vtt-wl');
+      if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) { if (x.d.k === 'door') items.push([x.d.open ? 'Fermer la porte' : 'Ouvrir la porte', () => { x.d.open = !x.d.open; saveWall(x.id); paintWalls(); }]); items.push(['Supprimer ce segment', () => delWall(x.id), 'danger']); } }
       if (tk && gm) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
@@ -277,7 +308,7 @@
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
-      } else if (!tk) {
+      } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
       }
@@ -287,17 +318,47 @@
       menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
+    /* murs, fenetres, portes */
+    let pen = null, penKind = 'wall', penPrev = null;
+    const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'] };
+    function paintWalls() {
+      if (!gm) { wallsEl.innerHTML = ''; return; }
+      wallsEl.setAttribute('width', W || 1); wallsEl.setAttribute('height', H || 1);
+      const th = 5 / cam.k;
+      wallsEl.innerHTML = [...S.walls.values()].map(w => {
+        const d = w.d, c = (WK[d.k] || WK.wall)[1], dash = d.k === 'win' ? ` stroke-dasharray="${10 / cam.k} ${6 / cam.k}"` : '', op = d.k === 'door' && d.open ? ' opacity=".35"' : '';
+        return `<g class="vtt-wl" data-id="${esc(w.id)}"><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="transparent" stroke-width="${18 / cam.k}" class="hit"/><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="${c}" stroke-width="${(d.k === 'door' ? 7 : 5) / cam.k}" stroke-linecap="round"${dash}${op}/>${d.k === 'door' ? `<circle cx="${(d.x1 + d.x2) / 2}" cy="${(d.y1 + d.y2) / 2}" r="${5 / cam.k}" fill="#0a1220" stroke="${c}" stroke-width="${2 / cam.k}"/>` : ''}</g>`;
+      }).join('') + (penPrev ? `<line x1="${penPrev.x1}" y1="${penPrev.y1}" x2="${penPrev.x2}" y2="${penPrev.y2}" stroke="${(WK[penKind] || WK.wall)[1]}" stroke-width="${th}" stroke-linecap="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}" opacity=".85"/>` : '') + (pen ? `<circle cx="${pen.x}" cy="${pen.y}" r="${6 / cam.k}" fill="${(WK[penKind] || WK.wall)[1]}"/>` : '');
+    }
+    const paintPen = () => { penPrev = null; paintWalls(); };
+    function penPt(x, y, free) {
+      let best = null, bd = 12 / cam.k;
+      S.walls.forEach(w => [[w.d.x1, w.d.y1], [w.d.x2, w.d.y2]].forEach(p => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = { x: p[0], y: p[1] }; } }));
+      if (best) return best;
+      if (S.grid.on && !free) { const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0; return { x: Math.round((x - ox) / c) * c + ox, y: Math.round((y - oy) / c) * c + oy }; }
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+    function addWall(a, b) {
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 4) return;
+      const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: penKind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, open: false } }); saveWall(id); paintWalls();
+    }
+    function popPen() {
+      const bt = (k, n) => `<button type="button" data-k="pk" data-v="${k}" class="${penKind === k ? 'on' : ''}">${n}</button>`;
+      pop.innerHTML = `<div class="pg"><b>Stylo</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}${bt('erase', 'Gomme')}</div><p class="ph">${penKind === 'erase' ? 'Clique un segment pour le supprimer.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre sur la grille.'}</p>`;
+    }
+
     /* barre d'outils et reglages de grille */
     function setTool(t) {
       tool = t; closeMenu();
-      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
+      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
-      if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else pop.hidden = true;
+      if (pen) { pen = null; paintPen(); }
+      if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else if (t === 'pen') { pop.hidden = false; popPen(); } else pop.hidden = true;
     }
     function popGrid() {
       const g = S.grid, c = cell();
       pop.innerHTML = `<div class="pg"><b>Grille</b><label class="tg"><input type="checkbox" data-k="on" ${g.on ? 'checked' : ''}><span>Afficher</span></label></div>
-        <label>Taille d'une case (px)<input type="number" min="8" max="2000" step="1" data-k="size" value="${g.size}"></label>
+        <label>Taille d'une case (px)<span class="st"><button type="button" data-k="szm" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="size" value="${g.size}" autocomplete="off"><button type="button" data-k="szp" aria-label="Plus">+</button></span></label>
         <label>Décalage horizontal<input type="range" min="0" max="${Math.round(c)}" step="1" data-k="ox" value="${g.ox || 0}"></label>
         <label>Décalage vertical<input type="range" min="0" max="${Math.round(c)}" step="1" data-k="oy" value="${g.oy || 0}"></label>
         <label>Opacité<input type="range" min="0.05" max="1" step="0.05" data-k="op" value="${g.op == null ? .35 : g.op}"></label>
@@ -306,11 +367,14 @@
     }
     pop.addEventListener('input', ev => {
       const k = ev.target.dataset.k; if (!k) return;
+      if (k === 'size' && ev.target.type === 'text') { const v = parseInt(ev.target.value, 10); if (v >= 8) { S.grid.size = Math.min(2000, v); paintGrid(); saveMap(); } return; }
       if (k === 'on') S.grid.on = ev.target.checked; else if (k === 'size') S.grid.size = Math.max(8, +ev.target.value || 100); else S.grid[k] = +ev.target.value;
       paintGrid(); saveMap();
     });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
+      if (b.dataset.k === 'pk') { penKind = b.dataset.v; pen = null; paintPen(); popPen(); return; }
       if (b.dataset.k === 'col') { S.grid.col = b.dataset.v; paintGrid(); saveMap(); popGrid(); }
       if (b.dataset.k === 'calib') { tool = 'calib'; root.dataset.tool = 'calib'; popGrid(); }
     });
@@ -335,19 +399,20 @@
     const onKey = ev => {
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }
-      if (ev.key === 'Escape') { sel = new Set(); paintSel(); setTool('sel'); }
+      if (ev.key === 'Escape') { if (tool === 'pen' && pen) { pen = null; paintPen(); return; } sel = new Set(); paintSel(); setTool('sel'); }
     };
     window.addEventListener('keydown', onKey);
+    root.addEventListener('dblclick', () => { if (tool === 'pen' && pen) { pen = null; paintPen(); } });
     const ro = new ResizeObserver(() => { if (!fitted) fit(); });
     ro.observe(root);
 
     const inst = {
-      host, paint, paintAll, paintGrid, drop, ghost, add, setSrc,
+      host, paint, paintAll, paintGrid, paintWalls, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, resize: () => { if (!fitted) fit(); },
-      reset: () => { sel = new Set(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
+      reset: () => { sel = new Set(); pen = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
       destroy: () => { window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host'); host.innerHTML = ''; }
     };
-    setSrc(); paintGrid(); paintAll();
+    setSrc(); paintGrid(); paintAll(); paintWalls();
     return inst;
   }
 
