@@ -126,20 +126,20 @@
   function build(host) {
     const gm = isGM();
     host.classList.add('vtt-host');
-    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><div class="vtt-tks"></div><div class="vtt-fx"></div></div>
+    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-tks"></div><div class="vtt-fx"></div></div>
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Règle : glisser pour mesurer">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Stylo : murs, fenêtres, portes">${I.pen}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
-    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
-    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (gm && wallsEl.firstChild) paintWalls(); };
+    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (wallsEl.firstChild) paintWalls(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -154,7 +154,7 @@
     function setSrc() {
       if (img.dataset.src === S.src) return;
       img.dataset.src = S.src; msg.textContent = 'Chargement de la map…'; msg.hidden = false;
-      img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; world.style.width = W + 'px'; world.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); };
+      img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; world.style.width = W + 'px'; world.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
       img.onerror = () => { msg.textContent = 'Map introuvable'; };
       img.src = S.src;
     }
@@ -193,6 +193,7 @@
       el.style.cssText = `left:${(d.x || 0) - w / 2}px;top:${(d.y || 0) - w / 2}px;width:${w}px;height:${w}px;z-index:${10 + ((d.z || 0) % 100000)}`;
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
+      if (d.pj || S.opt.vis) fogQ();
     }
     const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
     const drop = id => { const el = els.get(id); if (el) el.remove(); els.delete(id); sel.delete(id); };
@@ -229,13 +230,14 @@
       if (gm && tool === 'pen') {
         const wl = ev.target.closest && ev.target.closest('.vtt-wl');
         if (penKind === 'erase') { if (wl) delWall(wl.dataset.id); return; }
+        if (penKind === 'light') { addLight(penPt(w.x, w.y, true)); return; }
         const p = penPt(w.x, w.y, ev.shiftKey);
         if (!pen) { pen = p; gesture = { type: 'pen', sx: ev.clientX, sy: ev.clientY, a: p }; paintWalls(); return; }
         addWall(pen, p); pen = p; penPrev = null; gesture = { type: 'pen', sx: ev.clientX, sy: ev.clientY, a: p }; paintWalls(); return;
       }
-      if (gm && tool === 'sel') {
-        const wl = ev.target.closest && ev.target.closest('.vtt-wl');
-        if (wl) { const x = S.walls.get(wl.dataset.id); if (x && x.d.k === 'door') { x.d.open = !x.d.open; saveWall(x.id); paintWalls(); return; } }
+      if (tool === 'sel') {
+        const wl = ev.target.closest && ev.target.closest('.vtt-wi,.vtt-lamp');
+        if (wl) { onWallClick(wl.dataset.id); return; }
       }
       if (tool === 'ping') { doPing(w.x, w.y, false); return; }
       if (tool === 'ruler') { gesture = { type: 'ruler', a: w, sx: ev.clientX, sy: ev.clientY }; return; }
@@ -271,7 +273,9 @@
         const dx = w.x - g.start.x, dy = w.y - g.start.y, now = Date.now();
         g.orig.forEach(o => {
           const t = S.tokens.get(o.id); if (!t) return;
-          t.d.x = o.x + dx; t.d.y = o.y + dy; paint(o.id);
+          const nx = o.x + dx, ny = o.y + dy;
+          if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, nx, ny)) return;
+          t.d.x = nx; t.d.y = ny; paint(o.id);
           if (now - lastDrag > 50) send('drag', { id: o.id, x: t.d.x, y: t.d.y });
         });
         if (now - lastDrag > 50) lastDrag = now;
@@ -295,7 +299,7 @@
       const g = gesture; if (!g) return;
       if (g.type === 'pinch') { if (ptrs.size < 2) gesture = ptrs.size ? { type: 'pan', x: [...ptrs.values()][0].x, y: [...ptrs.values()][0].y, cx: cam.x, cy: cam.y } : null; return; }
       gesture = null;
-      if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; const p = snap(t.d.x, t.d.y, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
+      if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snap(t.d.x, t.d.y, +t.d.w || cell()); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
       if (g.type === 'ruler') rl.hidden = true;
@@ -324,7 +328,11 @@
       const at = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target;
       const tk = at.closest('.vtt-tk'), w = toWorld(ev.clientX, ev.clientY), r = rect();
       const items = [], wl = gm && at.closest && at.closest('.vtt-wl');
-      if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) { if (x.d.k === 'door') items.push([x.d.open ? 'Fermer la porte' : 'Ouvrir la porte', () => { x.d.open = !x.d.open; saveWall(x.id); paintWalls(); }]); items.push(['Supprimer ce segment', () => delWall(x.id), 'danger']); } }
+      if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) {
+        const up = () => { saveWall(x.id); paintWalls(); };
+        if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); }
+        else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
+        items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
       if (tk && gm) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
@@ -343,33 +351,139 @@
       menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
-    /* murs, fenetres, portes */
-    let pen = null, penKind = 'wall', penPrev = null;
-    const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'] };
+    /* murs, fenetres, portes, lumieres, brouillard */
+    let pen = null, penKind = 'wall', penPrev = null, prevFog = false;
+    const penOpts = { lock: false, sec: false, lr: 40 };
+    const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'], light: ['Lampe', '#ffe27a'] };
+    const GLY = {
+      door: '<rect x="-5" y="-7" width="10" height="14" rx="1"/><circle cx="2.5" cy=".5" r="1" fill="currentColor" stroke="none"/>',
+      doorO: '<path d="M-5 -7L3 -5v14l-8-2z"/><path d="M-5 -7V7"/>',
+      win: '<rect x="-6" y="-6" width="12" height="12" rx="1"/><path d="M0 -6V6M-6 0H6"/>',
+      winO: '<path d="M-6 -6L2 -4v8l-8 2z"/><path d="M-6 -6V6"/>',
+      lock: '<rect x="-3" y="-1" width="6" height="5" rx=".8" fill="currentColor"/><path d="M-2 -1V-3a2 2 0 0 1 4 0V-1"/>'
+    };
+    const mid = d => [(d.x1 + d.x2) / 2, (d.y1 + d.y2) / 2];
+    function icon(w) {
+      const d = w.d, c = (WK[d.k] || WK.wall)[1], [mx, my] = mid(d), sk = 1 / cam.k;
+      const g = d.k === 'door' ? (d.open ? GLY.doorO : GLY.door) : (d.open ? GLY.winO : GLY.win);
+      return `<g class="vtt-wi vtt-wl" data-id="${esc(w.id)}" transform="translate(${mx} ${my}) scale(${sk})"><g class="ic"><circle r="13" fill="#0a1220" fill-opacity=".92" stroke="${c}" stroke-width="2"${d.sec ? ' stroke-dasharray="3 3"' : ''}/><g stroke="${c}" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" color="${c}" transform="scale(.9)">${g}</g>${d.lock && !d.open ? `<g transform="translate(9 9)" stroke="#ff7a86" color="#ff7a86" stroke-width="1.4" fill="none"><circle r="6.5" fill="#0a1220" stroke="#ff7a86"/><g transform="scale(.75)">${GLY.lock}</g></g>` : ''}</g></g>`;
+    }
     function paintWalls() {
-      if (!gm) { wallsEl.innerHTML = ''; return; }
       wallsEl.setAttribute('width', W || 1); wallsEl.setAttribute('height', H || 1);
-      const th = 5 / cam.k;
-      wallsEl.innerHTML = [...S.walls.values()].map(w => {
-        const d = w.d, c = (WK[d.k] || WK.wall)[1], dash = d.k === 'win' ? ` stroke-dasharray="${10 / cam.k} ${6 / cam.k}"` : '', op = d.k === 'door' && d.open ? ' opacity=".35"' : '';
-        return `<g class="vtt-wl" data-id="${esc(w.id)}"><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="transparent" stroke-width="${18 / cam.k}" class="hit"/><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="${c}" stroke-width="${(d.k === 'door' ? 7 : 5) / cam.k}" stroke-linecap="round"${dash}${op}/>${d.k === 'door' ? `<circle cx="${(d.x1 + d.x2) / 2}" cy="${(d.y1 + d.y2) / 2}" r="${5 / cam.k}" fill="#0a1220" stroke="${c}" stroke-width="${2 / cam.k}"/>` : ''}</g>`;
-      }).join('') + (penPrev ? `<line x1="${penPrev.x1}" y1="${penPrev.y1}" x2="${penPrev.x2}" y2="${penPrev.y2}" stroke="${(WK[penKind] || WK.wall)[1]}" stroke-width="${th}" stroke-linecap="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}" opacity=".85"/>` : '') + (pen ? `<circle cx="${pen.x}" cy="${pen.y}" r="${6 / cam.k}" fill="${(WK[penKind] || WK.wall)[1]}"/>` : '');
+      let h = '';
+      S.walls.forEach(w => {
+        const d = w.d, c = (WK[d.k] || WK.wall)[1];
+        if (d.k === 'light') {
+          if (!gm) return;
+          const r = (+d.r || 40) / 5 * cell();
+          h += `<g class="vtt-wl vtt-lamp" data-id="${esc(w.id)}"><circle cx="${d.x1}" cy="${d.y1}" r="${r}" fill="${d.on === false ? 'none' : 'rgba(255,226,122,.08)'}" stroke="${c}" stroke-opacity=".35" stroke-dasharray="${8 / cam.k} ${8 / cam.k}" stroke-width="${1.5 / cam.k}" pointer-events="none"/><circle cx="${d.x1}" cy="${d.y1}" r="${9 / cam.k}" fill="${d.on === false ? '#2a2f3a' : c}" stroke="#0a1220" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:pointer"/></g>`;
+          return;
+        }
+        if (gm) {
+          const dash = d.k === 'win' || d.sec ? ` stroke-dasharray="${10 / cam.k} ${6 / cam.k}"` : '', op = (d.k !== 'wall' && d.open) ? ' opacity=".3"' : '', col = d.lock && d.k !== 'wall' ? '#ff7a86' : c;
+          h += `<g class="vtt-wl" data-id="${esc(w.id)}"><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="transparent" stroke-width="${18 / cam.k}" class="hit"/><line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="${col}" stroke-width="${(d.k === 'door' ? 7 : 5) / cam.k}" stroke-linecap="round"${dash}${op} pointer-events="none"/></g>`;
+        }
+        if (d.k !== 'wall' && (gm || !d.sec)) h += icon(w);
+      });
+      if (gm) h += (penPrev ? `<line x1="${penPrev.x1}" y1="${penPrev.y1}" x2="${penPrev.x2}" y2="${penPrev.y2}" stroke="${(WK[penKind] || WK.wall)[1]}" stroke-width="${5 / cam.k}" stroke-linecap="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}" opacity=".85"/>` : '') + (pen ? `<circle cx="${pen.x}" cy="${pen.y}" r="${6 / cam.k}" fill="${(WK[penKind] || WK.wall)[1]}"/>` : '');
+      wallsEl.innerHTML = h;
+      fogQ();
     }
     const paintPen = () => { penPrev = null; paintWalls(); };
     function penPt(x, y, free) {
       let best = null, bd = 12 / cam.k;
-      S.walls.forEach(w => [[w.d.x1, w.d.y1], [w.d.x2, w.d.y2]].forEach(p => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = { x: p[0], y: p[1] }; } }));
+      S.walls.forEach(w => { if (w.d.k === 'light') return; [[w.d.x1, w.d.y1], [w.d.x2, w.d.y2]].forEach(p => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = { x: p[0], y: p[1] }; } }); });
       if (best) return best;
       if (S.grid.on && !free) { const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0; return { x: Math.round((x - ox) / c) * c + ox, y: Math.round((y - oy) / c) * c + oy }; }
       return { x: Math.round(x), y: Math.round(y) };
     }
     function addWall(a, b) {
       if (Math.hypot(b.x - a.x, b.y - a.y) < 4) return;
-      const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: penKind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, open: false } }); saveWall(id); paintWalls();
+      const id = rid(), d = { k: penKind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, open: false };
+      if (penKind !== 'wall') { if (penOpts.lock) d.lock = true; if (penOpts.sec) d.sec = true; }
+      S.walls.set(id, { id, rev: 0, d }); saveWall(id); paintWalls();
     }
+    function addLight(p) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'light', x1: p.x, y1: p.y, x2: p.x, y2: p.y, r: penOpts.lr, on: true } }); saveWall(id); paintWalls(); }
     function popPen() {
       const bt = (k, n) => `<button type="button" data-k="pk" data-v="${k}" class="${penKind === k ? 'on' : ''}">${n}</button>`;
-      pop.innerHTML = `<div class="pg"><b>Stylo</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}${bt('erase', 'Gomme')}</div><p class="ph">${penKind === 'erase' ? 'Clique un segment pour le supprimer.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre sur la grille.'}</p>`;
+      const ck = (k, label, v) => `<label class="tg"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}><span>${label}</span></label>`;
+      const st = (k, v, m, p) => `<span class="st"><button type="button" data-k="${m}" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="${k}" value="${v}" autocomplete="off"><button type="button" data-k="${p}" aria-label="Plus">+</button></span>`;
+      pop.innerHTML = `<div class="pg"><b>Vision</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}${bt('light', 'Lampe')}${bt('erase', 'Gomme')}</div>`
+        + (penKind === 'door' || penKind === 'win' ? ck('lock', 'Verrouillée', penOpts.lock) + ck('sec', 'Secrète (icône cachée aux joueurs)', penOpts.sec) : '')
+        + (penKind === 'light' ? `<label>Rayon de la lampe (ft)${st('lr', penOpts.lr, 'lrm', 'lrp')}</label>` : '')
+        + `<p class="ph">${penKind === 'erase' ? 'Clique un segment ou une lampe pour le supprimer.' : penKind === 'light' ? 'Clique pour poser une lampe. Clic sur une lampe : allumer ou éteindre.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre.'}</p>
+        <div class="pg sep"><b>Brouillard</b></div>${ck('vis', 'Vision dynamique des joueurs', S.opt.vis)}<label>Vision des PJ (ft)${st('vr', S.opt.vr, 'vrm', 'vrp')}</label>${ck('prev', 'Aperçu joueur (moi seul)', prevFog)}`;
+    }
+    /* ---- geometrie : visibilite ---- */
+    const segsSight = () => { const o = []; S.walls.forEach(w => { const d = w.d; if (d.k === 'wall' || (d.k === 'door' && !d.open)) o.push([d.x1, d.y1, d.x2, d.y2]); }); return o; };
+    const segsMove = () => { const o = []; S.walls.forEach(w => { const d = w.d; if (d.k === 'wall' || ((d.k === 'door' || d.k === 'win') && !d.open)) o.push([d.x1, d.y1, d.x2, d.y2]); }); return o; };
+    const cross = (ax, ay, bx, by) => ax * by - ay * bx;
+    function segHit(p, q, s) {
+      const rx = q[0] - p[0], ry = q[1] - p[1], sx = s[2] - s[0], sy = s[3] - s[1], den = cross(rx, ry, sx, sy);
+      if (Math.abs(den) < 1e-9) return false;
+      const t = cross(s[0] - p[0], s[1] - p[1], sx, sy) / den, u = cross(s[0] - p[0], s[1] - p[1], rx, ry) / den;
+      return t > 0 && t < 1 && u >= 0 && u <= 1;
+    }
+    const blockedMove = (x0, y0, x1, y1) => { const a = [x0, y0], b = [x1, y1]; return segsMove().some(sg => segHit(a, b, sg)); };
+    function visPoly(px, py, R, segs) {
+      const bb = [[px - R, py - R, px + R, py - R], [px + R, py - R, px + R, py + R], [px + R, py + R, px - R, py + R], [px - R, py + R, px - R, py - R]];
+      const sg = segs.filter(s => Math.max(s[0], s[2]) >= px - R && Math.min(s[0], s[2]) <= px + R && Math.max(s[1], s[3]) >= py - R && Math.min(s[1], s[3]) <= py + R).concat(bb);
+      const ang = [];
+      sg.forEach(s => { [[s[0], s[1]], [s[2], s[3]]].forEach(e => { const a = Math.atan2(e[1] - py, e[0] - px); ang.push(a - 1e-4, a, a + 1e-4); }); });
+      ang.sort((a, b) => a - b);
+      const pts = [];
+      ang.forEach(a => {
+        const dx = Math.cos(a), dy = Math.sin(a); let best = Infinity;
+        for (let i = 0; i < sg.length; i++) {
+          const s = sg[i], sx = s[2] - s[0], sy = s[3] - s[1], den = cross(dx, dy, sx, sy); if (Math.abs(den) < 1e-9) continue;
+          const t = cross(s[0] - px, s[1] - py, sx, sy) / den, u = cross(s[0] - px, s[1] - py, dx, dy) / den;
+          if (t >= 0 && u >= -1e-9 && u <= 1 + 1e-9 && t < best) best = t;
+        }
+        if (isFinite(best)) pts.push([px + dx * best, py + dy * best]);
+      });
+      return pts;
+    }
+    let fogQd = 0;
+    const fogQ = () => { if (fogQd) return; fogQd = requestAnimationFrame(() => { fogQd = 0; paintFog(); }); };
+    const myId = () => LS.get('lp-me') || '';
+    function viewers() {
+      const all = [...S.tokens.values()].filter(t => t.d.pj && !t.d.gm);
+      if (gm) return all;
+      const mine = all.filter(t => t.d.pj === myId());
+      return mine.length ? mine : all;
+    }
+    const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => el.classList.remove('fogged')); };
+    function paintFog() {
+      if (!W || !S.opt.vis || (gm && !prevFog)) return fogOff();
+      const vs = viewers(); if (!vs.length) return fogOff();
+      const sc = Math.min(1, 2400 / Math.max(W, H)), cw = Math.max(1, Math.round(W * sc)), ch = Math.max(1, Math.round(H * sc));
+      if (fogC.width !== cw || fogC.height !== ch) { fogC.width = maskC.width = cw; fogC.height = maskC.height = ch; fogC.style.width = W + 'px'; fogC.style.height = H + 'px'; }
+      const m = maskC.getContext('2d', { willReadFrequently: true });
+      m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, cw, ch); m.setTransform(sc, 0, 0, sc, 0, 0); m.fillStyle = '#fff';
+      const sight = segsSight(), px = ft => ft / 5 * cell(), R = Math.hypot(W, H);
+      const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) { const r = px(+w.d.r || 40); lamps.push({ x: w.d.x1, y: w.d.y1, r, poly: visPoly(w.d.x1, w.d.y1, r, sight) }); } });
+      const path = poly => { m.beginPath(); poly.forEach((q, i) => i ? m.lineTo(q[0], q[1]) : m.moveTo(q[0], q[1])); m.closePath(); };
+      vs.forEach(t => {
+        const poly = visPoly(t.d.x, t.d.y, R, sight); if (poly.length < 3) return;
+        m.save(); path(poly); m.clip();
+        m.beginPath(); m.arc(t.d.x, t.d.y, px(+S.opt.vr || 60), 0, Math.PI * 2); m.fill();
+        lamps.forEach(l => { if (l.poly.length < 3) return; m.save(); path(l.poly); m.clip(); m.beginPath(); m.arc(l.x, l.y, l.r, 0, Math.PI * 2); m.fill(); m.restore(); });
+        m.restore();
+      });
+      if (!S.expl || S.expl.id !== S.id || S.expl.c.width !== cw) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; S.expl = { id: S.id, c }; }
+      const ex = S.expl.c.getContext('2d'); ex.setTransform(1, 0, 0, 1, 0, 0); ex.drawImage(maskC, 0, 0);
+      const f = fogC.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-over'; f.globalAlpha = 1; f.clearRect(0, 0, cw, ch);
+      f.fillStyle = gm ? 'rgba(4,6,10,.7)' : '#04060a'; f.fillRect(0, 0, cw, ch);
+      f.globalCompositeOperation = 'destination-out'; f.globalAlpha = gm ? .45 : .5; f.drawImage(S.expl.c, 0, 0); f.globalAlpha = 1; f.drawImage(maskC, 0, 0);
+      fogC.style.display = 'block';
+      els.forEach((el, id) => { const t = S.tokens.get(id); if (!t || t.d.pj || gm) { el.classList.remove('fogged'); return; } el.classList.toggle('fogged', !(m.getImageData(Math.min(cw - 1, Math.max(0, Math.floor(t.d.x * sc))), Math.min(ch - 1, Math.max(0, Math.floor(t.d.y * sc))), 1, 1).data[3] > 24)); });
+    }
+    function onWallClick(id) {
+      const w = S.walls.get(id); if (!w) return; const d = w.d;
+      if (d.k === 'light') { if (!gm) return; d.on = d.on === false; saveWall(id); paintWalls(); return; }
+      if (d.k !== 'door' && d.k !== 'win') return;
+      if (d.lock && !d.open && !gm) { const e = wallsEl.querySelector(`.vtt-wi[data-id="${id}"]`); if (e) { e.classList.remove('shake'); void e.getBoundingClientRect(); e.classList.add('shake'); setTimeout(() => e.classList.remove('shake'), 450); } return; }
+      d.open = !d.open; saveWall(id); paintWalls();
     }
 
     /* barre d'outils et reglages de grille */
@@ -392,6 +506,10 @@
     }
     pop.addEventListener('input', ev => {
       const k = ev.target.dataset.k; if (!k) return;
+      if (k === 'vis') { S.opt.vis = ev.target.checked; saveMap(); paintFog(); return; }
+      if (k === 'prev') { prevFog = ev.target.checked; paintFog(); return; }
+      if (k === 'lock' || k === 'sec') { penOpts[k] = ev.target.checked; return; }
+      if (k === 'vr' || k === 'lr') { const v = parseInt(ev.target.value, 10); if (v >= 5) { if (k === 'vr') { S.opt.vr = Math.min(300, v); saveMap(); fogQ(); } else penOpts.lr = Math.min(300, v); } return; }
       if (k === 'size' && ev.target.type === 'text') { const v = parseInt(ev.target.value, 10); if (v >= 8) { S.grid.size = Math.min(2000, v); paintGrid(); saveMap(); } return; }
       if (k === 'on') S.grid.on = ev.target.checked; else if (k === 'size') S.grid.size = Math.max(8, +ev.target.value || 100); else S.grid[k] = +ev.target.value;
       paintGrid(); saveMap();
@@ -399,6 +517,7 @@
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
+      if (['vrm', 'vrp', 'lrm', 'lrp'].includes(b.dataset.k)) { const d = b.dataset.k.endsWith('p') ? 5 : -5; if (b.dataset.k[0] === 'v') { S.opt.vr = Math.max(5, Math.min(300, (+S.opt.vr || 60) + d)); saveMap(); fogQ(); } else penOpts.lr = Math.max(5, Math.min(300, penOpts.lr + d)); popPen(); return; }
       if (b.dataset.k === 'pk') { penKind = b.dataset.v; pen = null; paintPen(); popPen(); return; }
       if (b.dataset.k === 'col') { S.grid.col = b.dataset.v; paintGrid(); saveMap(); popGrid(); }
       if (b.dataset.k === 'calib') { tool = 'calib'; root.dataset.tool = 'calib'; popGrid(); }
@@ -433,9 +552,9 @@
     ro.observe(root);
 
     const inst = {
-      host, paint, paintAll, paintGrid, paintWalls, drop, ghost, add, setSrc,
+      host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, resize: () => { if (!fitted) fit(); },
-      reset: () => { sel = new Set(); pen = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
+      reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
       destroy: () => { window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();

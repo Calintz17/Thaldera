@@ -80,3 +80,11 @@
 .vtt-hp .hp s { display: block; height: 100%; margin-left: auto; background: repeating-linear-gradient(135deg, #4a4d56 0 3px, #a9adb7 3px 5px); opacity: .9; transition: width .5s; }
 .vtt-hp .tp i { display: block; height: 100%; background: #5aaef0; transition: width .3s; }
 .vtt-tk img { object-fit: cover; }
+
+.vtt-fog { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+.vtt-tk.fogged { display: none; }
+.vtt-wi { pointer-events: all; cursor: pointer; }
+.vtt-wi.shake .ic { animation: vshake .4s; }
+@keyframes vshake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-8deg); } 40% { transform: translateX(5px) rotate(8deg); } 60% { transform: translateX(-4px) rotate(-5deg); } 80% { transform: translateX(3px) rotate(4deg); } }
+.vtt-pop { max-height: calc(100% - 80px); overflow-y: auto; }
+.vtt-pop .pg.sep { margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(214,182,118,.3); }
