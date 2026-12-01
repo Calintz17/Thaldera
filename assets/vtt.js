@@ -128,7 +128,7 @@
   function build(host) {
     const gm = isGM();
     host.classList.add('vtt-host');
-    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-tks"></div><div class="vtt-fx"></div></div>
+    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-fx"></div></div><div class="vtt-tks"></div>
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
@@ -141,7 +141,19 @@
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
-    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
+    // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
+    // Avoid rasterizing their portraits and text into the zoomed map layer.
+    const tokenBoxes = new WeakMap();
+    function positionToken(el, box = tokenBoxes.get(el)) {
+      if (!box) return;
+      tokenBoxes.set(el, box);
+      const size = box.w * cam.k;
+      el.style.left = (cam.x + box.x * cam.k - size / 2) + 'px';
+      el.style.top = (cam.y + box.y * cam.k - size / 2) + 'px';
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+    }
+    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -192,7 +204,8 @@
       el.classList.toggle('hpv', !!hv);
       if (hv) { $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.tp i', el).style.width = hv.tmp * 100 + '%'; }
       const w = +d.w || cell();
-      el.style.cssText = `left:${(d.x || 0) - w / 2}px;top:${(d.y || 0) - w / 2}px;width:${w}px;height:${w}px;z-index:${10 + ((d.z || 0) % 100000)}`;
+      positionToken(el, { x: d.x || 0, y: d.y || 0, w });
+      el.style.zIndex = 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
@@ -202,7 +215,7 @@
     function ghost(p) {
       if (!p || !p.id || (gesture && gesture.ids && gesture.ids.includes(p.id))) return;
       const t = S.tokens.get(p.id), el = els.get(p.id); if (!t || !el) return;
-      const w = +t.d.w || cell(); el.style.left = p.x - w / 2 + 'px'; el.style.top = p.y - w / 2 + 'px';
+      const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w });
     }
     function add(d, at) {
       const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || cell();
@@ -624,7 +637,10 @@
   async function toWebp(file, maxDim, q) {
     const bm = await createImageBitmap(file), k = Math.min(1, maxDim / Math.max(bm.width, bm.height));
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
-    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bm, 0, 0, c.width, c.height);
     const blob = await new Promise(r => c.toBlob(r, 'image/webp', q));
     return { blob, w: bm.width, h: bm.height };
   }
@@ -635,7 +651,7 @@
         let base = safeName(f.name.replace(/\.[^.]+$/, '')), ext = (f.name.match(/\.([^.]+)$/) || [, 'webp'])[1].toLowerCase(), body = f, type = f.type;
         if (prefix && !new RegExp('^' + safeName(prefix).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(base)) base = safeName(prefix) + ' - ' + base;
         if (/^image\/(png|jpeg|webp)$/.test(f.type)) {
-          if (bucket === 'tokens') { const r = await toWebp(f, 512, .92); body = r.blob; ext = 'webp'; type = 'image/webp'; }
+          if (bucket === 'tokens') { const r = await toWebp(f, 1024, .95); body = r.blob; ext = 'webp'; type = 'image/webp'; }
           else if (bucket === 'maps' && (f.size > 6 * 1048576 || f.type !== 'image/webp')) {
             const bm = await createImageBitmap(f);
             if (f.size > 6 * 1048576 || Math.max(bm.width, bm.height) > 6000) { const r = await toWebp(f, 6000, .88); body = r.blob; ext = 'webp'; type = 'image/webp'; }
