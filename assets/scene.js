@@ -61,7 +61,7 @@
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
@@ -293,7 +293,7 @@
         <div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
-    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button></header><div class="mj-qb"></div>';
+    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
     iniEl.classList.toggle('edit', LS.get('lp-ini-edit') === '1'); iniDrag();
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
@@ -446,20 +446,20 @@
     hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
   }
   const iDown = x => { const V = window.__vtt; return !!(V && V.isDown && V.isDown(x.tk, x.pj)); };
-  let init = { r: 1, cur: '', l: [] }, irev = -1;
+  let init = { r: 1, cur: '', l: [], on: false }, irev = -1;
   const iSorted = () => init.l.slice().sort((a, b) => (+b.v || 0) - (+a.v || 0));
   function applyInit(r) {
     if (!r || r.rev === irev) return;
-    irev = r.rev; const d = r.data || {}; init = { r: d.r || 1, cur: d.cur || '', l: Array.isArray(d.l) ? d.l : [] };
+    irev = r.rev; const d = r.data || {}; init = { r: d.r || 1, cur: d.cur || '', l: Array.isArray(d.l) ? d.l : [], on: !!d.on };
     paintInit(); sendTurn();
   }
   async function pushInit(d) {
     if (!sb) return toast('Hors ligne');
     const { data, error } = await sb.rpc('init_set', { p_data: d });
     if (error) return toast('Envoi impossible : ' + error.message);
-    irev = data; init = { r: d.r || 1, cur: d.cur || '', l: d.l || [] }; paintInit(); sendTurn();
+    irev = data; init = { r: d.r || 1, cur: d.cur || '', l: d.l || [], on: !!d.on }; paintInit(); sendTurn();
   }
-  const saveInit = () => { if (!init.l.some(x => x.id === init.cur)) init.cur = (iSorted()[0] || {}).id || ''; return pushInit({ r: init.r, cur: init.cur, l: init.l }); };
+  const saveInit = () => { if (!init.l.some(x => x.id === init.cur)) init.cur = (iSorted()[0] || {}).id || ''; return pushInit({ r: init.r, cur: init.cur, l: init.l, on: !!init.on }); };
   function initStep(dir) {
     const l = iSorted(); if (!l.length) return;
     let i = l.findIndex(x => x.id === init.cur);
@@ -488,12 +488,13 @@
   function paintPlayerInit() {
     if (!ovEl) return;
     let el = $('.sc-ini', ovEl);
-    if (!(isMap() && init.l.length)) { if (el) el.remove(); return; }
+    if (!(isMap() && init.on && init.l.length)) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.className = 'sc-ini'; $('.sc-main', ovEl).appendChild(el); }
     el.innerHTML = `<div class="si-r">Round ${init.r}</div>` + iSorted().map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
   }
   function paintInit() {
     paintPlayerInit();
+    { const V = window.__vtt; if (V && V.setInitOn) V.setInitOn(init.on); if (iniEl) iniEl.classList.toggle('closed', !init.on); }
     const b = boardEl && iniEl && $('.mj-qb', iniEl); if (!b) return;
     const l = iSorted(), keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i === 'nm' ? document.activeElement.value : null;
     b.innerHTML = `<div class="in-h"><span class="in-r">Round ${init.r}</span><div class="in-nav"><button type="button" class="ib" data-g="iprev" aria-label="Précédent" title="Précédent">${IC.prev}</button><button type="button" class="ib act" data-g="inext" aria-label="Suivant" title="Suivant">${IC.next}</button></div></div>
@@ -626,7 +627,8 @@
     if (a === 'iadd') return addManual();
     if (a === 'ipj') return addPJ();
     if (a === 'imap') return addMapTokens();
-    if (a === 'iclr') { init = { r: 1, cur: '', l: [] }; return saveInit(); }
+    if (a === 'iclr') { init = { r: 1, cur: '', l: [], on: false }; return saveInit(); }
+    if (a === 'iclose') { init.on = false; return saveInit(); }
     if (a === 'go') return nav(+b.dataset.d);
     if (a === 'seam') { const off = boardEl.classList.toggle('side-off'); LS.set('lp-gm-side', off ? '0' : '1'); return; }
     if (a === 'pane') { LS.set('lp-gm-pane', b.dataset.v); boardEl.querySelectorAll('.mj-tabs button').forEach(x => x.classList.toggle('on', x === b)); return layout(); }

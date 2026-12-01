@@ -318,10 +318,13 @@
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
     o.elixirs = (Array.isArray(o.elixirs) ? o.elixirs : []).filter(x => x && x.id && x.n).map(x => ({ id: String(x.id), k: x.k || '', n: String(x.n), h: +x.h || 0, d: String(x.d || ''), def: Array.isArray(x.def) ? x.def.filter(y => Array.isArray(y) && y.length === 2) : [], ac: +x.ac || 0, pick: x.pick || '' }));
+    o.tmp = Math.max(0, Math.floor(+o.tmp || 0)); o.tmpMax = o.tmp > 0 ? Math.max(o.tmp, Math.floor(+o.tmpMax || 0)) : 0;
     o.status = (Array.isArray(o.status) ? o.status : []).filter((k, i, a) => STATUS_INFO[k] && a.indexOf(k) === i);
     { const f = o.form; o.form = f && typeof f === 'object' && f.id ? { id: String(f.id), max: Math.max(1, Math.floor(+f.max || 1)), hp: 0, used: (f.used && typeof f.used === 'object') ? f.used : {} } : null; if (o.form) o.form.hp = Math.max(0, Math.min(o.form.max, Math.floor(+f.hp || 0))); }
     return o;
   }
+  /* PV temporaires : on garde le maximum gagné pour afficher courant/max (barre de token) */
+  const gainTmp = (st, a) => { a = Math.max(0, Math.floor(+a || 0)); if (a > (st.tmp || 0)) { st.tmp = a; st.tmpMax = a; } };
   const PREV = {}, HIST = {};
   const S = id => { ST[id] = norm(cfgOf(id), ST[id]); if (PREV[id] == null) PREV[id] = JSON.stringify(ST[id]); return ST[id]; };
 
@@ -452,7 +455,7 @@
       return say(id, `${pre}Subit ${amt} dégâts (${st.hp}/${c.hp} PV${st.tmp ? ', ' + st.tmp + ' temp' : ''})`, 'hp');
     }
     if (type === 'heal') { st.hp = Math.min(mhp(c, st), st.hp + amt); return say(id, `Récupère ${amt} PV (${st.hp}/${c.hp})`, 'hp'); }
-    st.tmp = Math.max(st.tmp, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
+    gainTmp(st, amt); return say(id, `PV temporaires : ${st.tmp}`, 'hp');
   }
   /* bourse : une carte par monnaie (icone, sigle, solde editable), la monnaie choisie sert aux operations */
   const coinIco = k => `<svg class="lp-cico" viewBox="0 0 24 24" aria-hidden="true">${k==='ist'?'<rect x="2" y="2" width="20" height="20" rx="3.2" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>':'<circle cx="12" cy="12" r="10.5" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>'}<path d="${({pp:'M12 6.6l1.7 3.7 4 .5-3 2.7.9 4-3.6-2-3.6 2 .9-4-3-2.7 4-.5z',gp:'M8 15.5V9l2.6 3L12 8.4 13.4 12 16 9v6.5z',ist:'M12 6.5c3 2.4 4.2 4.4 4.2 6.2a4.2 4.2 0 0 1-8.4 0c0-1.8 1.2-3.8 4.2-6.2z',sp:'M12 7v10M8.5 10.5h7M8.5 13.5h7',cp:'M9 9.5h6M9 12h6M9 14.5h6'})[k]}" fill="${k==='sp'||k==='cp'?'none':'rgba(0,0,0,.38)'}" stroke="${k==='sp'||k==='cp'?'rgba(0,0,0,.45)':'none'}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="8.6" cy="7.4" rx="3.2" ry="1.6" fill="rgba(255,255,255,.32)" transform="rotate(-28 8.6 7.4)"/></svg>`;
@@ -529,7 +532,7 @@
     let extra = '';
     if(sp.defense){st.defenseEffects=(st.defenseEffects||[]).filter(e=>e.spell!==sp.n);st.defenseEffects.push({...sp.defense,source:sp.src,spell:sp.n});extra+=', '+DEF_LABEL[sp.defense.k]+' '+sp.defense.n;}
     if (sp.c) { if (st.conc && st.conc !== sp.n) extra = `, abandonne ${st.conc}`; st.conc = sp.n; }
-    if (sp.thp) { const a = sp.thp.b + sp.thp.per * Math.max(0, lvl - sp.thp.base); if (a > st.tmp) st.tmp = a; extra += `, ${a} PV temporaires`; }
+    if (sp.thp) { const a = sp.thp.b + sp.thp.per * Math.max(0, lvl - sp.thp.base); gainTmp(st, a); extra += `, ${a} PV temporaires`; }
     if (sp.heal) {
       const h = sp.heal, n = h.n + h.pn * Math.max(0, lvl - h.base);
       let tot = h.b; for (let i = 0; i < n; i++) tot += 1 + Math.floor(Math.random() * h.d);
@@ -556,7 +559,7 @@
     if (pick && /^res/.test(e.id)) def.push(['resist', pick]);
     st.elixirs = (st.elixirs || []).filter(x => x.k !== e.id || x.pick !== (pick || ''));
     st.elixirs.push({ id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 99), k: e.id, n: label, h: e.h, d: e.d, def, ac: e.ac || 0, pick: pick || '' });
-    let extra = ''; if (e.thp) { st.tmp = Math.max(st.tmp, e.thp); extra = `, ${e.thp} PV temporaires`; }
+    let extra = ''; if (e.thp) { gainTmp(st, e.thp); extra = `, ${e.thp} PV temporaires`; }
     return ` : élixir ${label} actif (${e.d})${extra}`;
   }
   const elixPills = (st, ro) => (st.elixirs || []).map(x => `<span class="lp-elixpill" title="${esc('Élixir : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></svg>${esc(x.n)}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endelix" data-id="${esc(x.id)}" aria-label="Terminer l'élixir ${esc(x.n)}">×</button>`}</span>`).join('');

@@ -18,19 +18,23 @@
   function hpOf(pj) {
     const c = ((CFG && CFG.chars) || []).find(x => x.id === pj), st = S.chars[pj]; if (!c || !st) return null;
     const f = st.form;
-    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: clamp01((+st.tmp || 0) / f.max), cur: Math.max(0, Math.floor(+f.hp || 0)), max: f.max, hasTmp: (+st.tmp || 0) > 0 };
+    const tc = Math.max(0, Math.floor(+st.tmp || 0)), tm = Math.max(tc, Math.floor(+st.tmpMax || 0)), tp = tm ? clamp01(tc / tm) : 0;
+    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: tp, tc, tm, cur: Math.max(0, Math.floor(+f.hp || 0)), max: f.max, hasTmp: tc > 0 };
     const cur = Math.max(0, Math.floor(+st.hp || 0)), max = Math.max(1, c.hp - (+st.hpLoss || 0));
-    return { pct: clamp01(cur / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: clamp01((+st.tmp || 0) / c.hp), cur, max, hasTmp: (+st.tmp || 0) > 0 };
+    return { pct: clamp01(cur / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: tp, tc, tm, cur, max, hasTmp: tc > 0 };
   }
   /* PV d'un token : PJ = fiche Liveplay ; autre = valeurs posees a la main (1/1 par defaut), visibles du MJ seul */
   function hpView(d, gm) {
     if (d.pj) return hpOf(d.pj);
     if (!gm) return null;
-    const max = Math.max(1, Math.floor(d.hm == null ? 1 : +d.hm) || 1), cur = Math.max(0, Math.min(max, Math.floor(d.hc == null ? max : +d.hc) || 0));
+    if (d.hc == null) return { pct: 0, lost: 0, tmp: 0, cur: '', max: '', hasTmp: false, unset: true };
+    const cur = Math.max(0, Math.floor(+d.hc) || 0), max = Math.max(1, cur, Math.floor(+d.hm) || 1);
     return { pct: cur / max, lost: 0, tmp: 0, cur, max, hasTmp: false };
   }
-  const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && (+d.hc || 0) <= 0);
+  const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && d.hc !== '' && (+d.hc || 0) <= 0);
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
+  V.initOn = false;
+  V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
   let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
   function srcOf(d) {
@@ -133,6 +137,7 @@
     heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -148,11 +153,11 @@
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
-      <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
-    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+      <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
+    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
@@ -210,7 +215,7 @@
       const d = t.d;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
-        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i>';
+        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i>';
         tks.appendChild(el); els.set(id, el);
       }
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
@@ -219,8 +224,9 @@
       el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d));
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
-        $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.cur + '/' + hv.max;
-        el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = Math.max(hv.tmp, hv.hasTmp ? .04 : 0) * 100 + '%';
+        $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj ? '/' + hv.max : '');
+        el.classList.toggle('unset', !!hv.unset);
+        el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = hv.tmp * 100 + '%'; $('.tp em', el).textContent = hv.hasTmp ? hv.tc + '/' + hv.tm : '';
       }
       const sts = statusOf(d), stEl = $('.vtt-st', el), sk = sts.join(',');
       if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
@@ -256,8 +262,8 @@
     root.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
     root.addEventListener('contextmenu', ev => { ev.preventDefault(); openMenu(ev); });
     root.addEventListener('pointerdown', ev => {
-      if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu')) return;
-      closeMenu();
+      if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu,.vtt-drawer')) return;
+      closeMenu(); if (!drawer.hidden) closeDrawer();
       if (hpEd && tool === 'sel' && !pop.hidden) { pop.hidden = true; hpEd = ''; }
       if (ev.button === 2) return;
       ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
@@ -381,9 +387,7 @@
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
-        const have = new Set(statusOf(t.d));
-        STATUS.forEach(([k, n]) => items.push([n, () => { const on = !have.has(k); [...sel].forEach(i => setStatus(i, k, on)); }, 'st' + (have.has(k) ? ' on' : ''), k]));
-        items.push(['Remove', () => { [...sel].forEach(i => setStatus(i, null, false)); }, 'strm']);
+        items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
@@ -407,24 +411,40 @@
       }
       t.d.st = nx; paint(id); saveTok(id);
     }
+    /* volet de statuts : s'ouvre a droite de la map, liste a cocher */
+    let drId = '';
+    function closeDrawer() { drawer.hidden = true; drId = ''; }
+    function paintDrawer() {
+      const t = S.tokens.get(drId); if (!t) return closeDrawer();
+      const have = new Set(statusOf(t.d));
+      drawer.innerHTML = `<div class="dh"><b>Status</b><span>${esc(t.d.n || (t.d.pj ? 'Joueur' : 'Token'))}</span><button type="button" data-d="x" aria-label="Fermer">&times;</button></div><div class="dl">${STATUS.map(([k, n]) => `<button type="button" data-d="${k}" class="s-${k}${have.has(k) ? ' on' : ''}"><i></i>${esc(n)}</button>`).join('')}</div><button type="button" class="drm" data-d="rm">Remove</button>`;
+    }
+    function openDrawer(id) { drId = id; paintDrawer(); drawer.hidden = false; }
+    drawer.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.d;
+      if (k === 'x') return closeDrawer();
+      const ids = sel.has(drId) ? [...sel] : [drId], t = S.tokens.get(drId); if (!t) return;
+      if (k === 'rm') ids.forEach(i => setStatus(i, null, false));
+      else { const on = !statusOf(t.d).includes(k); ids.forEach(i => setStatus(i, k, on)); }
+      paintDrawer();
+    });
     /* points de vie d'un token non PJ */
     let hpEd = '';
     function popHp(id) {
       const t = S.tokens.get(id); if (!t || t.d.pj || !gm) return;
-      hpEd = id; const v = hpView(t.d, true);
+      hpEd = id;
       if (tool !== 'sel') setTool('sel');
       pop.hidden = false;
       { const el = els.get(id), r = rect(), b = el ? el.getBoundingClientRect() : null;
-        if (b) { pop.style.left = Math.max(8, Math.min(r.width - 270, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 230, b.top - r.top - 20)) + 'px'; } }
-      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<span class="st"><button type="button" data-k="hpd" data-v="-5">-5</button><button type="button" data-k="hpd" data-v="-1">-1</button><input type="text" inputmode="numeric" data-k="hpc" value="${v.cur}" autocomplete="off" aria-label="PV actuels"><button type="button" data-k="hpd" data-v="1">+1</button><button type="button" data-k="hpd" data-v="5">+5</button></span></label>
-        <label>PV maximum<span class="st"><input type="text" inputmode="numeric" data-k="hpm" value="${v.max}" autocomplete="off"></span></label><div class="pr"><button type="button" data-k="hpfull">Pleine santé</button><button type="button" data-k="hpzero" class="red">0 PV</button></div>`;
+        if (b) { pop.style.left = Math.max(8, Math.min(r.width - 270, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 140, b.top - r.top - 20)) + 'px'; } }
+      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<input type="text" inputmode="numeric" data-k="hpc" value="${t.d.hc == null ? '' : t.d.hc}" placeholder="PV" autocomplete="off"></label><p class="ph">Le premier chiffre fixe les PV de départ. Le token passe en rouge à 0.</p>`;
+      const inp = pop.querySelector('input'); if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 30);
     }
-    function hpSet(cur, max) {
+    function hpSet(v) {
       const t = S.tokens.get(hpEd); if (!t) return;
-      const m = Math.max(1, Math.floor(max == null ? (t.d.hm == null ? 1 : +t.d.hm) : max) || 1), c = Math.max(0, Math.min(m, Math.floor(cur == null ? (t.d.hc == null ? m : +t.d.hc) : cur) || 0));
-      t.d.hm = m; t.d.hc = c; paint(hpEd); saveTok(hpEd);
+      v = Math.max(0, Math.floor(v) || 0);
+      t.d.hm = t.d.hc == null ? Math.max(1, v) : Math.max(v, +t.d.hm || 1); t.d.hc = v; paint(hpEd); saveTok(hpEd);
     }
-
     /* murs, fenetres, portes, lumieres, brouillard */
     let pen = null, penKind = 'wall', penPrev = null, prevFog = false;
     const penOpts = { lock: false, sec: false, lr: 40 };
@@ -617,15 +637,12 @@
       const g = S.grid, c = cell();
       pop.innerHTML = `<div class="pg"><b>Grille</b><label class="tg"><input type="checkbox" data-k="on" ${g.on ? 'checked' : ''}><span>Afficher</span></label></div>
         <label>Taille d'une case (px)<span class="st"><button type="button" data-k="szm" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="size" value="${g.size}" autocomplete="off"><button type="button" data-k="szp" aria-label="Plus">+</button></span></label>
-        <label>Décalage horizontal<input type="range" min="0" max="${Math.round(c)}" step="1" data-k="ox" value="${g.ox || 0}"></label>
-        <label>Décalage vertical<input type="range" min="0" max="${Math.round(c)}" step="1" data-k="oy" value="${g.oy || 0}"></label>
         <label>Opacité<input type="range" min="0.05" max="1" step="0.05" data-k="op" value="${g.op == null ? .35 : g.op}"></label>
         <div class="pr"><button type="button" data-k="col" data-v="#ffffff" class="${g.col !== '#000000' ? 'on' : ''}">Blanche</button><button type="button" data-k="col" data-v="#000000" class="${g.col === '#000000' ? 'on' : ''}">Noire</button></div>
         <button type="button" class="cal ${tool === 'calib' ? 'on' : ''}" data-k="calib">${tool === 'calib' ? 'Trace un carré sur une case' : 'Calibrer sur une case'}</button>`;
     }
     pop.addEventListener('input', ev => {
       const k = ev.target.dataset.k; if (!k) return;
-      if (k === 'hpc' || k === 'hpm') { const v = parseInt(ev.target.value, 10); if (v >= 0 && isFinite(v)) { if (k === 'hpc') hpSet(v, null); else hpSet(null, Math.max(1, v)); } return; }
       if (k === 'vis') { S.opt.vis = ev.target.checked; saveMap(); paintFog(); return; }
       if (k === 'prev') { prevFog = ev.target.checked; paintFog(); return; }
       if (k === 'lock' || k === 'sec') { penOpts[k] = ev.target.checked; return; }
@@ -634,11 +651,10 @@
       if (k === 'on') S.grid.on = ev.target.checked; else if (k === 'size') S.grid.size = Math.max(8, +ev.target.value || 100); else S.grid[k] = +ev.target.value;
       paintGrid(); saveMap();
     });
+    pop.addEventListener('change', ev => { if (ev.target.dataset.k !== 'hpc') return; const v = parseInt(ev.target.value, 10); if (isFinite(v) && v >= 0) hpSet(v); });
+    pop.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.k === 'hpc') { ev.target.blur(); pop.hidden = true; hpEd = ''; } });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.k === 'hpd') { const t = S.tokens.get(hpEd); if (t) { const v = hpView(t.d, true); hpSet(v.cur + (+b.dataset.v), v.max); popHp(hpEd); } return; }
-      if (b.dataset.k === 'hpfull') { const t = S.tokens.get(hpEd); if (t) { hpSet(hpView(t.d, true).max, null); popHp(hpEd); } return; }
-      if (b.dataset.k === 'hpzero') { hpSet(0, null); popHp(hpEd); return; }
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
       if (b.dataset.k === 'mk') { measKind = b.dataset.v; if (meas) { meas = null; renderMeas(); send('meas', { k: null }); } popMeas(); return; }
       if (b.dataset.k === 'mw') { measW = +b.dataset.v; popMeas(); return; }
@@ -654,6 +670,7 @@
       if (t === 'zin') { const r = rect(); zoomAt(1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
+      else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
       else setTool(t);

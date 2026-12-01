@@ -147,3 +147,27 @@
 .vtt-menu .sg button.on::before { content: '\2713\00a0'; }
 .vtt-menu button.strm { width: 100%; margin-top: 2px; height: 30px; font-size: 12px; color: var(--tdc-758); }
 .sc-ov.gm .vtt-tools.vtt-tools, .sc-ov.gm .vtt-pop.vtt-pop { top: 150px; }
+
+/* v238 | barre PV temp identique à la barre PV, volet de statuts, PV libres */
+.vtt > .vtt-tks .vtt-hp .tp { height: 16px; border-radius: 4px; position: relative; background: var(--td-track, #231d28); border: 1px solid #63505a; box-sizing: border-box; }
+.vtt-hp .tp i { background: #4f9bdc; }
+.vtt-hp .tp em { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px/1 'Inter', system-ui, sans-serif; font-style: normal; color: #fff; text-shadow: 0 0 3px #000, 0 1px 1px #000; pointer-events: none; font-variant-numeric: tabular-nums; }
+.vtt > .vtt-tks .vtt-tk.hpv.tmp .vtt-nm { margin-top: 44px; }
+.vtt-tk.unset .hp { border-style: dashed; }
+.vtt-tk.unset .hp em { opacity: .6; }
+.vtt-drawer { position: absolute; z-index: 6; top: 0; right: 0; bottom: 0; width: 210px; display: flex; flex-direction: column; gap: 8px; padding: 12px; box-sizing: border-box; border-left: 1px solid var(--tdc-374, rgba(214,182,118,.35)); background: var(--tdc-788, rgba(10,18,32,.97)); box-shadow: -10px 0 28px rgba(0,0,0,.45); overflow-y: auto; animation: vdr .18s ease-out; }
+.vtt-drawer[hidden] { display: none; }
+@keyframes vdr { from { transform: translateX(100%); } to { transform: none; } }
+.vtt-drawer .dh { display: flex; align-items: center; gap: 8px; }
+.vtt-drawer .dh b { font: 700 12px 'Inter', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--tdc-372); }
+.vtt-drawer .dh span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; opacity: .7; }
+.vtt-drawer .dh button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+.vtt-drawer .dl { display: flex; flex-direction: column; gap: 4px; }
+.vtt-drawer .dl button { --sc: #d6b676; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--tdc-374, rgba(214,182,118,.3)); background: transparent; color: inherit; font: 600 13px 'Inter', system-ui, sans-serif; text-align: left; cursor: pointer; }
+.vtt-drawer .dl button i { width: 9px; height: 9px; border-radius: 50%; background: var(--sc); flex: none; }
+.vtt-drawer .dl button.on { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 20%, transparent); }
+.vtt-drawer .dl button.on::after { content: '\2713'; margin-left: auto; color: var(--sc); }
+.vtt-drawer .s-bane { --sc: #b58cff; } .vtt-drawer .s-cursed { --sc: #9b6bff; } .vtt-drawer .s-blinded { --sc: #9aa6b8; } .vtt-drawer .s-charmed { --sc: #ff82b8; } .vtt-drawer .s-paralyzed { --sc: #ffd24d; }
+.vtt-drawer .s-poisoned { --sc: #6fd96f; } .vtt-drawer .s-burning { --sc: #ff8a3d; } .vtt-drawer .s-unsettled { --sc: #7fd0ff; } .vtt-drawer .s-hex { --sc: #d06bff; }
+.vtt-drawer .drm { height: 36px; border-radius: 8px; border: 1px solid #e0707f; background: transparent; color: #ff9aa6; font: 600 13px 'Inter', system-ui, sans-serif; cursor: pointer; margin-top: auto; }
+.vtt-drawer .drm:hover { background: #e0707f; color: #1b0509; }
