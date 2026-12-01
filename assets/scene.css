@@ -437,3 +437,4 @@ html.lp-embed .lp-dmslots .lp-gem svg, html.lp-embed .lp-dmslots .lp-gp svg, htm
 html.lp-embed .lp-cbadge { font-size: clamp(11px, 1.6vh, 14px); }
 .mj-chars { width: min(580px, 38vw) !important; }
 html.lp-embed .lp-eqlink { white-space: nowrap; flex: none; }
+html.lp-embed .lp-dmcard, html.lp-embed .lp-dmwrap, html.lp-embed .lp-dmgrid { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; } html.lp-embed .lp-eqline { min-width: 0; max-width: 100%; } html.lp-embed .lp-eqline > span { flex: none; } html.lp-embed .lp-equippedlinks { flex: 1 1 0; }
