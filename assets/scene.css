@@ -639,3 +639,93 @@ html.lp-turn .lp-mini-sheet .lp-mhead::after { content: var(--turn); position: a
 .mj-stbar button.tm { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid rgba(255,59,59,.6); background: rgba(255,59,59,.1); color: #ff9a9a; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
 .mj-stbar button.tm:hover, .mj-stbar button.tm.live { background: #ff3b3b; color: #1b0202; }
 .mj-stbar button.tm[hidden] { display: none; }
+
+/* ===== v234 : repasse design tactile (iPad / iPhone) ===== */
+:root { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); }
+button, .qbtn, .ib, .mj-al, .in-v, .cs-b { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.mj-wrap, .mj-board { padding-left: max(0px, var(--sa-l)); padding-right: max(0px, var(--sa-r)); }
+.mj-pane, .mj-quad { padding-bottom: max(0px, var(--sa-b)); }
+.vtt-tools.vtt-tools { left: max(10px, calc(var(--sa-l) + 6px)); }
+
+@media (pointer: coarse) {
+  /* zones tactiles : 44px mini sur les boutons principaux */
+  #gmsw { min-height: 44px; padding-left: 14px; padding-right: 14px; }
+  .back, .pn-back, .lp-back { min-height: 44px; display: inline-flex; align-items: center; }
+  .mj-mode button, .mj-tabs button, .mj-pane .tm, .mj-pane .stop { min-height: 44px; }
+  .mj-seam { width: 28px; }
+  .cs-b, #sc-q, #mj-mq { min-height: 44px; }
+  .mj-tabs button, .mj-kind button, .mj-types button { min-height: 44px; }
+  .ib { min-width: 44px; min-height: 44px; }
+  .ib.sm { min-width: 36px; min-height: 36px; }
+  .mj-al { min-height: 36px; padding: 0 14px; }
+  .in-v { min-height: 44px; min-width: 56px; font-size: 16px; }
+  .mj-trk, .sc-pnj { min-height: 48px; }
+  input, select, textarea { font-size: 16px; } /* évite le zoom auto iOS */
+
+  /* VTT */
+  .vtt-tools.vtt-tools button { width: 44px; height: 44px; }
+  .vtt-tools.vtt-tools button svg { width: 22px; height: 22px; }
+  .vtt-tools.vtt-tools button:hover { background: transparent; }
+  .vtt-tools.vtt-tools button.on:hover { background: rgba(214,182,118,.28); }
+  .vtt-pop.vtt-pop { width: min(300px, calc(100% - 90px)); max-height: calc(100% - 80px); overflow: auto; -webkit-overflow-scrolling: touch; }
+  .vtt-pop.vtt-pop button { height: 40px; }
+  .vtt-pop.vtt-pop input[type=number] { height: 40px; font-size: 16px; }
+  .vtt-pop.vtt-pop .st { min-width: 40px; min-height: 40px; }
+  .vtt-pop.vtt-pop input[type=range] { height: 32px; }
+
+  /* Liveplay : petits pions agrandis par une zone invisible */
+  .lp-gem, .lp-gp, .lp-eqlink, .lp-restoremax, .lp-chip, .lp-cast, .lp-pool { position: relative; }
+  .lp-gem::after, .lp-gp::after { content: ""; position: absolute; inset: -13px -6px; }
+  .lp-eqlink::after { content: ""; position: absolute; inset: -10px -4px; }
+  .lp-restoremax, .lp-chip, .lp-cast, .lp-pool, .lp-detailbtn { min-height: 44px; }
+  .lp-chip { padding-left: 14px; padding-right: 14px; }
+}
+
+/* iPhone : barre outil VTT compacte en 2 colonnes pour garder la carte visible */
+@media (pointer: coarse) and (max-width: 600px) {
+  .vtt-tools.vtt-tools { flex-direction: row; flex-wrap: wrap; width: calc(100% - 20px); max-width: 100%; left: 10px; top: 8px; }
+  .vtt-tools.vtt-tools hr { display: none; }
+  .vtt-tools.vtt-tools button { width: 40px; height: 40px; }
+  .vtt-pop.vtt-pop { left: 10px; top: 58px; width: calc(100% - 20px); }
+  .mj-vtt .vtt-tools.vtt-tools, .mj-vtt .vtt-pop.vtt-pop { top: 8px; }
+  .mj-vtt .vtt-pop.vtt-pop { top: 58px; }
+}
+@media (max-width: 860px) {
+  .mj-quad, .mj-pane.ctl { min-width: 0; }
+  .mj-pane .tm, .mj-pane .stop { flex: 1 1 auto; }
+}
+@media (pointer: coarse) {
+  .tm, .stop, .mj-stbar button, .sc-tabs button, .mj-tabs button, .mj-pane button.mj-al, .back { min-height: 44px; }
+  .mj-mode button { min-height: 40px; padding: 0 16px; }
+  
+  .mj-al { min-height: 40px; }
+  .mj-seam { min-width: 32px; }
+}
+
+/* v234 : GM board en portrait (iPad vertical, iPhone) : carte pleine largeur et hauteur utile, panneau dessous en pleine largeur */
+@media (max-width: 900px) {
+  .mj-board { gap: 10px; padding: 8px max(8px, var(--sa-r)) max(12px, var(--sa-b)) max(8px, var(--sa-l)); -webkit-overflow-scrolling: touch; }
+  .mj-stage { flex: none; width: 100%; height: clamp(340px, 58dvh, 760px); }
+  .mj-side { flex: none; width: 100%; max-width: none; }
+  .mj-side .mj-pane.ctl { overflow: visible; }
+  .mj-pane.ctl .mj-pick { flex: none; height: 380px; }
+  .mj-pane.ctl .mj-music { height: 240px; }
+  .mj-pane.ctl .mj-init { height: auto; min-height: 240px; }
+  .mj-pane.ctl .mj-init .mj-qb { overflow: visible; }
+  .mj-seam { width: 72px; height: 28px; margin: -9px 0; }
+  .mj-seam svg { transform: rotate(90deg); }
+  .mj-board:not(.side-off) .mj-seam svg { transform: rotate(-90deg); }
+}
+@media (max-width: 600px) {
+  .mj-stbar { flex-wrap: wrap; row-gap: 6px; }
+  .mj-stbar .mj-st { flex: 1 1 100%; order: 3; }
+  .mj-stage { height: clamp(320px, 52dvh, 560px); }
+}
+@media (max-width: 900px) {
+  .mj-stbar { height: auto; min-height: 56px; padding: 6px 10px; flex-wrap: wrap; row-gap: 6px; }
+  .mj-stbar button.tm, .mj-stbar button.stop { height: 36px; }
+}
+@media (max-width: 600px) {
+  .mj-stbar .mj-st { flex: 1 1 100%; order: 3; }
+  .mj-stbar button.tm, .mj-stbar button.stop { flex: 1 1 auto; }
+}
