@@ -61,7 +61,7 @@
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) window.__vtt.attach({ sb, isGM, toast, cfg: CFG });
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : apply(p.new))).subscribe();
@@ -289,9 +289,9 @@
       <aside class="mj-side"><div class="mj-tabs"><button type="button" data-g="pane" data-v="ctl" class="${tab === 'ctl' ? 'on' : ''}">Contrôle</button><button type="button" data-g="pane" data-v="tour" class="${tab === 'tour' ? 'on' : ''}">Tour de contrôle</button></div>
         <div class="mj-pane ctl"></div>
         <div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
-    pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<div class="mj-qb sc-gb"></div>';
-    musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<div class="mj-qb"></div>';
-    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<div class="mj-qb"></div>';
+    pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
+    musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
+    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh">Initiative</header><div class="mj-qb"></div>';
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
     gmEl = pickEl; layout();
@@ -420,13 +420,13 @@
   }
   function addMapTokens() {
     const V = window.__vtt; if (!V || !V.mounted()) return toast('Lance d\'abord une map');
-    V.tokenList().forEach(t => { if (init.l.some(x => x.tk === t.id)) return; init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.id }); });
+    V.tokenList().forEach(t => { if (init.l.some(x => x.tk === t.id)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.id; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.id }); });
     if (!init.cur && init.l.length) init.cur = init.l[0].id; saveInit();
   }
   function paintInit() {
     const b = boardEl && iniEl && $('.mj-qb', iniEl); if (!b) return;
     const l = iSorted(), keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i === 'nm' ? document.activeElement.value : null;
-    b.innerHTML = `<div class="in-h"><b>Initiative</b><span class="in-r">Round ${init.r}</span><div class="in-nav"><button type="button" class="ib" data-g="iprev" aria-label="Précédent" title="Précédent">${IC.prev}</button><button type="button" class="ib act" data-g="inext" aria-label="Suivant" title="Suivant">${IC.next}</button></div></div>
+    b.innerHTML = `<div class="in-h"><span class="in-r">Round ${init.r}</span><div class="in-nav"><button type="button" class="ib" data-g="iprev" aria-label="Précédent" title="Précédent">${IC.prev}</button><button type="button" class="ib act" data-g="inext" aria-label="Suivant" title="Suivant">${IC.next}</button></div></div>
       <div class="in-l">${l.map(x => `<div class="in-row${x.id === init.cur ? ' cur' : ''}"><span class="in-dot"></span><span class="in-n" title="${esc(x.n)}">${esc(x.n)}</span><input class="in-v" type="text" inputmode="numeric" value="${x.v || 0}" data-i="v" data-id="${esc(x.id)}" aria-label="Initiative de ${esc(x.n)}" autocomplete="off"><button type="button" class="ib sm" data-g="idel" data-id="${esc(x.id)}" aria-label="Retirer ${esc(x.n)}" title="Retirer">${IC.x}</button></div>`).join('') || '<p class="mj-note">Ajoute les joueurs et les créatures du combat.</p>'}</div>
       <div class="in-f"><input type="text" data-i="nm" placeholder="Nom" autocomplete="off"><input type="text" data-i="nv" inputmode="numeric" placeholder="Init" autocomplete="off"><button type="button" class="ib txt" data-g="iadd">Ajouter</button></div>
       <div class="in-b"><button type="button" class="ib txt" data-g="ipj">Joueurs</button><button type="button" class="ib txt" data-g="imap">Tokens de la map</button><button type="button" class="ib txt" data-g="iclr">Vider</button></div>`;

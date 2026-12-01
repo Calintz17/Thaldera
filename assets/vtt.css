@@ -71,3 +71,12 @@
 .vtt-pop input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0; border-radius: 5px; border: 1px solid rgba(214,182,118,.6); background: #0a1220; display: grid; place-items: center; cursor: pointer; }
 .vtt-pop input[type=checkbox]:checked { background: #d6b676; }
 .vtt-pop input[type=checkbox]:checked::after { content: ''; width: 9px; height: 5px; border-left: 2px solid #0a1220; border-bottom: 2px solid #0a1220; transform: rotate(-45deg) translate(1px, -1px); }
+.vtt-hp { display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: calc(3px / var(--k)); flex-direction: column; gap: calc(2px / var(--k)); pointer-events: none; }
+.vtt-tk.hpv .vtt-hp { display: flex; }
+.vtt-tk.hpv .vtt-nm { margin-top: calc(26px / var(--k)); }
+.vtt-hp b { display: flex; box-sizing: border-box; height: calc(8px / var(--k)); border: calc(1px / var(--k)) solid #63505a; border-radius: calc(3px / var(--k)); background: #231d28; overflow: hidden; }
+.vtt-hp .tp { height: calc(5px / var(--k)); border-color: #35506b; }
+.vtt-hp .hp i { display: block; height: 100%; background: linear-gradient(90deg, #812e36, #e65b60); transition: width .3s; }
+.vtt-hp .hp s { display: block; height: 100%; margin-left: auto; background: repeating-linear-gradient(135deg, #4a4d56 0 3px, #a9adb7 3px 5px); opacity: .9; transition: width .5s; }
+.vtt-hp .tp i { display: block; height: 100%; background: #5aaef0; transition: width .3s; }
+.vtt-tk img { object-fit: cover; }

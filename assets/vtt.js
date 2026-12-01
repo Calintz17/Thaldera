@@ -8,8 +8,20 @@
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
   let sb = null, isGM = () => false, toast = () => {}, CFG = null, chan = null;
   const DEF_GRID = { on: false, size: 100, ox: 0, oy: 0, col: '#ffffff', op: .35 };
-  const S = { id: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), walls: new Map(), gmShow: true, mapRev: -1 };
+  const S = { id: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), walls: new Map(), gmShow: true, mapRev: -1, opt: { hp: false, vis: false, vr: 60 }, chars: {}, beasts: {} };
+  V.hooks = {};
   let view = null;
+  const clamp01 = x => Math.max(0, Math.min(1, x || 0));
+  function hpOf(pj) {
+    const c = ((CFG && CFG.chars) || []).find(x => x.id === pj), st = S.chars[pj]; if (!c || !st) return null;
+    const f = st.form;
+    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: clamp01((+st.tmp || 0) / f.max) };
+    return { pct: clamp01((+st.hp || 0) / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: clamp01((+st.tmp || 0) / c.hp) };
+  }
+  function srcOf(d) {
+    const st = d.pj && S.chars[d.pj], f = st && st.form;
+    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : d.src;
+  }
   const rid = () => Math.random().toString(36).slice(2, 12);
   const me = () => LS.get('lp-me') || '';
 
@@ -32,17 +44,23 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_map' }, p => {
         const r = p.new; if (!r || r.id !== S.id || r.rev <= S.mapRev) return;
-        S.mapRev = r.rev; S.grid = Object.assign({}, DEF_GRID, (r.data || {}).grid || {}); if (view) view.paintGrid();
+        S.mapRev = r.rev; S.grid = Object.assign({}, DEF_GRID, (r.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (r.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); }
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; S.chars[r.id] = r.state || {}; if (view) view.paintAll(); })
       .on('broadcast', { event: 'drag' }, m => { if (view) view.ghost(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { if (view) view.ping(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
       .subscribe();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-    setInterval(load, 20000);
+    loadChars();
+    fetch('data/wildshape.json').then(r => r.json()).then(j => { (j.beasts || []).forEach(b => { if (b.img) S.beasts[b.id] = b.file || b.id; }); if (view) view.paintAll(); }).catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadChars(); } });
+    setInterval(() => { load(); loadChars(); }, 20000);
   };
   const send = (event, payload) => { if (chan) try { chan.send({ type: 'broadcast', event, payload }); } catch (e) { /* ignore */ } };
 
+  async function loadChars() {
+    try { const { data } = await sb.from('characters').select('id,state'); (data || []).forEach(r => { S.chars[r.id] = r.state || {}; }); if (view) view.paintAll(); } catch (e) { /* ignore */ }
+  }
   async function load() {
     if (!sb || !S.id) return;
     try {
@@ -53,7 +71,7 @@
       ]);
       if (w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
       const row = (m.data || [])[0];
-      if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); if (view) view.paintGrid(); }
+      if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (row.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); } }
       if (t.data) {
         const ids = new Set(t.data.map(r => r.id));
         t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); });
@@ -67,7 +85,7 @@
   const call = (fn, args, what) => { if (!sb) return Promise.resolve(); return Promise.resolve(sb.rpc(fn, args)).then(r => { if (r && r.error) { toast('Sauvegarde impossible (' + what + ') : ' + (r.error.message || '')); } return r; }, e => { toast('Sauvegarde impossible (' + what + ')'); }); };
   V.call = call;
   const saved = new Set();
-  const saveMap = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid } }, 'grille'); }, 250); };
+  const saveMap = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); }, 250); };
   const saveTok = id => { const t = S.tokens.get(id); if (!t) return; t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
   const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.id, p_data: w.d }, 'mur'); };
   const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
@@ -75,7 +93,7 @@
 
   V.setMap = m => {
     if (!m || !m.id) return;
-    if (m.id !== S.id) { S.id = m.id; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; if (view) view.reset(); load(); }
+    if (m.id !== S.id) { S.id = m.id; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; S.opt = { hp: false, vis: false, vr: 60 }; if (view) view.reset(); load(); }
     S.src = m.src; S.title = m.title || ''; if (view) view.setSrc();
   };
   V.mounted = () => !!view;
@@ -96,6 +114,7 @@
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -112,7 +131,7 @@
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Règle : glisser pour mesurer">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Stylo : murs, fenêtres, portes">${I.pen}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Stylo : murs, fenêtres, portes">${I.pen}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -162,11 +181,14 @@
       const d = t.d;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
-        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><i class="vtt-rz" title="Redimensionner"></i>';
+        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s></b><b class="tp"><i></i></b></span><i class="vtt-rz" title="Redimensionner"></i>';
         tks.appendChild(el); els.set(id, el);
       }
-      const im = $('img', el); if (im.getAttribute('src') !== d.src) im.src = d.src;
-      $('.vtt-nm', el).textContent = d.n || '';
+      const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
+      $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
+      const hv = S.opt.hp && d.pj ? hpOf(d.pj) : null;
+      el.classList.toggle('hpv', !!hv);
+      if (hv) { $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.tp i', el).style.width = hv.tmp * 100 + '%'; }
       const w = +d.w || cell();
       el.style.cssText = `left:${(d.x || 0) - w / 2}px;top:${(d.y || 0) - w / 2}px;width:${w}px;height:${w}px;z-index:${10 + ((d.z || 0) % 100000)}`;
       el.style.setProperty('--w', w + 'px');
@@ -198,6 +220,7 @@
     root.addEventListener('pointerdown', ev => {
       if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu')) return;
       closeMenu();
+      if (ev.button === 2) return;
       ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       root.setPointerCapture(ev.pointerId);
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
@@ -298,13 +321,15 @@
     /* menus */
     function closeMenu() { menu.hidden = true; }
     function openMenu(ev) {
-      const tk = ev.target.closest('.vtt-tk'), w = toWorld(ev.clientX, ev.clientY), r = rect();
-      const items = [], wl = gm && ev.target.closest && ev.target.closest('.vtt-wl');
+      const at = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target;
+      const tk = at.closest('.vtt-tk'), w = toWorld(ev.clientX, ev.clientY), r = rect();
+      const items = [], wl = gm && at.closest && at.closest('.vtt-wl');
       if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) { if (x.d.k === 'door') items.push([x.d.open ? 'Fermer la porte' : 'Ouvrir la porte', () => { x.d.open = !x.d.open; saveWall(x.id); paintWalls(); }]); items.push(['Supprimer ce segment', () => delWall(x.id), 'danger']); } }
       if (tk && gm) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
+        if (V.hooks.addInit) items.push(['Ajouter à l\'initiative', () => { V.hooks.addInit([...sel].map(i => { const x = S.tokens.get(i); return x && { tk: i, n: x.d.n || '', pj: x.d.pj || '' }; }).filter(Boolean)); }]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
@@ -384,6 +409,7 @@
       if (t === 'zin') { const r = rect(); zoomAt(1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
+      else if (t === 'hp') { S.opt.hp = !S.opt.hp; b.classList.toggle('on', S.opt.hp); paintAll(); saveMap(); }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
       else setTool(t);
