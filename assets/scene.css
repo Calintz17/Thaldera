@@ -366,7 +366,7 @@ html.gm .sc-xs .sc-gmsw { display: inline-flex; }
 .sc-music button.on { background: #d6b676; color: #0a1220; }
 .sc-music input[type=range] { width: 80px; accent-color: #d6b676; }
 /* tour de controle compacte (cadre integre) */
-html.lp-embed .lp-kicker, html.lp-embed .lp-title, html.lp-embed .lp-sub, html.lp-embed .lp-log, html.lp-embed .lp-eqline, html.lp-embed .lp-tmph.sm, html.lp-embed .lp-tbar:not(.on), html.lp-embed .lp-recharge, html.lp-embed .lp-resourcecount { display: none !important; }
+html.lp-embed .lp-kicker, html.lp-embed .lp-title, html.lp-embed .lp-sub, html.lp-embed .lp-log, html.lp-embed .lp-tmph.sm, html.lp-embed .lp-tbar:not(.on), html.lp-embed .lp-recharge, html.lp-embed .lp-resourcecount { display: none !important; }
 html.lp-embed .lp-dmwrap, html.lp-embed .lp-dmgrid { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; }
 html.lp-embed .lp-dmcard { padding: 8px 10px !important; margin: 0 !important; border-radius: 10px; gap: 4px; }
 html.lp-embed .lp-dmh { gap: 8px; } html.lp-embed .lp-dmh img { width: 30px !important; height: 30px !important; }
@@ -410,3 +410,30 @@ html.lp-embed .lp-dmslots .lp-sg .lp-slotlevel { white-space: nowrap; }
 html.lp-embed .lp-dmslots .lp-gp, html.lp-embed .lp-dmslots .lp-chargepip { width: 16px !important; height: 16px !important; }
 .sc-music input[type=range] { width: 150px; }
 html.lp-embed .lp-dmslots .lp-sg.lp-otherpool:not(.lp-itemrow) { display: none !important; }
+
+/* v227 tour de controle plein cadre */
+html.lp-embed .lp-body, html.lp-embed .lp { padding: 10px !important; }
+html.lp-embed .lp-dmwrap, html.lp-embed .lp-dmgrid { height: calc(100vh - 20px); min-height: 0; gap: clamp(6px, 1.2vh, 12px) !important; }
+html.lp-embed .lp-dmcard { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex !important; flex-direction: column; justify-content: space-between; padding: clamp(6px, 1vh, 12px) 14px !important; gap: clamp(2px, .5vh, 6px) !important; }
+html.lp-embed .lp-dmh { gap: 14px; align-items: center; padding-right: 120px; }
+html.lp-embed .lp-dmh img { width: clamp(40px, 6.6vh, 72px) !important; height: clamp(40px, 6.6vh, 72px) !important; border-radius: 50%; }
+html.lp-embed .lp-dmh h3 { font-size: clamp(17px, 2.7vh, 26px) !important; line-height: 1.1 !important; }
+html.lp-embed .lp-dmh p { font-size: clamp(11px, 1.6vh, 15px) !important; margin-top: 2px !important; opacity: .8; }
+html.lp-embed .lp-hp.sm .n { font-size: clamp(28px, 4.4vh, 44px) !important; line-height: 1; }
+html.lp-embed .lp-hp.sm > span:not(.tmpv):not(.gold) { font-size: clamp(14px, 2vh, 20px); }
+html.lp-embed .lp-hp.sm .gold { font-size: clamp(13px, 2vh, 18px); }
+html.lp-embed .lp-hp.sm .tmpv { font-size: clamp(13px, 2vh, 18px); } html.lp-embed .lp-hp.sm .tmpv b { font-size: clamp(16px, 2.6vh, 24px); } html.lp-embed .lp-hp.sm .tmpv svg, html.lp-embed .lp-hp.sm .tmpv .bg3 { width: clamp(15px, 2.3vh, 22px); height: clamp(15px, 2.3vh, 22px); }
+html.lp-embed .lp-hpbar { height: clamp(7px, 1.1vh, 12px) !important; }
+html.lp-embed .lp-dmcard .lp-open { top: clamp(10px, 1.6vh, 18px); right: 14px; height: clamp(26px, 3.6vh, 34px) !important; padding: 0 14px !important; font-size: clamp(12px, 1.7vh, 15px) !important; }
+html.lp-embed .lp-eqline { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 !important; }
+html.lp-embed .lp-eqline > span { font-size: clamp(10px, 1.4vh, 12px); text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
+html.lp-embed .lp-eqline { flex-wrap: nowrap !important; overflow: hidden; } html.lp-embed .lp-equippedlinks { display: flex; flex-wrap: nowrap; gap: 0 10px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.lp-embed .lp-eqlink { font-size: clamp(12px, 1.8vh, 16px) !important; padding: 0 !important; }
+html.lp-embed .lp-dmslots { gap: clamp(2px, .5vh, 6px) 16px; }
+html.lp-embed .lp-dmslots .lp-sg { height: clamp(20px, 2.8vh, 28px) !important; gap: 6px; }
+html.lp-embed .lp-dmslots .lp-slotlevel { font-size: clamp(12px, 1.8vh, 16px) !important; }
+html.lp-embed .lp-dmslots .lp-gem, html.lp-embed .lp-dmslots .lp-gp, html.lp-embed .lp-dmslots .lp-chargepip { width: clamp(16px, 2.3vh, 24px) !important; height: clamp(16px, 2.3vh, 24px) !important; }
+html.lp-embed .lp-dmslots .lp-gem svg, html.lp-embed .lp-dmslots .lp-gp svg, html.lp-embed .lp-dmslots .lp-chargepip svg { width: 100%; height: 100%; }
+html.lp-embed .lp-cbadge { font-size: clamp(11px, 1.6vh, 14px); }
+.mj-chars { width: min(580px, 38vw) !important; }
+html.lp-embed .lp-eqlink { white-space: nowrap; flex: none; }
