@@ -94,3 +94,22 @@
 .vtt-pop .tmv { text-align: center; font: 700 38px/1.2 ui-monospace, Consolas, monospace; color: var(--tdc-780); text-shadow: 0 0 12px var(--tdc-790); font-variant-numeric: tabular-nums; }
 .vtt-pop button.red { border-color: var(--tdc-791); background: var(--tdc-792); color: var(--tdc-785); }
 .vtt-pop .pr button { flex: 1; }
+
+/* v236 | Screen-space token layer: map coordinates are projected by vtt.js.
+   Borders, HP bars, resize handles and names retain their screen-pixel sizes. */
+.vtt > .vtt-tks { --k:1; z-index:1; }
+.vtt > .vtt-tks .vtt-tk img { image-rendering:auto; }
+.vtt > .vtt-tks .vtt-nm {
+  margin-top:4px;
+  max-width:none;
+  padding:2px 6px;
+  border:1px solid rgba(255,255,255,.26);
+  border-radius:4px;
+  background:rgba(10,18,32,.94);
+  color:#fff8e9;
+  font:600 13px/1.3 'Inter',system-ui,sans-serif;
+  text-shadow:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.24);
+}
+.vtt > .vtt-tks .vtt-nm:empty {display:none;}
+.vtt > .vtt-tks .vtt-tk.hpv .vtt-nm {margin-top:26px;}
