@@ -53,6 +53,7 @@
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
+      if (window.__vtt) window.__vtt.attach({ sb, isGM, toast, cfg: CFG });
       loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : apply(p.new))).subscribe();
@@ -85,12 +86,12 @@
     if (!ovEl) buildOv();
     paint();
   }
-  function closeOv() { if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
+  function closeOv() { const V = window.__vtt; if (V && ovEl && V.host() && ovEl.contains(V.host())) V.unmount(); if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
   function buildOv() {
     ovEl = document.createElement('div');
     ovEl.id = 'sc-ov';
     ovEl.className = 'sc-ov' + (full ? ' full' : '') + (isGM() ? ' gm' : '');
-    ovEl.innerHTML = '<div class="sc-main"><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><div class="sc-xs"><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button><button type="button" class="sc-stop" data-sc="stop">Arrêter le partage de la scène</button><button type="button" class="gmsw sc-gmsw" data-sc="gmsw" role="switch" aria-checked="' + gm + '" aria-label="Mode MJ"><span class="gl j">Joueur</span><i class="trk" aria-hidden="true"><b></b></i><span class="gl m">MJ</span></button></div>';
+    ovEl.innerHTML = '<div class="sc-main"><div class="sc-vtt"></div><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><div class="sc-xs"><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button><button type="button" class="sc-stop" data-sc="stop">Arrêter le partage de la scène</button><button type="button" class="gmsw sc-gmsw" data-sc="gmsw" role="switch" aria-checked="' + gm + '" aria-label="Mode MJ"><span class="gl j">Joueur</span><i class="trk" aria-hidden="true"><b></b></i><span class="gl m">MJ</span></button></div>';
     document.body.appendChild(ovEl);
     document.body.classList.add('sc-open');
     ovEl.addEventListener('click', ev => {
@@ -113,7 +114,12 @@
     const w = Math.max(1, Math.floor(Math.min(m.clientWidth * .95, (m.clientHeight - 70) * 4 / 3)));
     ovEl.style.setProperty('--sc-w', w + 'px');
   }
+  const isMap = () => scene.k === 'map' && slides().length > 0;
+  function mapIn(host) { const V = window.__vtt; if (!V) return; V.setMap({ id: String(scene.id), src: slides()[0].i, title: scene.t }); V.mount(host); }
   function paint() {
+    ovEl.classList.toggle('map', isMap());
+    if (isMap()) { mapIn($('.sc-vtt', ovEl)); if (gmEl) paintGMState(); return; }
+    if (window.__vtt && window.__vtt.host() === $('.sc-vtt', ovEl)) window.__vtt.unmount();
     const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
     const bgs = $('.sc-bgs', ovEl), ovls = $('.sc-ovls', ovEl);
     if (ovEl.dataset.rev !== String(scene.id) + '|' + sl.map(x => x.i).join(',')) {
@@ -252,47 +258,63 @@
     if (isGM() && onBoard()) openBoard(); else closeBoard();
     show();
   }
-  function closeBoard() { if (boardEl) { boardEl.remove(); boardEl = null; gmEl = null; document.body.classList.remove('mj-open'); } }
+  function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = null; document.body.classList.remove('mj-open'); } }
   function openBoard() {
     if (boardEl) return;
     if (!CX() || !CX().DB.length) { setTimeout(() => { if (isGM() && onBoard()) openBoard(); }, 400); return; }
     const top = $('header.top');
     boardEl = document.createElement('div');
-    boardEl.id = 'mj-board'; boardEl.className = 'mj-board';
+    boardEl.id = 'mj-board'; boardEl.className = 'mj-board' + (LS.get('lp-gm-side') === '0' ? ' side-off' : '');
     boardEl.style.setProperty('--mj-top', (top ? top.getBoundingClientRect().bottom : 60) + 'px');
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
+    const tab = LS.get('lp-gm-pane') || 'ctl';
     boardEl.innerHTML = `
-      <div class="mj-left">
-        <section class="mj-q mj-live"><header><b>En diffusion</b><span class="mj-st"></span></header><div class="mj-qb"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div></section>
-        <section class="mj-q mj-pick"><header><b>Choisir une scène</b><span class="sc-gs"></span></header><div class="mj-qb sc-gb"></div></section>
-        <section class="mj-q mj-music"><header><b>Musique</b><span class="mj-mst"></span></header><div class="mj-qb"></div></section>
-        <section class="mj-q mj-free"><header><b>Libre</b></header><div class="mj-qb"><p class="mj-note">Emplacement disponible pour un futur outil.</p></div></section>
-      </div>
-      <aside class="mj-q mj-chars"><header><b>Tour de contrôle</b></header><div class="mj-qb"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
+      <section class="mj-stage"><div class="mj-stbar"><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
+        <div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div>
+        <div class="mj-vtt"></div></section>
+      <button type="button" class="mj-seam" data-g="seam" aria-label="Replier ou ouvrir le panneau"></button>
+      <aside class="mj-side"><div class="mj-tabs"><button type="button" data-g="pane" data-v="ctl" class="${tab === 'ctl' ? 'on' : ''}">Contrôle</button><button type="button" data-g="pane" data-v="tour" class="${tab === 'tour' ? 'on' : ''}">Tour de contrôle</button></div>
+        <div class="mj-pane ctl"${tab === 'ctl' ? '' : ' hidden'}><section class="mj-pick"><div class="mj-qb sc-gb"></div></section><section class="mj-music"><div class="mj-qb"></div></section></div>
+        <div class="mj-pane tour"${tab === 'tour' ? '' : ' hidden'}><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
     gmEl = $('.mj-pick', boardEl);
     boardEl.addEventListener('click', onGMClick);
     boardEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } if (ev.target.id === 'mj-mq') { mq = ev.target.value; paintMusic(true); } });
     boardEl.addEventListener('change', ev => {
-      const t = ev.target; if (!t.dataset.lvl) return;
+      const t = ev.target;
+      if (t.id === 'sc-file') { doUpload([...t.files]); t.value = ''; return; }
+      if (!t.dataset.lvl) return;
       if (t.dataset.lvl === 'c') setSel({ c: t.value, r: '', l: '' });
       if (t.dataset.lvl === 'r') setSel({ r: t.value, l: '' });
       if (t.dataset.lvl === 'l') setSel({ l: t.value });
       paintGM();
     });
+    boardEl.addEventListener('dragstart', ev => {
+      const b = ev.target.closest && ev.target.closest('.sc-tok'); if (!b) return;
+      const d = tokOf(b); if (!d) return;
+      ev.dataTransfer.setData('application/x-vtt-token', JSON.stringify(d)); ev.dataTransfer.effectAllowed = 'copy';
+    });
+    boardEl.addEventListener('dragover', ev => { if (ev.target.closest && ev.target.closest('.sc-drop') && ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); ev.target.closest('.sc-drop').classList.add('over'); } });
+    boardEl.addEventListener('dragleave', ev => { const d = ev.target.closest && ev.target.closest('.sc-drop'); if (d) d.classList.remove('over'); });
+    boardEl.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('.sc-drop'); if (!d) return; ev.preventDefault(); d.classList.remove('over'); doUpload([...ev.dataTransfer.files]); });
     paintGM(); paintBoard(); paintMusic();
+    loadAssets();
   }
   function paintBoard() {
     if (!boardEl) return;
-    const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0)), cur = sl[n];
-    $('.mj-st', boardEl).textContent = sl.length ? (scene.t || '') : 'Aucune scène partagée';
-    const prev = $('.mj-prev', boardEl);
+    const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0)), cur = sl[n], map = isMap();
+    $('.mj-st', boardEl).textContent = sl.length ? (map ? 'Map : ' : 'En diffusion : ') + (scene.t || '') : 'Aucune scène partagée';
+    const stage = $('.mj-stage', boardEl), prev = $('.mj-prev', boardEl);
+    stage.classList.toggle('map', map);
+    const V = window.__vtt;
+    if (map) { mapIn($('.mj-vtt', boardEl)); }
+    else if (V && V.host() && boardEl.contains(V.host())) V.unmount();
     prev.classList.toggle('empty', !sl.length);
     const bg = $('.bg', prev), ov = $('.ov', prev);
-    if (cur) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }
-    $('.mj-cap', prev).textContent = cur ? (cur.c || '') : 'Choisis une scène dans le panneau voisin.';
-    $('.mj-nav', prev).innerHTML = sl.length ? `${sl.length > 1 ? '<button type="button" data-g="go" data-d="-1" aria-label="Précédente">‹</button><span>' + (n + 1) + ' / ' + sl.length + '</span><button type="button" data-g="go" data-d="1" aria-label="Suivante">›</button>' : ''}<button type="button" class="stop" data-g="stop">Arrêter le partage de la scène</button>` : '';
+    if (cur && !map) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }
+    $('.mj-cap', prev).textContent = cur && !map ? (cur.c || '') : 'Choisis une scène, une map ou un paysage dans le panneau Contrôle.';
+    $('.mj-nav', prev).innerHTML = sl.length && !map && sl.length > 1 ? '<button type="button" data-g="go" data-d="-1" aria-label="Précédente">‹</button><span>' + (n + 1) + ' / ' + sl.length + '</span><button type="button" data-g="go" data-d="1" aria-label="Suivante">›</button>' : '';
     paintGMState();
   }
   let mq = '';
@@ -321,24 +343,54 @@
   const tracks = () => LIB;
   function paintMusic(listOnly) {
     const b = boardEl && $('.mj-music .mj-qb', boardEl); if (!b) return;
-    const st = $('.mj-mst', boardEl); if (st) st.textContent = music.src ? (music.on ? 'En lecture : ' : 'En pause : ') + (music.t || '') : 'Silence';
+    const open = LS.get('lp-gm-mopen') === '1';
     const q = mq.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const al = curAlbum();
     const list = tracks().filter(t => (al === 'Tous' || t.album === al) && (!q || (t.t + ' ' + t.album).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
     const rows = list.map(t => { const on = music.src === t.src && music.on; return `<div class="mj-trk${on ? ' on' : ''}"><span class="n">${esc(t.t)}${al === 'Tous' ? '<small>, ' + esc(t.album) + '</small>' : ''}</span><button type="button" class="ib" data-g="mplay" data-src="${esc(t.src)}" data-t="${esc(t.t)}" aria-label="Lancer ${esc(t.t)}" title="Lancer">${IC.play}</button></div>`; }).join('') || '<p class="mj-note">Aucune piste dans ce filtre.</p>';
     if (listOnly && $('.mj-tl', b)) { $('.mj-tl', b).innerHTML = rows; return; }
     const cnt = a => a === 'Tous' ? LIB.length : LIB.filter(t => t.album === a).length;
-    const present = ALBUMS.filter(a => cnt(a));
-    const chips = ['Tous'].concat(present).map(a => `<button type="button" class="mj-al${a === al ? ' act' : ''}" data-g="malb" data-a="${esc(a)}">${esc(a)}<i>${cnt(a)}</i></button>`).join('');
-    b.innerHTML = `<div class="mj-ctl"><button type="button" class="ib" data-g="mpause" ${music.src ? '' : 'disabled'} aria-label="${music.on ? 'Pause' : 'Reprendre'}" title="${music.on ? 'Pause' : 'Reprendre'}">${music.on ? IC.pause : IC.play}</button><button type="button" class="ib${loopPref() ? ' act' : ''}" data-g="mloop" aria-pressed="${loopPref()}" aria-label="Boucle" title="Boucle">${IC.loop}</button><button type="button" class="ib stop" data-g="mstop" ${music.src ? '' : 'disabled'} aria-label="Arrêter la musique" title="Arrêter la musique">${IC.stop}</button></div>
-      <div class="mj-als">${chips}</div>
-      <input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off">
-      <div class="mj-tl">${rows}</div>`;
+    const chips = ['Tous'].concat(ALBUMS.filter(a => cnt(a))).map(a => `<button type="button" class="mj-al${a === al ? ' act' : ''}" data-g="malb" data-a="${esc(a)}">${esc(a)}<i>${cnt(a)}</i></button>`).join('');
+    const status = music.src ? (music.on ? 'En lecture : ' : 'En pause : ') + (music.t || '') : 'Aucune musique';
+    b.innerHTML = `<div class="mj-mh"><span class="mj-mi">${IC.vol}</span><span class="mj-mst" title="${esc(status)}">${esc(status)}</span><div class="mj-ctl"><button type="button" class="ib" data-g="mpause" ${music.src ? '' : 'disabled'} aria-label="${music.on ? 'Pause' : 'Reprendre'}" title="${music.on ? 'Pause' : 'Reprendre'}">${music.on ? IC.pause : IC.play}</button><button type="button" class="ib${loopPref() ? ' act' : ''}" data-g="mloop" aria-pressed="${loopPref()}" aria-label="Boucle" title="Boucle">${IC.loop}</button><button type="button" class="ib stop" data-g="mstop" ${music.src ? '' : 'disabled'} aria-label="Arrêter la musique" title="Arrêter la musique">${IC.stop}</button><button type="button" class="ib${open ? ' act' : ''}" data-g="mopen" aria-label="Afficher les pistes" title="Pistes"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${open ? 180 : 0}deg)"><path d="M6 15l6-6 6 6"/></svg></button></div></div>`
+      + (open ? `<div class="mj-mlist"><div class="mj-als">${chips}</div><input id="mj-mq" type="search" placeholder="Filtrer les pistes" value="${esc(mq)}" autocomplete="off"><div class="mj-tl">${rows}</div></div>` : '');
   }
   function paintGMState() {
-    const gs = gmEl && $('.sc-gs', gmEl); if (!gs) return;
-    gs.textContent = '';
-    const stop = $('[data-g="stop"]', gmEl); if (stop) stop.disabled = !slides().length;
+    const stop = boardEl && $('.mj-stbar [data-g="stop"]', boardEl); if (stop) stop.disabled = !slides().length;
+  }
+  const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(la|le|les|l|de|du)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+  const entCache = {};
+  function entOfCity(city) {
+    const k = nrm(city); if (k in entCache) return entCache[k];
+    const cx = CX(), pri = { ville: 0, region: 1, continent: 2, lieu: 3 };
+    const cands = cx.DB.filter(e => pri[e.type] != null && !e.redirige).sort((x, y) => pri[x.type] - pri[y.type]);
+    let r = cands.find(e => nrm(e.nom) === k) || (k.length >= 6 ? cands.find(e => lev(nrm(e.nom), k) <= 2) : null);
+    return (entCache[k] = r ? r.id : '');
+  }
+  const ancIds = id => { const out = new Set(), BY = CX().BY; let e = BY[id], g = 0; while (e && g++ < 12) { out.add(e.id); e = BY[e.parent]; } return out; };
+  const parseAsset = (n, kind) => { const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
+  let ASSETS = { map: [], tok: [] };
+  async function loadAssets() {
+    const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
+    const [m, t] = await Promise.all([V.list('maps'), V.list('tokens')]);
+    const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
+    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')) };
+    if (boardEl) paintList();
+  }
+  const tokOf = el => {
+    if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
+    const it = ASSETS.tok[+el.dataset.i]; return it ? { src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') } : null;
+  };
+  async function doUpload(files) {
+    const V = window.__vtt, s = sel(), tab = s.tab === 'tok' ? 'tokens' : s.tab === 'map' ? 'maps' : '';
+    files = files.filter(f => /^image\//.test(f.type));
+    if (!V || !tab || !files.length) return toast(tab ? 'Aucune image à importer' : 'Ouvre l\'onglet Map ou Token pour importer');
+    const st = $('.sc-upst', boardEl), prefix = ($('#sc-upf', boardEl) || {}).value || '';
+    const res = await V.upload(files, tab, prefix.trim(), (i, n, r) => { if (st) st.textContent = `Import ${i} / ${n}${r && !r.ok ? ' : erreur sur ' + r.name : ''}`; });
+    const ok = res.filter(r => r.ok).length;
+    if (st) st.textContent = `${ok} fichier${ok > 1 ? 's' : ''} importé${ok > 1 ? 's' : ''}` + (ok < res.length ? `, ${res.length - ok} en erreur (${res.find(r => !r.ok).err})` : '');
+    await loadAssets();
   }
   function paintGM() {
     const b = $('.sc-gb', gmEl), s = sel(), cx = CX();
@@ -346,12 +398,15 @@
     const regs = s.c ? kidsOf(s.c, ['region']) : [];
     const parent = s.r || s.c;
     const places = parent ? kidsOf(parent, ['ville', 'evenement', 'lieu', 'organisation', 'clan']) : [];
+    const tab = ['pnj', 'land', 'map', 'tok'].includes(s.tab) ? s.tab : 'pnj';
     const opt = (list, v, ph) => `<option value="">${ph}</option>` + list.map(e => `<option value="${esc(e.id)}"${e.id === v ? ' selected' : ''}>${esc(e.nom)}</option>`).join('');
+    const nodeSel = cx.BY[s.l || s.r || s.c];
+    const up = (tab === 'map' || tab === 'tok') ? `<div class="sc-up"><input id="sc-upf" type="text" placeholder="Lieu des fichiers (préfixe du nom)" value="${esc(nodeSel ? nodeSel.nom : '')}" autocomplete="off"><label class="sc-drop"><span>Glisser des images ici, ou cliquer pour importer</span><input id="sc-file" type="file" multiple accept="image/*" hidden></label><div class="sc-upst"></div></div>` : '';
+    const tb = (v, n) => `<button type="button" data-g="tab" data-v="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`;
     b.innerHTML = `<div class="sc-sel"><select data-lvl="c" aria-label="Continent">${opt(conts, s.c, 'Continent')}</select>${regs.length ? `<select data-lvl="r" aria-label="Région">${opt(regs, s.r, 'Région')}</select>` : ''}${places.length ? `<select data-lvl="l" aria-label="Ville ou lieu">${opt(places, s.l, 'Ville ou lieu')}</select>` : ''}</div>
-      <div class="sc-tabs"><button type="button" data-g="tab" data-v="pnj" class="${s.tab !== 'land' ? 'on' : ''}">Paquets PNJ</button><button type="button" data-g="tab" data-v="land" class="${s.tab === 'land' ? 'on' : ''}">Landscapes</button></div>
-      <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">
-      <div class="sc-list"></div>
-      <footer><button type="button" data-g="stop">Arrêter le partage de la scène</button></footer>`;
+      <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('map', 'Map')}${tb('tok', 'Token')}</div>
+      <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">${up}
+      <div class="sc-list"></div>`;
     paintList(); paintGMState();
   }
   function descendants(root) {
@@ -362,6 +417,7 @@
   function paintList() {
     const list = $('.sc-list', gmEl); if (!list) return;
     const s = sel(), cx = CX(), node = cx.BY[s.l || s.r || s.c];
+    if (s.tab === 'map' || s.tab === 'tok') { paintAssets(list, s, node); return; }
     if (!node) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville.</p>'; return; }
     const q = (s.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
@@ -376,10 +432,33 @@
     pn.sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
     list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span class="t"><b>${esc(p.nom)}</b>${p.titre ? '<small>, ' + esc(p.titre) + '</small>' : ''}</span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
   }
+  function paintAssets(list, s, node) {
+    const q = nrm(s.q || ''), kind = s.tab, V = window.__vtt;
+    let items = ASSETS[kind].filter(it => !q || nrm(it.label + ' ' + it.city).includes(q));
+    if (node) { const ok = ancIds; items = items.filter(it => { const e = entOfCity(it.city); return e && ok(e).has(node.id); }); }
+    const idx = it => ASSETS[kind].indexOf(it);
+    if (kind === 'map') {
+      const rows = items.sort((a, b) => a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
+        .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && scene.id === it.n ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
+      list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Importe-en avec la zone ci-dessus.</p>'; return;
+    }
+    const chars = (CFG && CFG.chars) || [];
+    let h = chars.length && !q ? `<section><h4>Joueurs</h4><div class="sc-grid">${chars.map(c => `<button type="button" class="sc-tok" draggable="true" data-g="tok" data-pj="${esc(c.id)}" data-src="${esc(c.chibi)}" data-n="${esc(c.court)}" title="${esc(c.court)}"><img src="${esc(c.chibi)}" alt="" draggable="false"><span>${esc(c.court)}</span></button>`).join('')}</div></section>` : '';
+    const groups = {}; items.forEach(it => (groups[it.city] = groups[it.city] || []).push(it));
+    Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(c => {
+      h += `<section><h4>${esc(c)}</h4><div class="sc-grid">${groups[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tok" draggable="true" data-g="tok" data-i="${idx(it)}" title="${esc(it.label)}"><img loading="lazy" decoding="async" src="${esc(it.url)}" alt="" draggable="false"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`;
+    });
+    list.innerHTML = h || '<p class="sc-empty">Aucun token ici. Importe-en avec la zone ci-dessus.</p>';
+  }
   function onGMClick(ev) {
     const b = ev.target.closest('[data-g]'); if (!b) return;
     const a = b.dataset.g, cx = CX();
     if (a === 'go') return nav(+b.dataset.d);
+    if (a === 'seam') { const off = boardEl.classList.toggle('side-off'); LS.set('lp-gm-side', off ? '0' : '1'); return; }
+    if (a === 'pane') { LS.set('lp-gm-pane', b.dataset.v); boardEl.querySelectorAll('.mj-tabs button').forEach(x => x.classList.toggle('on', x === b)); $('.mj-pane.ctl', boardEl).hidden = b.dataset.v !== 'ctl'; $('.mj-pane.tour', boardEl).hidden = b.dataset.v !== 'tour'; return; }
+    if (a === 'mopen') { LS.set('lp-gm-mopen', LS.get('lp-gm-mopen') === '1' ? '0' : '1'); return paintMusic(); }
+    if (a === 'map') { const m = ASSETS.map[+b.dataset.i]; if (!m) return; return push({ k: 'map', id: m.n, t: m.label + ', ' + m.city, s: [{ i: m.url, o: '', c: m.label }], n: 0 }); }
+    if (a === 'tok') { if (!(window.__vtt && window.__vtt.mounted())) return toast('Lance d\'abord une map'); const d = tokOf(b); return d && window.__vtt.addToken(d); }
     if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: loopPref(), from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
     if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });
