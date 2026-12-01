@@ -42,10 +42,10 @@ body { overscroll-behavior-y: auto; }
   -webkit-overflow-scrolling:touch;
   scroll-snap-type:x proximity;
   scrollbar-width:thin;
-  scrollbar-color:#83633d transparent;
+  scrollbar-color:var(--tdc-336) transparent;
 }
 .top .nav::-webkit-scrollbar { height:2px; display:block; }
-.top .nav::-webkit-scrollbar-thumb { background:#987549; }
+.top .nav::-webkit-scrollbar-thumb { background:var(--tdc-337); }
 .top .nav a,.top .nav .qbtn {
   flex:0 0 auto; scroll-snap-align:start;
   display:inline-flex; align-items:center; justify-content:center;
@@ -98,9 +98,9 @@ body { overscroll-behavior-y: auto; }
 .mobile-places {
   position:relative; z-index:15; display:block;
   max-width:100%;
-  color:#f4e5ca; background:#2d2018f5;
-  border:1px solid #bc955b; border-radius:4px;
-  box-shadow:0 4px 15px #0008;
+  color:var(--tdc-101); background:var(--tdc-338);
+  border:1px solid var(--tdc-339); border-radius:4px;
+  box-shadow:0 4px 15px var(--tdc-195);
 }
 .mobile-places summary {
   display:flex; align-items:center; justify-content:space-between;
@@ -109,12 +109,12 @@ body { overscroll-behavior-y: auto; }
   list-style:none;
 }
 .mobile-places summary::-webkit-details-marker { display:none; }
-.mobile-places summary::before { content:'⌖'; color:#f1c87b; font-size:17px; }
+.mobile-places summary::before { content:'⌖'; color:var(--tdc-72); font-size:17px; }
 .mobile-places summary span {
-  padding:2px 6px; background:#775733; border-radius:3px;
-  color:#fff0d2; font-size:11px; margin-left:auto;
+  padding:2px 6px; background:var(--tdc-340); border-radius:3px;
+  color:var(--tdc-276); font-size:11px; margin-left:auto;
 }
-.mobile-places[open] summary { border-bottom:1px solid #785b3a; }
+.mobile-places[open] summary { border-bottom:1px solid var(--tdc-341); }
 .mobile-places-list {
   display:flex; flex-direction:column; overflow-x:hidden; overflow-y:auto;
   max-height:min(35dvh,270px); min-width:0;
@@ -124,10 +124,10 @@ body { overscroll-behavior-y: auto; }
 .mobile-places-list a {
   display:flex; align-items:center; min-height:44px;
   padding:8px 13px; font:500 15px/1.3 var(--ui);
-  border-bottom:1px solid #ffffff14; overflow-wrap:anywhere;
+  border-bottom:1px solid var(--tdc-342); overflow-wrap:anywhere;
 }
 .mobile-places-list a:last-child { border:0; }
-.mobile-places-list a:active { background:#76552f; }
+.mobile-places-list a:active { background:var(--tdc-343); }
 .stage:has(.gal) .mobile-places { display:none; }
 /* Map tabs are not gallery controls. They must not intercept slider taps. */
 .stage:has(.gal) .mapcap { display:none !important; pointer-events:none !important; }
