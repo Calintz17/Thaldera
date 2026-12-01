@@ -52,8 +52,8 @@
   async function refetch() {
     if (!sb) return;
     try {
-      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init']);
-      (data || []).forEach(r => r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : apply(r));
+      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init', 'timer']);
+      (data || []).forEach(r => r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : r.id === 'timer' ? applyTimer(r) : apply(r));
     } catch (e) { /* ignore */ }
   }
   async function connect() {
@@ -61,10 +61,10 @@
       CFG = await fetch('data/liveplay.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch();
-      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : apply(p.new))).subscribe();
+      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
       setInterval(refetch, 20000);
       if (ovEl) renderSide();
@@ -282,7 +282,7 @@
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
     const tab = LS.get('lp-gm-pane') || 'ctl';
     boardEl.innerHTML = `
-      <section class="mj-stage"><div class="mj-stbar"><div class="mj-mode" role="group" aria-label="Mode d'affichage"><button type="button" data-g="mode" data-v="assets">Assets</button><button type="button" data-g="mode" data-v="map">Map</button></div><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
+      <section class="mj-stage"><div class="mj-stbar"><div class="mj-mode" role="group" aria-label="Mode d'affichage"><button type="button" data-g="mode" data-v="assets">Assets</button><button type="button" data-g="mode" data-v="map">Map</button></div><b class="mj-st"></b><button type="button" class="tm" data-g="tgo">Lancer le timer</button><button type="button" class="tm" data-g="tstop" hidden>Arrêter le timer</button><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
         <div class="mj-quad"><div class="mj-q q-prev"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div><div class="mj-q q-pick"></div><div class="mj-q q-music"></div><div class="mj-q q-init"></div></div>
         <div class="mj-vtt"></div><p class="mj-novtt">Aucune map diffusée. Choisis une map dans l'onglet Map du sélecteur.</p></section>
       <button type="button" class="mj-seam" data-g="seam" aria-label="Replier ou ouvrir le panneau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -384,6 +384,39 @@
       <div class="mj-als">${chips}</div><input id="mj-mq" type="search" placeholder="Filtrer" value="${esc(mq)}" autocomplete="off"><div class="mj-tl">${rows}</div>`;
   }
 
+  /* ---------- timer rouge partage ---------- */
+  let timer = {}, trev = -1, tEl = null, tInt = 0;
+  const tElapsed = () => timer.on ? (timer.base || 0) + (timer.run ? Math.max(0, Date.now() - (timer.at || Date.now())) : 0) : 0;
+  const tFmt = ms => { const t = Math.floor(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  function applyTimer(r) { if (!r || r.rev === trev) return; trev = r.rev; timer = r.data || {}; paintTimer(); paintGMState(); }
+  async function pushTimer(d) {
+    if (!sb) return toast('Hors ligne');
+    const { data, error } = await sb.rpc('timer_set', { p_data: d });
+    if (error) return toast('Envoi impossible : ' + error.message);
+    trev = data; timer = d; paintTimer(); paintGMState();
+  }
+  function tAct(a) {
+    const now = Date.now();
+    if (a === 'start') return pushTimer(timer.on && !timer.run ? { on: true, run: true, base: timer.base || 0, at: now } : { on: true, run: true, base: 0, at: now });
+    if (a === 'pause') return pushTimer({ on: true, run: false, base: tElapsed(), at: now });
+    if (a === 'stop') return pushTimer({});
+  }
+  function placeTimer() {
+    if (!tEl) return;
+    let right = 14, top = 78;
+    const side = (ovEl && $('.sc-side', ovEl)) || (boardEl && !boardEl.classList.contains('side-off') && $('.mj-side', boardEl));
+    if (side && side.offsetWidth && !(ovEl && ovEl.classList.contains('full'))) right = Math.max(14, innerWidth - side.getBoundingClientRect().left + 14);
+    if (ovEl) top = 14; else if (boardEl) { const v = $('.mj-stage', boardEl); top = v ? v.getBoundingClientRect().top + 56 : 78; }
+    tEl.style.right = right + 'px'; tEl.style.top = top + 'px';
+  }
+  function tickTimer() { if (!tEl) return; tEl.textContent = tFmt(tElapsed()); placeTimer(); }
+  function paintTimer() {
+    if (!timer.on) { if (tEl) { tEl.remove(); tEl = null; } clearInterval(tInt); tInt = 0; return; }
+    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'sc-timer'; tEl.setAttribute('role', 'timer'); document.body.appendChild(tEl); }
+    tEl.classList.toggle('paused', !timer.run); tickTimer();
+    if (!tInt) tInt = setInterval(tickTimer, 250);
+  }
+
   /* ---------- initiative ---------- */
   let init = { r: 1, cur: '', l: [] }, irev = -1;
   const iSorted = () => init.l.slice().sort((a, b) => (+b.v || 0) - (+a.v || 0));
@@ -442,6 +475,9 @@
   }
   function paintGMState() {
     const stop = boardEl && $('.mj-stbar [data-g="stop"]', boardEl); if (stop) stop.disabled = !slides().length;
+    const tg = boardEl && $('.mj-stbar [data-g="tgo"]', boardEl), ts = boardEl && $('.mj-stbar [data-g="tstop"]', boardEl);
+    if (tg) { tg.textContent = !timer.on ? 'Lancer le timer' : timer.run ? 'Pause timer' : 'Reprendre timer'; tg.classList.toggle('live', !!timer.on && !!timer.run); }
+    if (ts) ts.hidden = !timer.on;
   }
   const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(la|le|les|l|de|du)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
@@ -544,6 +580,8 @@
     if (a === 'cs') { const m = b.parentNode.querySelector('.cs-m'), was = !m.hidden; closeCs(); if (!was) { const r = b.getBoundingClientRect(); m.hidden = false; m.style.left = r.left + 'px'; m.style.top = r.bottom + 4 + 'px'; m.style.minWidth = r.width + 'px'; m.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + 'px'; } return; }
     if (a === 'csopt') { closeCs(); const l = b.dataset.lvl, v = b.dataset.v; if (l === 'c') setSel({ c: v, r: '', l: '' }); if (l === 'r') setSel({ r: v, l: '' }); if (l === 'l') setSel({ l: v }); return paintGM(); }
     if (a === 'mode') { mode = b.dataset.v; LS.set('lp-gm-mode', mode); layout(); return paintBoard(); }
+    if (a === 'tgo') return tAct(!timer.on || !timer.run ? 'start' : 'pause');
+    if (a === 'tstop') return tAct('stop');
     if (a === 'iprev') return initStep(-1);
     if (a === 'inext') return initStep(1);
     if (a === 'idel') { init.l = init.l.filter(x => x.id !== b.dataset.id); if (init.cur === b.dataset.id) init.cur = (iSorted()[0] || {}).id || ''; return saveInit(); }

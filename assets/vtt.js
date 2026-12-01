@@ -48,6 +48,7 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; S.chars[r.id] = r.state || {}; if (view) view.paintAll(); })
       .on('broadcast', { event: 'drag' }, m => { if (view) view.ghost(m.payload); })
+      .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { if (view) view.ping(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
       .subscribe();
@@ -115,6 +116,7 @@
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -130,8 +132,8 @@
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
-        <button type="button" data-t="ruler" title="Règle : glisser pour mesurer">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
+        <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="hp" class="${S.opt.hp ? 'on' : ''}" title="Afficher les PV des joueurs sous leurs tokens">${I.heart}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -139,7 +141,7 @@
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
-    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (wallsEl.firstChild) paintWalls(); };
+    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -240,7 +242,7 @@
         if (wl) { onWallClick(wl.dataset.id); return; }
       }
       if (tool === 'ping') { doPing(w.x, w.y, false); return; }
-      if (tool === 'ruler') { gesture = { type: 'ruler', a: w, sx: ev.clientX, sy: ev.clientY }; return; }
+      if (tool === 'ruler') { meas = null; renderMeas(); gesture = { type: 'ruler', a: w, sx: ev.clientX, sy: ev.clientY }; return; }
       if (tool === 'calib') { gesture = { type: 'calib', a: w }; return; }
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
@@ -285,9 +287,8 @@
         nw = S.grid.on ? Math.max(cell() / 2, Math.round(nw / cell() * 2) / 2 * cell()) : Math.max(24, nw);
         t.d.w = nw; paint(g.id);
       } else if (g.type === 'ruler') {
-        const c = cell(), dist = Math.hypot(w.x - g.a.x, w.y - g.a.y), ft = Math.round(dist / c * 5 * 10) / 10;
-        rl.hidden = false; const r = rect(), x1 = g.a.x * cam.k + cam.x, y1 = g.a.y * cam.k + cam.y, x2 = ev.clientX - r.left, y2 = ev.clientY - r.top;
-        rl.innerHTML = `<svg width="${r.width}" height="${r.height}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="4"/><circle cx="${x2}" cy="${y2}" r="4"/></svg><b style="left:${x2 + 12}px;top:${y2 + 8}px">${ft} ft<small>${Math.round(dist / c * 10) / 10} cases</small></b>`;
+        meas = { k: measKind, ax: g.a.x, ay: g.a.y, bx: w.x, by: w.y, wd: measW, c: gm ? '#f2d78d' : '#56d68a' };
+        renderMeas(); const now = Date.now(); if (now - lastMs > 60) { lastMs = now; send('meas', meas); }
       } else if (g.type === 'calib') {
         const r = rect(), x1 = g.a.x * cam.k + cam.x, y1 = g.a.y * cam.k + cam.y, x2 = ev.clientX - r.left, y2 = ev.clientY - r.top, s = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
         rl.hidden = false; rl.innerHTML = `<div class="sq" style="left:${Math.min(x1, x1 + (x2 < x1 ? -s : s))}px;top:${Math.min(y1, y1 + (y2 < y1 ? -s : s))}px;width:${s}px;height:${s}px"></div>`;
@@ -302,7 +303,7 @@
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snap(t.d.x, t.d.y, +t.d.w || cell()); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
-      if (g.type === 'ruler') rl.hidden = true;
+      if (g.type === 'ruler') { if (meas) send('meas', meas); return; }
       if (g.type === 'calib') {
         rl.hidden = true;
         if (g.s && g.s > 12) { S.grid.size = Math.round(g.s * 10) / 10; S.grid.ox = ((g.x0 % S.grid.size) + S.grid.size) % S.grid.size; S.grid.oy = ((g.y0 % S.grid.size) + S.grid.size) % S.grid.size; S.grid.on = true; saveMap(); paintGrid(); toast('Grille calibrée : ' + S.grid.size + ' px par case'); }
@@ -486,13 +487,58 @@
       d.open = !d.open; saveWall(id); paintWalls();
     }
 
+    /* mesures : regle, cercle, cone 5e, cube, rayon */
+    let meas = null, remoteM = null, measKind = 'line', measW = 5, lastMs = 0, tmrI = 0;
+    const MK = { line: 'Règle', circle: 'Cercle', cone: 'Cône', cube: 'Cube', ray: 'Rayon' };
+    function shapeOf(m) {
+      const c = cell(), d = Math.hypot(m.bx - m.ax, m.by - m.ay);
+      let ft = d / c * 5; if (m.k !== 'line') ft = Math.round(ft / 5) * 5;
+      const L = ft / 5 * c, ang = Math.atan2(m.by - m.ay, m.bx - m.ax), dx = Math.cos(ang), dy = Math.sin(ang), qx = -dy, qy = dx, P = (a, b) => [m.ax + dx * a + qx * b, m.ay + dy * a + qy * b];
+      if (m.k === 'circle') return { ft, circle: { x: m.ax, y: m.ay, r: L }, label: 'Rayon ' + ft + ' ft' };
+      if (m.k === 'cone') return { ft, poly: [P(0, 0), P(L, L / 2), P(L, -L / 2)], label: 'Cône ' + ft + ' ft' };
+      if (m.k === 'cube') return { ft, poly: [P(0, -L / 2), P(L, -L / 2), P(L, L / 2), P(0, L / 2)], label: 'Cube ' + ft + ' ft' };
+      if (m.k === 'ray') { const hw = (m.wd || 5) / 5 * c / 2; return { ft, poly: [P(0, -hw), P(L, -hw), P(L, hw), P(0, hw)], label: 'Rayon ' + ft + ' × ' + (m.wd || 5) + ' ft' }; }
+      return { ft: Math.round(d / c * 5 * 10) / 10, line: true, label: Math.round(d / c * 5 * 10) / 10 + ' ft' };
+    }
+    const inPoly = (x, y, poly) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
+    function renderMeas() {
+      els.forEach(el => el.classList.remove('mh'));
+      const list = [meas, remoteM].filter(Boolean);
+      if (!list.length) { rl.hidden = true; rl.innerHTML = ''; return; }
+      const r = rect(), X = x => x * cam.k + cam.x, Y = y => y * cam.k + cam.y; let svg = '', lab = '';
+      list.forEach(m => {
+        const sh = shapeOf(m), col = m.c || '#f2d78d'; let hits = 0;
+        if (!sh.line) S.tokens.forEach((t, id) => { const el = els.get(id); if (!el) return; const hit = sh.circle ? Math.hypot(t.d.x - sh.circle.x, t.d.y - sh.circle.y) <= sh.circle.r : inPoly(t.d.x, t.d.y, sh.poly); if (hit) { hits++; el.classList.add('mh'); } });
+        if (sh.circle) svg += `<circle cx="${X(sh.circle.x)}" cy="${Y(sh.circle.y)}" r="${sh.circle.r * cam.k}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
+        else if (sh.poly) svg += `<polygon points="${sh.poly.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
+        else svg += `<line x1="${X(m.ax)}" y1="${Y(m.ay)}" x2="${X(m.bx)}" y2="${Y(m.by)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/><circle cx="${X(m.bx)}" cy="${Y(m.by)}" r="4" fill="${col}"/>`;
+        lab += `<b style="left:${X(m.bx) + 12}px;top:${Y(m.by) + 8}px;border-color:${col};color:${col}">${esc(sh.label)}${sh.line ? '<small>' + Math.round(Math.hypot(m.bx - m.ax, m.by - m.ay) / cell() * 10) / 10 + ' cases</small>' : '<small>' + hits + ' cible' + (hits > 1 ? 's' : '') + '</small>'}</b>`;
+      });
+      rl.hidden = false; rl.innerHTML = `<svg width="${r.width}" height="${r.height}">${svg}</svg>` + lab;
+    }
+    function popMeas() {
+      const bt = (k, n) => `<button type="button" data-k="mk" data-v="${k}" class="${measKind === k ? 'on' : ''}">${n}</button>`;
+      const wb = w => `<button type="button" data-k="mw" data-v="${w}" class="${measW === w ? 'on' : ''}">${w} ft</button>`;
+      pop.innerHTML = `<div class="pg"><b>Mesure</b></div><div class="pr pr2">${bt('line', 'Règle')}${bt('circle', 'Cercle')}${bt('cone', 'Cône')}${bt('cube', 'Cube')}${bt('ray', 'Rayon')}</div>`
+        + (measKind === 'ray' ? `<label>Largeur du rayon<span class="pr">${wb(5)}${wb(10)}${wb(15)}</span></label>` : '')
+        + `<p class="ph">${{ line: 'Glisse pour mesurer une distance en ft.', circle: 'Sphère, cylindre, explosion : le centre est le point de départ, le rayon suit la souris.', cone: 'Cône D&D 5e : la largeur au bout égale la longueur. Le sommet est le point de départ.', cube: 'Cube : le bord le plus proche est au point de départ, la taille suit la souris.', ray: 'Ligne large (éclair, rayon) : longueur suivie à la souris.' }[measKind]} Les tokens touchés sont entourés et comptés. Les autres joueurs voient la forme. Échap pour l'effacer.</p>`;
+    }
+    function popTimer() {
+      const T = V.hooks.timer;
+      if (!T) { pop.innerHTML = '<div class="pg"><b>Timer</b></div><p class="ph">Indisponible.</p>'; return; }
+      const st = T.get();
+      pop.innerHTML = `<div class="pg"><b>Timer</b></div><div class="tmv">${T.fmt()}</div><div class="pr">${!st.on ? '<button type="button" data-k="tgo">Lancer</button>' : st.run ? '<button type="button" data-k="tpause">Pause</button>' : '<button type="button" data-k="tgo">Reprendre</button>'}${st.on ? '<button type="button" data-k="tstop" class="red">Arrêter</button>' : ''}</div><p class="ph">Chronomètre rouge en haut à droite de la map chez tous les joueurs. Arrêter le fait disparaître.</p>`;
+      clearInterval(tmrI); tmrI = setInterval(() => { const e = pop.querySelector('.tmv'); if (e && tool === 'timer' && !pop.hidden) e.textContent = T.fmt(); else clearInterval(tmrI); }, 500);
+    }
+
     /* barre d'outils et reglages de grille */
     function setTool(t) {
       tool = t; closeMenu();
-      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
+      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
       if (pen) { pen = null; paintPen(); }
-      if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else if (t === 'pen') { pop.hidden = false; popPen(); } else pop.hidden = true;
+      clearInterval(tmrI); if (t !== 'ruler' && meas) { meas = null; renderMeas(); send('meas', { k: null }); }
+      if (t === 'ruler') { pop.hidden = false; popMeas(); } else if (t === 'timer') { pop.hidden = false; popTimer(); } else if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else if (t === 'pen') { pop.hidden = false; popPen(); } else pop.hidden = true;
     }
     function popGrid() {
       const g = S.grid, c = cell();
@@ -517,6 +563,9 @@
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
+      if (b.dataset.k === 'mk') { measKind = b.dataset.v; if (meas) { meas = null; renderMeas(); send('meas', { k: null }); } popMeas(); return; }
+      if (b.dataset.k === 'mw') { measW = +b.dataset.v; popMeas(); return; }
+      if (['tgo', 'tpause', 'tstop'].includes(b.dataset.k)) { V.hooks.timer.act(b.dataset.k === 'tgo' ? 'start' : b.dataset.k === 'tpause' ? 'pause' : 'stop'); setTimeout(popTimer, 120); return; }
       if (['vrm', 'vrp', 'lrm', 'lrp'].includes(b.dataset.k)) { const d = b.dataset.k.endsWith('p') ? 5 : -5; if (b.dataset.k[0] === 'v') { S.opt.vr = Math.max(5, Math.min(300, (+S.opt.vr || 60) + d)); saveMap(); fogQ(); } else penOpts.lr = Math.max(5, Math.min(300, penOpts.lr + d)); popPen(); return; }
       if (b.dataset.k === 'pk') { penKind = b.dataset.v; pen = null; paintPen(); popPen(); return; }
       if (b.dataset.k === 'col') { S.grid.col = b.dataset.v; paintGrid(); saveMap(); popGrid(); }
@@ -542,8 +591,10 @@
       ev.preventDefault(); try { add(JSON.parse(raw), toWorld(ev.clientX, ev.clientY)); } catch (e) { /* ignore */ }
     });
     const onKey = ev => {
+      if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }
+      if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
       if (ev.key === 'Escape') { if (tool === 'pen' && pen) { pen = null; paintPen(); return; } sel = new Set(); paintSel(); setTool('sel'); }
     };
     window.addEventListener('keydown', onKey);
@@ -552,7 +603,7 @@
     ro.observe(root);
 
     const inst = {
-      host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, drop, ghost, add, setSrc,
+      host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
       destroy: () => { window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host'); host.innerHTML = ''; }
