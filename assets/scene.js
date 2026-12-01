@@ -97,6 +97,7 @@
       const b = ev.target.closest('[data-sc]'); if (!b) return;
       const a = b.dataset.sc;
       if (a === 'who') { LS.set('lp-me', b.dataset.id); renderSide(); }
+      if (a === 'close') { closed = true; show(); return; }
       if (a === 'full') { full = !full; ovEl.classList.toggle('full', full); renderSide(); sizeFrame(); }
       if (a === 'go') nav(+b.dataset.d);
       if (a === 'stop') push({});
@@ -149,7 +150,7 @@
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
     const src = `${base}#/live/${encodeURIComponent(id)}${full ? '' : '?mini=1'}`;
     let fr = $('iframe', side);
-    const head = `<div class="sc-sh"><span>Ma fiche</span><button type="button" data-sc="full" title="${full ? 'Réduire' : 'Déplier la fiche'}">${full ? 'Réduire' : 'Déplier'}</button><button type="button" class="ch" data-sc="who" data-id="" title="Changer de personnage">Changer</button></div>`;
+    const head = `<div class="sc-sh"><span>Ma fiche</span><button type="button" data-sc="full" title="${full ? 'Réduire' : 'Déplier la fiche'}">${full ? 'Réduire' : 'Déplier'}</button><button type="button" class="ch" data-sc="who" data-id="" title="Changer de personnage">Changer</button>${full ? '<button type="button" class="cl" data-sc="close">Fermer la scène</button>' : ''}</div>`;
     if (!fr || fr.dataset.id !== id) {
       side.innerHTML = head + `<iframe title="Fiche de personnage" data-id="${esc(id)}" src="${esc(src)}"></iframe>`;
     } else {
