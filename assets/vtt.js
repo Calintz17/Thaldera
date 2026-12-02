@@ -463,6 +463,8 @@
       im.style.transform = '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
+      { const fbOn = !!d.fx && !d.mur && /Feu - (Carre|Cercle)/i.test(decodeURIComponent(String(d.src || ''))); let fb = $('.vtt-fb', el);
+        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = fb.style.height = f * 100 + '%'; fb.style.borderRadius = d.shp === 'c' || /Cercle/i.test(String(d.src || '')) ? '50%' : '3px'; } else if (fb) fb.remove(); }
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));

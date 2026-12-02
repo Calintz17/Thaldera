@@ -230,3 +230,5 @@ video.vtt-img { object-fit: fill; }
 .wxs input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #2a2230; }
 .wxs input.wxday::-webkit-slider-runnable-track { background: linear-gradient(90deg, #f2a3c0, #f6e48e 50%, #f0884a); }
 .wxs input.wxday::-moz-range-track { background: linear-gradient(90deg, #f2a3c0, #f6e48e 50%, #f0884a); }
+
+.vtt-fb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; border: 2px solid rgba(255, 150, 45, .62); pointer-events: none; z-index: 1; }
