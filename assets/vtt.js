@@ -172,9 +172,10 @@
       tokenBoxes.set(el, box);
       const size = box.w * cam.k;
       el.style.left = (cam.x + box.x * cam.k - size / 2) + 'px';
-      el.style.top = (cam.y + box.y * cam.k - size / 2) + 'px';
+      const hs = (box.h || box.w) * cam.k;
+      el.style.top = (cam.y + box.y * cam.k - hs / 2) + 'px';
       el.style.width = size + 'px';
-      el.style.height = size + 'px';
+      el.style.height = hs + 'px';
     }
     const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
@@ -440,7 +441,7 @@
       if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
-      positionToken(el, { x: d.x || 0, y: d.y || 0, w });
+      positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fx', !!d.fx);
       im.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
@@ -453,15 +454,15 @@
     function ghost(p) {
       if (!p || !p.id || (gesture && gesture.ids && gesture.ids.includes(p.id))) return;
       const t = S.tokens.get(p.id), el = els.get(p.id); if (!t || !el) return;
-      const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w });
+      const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w, h: t.d.mur ? +t.d.h || cell() : 0 });
     }
     function add(d, at) {
-      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * 3 : cell());
+      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * (d.mur ? 6 : 3) : cell());
       if (d.pj) { const ex = [...S.tokens.values()].find(t => t.d.pj === d.pj); if (ex) { toast(d.n + ' est déjà sur la map'); centerOn(ex.d.x, ex.d.y); return; } }
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
       const p = snap(c.x, c.y, w), id = rid();
-      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? { fx: 1, rot: +d.rot || 0 } : {}) });
+      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0 }, d.mur ? { mur: 1, h: cell() } : {}) : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
     function centerOn(x, y) { const r = rect(); cam.x = r.width / 2 - x * cam.k; cam.y = r.height / 2 - y * cam.k; apply(); }
@@ -591,6 +592,7 @@
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
+        if ((S.tokens.get(id) || { d: {} }).d.mur) [10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Longueur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.w = cell() * ft / 5; paint(i); saveTok(i); } }); }]));
         items.push(['Pivoter de 45°', rot(45)]); items.push(['Pivoter de -45°', rot(-45)]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);

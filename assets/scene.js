@@ -532,17 +532,17 @@
   const ancIds = id => { const out = new Set(), BY = CX().BY; let e = BY[id], g = 0; while (e && g++ < 12) { out.add(e.id); e = BY[e.parent]; } return out; };
   const parseAsset = (n, kind) => { const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
   /* bibliotheque d'effets integree (img/fx) : cercles et carres animes par element */
-  const FXB = ['Acide - Carre.webp','Acide - Cercle.webp','Feu - Carre.webp','Feu - Cercle.webp','Foudre - Carre.webp','Foudre - Cercle.webp','Glace - Carre.webp','Glace - Cercle.webp','Magie - Carre.webp','Magie - Cercle.webp','Nature - Carre.webp','Nature - Cercle.webp','Rose - Carre.webp','Rose - Cercle.webp','Seisme - Carre.webp','Seisme - Cercle.webp','Tenebres - Carre.webp','Tenebres - Cercle.webp'];
+  const FXB = ['Feu - Carre.webp','Feu - Cercle.webp','Feu - Mur.webp','Foudre - Carre.webp','Foudre - Cercle.webp','Foudre - Mur.webp','Glace - Carre.webp','Glace - Cercle.webp','Glace - Mur.webp','Magie - Carre.webp','Magie - Cercle.webp','Magie - Mur.webp','Poison - Carre.webp','Poison - Cercle.webp','Poison - Mur.webp','Rose - Carre.webp','Rose - Cercle.webp','Rose - Mur.webp','Tenebres - Carre.webp','Tenebres - Cercle.webp','Tenebres - Mur.webp','Terre - Carre.webp','Terre - Cercle.webp','Terre - Mur.webp'];
   let ASSETS = { map: [], tok: [], fx: [] };
   async function loadAssets() {
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
-    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href, size: 0 }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
+    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
   const tokOf = el => {
-    if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; return it ? { src: it.url, n: '', fx: 1 } : null; }
+    if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; return it ? Object.assign({ src: it.url, n: '', fx: 1 }, / - Mur\.[a-z0-9]+$/i.test(it.n) ? { mur: 1 } : {}) : null; }
     if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
     const it = ASSETS.tok[+el.dataset.i]; return it ? { src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') } : null;
   };
@@ -608,7 +608,7 @@
     }
     if (kind === 'fx') {
       const g = {}; items.forEach(it => (g[it.city] = g[it.city] || []).push(it));
-      list.innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<section><h4>${esc(c)}</h4><div class="sc-grid sc-fxg">${g[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tk sc-fx" draggable="true" data-g="tok" data-fx="1" data-i="${idx(it)}" title="${esc(it.label)}"><img src="${esc(it.url)}" alt="" draggable="false" loading="lazy" decoding="async"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`).join('') || '<p class="sc-empty">Aucun effet. Importe des WebP animés avec la zone ci-dessus.</p>';
+      list.innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<section><h4>${esc(c)}</h4><div class="sc-grid sc-fxg">${g[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tk sc-fx" draggable="true" data-g="tok" data-fx="1" data-i="${idx(it)}" title="${esc(it.label)}"><img src="${esc(it.th || it.url)}" alt="" draggable="false" loading="lazy" decoding="async"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`).join('') || '<p class="sc-empty">Aucun effet. Importe des WebP animés avec la zone ci-dessus.</p>';
       return;
     }
     const chars = (CFG && CFG.chars) || [];

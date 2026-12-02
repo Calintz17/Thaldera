@@ -207,3 +207,6 @@ video.vtt-img { object-fit: fill; }
 @keyframes vpdot { 0% { transform: scale(2); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
 .vtt > .vtt-tks .vtt-hp { min-width: 76px; }
 .vtt-hp b em { white-space: nowrap; }
+
+.vtt > .vtt-tks .vtt-tk.fx img { object-fit: fill; }
+.vtt > .vtt-tks .vtt-tk.fx.circ img { object-fit: contain; }
