@@ -509,13 +509,14 @@
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm)) return;
+        if (!gm && !t.d.pj) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
         if (t.d.fx && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
-        const ids = [...sel]; t.d.z = Date.now() % 100000000;
+        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj)); t.d.z = Date.now() % 100000000;
         gesture = { type: 'drag', ids, start: w, orig: ids.map(i => ({ id: i, x: S.tokens.get(i).d.x, y: S.tokens.get(i).d.y })), sx: ev.clientX, sy: ev.clientY, moved: false };
         return;
       }
