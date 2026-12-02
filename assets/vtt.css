@@ -185,3 +185,10 @@ video.vtt-img { object-fit: fill; }
 .wxl { display: flex; flex-direction: column; gap: 4px; }
 .wxl button { text-align: left; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: inherit; cursor: pointer; }
 .wxl button.on { border-color: #7fd0ff; background: rgba(127,208,255,.16); }
+.vtt > .vtt-wxc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; display: none; }
+.wxg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.wxg button { min-height: 38px; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; text-align: left; }
+.wxg button.on { border-color: #7fd0ff; background: rgba(127,208,255,.16); }
+.wxs { display: flex; flex-direction: column; gap: 6px; }
+.wxs label { display: flex; justify-content: space-between; font-size: 12px; opacity: .9; }
+.wxs input[type=range] { width: 100%; min-height: 32px; accent-color: #7fd0ff; }
