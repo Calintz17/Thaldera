@@ -556,7 +556,7 @@
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
-    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
+    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
   const tokOf = el => {
@@ -631,7 +631,7 @@
     }
     const chars = (CFG && CFG.chars) || [];
     const row = (attrs, img, name) => `<button type="button" class="sc-pnj sc-tk" draggable="true" data-g="tok" ${attrs}><img src="${esc(img)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="t"><b>${esc(name)}</b></span></button>`;
-    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, c.chibi, c.court)).join('')}</section>` : '';
+    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, (window.__vtt && window.__vtt.tokUrl(c)) || c.chibi, c.court)).join('')}</section>` : '';
     const groups = {}; items.forEach(it => (groups[it.city] = groups[it.city] || []).push(it));
     Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(c => {
       h += `<section><h4>${esc(c)}</h4>${groups[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => row(`data-i="${idx(it)}"`, it.url, it.label)).join('')}</section>`;
