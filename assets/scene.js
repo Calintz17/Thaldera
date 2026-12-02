@@ -266,7 +266,11 @@
   const sel = () => { try { return JSON.parse(LS.get(SEL_KEY) || '{}'); } catch (e) { return {}; } };
   const setSel = o => LS.set(SEL_KEY, JSON.stringify(Object.assign(sel(), o)));
   const CX = () => window.__codex;
-  const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
+  /* le poste MJ voit aussi les fiches verrouillees (spoilers caches aux joueurs) */
+  let GK = null, GKn = -1;
+  const gAll = () => { const D = CX().DB; if (!GK || GKn !== D.length) { GK = { kids: {}, npc: {} }; GKn = D.length; D.forEach(e => { if (e.parent && !e.redirige) (GK.kids[e.parent] ||= []).push(e); if (e.type === 'pnj' && !e.redirige) [...new Set([e.lieu, ...(e.lieux || [])])].filter(Boolean).forEach(id => (GK.npc[id] ||= []).push(e)); }); Object.values(GK.kids).forEach(a => a.sort((x, y) => (x.ordre ?? 99) - (y.ordre ?? 99))); } return GK; };
+  const kidsOf = (id, types) => ((gAll().kids[id] || []).filter(k => !types || types.includes(k.type)));
+  const pnjsAtAll = pl => { const g = gAll(), seen = new Set(); return (g.kids[pl.id] || []).filter(k => k.type === 'pnj').concat(g.npc[pl.id] || []).filter(p => !seen.has(p.id) && seen.add(p.id)).sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99)); };
   let resumeBoard = false;
   function setGM(on) {
     gm = !!on && unlocked();
@@ -609,7 +613,7 @@
       return;
     }
     const seen = new Set(), pn = [];
-    places.forEach(pl => cx.pnjsAt(pl).forEach(p => { if (!seen.has(p.id) && p.type === 'pnj' && !p.redirige && (p.ovl || (p.formes || []).some(f => f.ovl) || (p.etapes || []).some(f => f.ovl)) && fit(p.nom + ' ' + (p.titre || ''))) { seen.add(p.id); pn.push(p); } }));
+    places.forEach(pl => pnjsAtAll(pl).forEach(p => { if (!seen.has(p.id) && p.type === 'pnj' && !p.redirige && (p.ovl || (p.formes || []).some(f => f.ovl) || (p.etapes || []).some(f => f.ovl)) && fit(p.nom + ' ' + (p.titre || ''))) { seen.add(p.id); pn.push(p); } }));
     pn.sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
     list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span class="t"><b>${esc(p.nom)}</b>${p.titre ? '<small>, ' + esc(p.titre) + '</small>' : ''}</span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
   }
