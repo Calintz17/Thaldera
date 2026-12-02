@@ -301,15 +301,14 @@
     boardEl.id = 'mj-board'; boardEl.className = 'mj-board' + (LS.get('lp-gm-side') === '0' ? ' side-off' : '');
     boardEl.style.setProperty('--mj-top', (top ? top.getBoundingClientRect().bottom : 60) + 'px');
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
-    const tab = LS.get('lp-gm-pane') || 'ctl';
+    
     boardEl.innerHTML = `
-      <section class="mj-stage"><div class="mj-stbar"><div class="mj-mode" role="group" aria-label="Mode d'affichage"><button type="button" data-g="mode" data-v="assets">Assets</button><button type="button" data-g="mode" data-v="map">Map</button></div><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
-        <div class="mj-quad"><div class="mj-q q-prev"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div><div class="mj-q q-pick"></div><div class="mj-q q-music"></div><div class="mj-q q-init"></div></div>
-        <div class="mj-vtt"></div><p class="mj-novtt">Aucune map diffusée. Choisis une map dans l'onglet Map du sélecteur.</p></section>
-      <button type="button" class="mj-seam" data-g="seam" aria-label="Replier ou ouvrir le panneau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      <aside class="mj-side"><div class="mj-tabs"><button type="button" data-g="pane" data-v="ctl" class="${tab === 'ctl' ? 'on' : ''}">Contrôle</button><button type="button" data-g="pane" data-v="tour" class="${tab === 'tour' ? 'on' : ''}">Tour de contrôle</button></div>
-        <div class="mj-pane ctl"></div>
-        <div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
+      <section class="mj-stage"><div class="mj-stbar"><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
+        <div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div>
+        <div class="mj-vtt"></div><p class="mj-novtt">Aucune map diffusée. Choisis une map dans le sélecteur.</p></section>
+      <div class="mj-mid mj-pane ctl"></div>
+      <button type="button" class="mj-seam" data-g="seam" aria-label="Replier ou ouvrir la tour de contrôle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <aside class="mj-side"><div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
     iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
@@ -339,16 +338,12 @@
   /* mode d'affichage du poste MJ : "assets" = 4 carres (diffusion, selecteur, musique, initiative), "map" = map plein cadre + colonne de droite */
   function layout() {
     if (!boardEl || !pickEl) return;
-    const map = mode === 'map', quad = $('.mj-quad', boardEl), pane = $('.mj-pane.ctl', boardEl);
-    const slot = (el, q) => { const host = map ? pane : $('.' + q, quad); if (el.parentNode !== host) host.appendChild(el); };
-    slot(pickEl, 'q-pick'); slot(musEl, 'q-music');
-    { const host = map ? $('.mj-stage', boardEl) : $('.q-init', quad); if (iniEl.parentNode !== host) host.appendChild(iniEl); iniEl.classList.toggle('float', map); if (map) iniPlace(); }
+    const map = mode === 'map', mid = $('.mj-mid', boardEl), stage = $('.mj-stage', boardEl);
+    if (pickEl.parentNode !== mid) mid.appendChild(pickEl);
+    if (musEl.parentNode !== mid) mid.appendChild(musEl);
+    if (iniEl.parentNode !== stage) stage.appendChild(iniEl);
+    iniEl.classList.add('float'); iniPlace();
     boardEl.classList.toggle('m-map', map); boardEl.classList.toggle('m-assets', !map);
-    boardEl.querySelectorAll('[data-g="mode"]').forEach(b => { b.classList.toggle('on', b.dataset.v === mode); b.setAttribute('aria-pressed', String(b.dataset.v === mode)); });
-    const pn = LS.get('lp-gm-pane') || 'ctl', showCtl = map && pn === 'ctl';
-    $('.mj-tabs', boardEl).hidden = !map;
-    $('.mj-pane.ctl', boardEl).hidden = !showCtl;
-    $('.mj-pane.tour', boardEl).hidden = map && pn === 'ctl';
   }
   function paintBoard() {
     if (!boardEl) return;

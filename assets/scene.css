@@ -839,3 +839,15 @@ html:not(.gm-ok) #gmsw, html:not(.gm-ok) #mjbtn, html:not(.gm-ok) #lpmenu a[data
   .vtt-menu.vtt-menu button { height: 40px; font-size: 15px; flex: none; }
   .vtt-menu.vtt-menu { max-height: calc(100% - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 60; }
 }
+
+/* v268 : poste MJ en 3 colonnes (affichage unique | selecteur + musique | tour de controle) */
+.mj-board .mj-stage .mj-prev { display: flex; flex: 1; min-height: 0; padding: 8px; }
+.mj-board.m-map.has-map .mj-stage .mj-prev { display: none; }
+.mj-board .mj-mid.mj-pane.ctl { flex: none; width: min(392px, 26vw); min-width: 0; border: 1px solid var(--tdc-382); border-radius: 10px; background: var(--tdc-187); }
+.mj-board .mj-side { width: min(440px, 30vw); }
+.mj-board .mj-side .mj-pane.tour { flex: 1; }
+@media (max-width: 900px) {
+  .mj-board .mj-mid.mj-pane.ctl { width: 100%; flex: none; }
+  .mj-board .mj-seam { display: none; }
+  .mj-board .mj-side { width: 100%; }
+}
