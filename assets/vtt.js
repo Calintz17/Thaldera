@@ -38,9 +38,11 @@
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
   let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
+  V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/' + encodeURIComponent(c.tok) : (c && c.chibi) || '';
   function srcOf(d) {
+    const pc = d.pj && CFG && CFG.chars && CFG.chars.find(c => c.id === d.pj), tu = pc && pc.tok ? V.tokUrl(pc) : '';
     const st = d.pj && S.chars[d.pj], f = st && st.form;
-    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : d.src;
+    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : (tu || d.src);
   }
   const rid = () => Math.random().toString(36).slice(2, 12);
   const me = () => LS.get('lp-me') || '';

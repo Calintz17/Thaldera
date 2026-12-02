@@ -631,7 +631,7 @@
     }
     const chars = (CFG && CFG.chars) || [];
     const row = (attrs, img, name) => `<button type="button" class="sc-pnj sc-tk" draggable="true" data-g="tok" ${attrs}><img src="${esc(img)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="t"><b>${esc(name)}</b></span></button>`;
-    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc(c.chibi)}" data-n="${esc(c.court)}"`, c.chibi, c.court)).join('')}</section>` : '';
+    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, c.chibi, c.court)).join('')}</section>` : '';
     const groups = {}; items.forEach(it => (groups[it.city] = groups[it.city] || []).push(it));
     Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(c => {
       h += `<section><h4>${esc(c)}</h4>${groups[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => row(`data-i="${idx(it)}"`, it.url, it.label)).join('')}</section>`;

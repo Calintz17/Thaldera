@@ -11,6 +11,7 @@
       "classe": "Occultiste 8 / Barde 3",
       "portrait": "img/liveplay/philippa.webp",
       "chibi": "img/patch/chibi-philippa.webp",
+      "tok": "Player Philippa Token.png",
       "hp": 91,
       "ca": 18,
       "slots": {
@@ -4022,6 +4023,7 @@
       "classe": "Roublarde 11 (Arcane Trickster)",
       "portrait": "img/liveplay/jane.webp",
       "chibi": "img/patch/chibi-jane.webp",
+      "tok": "Player Jane Token.png",
       "hp": 80,
       "ca": 17,
       "slots": {
@@ -7381,6 +7383,7 @@
       "classe": "Druide 11 (Cercle de la Chouette)",
       "portrait": "img/liveplay/harfang.webp",
       "chibi": "img/patch/chibi-harfang.webp",
+      "tok": "Player Harfang Token.png",
       "hp": 102,
       "ca": 18,
       "slots": {
