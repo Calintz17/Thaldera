@@ -128,6 +128,7 @@
   V.addToken = (d, at) => view && view.add(d, at);
   V.count = () => S.tokens.size;
   V.tokenList = () => [...S.tokens.values()].filter(t => !t.d.fx).map(t => ({ id: t.id, n: t.d.n || '', pj: t.d.pj || '', gm: !!t.d.gm }));
+  V.fxList = () => [...S.tokens.values()].filter(t => t.d.fx).map(t => Object.assign({ grid: S.grid }, t.d));
 
   /* ---------- icones ---------- */
   const I = {
@@ -424,11 +425,20 @@
       const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0;
       return { x: Math.round((x - w / 2 - ox) / c) * c + ox + w / 2, y: Math.round((y - w / 2 - oy) / c) * c + oy + w / 2 };
     }
+    /* effets : l'accroche se fait sur la forme encadree (pas sur la boite de l'image), bords pile sur les lignes de la grille */
+    function snapD(d, x, y) {
+      if (!S.grid.on || !d.fx) return snap(x, y, +d.w || cell());
+      const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0, fr = d.fr || 1;
+      let wi = (+d.w || c) * fr, hi = d.mur ? (+d.h || c) * .76 : wi; const r = (((+d.rot || 0) % 180) + 180) % 180;
+      if (r > 44 && r < 136) { const q = wi; wi = hi; hi = q; }
+      if (r % 90 !== 0) return { x: Math.round((x - ox) / c) * c + ox, y: Math.round((y - oy) / c) * c + oy };
+      return { x: Math.round((x - wi / 2 - ox) / c) * c + ox + wi / 2, y: Math.round((y - hi / 2 - oy) / c) * c + oy + hi / 2 };
+    }
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
     function paint(id) {
       const t = S.tokens.get(id); let el = els.get(id);
       if (!t || !visible(t)) { if (el) { el.remove(); els.delete(id); sel.delete(id); } return; }
-      const d = t.d;
+      const d = t.d; if (d.mur && d.fr === .96) d.fr = .92;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
         el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i><i class="vtt-cn" data-c="tl"></i><i class="vtt-cn" data-c="tr"></i><i class="vtt-cn" data-c="bl"></i><i class="vtt-cn" data-c="br"></i><i class="vtt-ro" title="Pivoter"></i><span class="vtt-fl"></span>';
@@ -470,7 +480,7 @@
       if (d.pj) { const ex = [...S.tokens.values()].find(t => t.d.pj === d.pj); if (ex) { toast(d.n + ' est déjà sur la map'); centerOn(ex.d.x, ex.d.y); return; } }
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
-      const p = snap(c.x, c.y, w), id = rid();
+      const p = d.fx ? snapD({ fx: 1, w, fr: d.fr || 1, mur: d.mur, h: d.h || cell() / .76, rot: +d.rot || 0 }, c.x, c.y) : snap(c.x, c.y, w), id = rid();
       S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
@@ -578,10 +588,10 @@
       const g = gesture; if (!g) return;
       if (g.type === 'pinch') { if (ptrs.size < 2) gesture = ptrs.size ? { type: 'pan', x: [...ptrs.values()][0].x, y: [...ptrs.values()][0].y, cx: cam.x, cy: cam.y } : null; return; }
       gesture = null;
-      if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snap(t.d.x, t.d.y, +t.d.w || cell()); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
+      if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snapD(t.d, t.d.x, t.d.y); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'hpc') { if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 6) popHp(g.id); return; }
-      if (g.type === 'rz2' || g.type === 'ro') { saveTok(g.id); paint(g.id); return; }
-      if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
+      if (g.type === 'rz2' || g.type === 'ro') { const t = S.tokens.get(g.id); if (t) { const p = snapD(t.d, t.d.x, t.d.y); t.d.x = p.x; t.d.y = p.y; send('drag', { id: g.id, x: p.x, y: p.y }); } saveTok(g.id); paint(g.id); return; }
+      if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snapD(t.d, g.ox, g.oy); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
       if (g.type === 'ruler') { if (meas) send('meas', meas); return; }
       if (g.type === 'calib') {
@@ -619,7 +629,7 @@
         const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
         { const x0 = (S.tokens.get(id) || { d: {} }).d, fr = x0.fr || 1;
           if (x0.mur) { [10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Longueur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); paint(i); saveTok(i); } }); }])); [5, 10, 15, 20].forEach(ft => items.push(['Épaisseur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.h = cell() * ft / 5 / .76; paint(i); saveTok(i); } }); }])); }
-          else [5, 10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Taille ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.fx && !x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); paint(i); saveTok(i); } }); }])); }
+          else [5, 10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Taille ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.fx && !x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); const q = snapD(x.d, x.d.x, x.d.y); x.d.x = q.x; x.d.y = q.y; paint(i); saveTok(i); } }); }])); }
         items.push(['Pivoter de 45°', rot(45)]); items.push(['Pivoter de -45°', rot(-45)]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
