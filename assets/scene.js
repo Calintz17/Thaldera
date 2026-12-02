@@ -270,6 +270,7 @@
   let resumeBoard = false;
   function setGM(on) {
     gm = !!on && unlocked();
+    LS.set('thal-gm', gm ? '1' : '0');
     document.documentElement.classList.toggle('gm', gm);
     document.querySelectorAll('.gmsw').forEach(el => el.setAttribute('aria-checked', String(gm)));
     const t = $('#mjbtn'); if (t) t.hidden = !gm;
@@ -684,7 +685,7 @@
 
   /* ---------- demarrage ---------- */
   function start() {
-    mountReopen(); mountSwitch(); trackWho(); document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('header.top a[href]'); if (t && ovEl && !isGM()) { closed = true; show(); } }, true); window.addEventListener('hashchange', () => { trackWho(); route(); });
+    mountReopen(); mountSwitch(); if (unlocked() && LS.get('thal-gm') === '1') setGM(true); trackWho(); document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('header.top a[href]'); if (t && ovEl && !isGM()) { closed = true; show(); } }, true); window.addEventListener('hashchange', () => { trackWho(); route(); });
     route();
     connect();
   }
