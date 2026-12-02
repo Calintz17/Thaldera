@@ -780,3 +780,5 @@ button, .qbtn, .ib, .mj-al, .in-v, .cs-b { -webkit-tap-highlight-color: transpar
 .sc-ov { top: var(--sc-top, 0px); }
 header.top { z-index: 9500 !important; position: relative; }
 .elog, .qlog, .pnmenu, #results, .td-menu { z-index: 9650 !important; }
+
+html:not(.gm-ok) #gmsw, html:not(.gm-ok) #mjbtn, html:not(.gm-ok) #lpmenu a[data-who="dm"] { display: none !important; }

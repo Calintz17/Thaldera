@@ -23,6 +23,21 @@
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
   let gm = false; // toujours Joueur au chargement
   const isGM = () => gm;
+  // Verrou MJ : le code se tape dans la barre de recherche (Entree). Seule l'empreinte est stockee ici.
+  const GMH = 'b74db64bad94453fc4a908286edbb50b93818ac847ef5daccf521e2b0db1e6f8';
+  const unlocked = () => LS.get('thal-gmk') === GMH;
+  const sha = async v => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('thal:' + v)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const applyLock = () => { document.documentElement.classList.toggle('gm-ok', unlocked()); if (!unlocked() && gm) setGM(false); };
+  applyLock();
+  document.addEventListener('keydown', async ev => {
+    const q = ev.target; if (ev.key !== 'Enter' || !q || q.id !== 'q') return;
+    const v = (q.value || '').trim(); if (v.length < 6 || !(window.crypto && crypto.subtle)) return;
+    let h = ''; try { h = await sha(v); } catch (e) { return; }
+    if (h !== GMH) return;
+    const on = !unlocked(); LS.set('thal-gmk', on ? GMH : '');
+    q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.blur();
+    applyLock(); toast(on ? 'Mode MJ déverrouillé sur cet appareil' : 'Mode MJ verrouillé');
+  }, true);
   const me = () => LS.get('lp-me');
   const $ = (s, r) => (r || document).querySelector(s);
 
@@ -253,7 +268,7 @@
   const kidsOf = (id, types) => ((CX().KIDS[id] || []).filter(k => !k.redirige && (!types || types.includes(k.type))));
   let resumeBoard = false;
   function setGM(on) {
-    gm = !!on;
+    gm = !!on && unlocked();
     document.documentElement.classList.toggle('gm', gm);
     document.querySelectorAll('.gmsw').forEach(el => el.setAttribute('aria-checked', String(gm)));
     const t = $('#mjbtn'); if (t) t.hidden = !gm;
