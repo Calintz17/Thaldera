@@ -1505,6 +1505,39 @@
     if (e.target.id === 'lp-fc') { view.filterChar = e.target.value; render(); }
   }
 
+
+  /* ---------- achat chez un marchand (demande envoyee par la scene) ---------- */
+  let shopBound = false, shopBusy = false;
+  function bindShop() {
+    if (shopBound) return; shopBound = true;
+    window.addEventListener('message', async ev => {
+      if (ev.origin !== location.origin) return;
+      const d = ev.data && ev.data.lpShop; if (!d || d.op !== 'buy') return;
+      const reply = (ok, msg) => { try { window.parent.postMessage({ lpShopRes: { ok, msg } }, location.origin); } catch (e) { /* ignore */ } };
+      if (shopBusy) return reply(false, 'Achat déjà en cours');
+      const id = view.char || d.who, L = LIBID[d.item];
+      if (!id || !cfgOf(id) || !L) return reply(false, 'Personnage ou objet inconnu');
+      if (!sb || !online) return reply(false, 'Hors ligne : achat impossible');
+      const key = d.cur, price = Math.floor(+d.price);
+      if (!coinsDef.some(x => x[0] === key)) return reply(false, 'Cette monnaie n\'est pas encore gérée sur la fiche');
+      if (!Number.isSafeInteger(price) || price < 0) return reply(false, 'Prix invalide');
+      shopBusy = true;
+      try {
+        const st = S(id);
+        if ((st.coins[key] || 0) < price) return reply(false, 'Pas assez de ' + (coinsDef.find(x => x[0] === key) || [0, key])[1].toLowerCase() + ' (' + (st.coins[key] || 0) + '/' + price + ')');
+        const { data, error } = await sb.rpc('shop_buy', { p_vendor: d.vendor, p_item: d.item, p_base: Math.floor(+d.base) || 0 });
+        if (error) return reply(false, 'Achat impossible : ' + error.message);
+        if (data < 0) return reply(false, 'Rupture de stock');
+        const nm = (coinsDef.find(x => x[0] === key) || [0, key])[1], old = st.coins[key] || 0;
+        st.coins[key] = old - price;
+        const ex = L.max ? null : st.items.find(x => x.lib === L.id);
+        if (ex) ex.qty++; else st.items.push({ id: 'i' + Date.now().toString(36) + Math.floor(Math.random() * 99), n: L.n, qty: 1, max: L.max || 0, used: 0, lib: L.id });
+        await save(id, { label: `Achète ${L.n} chez ${String(d.vendor).split(',')[0]} (${price} ${nm.toLowerCase()})`, kind: 'gold' });
+        reply(true, `${L.n} acheté : ${price} ${nm.toLowerCase()} dépensé${price > 1 && key !== 'ist' ? 's' : ''}`);
+      } finally { shopBusy = false; }
+    });
+  }
+
   /* ---------- montage ---------- */
   async function mount(el, sub) {
     root = el;
@@ -1514,6 +1547,7 @@
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }
     if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
+    bindShop();
     go(sub);
     await connect();
     render();

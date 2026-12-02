@@ -164,6 +164,7 @@
     $('.sc-dots', ovEl).innerHTML = sl.length > 1 ? sl.map((_, i) => `<button type="button" data-sc="dot" data-i="${i}" class="${i === n ? 'on' : ''}" aria-label="Image ${i + 1}"></button>`).join('') + (isGM() ? '<button type="button" class="sc-nv" data-sc="go" data-d="-1" aria-label="Précédente">‹</button><button type="button" class="sc-nv" data-sc="go" data-d="1" aria-label="Suivante">›</button>' : '') : '';
     sizeFrame(); paintPlayerInit();
     if (gmEl) paintGMState();
+    if (window.__shop) window.__shop.paint();
   }
   const goTo = i => { if (!isGM()) return; push(Object.assign({}, scene, { n: ((i % slides().length) + slides().length) % slides().length })); };
   const nav = d => goTo((scene.n | 0) + d);
@@ -366,6 +367,7 @@
     $('.mj-cap', prev).textContent = cur && !map ? (cur.c || '') : (map ? 'Une map est diffusée. Passe en mode Map pour la voir.' : 'Choisis une scène, une map ou un paysage.');
     $('.mj-nav', prev).innerHTML = sl.length && !map && sl.length > 1 ? '<button type="button" data-g="go" data-d="-1" aria-label="Précédente">‹</button><span>' + (n + 1) + ' / ' + sl.length + '</span><button type="button" data-g="go" data-d="1" aria-label="Suivante">›</button>' : '';
     paintGMState();
+    if (window.__shop) window.__shop.paint();
   }
   let mq = '';
   const ALBUMS = ['Balamor', 'Minauros', 'Dis', 'Roshen Buru', 'Havre Noir', 'Port Doëlan', 'Individuelle'];
@@ -677,6 +679,8 @@
       return push({ k: 'land', id: e.id, t: e.nom, s: sl, n: +b.dataset.i || 0 });
     }
   }
+
+  window.__shopHost = { scene: () => scene, sb: () => sb, isGM, toast, me, frame: () => isGM() ? (boardEl && onBoard() ? $('.mj-prev .mj-frame', boardEl) : null) : (ovEl && $('.sc-frame', ovEl)), iframe: () => ovEl && $('.sc-side iframe', ovEl) };
 
   /* ---------- demarrage ---------- */
   function start() {
