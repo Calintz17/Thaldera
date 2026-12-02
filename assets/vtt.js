@@ -168,11 +168,12 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
+    const fxRound = d => { let m = /- (Carre|Cercle|Mur)\.[a-z0-9]+$/i.exec(decodeURIComponent(String(d.src || '').split('?')[0])); return m ? /^cercle$/i.test(m[1]) : d.shp === 'c'; };
     const fxLabel = (d, rot) => {
       const c = cell(), fr = d.fr || 1, r1 = v => Math.round(v * 10) / 10;
       let t;
       if (d.mur) t = r1(d.w * fr / c * 5) + ' × ' + r1((+d.h || c) * .76 / c * 5) + ' ft';
-      else { const v = r1(d.w * fr / c * 5); t = d.shp === 'c' ? 'Ø ' + v + ' ft' : v + ' × ' + v + ' ft'; }
+      else { const v = r1(d.w * fr / c * 5); t = fxRound(d) ? 'Ø ' + v + ' ft' : v + ' × ' + v + ' ft'; }
       return rot ? t + ' · ' + Math.round(+d.rot || 0) + '°' : t;
     };
     function positionToken(el, box = tokenBoxes.get(el)) {
@@ -464,7 +465,7 @@
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
       { const fbOn = !!d.fx && !d.mur && /Feu - (Carre|Cercle)/i.test(decodeURIComponent(String(d.src || ''))); let fb = $('.vtt-fb', el);
-        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = fb.style.height = f * 100 + '%'; fb.style.borderRadius = d.shp === 'c' || /Cercle/i.test(String(d.src || '')) ? '50%' : '3px'; } else if (fb) fb.remove(); }
+        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = fb.style.height = f * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '3px'; } else if (fb) fb.remove(); }
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));

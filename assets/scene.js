@@ -560,7 +560,7 @@
     if (boardEl) paintList();
   }
   const tokOf = el => {
-    if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; if (!it) return null; const mm = / - (Cercle|Carre|Mur)\.[a-z0-9]+$/i.exec(it.n), k = mm ? mm[1].toLowerCase() : ''; return Object.assign({ src: it.url, n: '', fx: 1 }, k === 'mur' ? { mur: 1 } : {}, it.th && k ? { fr: k === 'mur' ? .92 : .76, shp: k[0] === 'c' ? 'c' : k[0] === 'm' ? 'm' : 's' } : {}); }
+    if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; if (!it) return null; const mm = / - (Cercle|Carre|Mur)\.[a-z0-9]+$/i.exec(it.n), k = mm ? mm[1].toLowerCase() : ''; return Object.assign({ src: it.url, n: '', fx: 1 }, k === 'mur' ? { mur: 1 } : {}, it.th && k ? { fr: k === 'mur' ? .92 : .76, shp: k === 'cercle' ? 'c' : k[0] === 'm' ? 'm' : 's' } : {}); }
     if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
     const it = ASSETS.tok[+el.dataset.i]; return it ? { src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') } : null;
   };
