@@ -22,8 +22,9 @@
   /* marchand de la scene : le nom du PNJ (avant la virgule) = debut du nom de marchand */
   function vendorOf(sc) {
     if (!byV || !sc || sc.k !== 'pnj' || !sc.t) return null;
-    const nm = nrm(String(sc.t).split(',')[0]); if (!nm) return null;
-    return Object.keys(byV).find(k => nrm(k.split(',')[0]) === nm) || null;
+    const e = window.__codex && window.__codex.BY[sc.id], names = new Set([nrm(String(sc.t).split(',')[0])].concat(e ? [nrm(e.nom)].concat((e.alias || []).map(nrm)) : [])); names.delete('');
+    if (!names.size) return null;
+    return Object.keys(byV).find(k => names.has(nrm(k.split(',')[0]))) || null;
   }
   async function fetchRows() {
     const sb = H() && H().sb(); if (!sb || !vendor) return;
