@@ -301,23 +301,38 @@
         }
         if (wxFlash > .01) { g.fillStyle = `rgba(255,255,255,${Math.min(.92, wxFlash * .9)})`; g.fillRect(x0, y0, bw, bh); wxFlash *= Math.pow(.0025, dt); }
       } else if (t === 'snow') {
-        const N = cnt(60 + I * 520); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 3), life: rnd(2, 5), r: rnd(1.3, 3.6), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
+        /* meme principe que la pluie (vue de dessus, chute vers la camera) mais flocons ronds, lents et erratiques */
+        const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1500, Math.round((120 + I * 900) * area));
+        const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : R * rnd(.96, 1.04), k: rnd(.5, 1.5), sz: rnd(.6, 1.5), al: rnd(.55, 1), ph: rnd(0, 6.283), f: rnd(.6, 2.2), am: rnd(.4, 1.4) });
+        while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N;
+        const sp = R * (.14 + wl * .5 + I * .12);
         wxParts.forEach(q => {
-          q.t += dt; if (q.t > q.life) { q.t = 0; q.life = rnd(2, 5); q.x = rnd(x0, x1); q.y = rnd(y0, y1); }
-          const p = q.t / q.life, sp = (24 + 220 * wl) * ws / 1.4;
-          q.x += (DX * sp + Math.sin(wxT * 1.1 + q.ph) * 12) * dt; q.y += (DY * sp + Math.cos(wxT * .9 + q.ph) * 12) * dt; wrap(q);
-          g.fillStyle = `rgba(255,255,255,${Math.sin(p * Math.PI) * .9})`; g.beginPath(); g.arc(q.x, q.y, q.r * sc * (.4 + p * .8), 0, 6.283); g.fill();
+          const u = q.r / R; q.r -= sp * q.k * (.2 + u * 1.1) * (.7 + .5 * Math.sin(wxT * q.f + q.ph)) * dt;
+          q.a += Math.cos(wxT * q.f * .7 + q.ph) * q.am * .35 * dt / (.25 + u);
+          if (q.r < R * .015) { Object.assign(q, mk(false)); return; }
+          const ox = Math.sin(wxT * q.f + q.ph) * 9 * u * sc * q.am, oy = Math.cos(wxT * q.f * 1.3 + q.ph) * 9 * u * sc * q.am;
+          const x = cx + Math.cos(q.a) * q.r + ox, y = cy + Math.sin(q.a) * q.r + oy, rad = (1 + u * 3.6) * sc * q.sz, al = q.al * Math.min(1, .3 + u * 1.3);
+          if (rad > 3.2) { g.fillStyle = `rgba(235,244,255,${al * .22})`; g.beginPath(); g.arc(x, y, rad * 1.9, 0, 6.283); g.fill(); }
+          g.fillStyle = `rgba(250,253,255,${al * .92})`; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
         });
-        if (I > .6) { g.fillStyle = `rgba(230,240,255,${(I - .6) * .22})`; g.fillRect(x0, y0, bw, bh); }
+        if (I > .65) { g.fillStyle = `rgba(230,240,255,${(I - .65) * .18})`; g.fillRect(x0, y0, bw, bh); }
       } else if (t === 'sand') {
-        const sp = 260 + wl * 1500 + I * 250;
-        g.fillStyle = `rgba(196,150,84,${.06 + I * .24})`; g.fillRect(x0, y0, bw, bh);
-        const N = cnt(150 + I * 800); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), v: rnd(.6, 1.3), r: rnd(.7, 2.2), a: rnd(.35, .9), dy: rnd(-25, 25) }); if (wxParts.length > N) wxParts.length = N;
+        /* vent de sable : filaments souples qui filent de droite a gauche, aucun voile uniforme (on voit la map dessous) */
+        const spd = 320 + wl * 1700 + I * 200, N = Math.min(80, Math.round((12 + I * 30) * area));
+        while (wxParts.length < N) wxParts.push({ x: rnd(x0 - 200, x1 + 200), y: rnd(y0, y1), len: rnd(.18, .6), th: rnd(8, 30), v: rnd(.6, 1.4), a: rnd(.5, 1), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         wxParts.forEach(q => {
-          q.x += sp * q.v * dt; q.y += (q.dy + sp * .14 * q.v + Math.sin(wxT * 3 + q.x * .01) * 30) * dt; wrap(q);
-          g.fillStyle = `rgba(222,178,108,${q.a * (.5 + I * .5)})`; g.fillRect(q.x, q.y, q.r * sc * (2 + wl * 4), q.r * sc * .9);
+          q.x -= spd * q.v * dt; q.y += Math.sin(wxT * .9 + q.ph) * 14 * dt;
+          const L = q.len * bw; if (q.x < x0 - L) { q.x = x1 + L * rnd(.2, 1); q.y = rnd(y0, y1); }
+          g.save(); g.translate(q.x, q.y); g.rotate(.07 + Math.sin(wxT * .5 + q.ph) * .03); g.scale(L, q.th * sc);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1), a = (.04 + I * .1) * q.a; gr.addColorStop(0, `rgba(208,190,160,${a})`); gr.addColorStop(.6, `rgba(208,190,160,${a * .5})`); gr.addColorStop(1, 'rgba(208,190,160,0)');
+          g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
         });
-        for (let k = 0; k < 5; k++) { const span = bw + 500, cx = x0 + ((wxT * (60 + k * 22) * ws * 1.6 + k * span / 5) % span) - 250, cy = y0 + bh * (k + .5) / 5, r = Math.max(bw, bh) * .35, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(205,160,95,${I * .22})`); gr.addColorStop(1, 'rgba(205,160,95,0)'); g.fillStyle = gr; g.fillRect(x0, y0, bw, bh); }
+        const M = Math.min(900, Math.round((60 + I * 380) * area)); if (!wxRings.length || wxRings.length !== M) { wxRings = Array.from({ length: M }, () => ({ x: rnd(x0, x1), y: rnd(y0, y1), v: rnd(.7, 1.5), l: rnd(.5, 1), a: rnd(.3, .8) })); }
+        g.lineCap = 'round'; g.lineWidth = Math.max(1, sc * .9);
+        wxRings.forEach(q => {
+          q.x -= spd * 1.6 * q.v * dt; q.y += spd * -.1 * q.v * dt; if (q.x < x0 - 60) { q.x = x1 + rnd(0, 60); q.y = rnd(y0, y1); } if (q.y < y0 - 20) q.y = y1 + 10;
+          const ln = (6 + wl * 26) * q.l * sc; g.strokeStyle = `rgba(214,198,168,${q.a * (.25 + I * .35)})`; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x + ln, q.y + ln * .07); g.stroke();
+        });
       } else if (t === 'fog') {
         const N = 12 + Math.round(I * 12);
         while (wxClouds.length < N) { const r = rnd(.14, .34); wxClouds.push({ x: rnd(-.2, 1.2), y: rnd(-.1, 1.1), r, v: rnd(.5, 1.5), a: rnd(.5, 1), bl: Array.from({ length: 4 }, () => ({ dx: rnd(-.8, .8), dy: rnd(-.5, .5), r: rnd(.45, .95), ph: rnd(0, 6.28), a: rnd(.5, 1) })) }); }
