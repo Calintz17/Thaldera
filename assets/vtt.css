@@ -192,3 +192,5 @@ video.vtt-img { object-fit: fill; }
 .wxs { display: flex; flex-direction: column; gap: 6px; }
 .wxs label { display: flex; justify-content: space-between; font-size: 12px; opacity: .9; }
 .wxs input[type=range] { width: 100%; min-height: 32px; accent-color: #7fd0ff; }
+/* v242 : la barre de PV garde une largeur minimale en dezoom (lisible meme avec 3 chiffres) */
+.vtt > .vtt-tks .vtt-hp { left: 50%; right: auto; width: 100%; min-width: 62px; transform: translateX(-50%); }
