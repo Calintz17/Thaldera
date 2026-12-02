@@ -465,7 +465,7 @@
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fx', !!d.fx);
-      im.style.transform = '';
+      el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
       { const fbOn = !!d.fx && /Feu - (Carre|Cercle|Mur)/i.test(decodeURIComponent(String(d.src || ''))); let fb = $('.vtt-fb', el);
@@ -488,7 +488,7 @@
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
       const p = d.fx ? snapD({ fx: 1, w, fr: d.fr || 1, mur: d.mur, h: d.h || cell() / .76, rot: +d.rot || 0 }, c.x, c.y) : snap(c.x, c.y, w), id = rid();
-      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
+      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.ff && !d.fx ? { ff: 1, rot: +d.rot || 0 } : {}, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
     function centerOn(x, y) { const r = rect(); cam.x = r.width / 2 - x * cam.k; cam.y = r.height / 2 - y * cam.k; apply(); }
@@ -529,7 +529,7 @@
         if (!gm && !t.d.pj) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
-        if (t.d.fx && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
+        if ((t.d.fx || t.d.ff) && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
@@ -597,6 +597,7 @@
       gesture = null;
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snapD(t.d, t.d.x, t.d.y); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'hpc') { if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 6) popHp(g.id); return; }
+      if (g.type === 'ro' && (S.tokens.get(g.id) || { d: {} }).d.ff) { saveTok(g.id); paint(g.id); return; }
       if (g.type === 'rz2' || g.type === 'ro') { const t = S.tokens.get(g.id); if (t) { const p = snapD(t.d, t.d.x, t.d.y); t.d.x = p.x; t.d.y = p.y; send('drag', { id: g.id, x: p.x, y: p.y }); } saveTok(g.id); paint(g.id); return; }
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snapD(t.d, g.ox, g.oy); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
@@ -646,6 +647,7 @@
         items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
         if (V.hooks.addInit) items.push(['Ajouter à l\'initiative', () => { V.hooks.addInit([...sel].map(i => { const x = S.tokens.get(i); return x && { tk: i, n: x.d.n || '', pj: x.d.pj || '' }; }).filter(Boolean)); }]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
+        items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);

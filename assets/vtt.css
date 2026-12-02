@@ -232,3 +232,9 @@ video.vtt-img { object-fit: fill; }
 .wxs input.wxday::-moz-range-track { background: linear-gradient(90deg, #f2a3c0, #f6e48e 50%, #f0884a); }
 
 .vtt-fb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; border: 2px solid rgba(255, 150, 45, .62); pointer-events: none; z-index: 1; }
+
+.vtt-tk.ff { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.vtt-tk.ff img { border-radius: 0; object-fit: contain; object-position: center; }
+.vtt-tk.ff.sel { outline: calc(2px / var(--k)) dashed #7fd0ff; outline-offset: calc(2px / var(--k)); }
+.vtt-tk.ff.sel .vtt-ro { display: block; }
+.vtt-tk.ff .vtt-ro { left: 50%; top: calc(-26px / var(--k)); }
