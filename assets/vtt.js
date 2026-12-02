@@ -64,6 +64,7 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_map' }, p => {
         const r = p.new; if (!r || r.id !== S.id || r.rev <= S.mapRev) return;
+        if (isGM() && (S.pend || Date.now() - (S.localT || 0) < 3000)) { S.mapRev = r.rev; return; }
         S.mapRev = r.rev; S.grid = Object.assign({}, DEF_GRID, (r.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (r.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; S.chars[r.id] = r.state || {}; if (view) view.paintAll(); })
@@ -106,7 +107,7 @@
   const call = (fn, args, what) => { if (!sb) return Promise.resolve(); return Promise.resolve(sb.rpc(fn, args)).then(r => { if (r && r.error) { toast('Sauvegarde impossible (' + what + ') : ' + (r.error.message || '')); } return r; }, e => { toast('Sauvegarde impossible (' + what + ')'); }); };
   V.call = call;
   const saved = new Set();
-  const saveMap = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); }, 250); };
+  const saveMap = () => { S.pend = 1; S.localT = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { S.pend = 0; S.localT = Date.now(); if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); }, 250); };
   const saveTok = id => { const t = S.tokens.get(id); if (!t) return; t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
   const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.id, p_data: w.d }, 'mur'); };
   const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
@@ -248,7 +249,7 @@
         const g = cv.getContext('2d'), L = Math.hypot(w, h) * 1.2, ox = sx * k, oy = sy * k, n = 8 + Math.round(I * 5);
         g.globalCompositeOperation = 'lighter';
         for (let q = 0; q < n; q++) {
-          const ang = mid + (((q + Math.sin(q * 12.9898 + seed) * .35) / (n - 1)) - .5) * 1.3, wd = L * (.04 + ((q * 7 + seed) % 5) * .016), al = (.05 + I * .09) * (.5 + ((q * 13 + seed) % 7) / 10);
+          const ang = mid + (((q + Math.sin(q * 12.9898 + seed) * .35) / (n - 1)) - .5) * 1.3, wd = L * (.04 + ((q * 7 + seed) % 5) * .016), al = (.05 + I * .09) * 4 * (.5 + ((q * 13 + seed) % 7) / 10);
           g.save(); g.translate(ox, oy); g.rotate(ang);
           for (let m = 0; m < 4; m++) {
             const ww = wd * (2.2 - m * .5), gr = g.createLinearGradient(0, -ww, 0, ww), cc = m < 2 ? cols[0] : cols[1];
@@ -268,7 +269,7 @@
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
       wxRaf = requestAnimationFrame(wxTick);
       const dt = Math.min(.05, (now - wxLast) / 1000); wxLast = now; wxT += dt;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5), cw = root.clientWidth, ch = root.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = root.clientWidth, ch = root.clientHeight;
       if (wxc.width !== Math.round(cw * dpr) || wxc.height !== Math.round(ch * dpr)) { wxc.width = Math.round(cw * dpr); wxc.height = Math.round(ch * dpr); }
       const g = wxc.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
       if (!W) return;
@@ -283,16 +284,16 @@
         const col = t === 'blood' ? '190,14,26' : t === 'acid' ? '104,225,34' : '222,234,250', al = t === 'rain' ? .55 : .75;
         if (I > .55) { g.fillStyle = `rgba(8,14,26,${(I - .55) * .5})`; g.fillRect(x0, y0, bw, bh); }
         const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1700, Math.round((250 + I * 1500) * area));
-        const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : rnd(0, R * .06), k: rnd(.6, 1.4), sz: rnd(.7, 1.5), al: rnd(.5, 1) });
+        const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : R * rnd(.96, 1.04), k: rnd(.6, 1.4), sz: rnd(.7, 1.5), al: rnd(.5, 1) });
         while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N;
         const sp = R * (.55 + wl * 1.3 + I * .35);
         wxParts.forEach(q => {
-          const u = q.r / R; q.r += sp * q.k * (.25 + u * 1.5) * dt;
-          if (q.r > R) { Object.assign(q, mk(false)); return; }
-          const L = (3 + u * 34 * (.6 + wl * .8)) * sc * q.k, hw = (.45 + u * 2.1 * (.7 + I * .6)) * sc * q.sz, ca = Math.cos(q.a), sa = Math.sin(q.a), hr = q.r, tr = Math.max(0, q.r - L);
+          const u = q.r / R; q.r -= sp * q.k * (.25 + u * 1.5) * dt;
+          if (q.r < R * .015) { Object.assign(q, mk(false)); return; }
+          const L = (3 + u * 34 * (.6 + wl * .8)) * sc * q.k, hw = (.45 + u * 2.1 * (.7 + I * .6)) * sc * q.sz, ca = Math.cos(q.a), sa = Math.sin(q.a), hr = q.r, tr = q.r + L;
           const hx = cx + ca * hr, hy = cy + sa * hr, tx = cx + ca * tr, ty = cy + sa * tr, nx = -sa, ny = ca;
           g.fillStyle = `rgba(${col},${al * q.al * Math.min(1, .35 + u * 1.2)})`;
-          g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx + nx * hw, hy + ny * hw); g.arc(hx, hy, hw, q.a + Math.PI / 2, q.a - Math.PI / 2, true); g.closePath(); g.fill();
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx + nx * hw, hy + ny * hw); g.arc(hx, hy, hw, q.a + Math.PI / 2, q.a + Math.PI * 1.5, false); g.closePath(); g.fill();
         });
         if (I >= .8) {
           if (!wxNext) wxNext = wxT + rnd(1.5, 4);
@@ -324,10 +325,10 @@
         g.fillStyle = `rgba(210,218,226,${I * .08})`; g.fillRect(x0, y0, bw, bh);
         const R = Math.max(bw, bh);
         wxClouds.forEach(c => {
-          const sp = (.004 + .03 * wl) * c.v * (.6 + .4 * 1);
+          const sp = (.014 + .07 * wl) * c.v;
           c.x += DX * sp * dt; c.y += DY * sp * .6 * dt; if (c.x > 1.45) { c.x = -.45; c.y = rnd(-.1, 1.1); } if (c.y > 1.3) c.y = -.3;
           c.bl.forEach(b => {
-            const cx = x0 + (c.x + b.dx * c.r * .9 + Math.sin(wxT * .12 + b.ph) * .02) * bw, cy = y0 + (c.y + b.dy * c.r * .9 + Math.cos(wxT * .1 + b.ph) * .02) * bh, r = c.r * b.r * R;
+            const cx = x0 + (c.x + b.dx * c.r * .9 + Math.sin(wxT * .25 + b.ph) * .035) * bw, cy = y0 + (c.y + b.dy * c.r * .9 + Math.cos(wxT * .2 + b.ph) * .035) * bh, r = c.r * b.r * R;
             const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), a = .5 * I * c.a * b.a; gr.addColorStop(0, `rgba(228,234,240,${a})`); gr.addColorStop(.55, `rgba(228,234,240,${a * .55})`); gr.addColorStop(1, 'rgba(228,234,240,0)');
             g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
           });
@@ -338,10 +339,11 @@
         const c = wxSun.c, sx = x0 + wxSun.sx, sy = y0 + wxSun.sy;
         g.globalCompositeOperation = 'lighter';
         const R2 = Math.max(bw, bh) * .9, gl = g.createRadialGradient(sx, sy, 0, sx, sy, R2);
-        gl.addColorStop(0, `rgba(${c[0]},${.045 + I * .085})`); gl.addColorStop(.35, `rgba(${c[0]},${(.045 + I * .085) * .4})`); gl.addColorStop(.7, `rgba(${c[1]},${(.045 + I * .085) * .14})`); gl.addColorStop(1, `rgba(${c[1]},0)`);
+        gl.addColorStop(0, `rgba(${c[0]},1)`); gl.addColorStop(.35, `rgba(${c[0]},.4)`); gl.addColorStop(.7, `rgba(${c[1]},.14)`); gl.addColorStop(1, `rgba(${c[1]},0)`); g.globalAlpha = .045 + I * .085;
         g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
-        g.globalAlpha = .6 + .4 * Math.sin(wxT * .35); g.drawImage(wxSun.a, x0, y0, bw, bh);
-        g.globalAlpha = .6 + .4 * Math.sin(wxT * .27 + 2); g.drawImage(wxSun.b, x0, y0, bw, bh);
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .35)) * .25; g.drawImage(wxSun.a, x0, y0, bw, bh);
+        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .27 + 2)) * .25; g.drawImage(wxSun.b, x0, y0, bw, bh);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         g.fillStyle = `rgba(${c[0]},${.01 + I * .018})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
@@ -555,8 +557,8 @@
       pingFx(p); send('ping', p); if (focus) { send('focus', { x, y }); }
     }
     function pingFx(p) {
-      const e = document.createElement('div'); e.className = 'vtt-ping'; e.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${p.c || '#d6b676'}`;
-      fx.appendChild(e); setTimeout(() => e.remove(), 1800);
+      const e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>'; e.style.cssText = `left:${p.x}px;top:${p.y}px;--c:#e6ff00`;
+      fx.appendChild(e); setTimeout(() => e.remove(), 2200);
     }
     function focusTo(p) { centerOn(p.x, p.y); }
 

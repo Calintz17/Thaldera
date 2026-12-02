@@ -88,6 +88,7 @@
   function show() {
     if (boardEl) paintBoard();
     if (isGM() && onBoard()) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
+    if (isGM() && slides().length) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
     if (!slides().length) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
     if (closed) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
     if (reBtn) reBtn.hidden = true;
@@ -115,9 +116,10 @@
     });
     $('.sc-x', ovEl).addEventListener('click', () => { closed = true; show(); });
     window.addEventListener('resize', sizeFrame);
-    renderSide();
+    renderSide(); sizeFrame();
   }
   function sizeFrame() {
+    if (ovEl) { const h = $('header.top'); ovEl.style.setProperty('--sc-top', (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px'); }
     const m = ovEl && $('.sc-main', ovEl); if (!m) return;
     const w = Math.max(1, Math.floor(Math.min(m.clientWidth * .95, (m.clientHeight - 70) * 4 / 3)));
     ovEl.style.setProperty('--sc-w', w + 'px');
@@ -180,7 +182,7 @@
   function mountReopen() {
     reBtn = document.createElement('button');
     reBtn.type = 'button'; reBtn.className = 'sc-reopen'; reBtn.hidden = true; reBtn.textContent = 'Scène en cours';
-    reBtn.addEventListener('click', () => { closed = false; show(); });
+    reBtn.addEventListener('click', () => { if (isGM()) { location.hash = '#/mj'; return; } closed = false; show(); });
     document.body.appendChild(reBtn);
   }
 
@@ -284,7 +286,7 @@
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
     const tab = LS.get('lp-gm-pane') || 'ctl';
     boardEl.innerHTML = `
-      <section class="mj-stage"><div class="mj-stbar"><div class="mj-mode" role="group" aria-label="Mode d'affichage"><button type="button" data-g="mode" data-v="assets">Assets</button><button type="button" data-g="mode" data-v="map">Map</button></div><b class="mj-st"></b><button type="button" class="tm" data-g="tgo">Lancer le timer</button><button type="button" class="tm" data-g="tstop" hidden>Arrêter le timer</button><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
+      <section class="mj-stage"><div class="mj-stbar"><div class="mj-mode" role="group" aria-label="Mode d'affichage"><button type="button" data-g="mode" data-v="assets">Assets</button><button type="button" data-g="mode" data-v="map">Map</button></div><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
         <div class="mj-quad"><div class="mj-q q-prev"><div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div></div><div class="mj-q q-pick"></div><div class="mj-q q-music"></div><div class="mj-q q-init"></div></div>
         <div class="mj-vtt"></div><p class="mj-novtt">Aucune map diffusée. Choisis une map dans l'onglet Map du sélecteur.</p></section>
       <button type="button" class="mj-seam" data-g="seam" aria-label="Replier ou ouvrir le panneau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -661,7 +663,7 @@
 
   /* ---------- demarrage ---------- */
   function start() {
-    mountReopen(); mountSwitch(); trackWho(); window.addEventListener('hashchange', () => { trackWho(); route(); });
+    mountReopen(); mountSwitch(); trackWho(); document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('header.top a[href]'); if (t && ovEl && !isGM()) { closed = true; show(); } }, true); window.addEventListener('hashchange', () => { trackWho(); route(); });
     route();
     connect();
   }

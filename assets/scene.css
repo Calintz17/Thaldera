@@ -776,3 +776,7 @@ button, .qbtn, .ib, .mj-al, .in-v, .cs-b { -webkit-tap-highlight-color: transpar
 .mj-init.float .bh .in-ed { margin-left: auto; }
 @media (pointer: coarse) { .mj-init.float .in-x { width: 32px; height: 32px; } }
 .sc-grid .sc-fx img { object-fit: contain; background: repeating-conic-gradient(#0003 0 25%, transparent 0 50%) 0 0/12px 12px; }
+/* v244 : le header et ses menus restent toujours au-dessus de la scene */
+.sc-ov { top: var(--sc-top, 0px); }
+header.top { z-index: 9500 !important; position: relative; }
+.elog, .qlog, .pnmenu, #results, .td-menu { z-index: 9650 !important; }

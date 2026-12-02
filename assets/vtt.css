@@ -15,7 +15,7 @@
 .vtt-rz { display: none; position: absolute; right: calc(-7px / var(--k)); bottom: calc(-7px / var(--k)); width: calc(15px / var(--k)); height: calc(15px / var(--k)); border-radius: 50%; background: #7fd0ff; border: calc(2px / var(--k)) solid var(--tdc-773); cursor: nwse-resize; }
 .vtt-tk.sel .vtt-rz { display: block; }
 .vtt-ping { position: absolute; width: 0; height: 0; pointer-events: none; }
-.vtt-ping::before, .vtt-ping::after { content: ''; position: absolute; left: calc(-60px / var(--k)); top: calc(-60px / var(--k)); width: calc(120px / var(--k)); height: calc(120px / var(--k)); border-radius: 50%; border: calc(4px / var(--k)) solid var(--c); opacity: 0; animation: vping 1.4s ease-out forwards; }
+.vtt-ping::before, .vtt-ping::after { content: ''; position: absolute; left: calc(-60px / var(--k)); top: calc(-60px / var(--k)); width: calc(120px / var(--k)); height: calc(120px / var(--k)); border-radius: 50%; border: calc(4px / var(--k)) solid var(--c); opacity: 0; animation: vping 1.8s ease-out forwards; }
 .vtt-ping::after { animation-delay: .35s; }
 @keyframes vping { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 .vtt-tools { position: absolute; z-index: 5; left: 10px; top: 64px; display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 10px; border: 1px solid var(--tdc-738); background: var(--tdc-108); }
@@ -199,3 +199,11 @@ video.vtt-img { object-fit: fill; }
 .wxs input.wxday::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff; border: 2px solid #2a2230; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .wxs input.wxday::-moz-range-track { height: 8px; border-radius: 5px; background: linear-gradient(90deg, #f2a3c0, #f6e48e 50%, #f0884a); }
 .wxs input.wxday::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #2a2230; }
+/* v244 : ping plus gros, jaune fluo ; barre de PV plus large en dezoom */
+.vtt-ping::before, .vtt-ping::after { left: calc(-130px / var(--k)); top: calc(-130px / var(--k)); width: calc(260px / var(--k)); height: calc(260px / var(--k)); border-width: calc(9px / var(--k)); box-shadow: 0 0 calc(22px / var(--k)) var(--c), inset 0 0 calc(22px / var(--k)) var(--c); }
+.vtt-ping { animation: none; }
+.vtt-ping { --dot: calc(18px / var(--k)); }
+.vtt-ping i { position: absolute; left: calc(-9px / var(--k)); top: calc(-9px / var(--k)); width: calc(18px / var(--k)); height: calc(18px / var(--k)); border-radius: 50%; background: #e6ff00; box-shadow: 0 0 calc(18px / var(--k)) #e6ff00; animation: vpdot 1.8s ease-out forwards; }
+@keyframes vpdot { 0% { transform: scale(2); opacity: 1; } 70% { opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
+.vtt > .vtt-tks .vtt-hp { min-width: 76px; }
+.vtt-hp b em { white-space: nowrap; }
