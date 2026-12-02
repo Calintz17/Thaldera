@@ -370,7 +370,7 @@
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         g.fillStyle = `rgba(${c[0]},${.01 + I * .018})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
-        const N = cnt(30 + I * 260); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
+        const N = Math.min(1800, Math.round((300 + I * 620) * area)); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         g.globalCompositeOperation = 'lighter';
         wxParts.forEach(q => {
           q.t += dt; if (q.t > q.life) { q.t = 0; q.life = rnd(1.5, 4); q.x = rnd(x0, x1); q.y = rnd(y0, y1); }

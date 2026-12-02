@@ -60,12 +60,27 @@
     ensureBtn(frame); if (open) paintPop();
   }
 
+  /* position par defaut : centre de l'ecran cote MJ, sur l'asset cote joueur */
+  function place(frame, gm0) {
+    const vw = innerWidth, vh = innerHeight;
+    if (gm0) { const w = Math.min(900, vw * .94); popEl.style.width = w + 'px'; popEl.style.left = Math.max(0, (vw - w) / 2) + 'px'; popEl.style.top = Math.max(8, vh * .5 - Math.min(vh * .76, 520) / 2) + 'px'; return; }
+    const r = frame.getBoundingClientRect(), w = Math.min(900, Math.max(320, r.width - 20));
+    popEl.style.width = w + 'px'; popEl.style.left = Math.max(0, Math.min(vw - w, r.left + 10)) + 'px'; popEl.style.top = Math.max(8, r.top + 54) + 'px';
+  }
+  let drag = null;
+  function dragStart(ev) {
+    const hd = ev.target.closest('.sc-shh'); if (!hd || ev.target.closest('button')) return;
+    const r = popEl.getBoundingClientRect(); drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; ev.preventDefault(); document.body.style.userSelect = 'none';
+    const mv = e => { if (!drag) return; popEl.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - drag.dx)) + 'px'; popEl.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - drag.dy)) + 'px'; };
+    const up = () => { drag = null; document.body.style.userSelect = ''; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
   function paintPop() {
     const h = H(), frame = h && h.frame(); if (!frame || !vendor) return;
     const gm0 = h.isGM();
-    if (popEl && popEl.classList.contains('fixed') !== gm0) { popEl.remove(); popEl = null; }
+    if (popEl && (popEl.dataset.gm === '1') !== gm0) { popEl.remove(); popEl = null; }
     if (!open) { if (popEl) popEl.hidden = true; return; }
-    if (!popEl || !popEl.isConnected) { popEl = document.createElement('div'); popEl.className = 'sc-shop' + (gm0 ? ' fixed' : ''); (gm0 ? document.body : frame).appendChild(popEl); popEl.addEventListener('click', onClick); popEl.addEventListener('change', onChange); }
+    if (!popEl || !popEl.isConnected) { popEl = document.createElement('div'); popEl.className = 'sc-shop fixed'; popEl.dataset.gm = gm0 ? '1' : ''; document.body.appendChild(popEl); place(frame, gm0); popEl.addEventListener('click', onClick); popEl.addEventListener('pointerdown', dragStart); popEl.addEventListener('change', onChange); }
     popEl.hidden = false;
     const gm = h.isGM(), list = (byV[vendor] || []).slice();
     const body = list.map(({ it, v }) => {
