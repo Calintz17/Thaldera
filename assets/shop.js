@@ -8,7 +8,7 @@
   const CUR = { mi: ['ist', 'MI'], po: ['gp', 'PO'], pe: ['gp', 'PO'], pp: ['pp', 'PP'], pa: ['sp', 'PA'], sa: ['sp', 'PA'], pc: ['cp', 'PC'], sc: ['sc', 'SC'] };
   const parsePrice = s => { const m = /^\s*([\d\s.,]+?)\s*([A-Za-z]+)\s*$/.exec(String(s || '')); if (!m) return null; const k = m[2].toLowerCase(); if (!CUR[k]) return null; return { v: Math.round(+m[1].replace(/[\s.,]/g, '')), k: CUR[k][0], ab: CUR[k][1] }; };
   const abOf = k => (Object.values(CUR).find(x => x[0] === k) || [0, k.toUpperCase()])[1];
-  let LIB = null, byV = null, rows = {}, chan = null, open = false, vendor = null, btnEl = null, popEl = null, pend = null, lastSig = '';
+  let note = '', LIB = null, byV = null, rows = {}, chan = null, open = false, vendor = null, btnEl = null, popEl = null, pend = null, lastSig = '';
 
   async function lib() {
     if (LIB) return LIB;
@@ -71,12 +71,12 @@
     const body = list.map(({ it, v }) => {
       const q = qtyOf(it, v), p = priceOf(it, v), out = q <= 0;
       const priceCell = gm
-        ? `<span class="sc-pe"><input type="number" min="0" data-act="price" data-id="${esc(it.id)}" value="${p ? p.v : ''}" aria-label="Prix"><select data-act="cur" data-id="${esc(it.id)}">${['pp', 'gp', 'ist', 'sp', 'cp'].map(k => `<option value="${k}"${p && p.k === k ? ' selected' : ''}>${abOf(k)}</option>`).join('')}</select></span>`
-        : (p ? `<button type="button" class="sc-buy" data-act="buy" data-id="${esc(it.id)}"${out ? ' disabled' : ''}>Acheter<b>${p.v} ${p.ab}</b></button>` : '<span>-</span>');
-      const qtyCell = gm ? `<span class="sc-qe"><button type="button" data-act="dec" data-id="${esc(it.id)}" title="Retirer 1 (volé, cassé)"${out ? ' disabled' : ''}>-1</button><input type="number" min="0" data-act="qty" data-id="${esc(it.id)}" value="${q}" aria-label="Quantité"></span>` : String(q);
+        ? `<span class="sc-pe"><input type="text" inputmode="numeric" data-act="price" data-id="${esc(it.id)}" value="${p ? p.v : ''}" aria-label="Prix"><select data-act="cur" data-id="${esc(it.id)}">${['pp', 'gp', 'ist', 'sp', 'cp'].map(k => `<option value="${k}"${p && p.k === k ? ' selected' : ''}>${abOf(k)}</option>`).join('')}</select></span>`
+        : (p ? `<button type="button" class="sc-buy" data-act="buy" data-id="${esc(it.id)}"${out ? ' disabled' : ''}>Acheter <b>${p.v} ${p.ab}</b></button>` : '<span>-</span>');
+      const qtyCell = gm ? `<input type="text" inputmode="numeric" data-act="qty" data-id="${esc(it.id)}" value="${q}" aria-label="Quantité">` : String(q);
       return `<tr class="rarity-${esc(it.rarity || 'common')}${out ? ' out' : ''}"><td class="n"><b>${esc(it.n)}</b><small>${esc(it.type || '')}</small></td><td>${esc(it.flavor || '')}</td><td>${esc(it.d || '')}</td><td class="q">${qtyCell}</td><td class="p">${priceCell}</td></tr>`;
     }).join('');
-    popEl.innerHTML = `<div class="sc-shh"><b>${esc(vendor.split(',')[0])}</b><small>${esc(vendor.split(',').slice(1).join(',').trim())}</small><button type="button" data-act="x" aria-label="Fermer">×</button></div><div class="sc-shs"><table><thead><tr><th>Objet</th><th>Description</th><th>Utilité</th><th>Qté</th><th>Prix</th></tr></thead><tbody>${body}</tbody></table></div>${pend ? `<div class="sc-shc" role="dialog"><div><p>Confirmer l'achat de <b>${esc(pend.n)}</b> pour <b>${pend.p.v} ${pend.p.ab}</b> ?</p><button type="button" data-act="ok">Confirmer</button><button type="button" data-act="no">Annuler</button></div></div>` : ''}`;
+    popEl.innerHTML = `<div class="sc-shh"><b>${esc(vendor.split(',')[0])}</b><small>${esc(vendor.split(',').slice(1).join(',').trim())}</small><button type="button" data-act="x" aria-label="Fermer">×</button></div><div class="sc-shs"><table><thead><tr><th>Objet</th><th>Description</th><th>Utilité</th><th>Qté</th><th>Prix</th></tr></thead><tbody>${body}</tbody></table></div>${note ? `<div class="sc-shc" role="alertdialog"><div><p class="broke">${esc(note)}</p><button type="button" data-act="nok">OK</button></div></div>` : ''}${pend ? `<div class="sc-shc" role="dialog"><div><p>Confirmer l'achat de <b>${esc(pend.n)}</b> pour <b>${pend.p.v} ${pend.p.ab}</b> ?</p><button type="button" data-act="ok">Confirmer</button><button type="button" data-act="no">Annuler</button></div></div>` : ''}`;
   }
   const find = id => { const e = (byV[vendor] || []).find(x => x.it.id === id); return e || null; };
   async function gmSet(id, qty, price, cur, reset) {
@@ -103,6 +103,7 @@
       pend = { id, n: e.it.n, p, base: e.v.stock == null ? 1 : e.v.stock }; return paintPop();
     }
     if (a === 'no') { pend = null; return paintPop(); }
+    if (a === 'nok') { note = ''; return paintPop(); }
     if (a === 'ok' && pend) {
       const fr = h.iframe(); if (!fr || !fr.contentWindow) { pend = null; paintPop(); return h.toast('Ta fiche n\'est pas chargée'); }
       const req = Object.assign({ op: 'buy', vendor, item: pend.id, base: pend.base, price: pend.p.v, cur: pend.p.k, who: h.me() }, { rid: Date.now() + '' });
@@ -111,6 +112,7 @@
   }
   window.addEventListener('message', ev => {
     if (ev.origin !== location.origin) return; const d = ev.data; if (!d || !d.lpShopRes) return;
+    if (d.lpShopRes.broke) { note = 'Oh no, you are broke, honey !'; return paintPop(); }
     H() && H().toast(d.lpShopRes.msg); if (d.lpShopRes.ok) fetchRows();
   });
   window.__shop = { paint };

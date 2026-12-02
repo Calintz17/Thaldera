@@ -1513,7 +1513,7 @@
     window.addEventListener('message', async ev => {
       if (ev.origin !== location.origin) return;
       const d = ev.data && ev.data.lpShop; if (!d || d.op !== 'buy') return;
-      const reply = (ok, msg) => { try { window.parent.postMessage({ lpShopRes: { ok, msg } }, location.origin); } catch (e) { /* ignore */ } };
+      const reply = (ok, msg, broke) => { try { window.parent.postMessage({ lpShopRes: { ok, msg, broke: !!broke } }, location.origin); } catch (e) { /* ignore */ } };
       if (shopBusy) return reply(false, 'Achat déjà en cours');
       const id = view.char || d.who, L = LIBID[d.item];
       if (!id || !cfgOf(id) || !L) return reply(false, 'Personnage ou objet inconnu');
@@ -1524,7 +1524,7 @@
       shopBusy = true;
       try {
         const st = S(id);
-        if ((st.coins[key] || 0) < price) return reply(false, 'Pas assez de ' + (coinsDef.find(x => x[0] === key) || [0, key])[1].toLowerCase() + ' (' + (st.coins[key] || 0) + '/' + price + ')');
+        if ((st.coins[key] || 0) < price) return reply(false, 'Pas assez de ' + (coinsDef.find(x => x[0] === key) || [0, key])[1].toLowerCase(), true);
         const { data, error } = await sb.rpc('shop_buy', { p_vendor: d.vendor, p_item: d.item, p_base: Math.floor(+d.base) || 0 });
         if (error) return reply(false, 'Achat impossible : ' + error.message);
         if (data < 0) return reply(false, 'Rupture de stock');
