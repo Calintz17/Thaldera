@@ -820,3 +820,22 @@ html:not(.gm-ok) #gmsw, html:not(.gm-ok) #mjbtn, html:not(.gm-ok) #lpmenu a[data
 .sc-shc button[data-act="no"] { background: transparent; border-color: rgba(255,255,255,.25); }
 .mj-prev .mj-frame { position: relative; }
 @media (max-width: 760px) { .sc-shop td:nth-child(2) { display: none; } .sc-shop th:nth-child(2) { display: none; } }
+
+/* ===== v266 : optimisation mobile du mode MJ (menus qui se chevauchaient) ===== */
+@media (pointer: coarse) and (max-width: 900px) {
+  /* barre d'outils : une seule ligne qui defile, la carte reste visible */
+  .vtt-tools.vtt-tools { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: calc(100% - 20px); }
+  .vtt-tools.vtt-tools::-webkit-scrollbar { display: none; }
+  .vtt-tools.vtt-tools button { flex: none; }
+  /* panneaux d'outils (grille, vision, meteo, mesure) : volet en bas de la carte, defilable, sans cacher la barre */
+  .vtt-pop.vtt-pop, .mj-vtt .vtt-pop.vtt-pop { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 50%; overflow-y: auto; z-index: 40; box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); }
+  /* initiative : collee en bas de la carte, jamais par dessus la barre d'outils */
+  .mj-init.float { top: auto !important; left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto !important; max-width: none !important; max-height: 42%; z-index: 35; }
+  .mj-init.float .in-l { max-height: 28vh; }
+  /* tour de controle : la fiche des joueurs occupe toute la hauteur utile */
+  .mj-pane.tour { flex: none; height: max(560px, 78dvh); }
+  .mj-pane.tour iframe { flex: 1; min-height: 0; height: 100%; }
+  /* menus contextuels : lisibles et cliquables au doigt */
+  .vtt-menu.vtt-menu button { height: 40px; font-size: 15px; flex: none; }
+  .vtt-menu.vtt-menu { max-height: calc(100% - 12px); overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 60; }
+}

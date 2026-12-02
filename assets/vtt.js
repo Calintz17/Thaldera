@@ -495,7 +495,7 @@
     function paintSel() { els.forEach((el, id) => el.classList.toggle('sel', sel.has(id))); }
 
     /* gestes */
-    let gesture = null, lastDrag = 0;
+    let gesture = null, lastDrag = 0, lp = null, lpT = 0;
     root.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
     root.addEventListener('contextmenu', ev => { ev.preventDefault(); openMenu(ev); });
     root.addEventListener('pointerdown', ev => {
@@ -505,6 +505,9 @@
       if (ev.button === 2) return;
       ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       root.setPointerCapture(ev.pointerId);
+      /* appui long tactile = clic droit (menu contextuel des tokens, effets, murs) */
+      clearTimeout(lpT); lp = null;
+      if (ev.pointerType === 'touch' && ptrs.size === 1 && tool === 'sel') { const px = ev.clientX, py = ev.clientY, tg = ev.target; lp = { x: px, y: py }; lpT = setTimeout(() => { if (!lp || ptrs.size !== 1) return; const g = gesture; if (g && g.type !== 'drag' && g.type !== 'pan') return; if (g && g.moved) return; lp = null; gesture = null; ptrs.clear(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} openMenu({ clientX: px, clientY: py, target: tg }); }, 520); }
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
       if (ev.button === 2) return;
       const w = toWorld(ev.clientX, ev.clientY);
@@ -541,6 +544,7 @@
       gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y };
     });
     root.addEventListener('pointermove', ev => {
+      if (lp && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 10) { lp = null; clearTimeout(lpT); }
       if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (!gesture && tool === 'pen' && pen) { const q = penPt(toWorld(ev.clientX, ev.clientY).x, toWorld(ev.clientX, ev.clientY).y, ev.shiftKey); penPrev = { x1: pen.x, y1: pen.y, x2: q.x, y2: q.y }; paintWalls(); return; }
       if (!gesture) return;
@@ -591,6 +595,7 @@
       }
     });
     const end = ev => {
+      lp = null; clearTimeout(lpT);
       ptrs.delete(ev.pointerId);
       const g = gesture; if (!g) return;
       if (g.type === 'pinch') { if (ptrs.size < 2) gesture = ptrs.size ? { type: 'pan', x: [...ptrs.values()][0].x, y: [...ptrs.values()][0].y, cx: cam.x, cy: cam.y } : null; return; }
@@ -660,7 +665,7 @@
       const mb = (it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`;
       const main = items.map((it, i) => [it, i]).filter(([it]) => !/^st/.test(it[2] || '') ), sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || ''));
       menu.innerHTML = main.map(([it, i]) => mb(it, i)).join('') + (sts.length ? `<div class="ms"><b>Status</b><div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}</div>` : '');
-      menu.hidden = false; menu.style.left = Math.min(ev.clientX - r.left, r.width - 260) + 'px'; menu.style.top = Math.max(4, Math.min(ev.clientY - r.top, r.height - (main.length * 36 + (sts.length ? 36 * 6 : 0)) - 8)) + 'px';
+      menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
       menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
