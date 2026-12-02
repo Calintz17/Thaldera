@@ -235,26 +235,34 @@
       wxc.style.display = 'block';
       if (!wxRaf) { wxLast = performance.now(); wxRaf = requestAnimationFrame(wxTick); }
     }
-    /* rayons de soleil : prerendu flou (degrades empiles), seulement module ensuite */
-    function sunLayer(bw, bh, I, seed) {
-      const k = .5, w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k)), c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d'), L = Math.hypot(w, h) * 1.15, ox = -w * .05, oy = -h * .1;
-      g.globalCompositeOperation = 'lighter';
-      const n = 9 + Math.round(I * 6);
-      for (let q = 0; q < n; q++) {
-        const ang = .22 + ((q + Math.sin(q * 12.9898 + seed) * .4) / n) * 1.12, wd = L * (.05 + ((q * 7 + seed) % 5) * .018), al = (.1 + I * .2) * (.5 + ((q * 13 + seed) % 7) / 10);
-        g.save(); g.translate(ox, oy); g.rotate(ang);
-        for (let m = 0; m < 3; m++) {
-          const ww = wd * (1.9 - m * .55), gr = g.createLinearGradient(0, -ww, 0, ww);
-          gr.addColorStop(0, 'rgba(255,228,160,0)'); gr.addColorStop(.5, `rgba(255,228,160,${al / (m + 1.4)})`); gr.addColorStop(1, 'rgba(255,228,160,0)');
-          g.fillStyle = gr; g.fillRect(0, -ww, L, ww * 2);
+    /* soleil : matin rose, midi jaune, soir orange ; la source suit un arc de gauche a droite. Rayons prerendus flous. */
+    const SUNC = [[[255, 178, 196], [196, 128, 214]], [[255, 238, 176], [210, 232, 255]], [[255, 148, 70], [232, 84, 70]]];
+    function sunColors(tm) {
+      const f = tm < .5 ? tm * 2 : (tm - .5) * 2, A = SUNC[tm < .5 ? 0 : 1], B = SUNC[tm < .5 ? 1 : 2], mix = (x, y) => x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',');
+      return [mix(A[0], B[0]), mix(A[1], B[1])];
+    }
+    function sunLayers(bw, bh, I, tm) {
+      const sx = bw * (-.1 + 1.2 * tm), sy = -bh * (.04 + .22 * Math.sin(Math.PI * tm)), cols = sunColors(tm), k = .5, w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k));
+      const mid = Math.atan2(bh * .55 - sy, bw * .5 - sx), mk = seed => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const g = cv.getContext('2d'), L = Math.hypot(w, h) * 1.2, ox = sx * k, oy = sy * k, n = 8 + Math.round(I * 5);
+        g.globalCompositeOperation = 'lighter';
+        for (let q = 0; q < n; q++) {
+          const ang = mid + (((q + Math.sin(q * 12.9898 + seed) * .35) / (n - 1)) - .5) * 1.3, wd = L * (.04 + ((q * 7 + seed) % 5) * .016), al = (.05 + I * .09) * (.5 + ((q * 13 + seed) % 7) / 10);
+          g.save(); g.translate(ox, oy); g.rotate(ang);
+          for (let m = 0; m < 4; m++) {
+            const ww = wd * (2.2 - m * .5), gr = g.createLinearGradient(0, -ww, 0, ww), cc = m < 2 ? cols[0] : cols[1];
+            gr.addColorStop(0, `rgba(${cc},0)`); gr.addColorStop(.5, `rgba(${cc},${al / (m * .5 + 1.3)})`); gr.addColorStop(1, `rgba(${cc},0)`);
+            g.fillStyle = gr; g.fillRect(0, -ww, L, ww * 2);
+          }
+          g.restore();
         }
-        g.restore();
-      }
-      g.globalCompositeOperation = 'destination-in';
-      const m = g.createRadialGradient(ox, oy, 0, ox, oy, L); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.55, 'rgba(0,0,0,.7)'); m.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = m; g.fillRect(0, 0, w, h);
-      return c;
+        g.globalCompositeOperation = 'destination-in';
+        const m = g.createRadialGradient(ox, oy, 0, ox, oy, L); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.5, 'rgba(0,0,0,.65)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = m; g.fillRect(0, 0, w, h);
+        return cv;
+      };
+      return { a: mk(1), b: mk(7), c: cols, sx, sy };
     }
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
@@ -271,24 +279,21 @@
       const wrap = q => { if (q.x > x1 + 40) q.x = x0 - 30; if (q.x < x0 - 40) q.x = x1 + 30; if (q.y > y1 + 40) q.y = y0 - 30; if (q.y < y0 - 40) q.y = y1 + 30; };
       const cnt = n => Math.min(1100, Math.round(n * area));
       if (t === 'rain' || t === 'blood' || t === 'acid') {
-        const col = t === 'blood' ? '196,14,26' : t === 'acid' ? '110,235,40' : '205,225,250', al = t === 'rain' ? .75 : .9;
+        /* vue de dessus : les gouttes tombent vers la camera, donc partent du centre et grossissent vers les bords */
+        const col = t === 'blood' ? '190,14,26' : t === 'acid' ? '104,225,34' : '222,234,250', al = t === 'rain' ? .55 : .75;
         if (I > .55) { g.fillStyle = `rgba(8,14,26,${(I - .55) * .5})`; g.fillRect(x0, y0, bw, bh); }
-        const rate = (60 + I * 1100) * area; wxAcc += rate * dt;
-        while (wxAcc >= 1 && wxParts.length < 900) { wxAcc--; wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: 0, d: rnd(.1, .22) * (1.4 - wl * .6), a: rnd(.6, 1) }); }
-        wxAcc = Math.min(wxAcc, 5);
-        const vel = (90 + 800 * wl) * sc;
-        g.lineCap = 'round';
-        for (let i = wxParts.length - 1; i >= 0; i--) {
-          const q = wxParts[i]; q.t += dt; const hx = q.x + DX * vel * q.t, hy = q.y + DY * vel * q.t, tl = (5 + 16 * wl + I * 5) * sc;
-          if (q.t >= q.d) { if (wxRings.length < 700) wxRings.push({ x: hx, y: hy, t: 0, a: q.a }); wxParts.splice(i, 1); continue; }
-          g.strokeStyle = `rgba(${col},${al * q.a})`; g.lineWidth = (1.2 + I * .8) * sc; g.beginPath(); g.moveTo(hx - DX * tl, hy - DY * tl); g.lineTo(hx, hy); g.stroke();
-        }
-        const rm = (5 + I * 7) * sc;
-        for (let i = wxRings.length - 1; i >= 0; i--) {
-          const r = wxRings[i]; r.t += dt; const p = r.t / .5; if (p >= 1) { wxRings.splice(i, 1); continue; }
-          g.strokeStyle = `rgba(${col},${Math.min(1, al * (1 - p) * r.a * 1.25)})`; g.lineWidth = Math.max(.8, 1.7 * sc * (1 - p)); g.beginPath(); g.arc(r.x, r.y, 1 + rm * p, 0, 6.283); g.stroke();
-          if (p < .35) { g.fillStyle = `rgba(${col},${al * (1 - p * 2.5)})`; g.beginPath(); g.arc(r.x, r.y, 1.3 * sc, 0, 6.283); g.fill(); }
-        }
+        const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1700, Math.round((250 + I * 1500) * area));
+        const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : rnd(0, R * .06), k: rnd(.6, 1.4), sz: rnd(.7, 1.5), al: rnd(.5, 1) });
+        while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N;
+        const sp = R * (.55 + wl * 1.3 + I * .35);
+        wxParts.forEach(q => {
+          const u = q.r / R; q.r += sp * q.k * (.25 + u * 1.5) * dt;
+          if (q.r > R) { Object.assign(q, mk(false)); return; }
+          const L = (3 + u * 34 * (.6 + wl * .8)) * sc * q.k, hw = (.45 + u * 2.1 * (.7 + I * .6)) * sc * q.sz, ca = Math.cos(q.a), sa = Math.sin(q.a), hr = q.r, tr = Math.max(0, q.r - L);
+          const hx = cx + ca * hr, hy = cy + sa * hr, tx = cx + ca * tr, ty = cy + sa * tr, nx = -sa, ny = ca;
+          g.fillStyle = `rgba(${col},${al * q.al * Math.min(1, .35 + u * 1.2)})`;
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx + nx * hw, hy + ny * hw); g.arc(hx, hy, hw, q.a + Math.PI / 2, q.a - Math.PI / 2, true); g.closePath(); g.fill();
+        });
         if (I >= .8) {
           if (!wxNext) wxNext = wxT + rnd(1.5, 4);
           if (wxT >= wxNext) { wxFlash = 1; wxNext = wxT + rnd(2.5, 7) * (1.3 - I * .6); if (Math.random() < .4) setTimeout(() => { wxFlash = Math.max(wxFlash, .7); }, 160); }
@@ -328,14 +333,17 @@
           });
         });
       } else if (t === 'sun') {
-        const key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10);
-        if (!wxSun || wxSun.key !== key) wxSun = { key, a: sunLayer(bw, bh, I, 1), b: sunLayer(bw, bh, I, 7) };
+        const tm = wxP.w / 100, key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10) + '|' + Math.round(tm * 24);
+        if (!wxSun || wxSun.key !== key) wxSun = Object.assign({ key }, sunLayers(bw, bh, I, tm));
+        const c = wxSun.c, sx = x0 + wxSun.sx, sy = y0 + wxSun.sy;
         g.globalCompositeOperation = 'lighter';
-        const gl = g.createRadialGradient(x0, y0, 0, x0, y0, Math.max(bw, bh) * .95); gl.addColorStop(0, `rgba(255,214,130,${.2 + I * .3})`); gl.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
-        g.globalAlpha = .55 + .45 * Math.sin(wxT * .35); g.drawImage(wxSun.a, x0, y0, bw, bh);
-        g.globalAlpha = .55 + .45 * Math.sin(wxT * .27 + 2); g.drawImage(wxSun.b, x0, y0, bw, bh);
+        const R2 = Math.max(bw, bh) * .9, gl = g.createRadialGradient(sx, sy, 0, sx, sy, R2);
+        gl.addColorStop(0, `rgba(${c[0]},${.045 + I * .085})`); gl.addColorStop(.35, `rgba(${c[0]},${(.045 + I * .085) * .4})`); gl.addColorStop(.7, `rgba(${c[1]},${(.045 + I * .085) * .14})`); gl.addColorStop(1, `rgba(${c[1]},0)`);
+        g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
+        g.globalAlpha = .6 + .4 * Math.sin(wxT * .35); g.drawImage(wxSun.a, x0, y0, bw, bh);
+        g.globalAlpha = .6 + .4 * Math.sin(wxT * .27 + 2); g.drawImage(wxSun.b, x0, y0, bw, bh);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = `rgba(255,190,90,${.03 + I * .06})`; g.fillRect(x0, y0, bw, bh);
+        g.fillStyle = `rgba(${c[0]},${.01 + I * .018})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
         const N = cnt(30 + I * 260); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         g.globalCompositeOperation = 'lighter';
@@ -352,24 +360,24 @@
     let wxList = null;
     const WXI = ['Légère', 'Modérée', 'Forte', 'Intense', 'Tempête'];
     const wxLab = i => WXI[Math.min(4, Math.floor((i - 1) / 20))];
-    const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort';
+    const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort', wxDay = w => w < 34 ? 'Matin' : w < 67 ? 'Midi' : 'Soir', wxSec = (t, w) => t === 'sun' ? wxDay(w) : wxWind(w);
     async function popWx() {
       const wp = S.opt.wp, cur = S.opt.wx || '', keepSl = pop.querySelector('.wxs input:active');
       if (!wxList) { pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>'; wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n)); }
       const nm = f => f.n.replace(/\.[^.]+$/, '').replace(/^meteo[\s_-]*/i, '') || f.n;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg"><button type="button" data-wp="" class="${!wp && !cur ? 'on' : ''}">Aucune</button>${Object.keys(WX).map(k => `<button type="button" data-wp="${k}" class="${wp && wp.t === k ? 'on' : ''}">${esc(WX[k])}</button>`).join('')}</div>
-        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>Vent <b class="wxw">${wxWind(wp.w)}</b></label><input type="range" min="0" max="100" value="${wp.w}" data-wk="w"></div>` : ''}
+        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>${wp.t === 'sun' ? 'Moment de la journée' : 'Vent'} <b class="wxw">${wxSec(wp.t, wp.w)}</b></label><input type="range" min="0" max="100" value="${wp.w}" data-wk="w"${wp.t === 'sun' ? ' class="wxday"' : ''}></div>` : ''}
         ${wxList.length ? `<div class="pg sep"><b>Fichiers animés</b></div><div class="wxl">${wxList.map((f, i) => `<button type="button" data-wx="${i}" class="${cur === f.url ? 'on' : ''}">${esc(nm(f))}</button>`).join('')}</div>` : ''}`;
     }
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('[data-wp]'); if (!b || !gm) return;
-      const k = b.dataset.wp; S.opt.wx = ''; S.opt.wp = k ? { t: k, i: (S.opt.wp && S.opt.wp.i) || 50, w: S.opt.wp ? Math.abs(S.opt.wp.w) : 30 } : null;
+      const k = b.dataset.wp; S.opt.wx = ''; S.opt.wp = k ? { t: k, i: (S.opt.wp && S.opt.wp.i) || 50, w: k === 'sun' ? 50 : (S.opt.wp && S.opt.wp.t !== 'sun' ? Math.abs(S.opt.wp.w) : 30) } : null;
       if (!k) delete S.opt.wp; saveMap(); paintWx(); popWx();
     });
     pop.addEventListener('input', ev => {
       const r = ev.target.closest('[data-wk]'); if (!r || !gm || !S.opt.wp) return;
       S.opt.wp[r.dataset.wk] = +r.value; wxSet(S.opt.wp); saveMap();
-      const l = pop.querySelector(r.dataset.wk === 'i' ? '.wxv' : '.wxw'); if (l) l.textContent = r.dataset.wk === 'i' ? wxLab(+r.value) : wxWind(+r.value);
+      const l = pop.querySelector(r.dataset.wk === 'i' ? '.wxv' : '.wxw'); if (l) l.textContent = r.dataset.wk === 'i' ? wxLab(+r.value) : wxSec(S.opt.wp.t, +r.value);
     });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('[data-wx]'); if (!b || !gm) return;
