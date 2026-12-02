@@ -167,6 +167,13 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
+    const fxLabel = (d, rot) => {
+      const c = cell(), fr = d.fr || 1, r1 = v => Math.round(v * 10) / 10;
+      let t;
+      if (d.mur) t = r1(d.w * fr / c * 5) + ' × ' + r1((+d.h || c) * .76 / c * 5) + ' ft';
+      else { const v = r1(d.w * fr / c * 5); t = d.shp === 'c' ? 'Ø ' + v + ' ft' : v + ' × ' + v + ' ft'; }
+      return rot ? t + ' · ' + Math.round(+d.rot || 0) + '°' : t;
+    };
     function positionToken(el, box = tokenBoxes.get(el)) {
       if (!box) return;
       tokenBoxes.set(el, box);
@@ -424,7 +431,7 @@
       const d = t.d;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
-        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i>';
+        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><i class="vtt-rz" title="Redimensionner"></i><i class="vtt-cn" data-c="tl"></i><i class="vtt-cn" data-c="tr"></i><i class="vtt-cn" data-c="bl"></i><i class="vtt-cn" data-c="br"></i><i class="vtt-ro" title="Pivoter"></i><span class="vtt-fl"></span>';
         tks.appendChild(el); els.set(id, el);
       }
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
@@ -443,7 +450,9 @@
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fx', !!d.fx);
-      im.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
+      im.style.transform = '';
+      el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
+      if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
@@ -457,12 +466,12 @@
       const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w, h: t.d.mur ? +t.d.h || cell() : 0 });
     }
     function add(d, at) {
-      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * (d.mur ? 6 : 3) : cell());
+      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * (d.mur ? 6 : 4) / (d.fr || 1) : cell());
       if (d.pj) { const ex = [...S.tokens.values()].find(t => t.d.pj === d.pj); if (ex) { toast(d.n + ' est déjà sur la map'); centerOn(ex.d.x, ex.d.y); return; } }
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
       const p = snap(c.x, c.y, w), id = rid();
-      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0 }, d.mur ? { mur: 1, h: cell() } : {}) : {}) });
+      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
     function centerOn(x, y) { const r = rect(); cam.x = r.width / 2 - x * cam.k; cam.y = r.height / 2 - y * cam.k; apply(); }
@@ -501,6 +510,8 @@
       if (tk) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm)) return;
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
+        if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
+        if (t.d.fx && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
@@ -535,6 +546,18 @@
           if (now - lastDrag > 50) send('drag', { id: o.id, x: t.d.x, y: t.d.y });
         });
         if (now - lastDrag > 50) lastDrag = now;
+      } else if (g.type === 'rz2') {
+        const t = S.tokens.get(g.id); if (!t) return;
+        const c = cell(), fr = t.d.fr || 1, a = -(+t.d.rot || 0) * Math.PI / 180, dx = w.x - t.d.x, dy = w.y - t.d.y;
+        const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+        const sn = ft => Math.max(5, Math.round(ft / 5) * 5);
+        if (t.d.mur) { t.d.w = sn(2 * Math.abs(lx) * fr / c * 5) / 5 * c / fr; t.d.h = sn(2 * Math.abs(ly) * .76 / c * 5) / 5 * c / .76; }
+        else t.d.w = sn(2 * Math.max(Math.abs(lx), Math.abs(ly)) * fr / c * 5) / 5 * c / fr;
+        paint(g.id);
+      } else if (g.type === 'ro') {
+        const t = S.tokens.get(g.id); if (!t) return;
+        let r = g.r0 + (Math.atan2(w.y - t.d.y, w.x - t.d.x) - g.a0) * 180 / Math.PI;
+        r = Math.round(r / 5) * 5; t.d.rot = ((r % 360) + 360) % 360; paint(g.id);
       } else if (g.type === 'rz') {
         const t = S.tokens.get(g.id); if (!t) return;
         let nw = g.w0 + 2 * Math.max(w.x - g.sx, w.y - g.sy);
@@ -556,6 +579,7 @@
       gesture = null;
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snap(t.d.x, t.d.y, +t.d.w || cell()); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'hpc') { if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 6) popHp(g.id); return; }
+      if (g.type === 'rz2' || g.type === 'ro') { saveTok(g.id); paint(g.id); return; }
       if (g.type === 'rz') { const t = S.tokens.get(g.id); if (t) { const p = snap(g.ox, g.oy, +t.d.w || cell()); t.d.x = p.x; t.d.y = p.y; paint(g.id); saveTok(g.id); } }
       if (g.type === 'pen') { const w = toWorld(ev.clientX, ev.clientY); if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > 10 && pen) { const p = penPt(w.x, w.y, ev.shiftKey); addWall(pen, p); pen = p; penPrev = null; paintWalls(); } return; }
       if (g.type === 'ruler') { if (meas) send('meas', meas); return; }
@@ -592,7 +616,9 @@
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
-        if ((S.tokens.get(id) || { d: {} }).d.mur) [10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Longueur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.w = cell() * ft / 5; paint(i); saveTok(i); } }); }]));
+        { const x0 = (S.tokens.get(id) || { d: {} }).d, fr = x0.fr || 1;
+          if (x0.mur) { [10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Longueur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); paint(i); saveTok(i); } }); }])); [5, 10, 15, 20].forEach(ft => items.push(['Épaisseur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.h = cell() * ft / 5 / .76; paint(i); saveTok(i); } }); }])); }
+          else [5, 10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Taille ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.fx && !x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); paint(i); saveTok(i); } }); }])); }
         items.push(['Pivoter de 45°', rot(45)]); items.push(['Pivoter de -45°', rot(-45)]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);

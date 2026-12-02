@@ -210,3 +210,14 @@ video.vtt-img { object-fit: fill; }
 
 .vtt > .vtt-tks .vtt-tk.fx img { object-fit: fill; }
 .vtt > .vtt-tks .vtt-tk.fx.circ img { object-fit: contain; }
+
+.vtt > .vtt-tks .vtt-tk.fx.sel { outline: 1.5px solid #5b7bff; outline-offset: 0; }
+.vtt-tk.fx .vtt-rz { display: none !important; }
+.vtt-cn, .vtt-ro, .vtt-fl { display: none; position: absolute; }
+.vtt-tk.fx.sel .vtt-cn, .vtt-tk.fx.sel .vtt-ro, .vtt-tk.fx.sel .vtt-fl { display: block; }
+.vtt-cn { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #5b7bff; border: 1.5px solid #fff; border-radius: 2px; touch-action: none; }
+.vtt-cn[data-c="tl"] { left: 0; top: 0; cursor: nwse-resize; } .vtt-cn[data-c="tr"] { left: 100%; top: 0; cursor: nesw-resize; }
+.vtt-cn[data-c="bl"] { left: 0; top: 100%; cursor: nesw-resize; } .vtt-cn[data-c="br"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.vtt-ro { left: calc(100% + 18px); top: -18px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #5b7bff; border: 2px solid #fff; cursor: grab; touch-action: none; }
+.vtt-fl { left: 50%; top: calc(100% + 12px); padding: 2px 8px; border-radius: 6px; background: rgba(10,18,32,.92); border: 1px solid #5b7bff; color: #dbe6ff; font: 600 12px/1.3 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+@media (pointer: coarse) { .vtt-cn { width: 22px; height: 22px; margin: -11px 0 0 -11px; } .vtt-ro { width: 26px; height: 26px; margin: -13px 0 0 -13px; } }
