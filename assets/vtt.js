@@ -219,22 +219,42 @@
       wxEl.appendChild(e);
     }
 
-    /* meteo procedurale : canvas ecran, rogne sur la map, parametres {t, i (1-100), w (-100..100)} dans S.opt.wp */
-    const WX = {
-      rain: 'Pluie', blood: 'Pluie de sang', acid: 'Pluie d\'acide', snow: 'Neige', sand: 'Tempête de sable', fog: 'Brume', sun: 'Soleil', ember: 'Braises'
-    };
+    /* meteo procedurale (vue de dessus) : canvas ecran rogne sur la map, parametres {t, i (1-100), w (0-100)} dans S.opt.wp */
+    const WX = { rain: 'Pluie', blood: 'Pluie de sang', acid: 'Pluie d\'acide', snow: 'Neige', sand: 'Tempête de sable', fog: 'Brume', sun: 'Soleil', ember: 'Braises' };
     const wxc = document.createElement('canvas'); wxc.className = 'vtt-wxc'; root.insertBefore(wxc, wxEl.nextSibling);
-    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0;
+    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxRings = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0, wxAcc = 0, wxSun = null;
     const rnd = (a, b) => a + Math.random() * (b - a);
+    const DX = Math.cos(.35), DY = Math.sin(.35);
     function wxSet(p) {
       const ok = p && WX[p.t];
-      const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(-100, Math.min(100, +p.w || 0)) } : null;
+      const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(0, Math.min(100, Math.abs(+p.w) || 0)) } : null;
       const chg = (np && wxP && np.t !== wxP.t) || (!!np !== !!wxP);
       wxP = np;
-      if (chg) { wxParts = []; wxClouds = []; wxFlash = 0; wxNext = 0; }
+      if (chg) { wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxAcc = 0; wxSun = null; }
       if (!wxP) { cancelAnimationFrame(wxRaf); wxRaf = 0; wxc.style.display = 'none'; return; }
       wxc.style.display = 'block';
       if (!wxRaf) { wxLast = performance.now(); wxRaf = requestAnimationFrame(wxTick); }
+    }
+    /* rayons de soleil : prerendu flou (degrades empiles), seulement module ensuite */
+    function sunLayer(bw, bh, I, seed) {
+      const k = .5, w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'), L = Math.hypot(w, h) * 1.15, ox = -w * .05, oy = -h * .1;
+      g.globalCompositeOperation = 'lighter';
+      const n = 9 + Math.round(I * 6);
+      for (let q = 0; q < n; q++) {
+        const ang = .22 + ((q + Math.sin(q * 12.9898 + seed) * .4) / n) * 1.12, wd = L * (.05 + ((q * 7 + seed) % 5) * .018), al = (.1 + I * .2) * (.5 + ((q * 13 + seed) % 7) / 10);
+        g.save(); g.translate(ox, oy); g.rotate(ang);
+        for (let m = 0; m < 3; m++) {
+          const ww = wd * (1.9 - m * .55), gr = g.createLinearGradient(0, -ww, 0, ww);
+          gr.addColorStop(0, 'rgba(255,228,160,0)'); gr.addColorStop(.5, `rgba(255,228,160,${al / (m + 1.4)})`); gr.addColorStop(1, 'rgba(255,228,160,0)');
+          g.fillStyle = gr; g.fillRect(0, -ww, L, ww * 2);
+        }
+        g.restore();
+      }
+      g.globalCompositeOperation = 'destination-in';
+      const m = g.createRadialGradient(ox, oy, 0, ox, oy, L); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.55, 'rgba(0,0,0,.7)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = m; g.fillRect(0, 0, w, h);
+      return c;
     }
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
@@ -247,76 +267,83 @@
       const x0 = Math.max(0, cam.x), y0 = Math.max(0, cam.y), x1 = Math.min(cw, cam.x + W * cam.k), y1 = Math.min(ch, cam.y + H * cam.k), bw = x1 - x0, bh = y1 - y0;
       if (bw <= 4 || bh <= 4) return;
       g.save(); g.beginPath(); g.rect(x0, y0, bw, bh); g.clip();
-      const t = wxP.t, I = wxP.i / 100, wind = wxP.w / 100, area = bw * bh / 1e6, sc = Math.max(.7, Math.min(1.6, cam.k * 1.2 + .5));
-      const want = n => Math.min(1100, Math.round(n * Math.max(.75, area)));
-      const fill = (n, mk) => { const N = want(n); while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N; };
-      const wrap = q => { if (q.y > y1 + 30) { q.y = y0 - 20; q.x = rnd(x0 - 60, x1 + 60); } if (q.y < y0 - 40) { q.y = y1 + 20; q.x = rnd(x0, x1); } if (q.x > x1 + 80) q.x = x0 - 40; if (q.x < x0 - 80) q.x = x1 + 40; };
-      const mkAt = (fn) => (init) => { const q = fn(); q.x = rnd(x0, x1); q.y = init ? rnd(y0, y1) : y0 - 20; return q; };
+      const t = wxP.t, I = wxP.i / 100, wl = wxP.w / 100, ws = .3 + wl * 2.4, area = Math.max(.75, bw * bh / 1e6), sc = Math.max(.7, Math.min(1.6, cam.k * 1.2 + .5));
+      const wrap = q => { if (q.x > x1 + 40) q.x = x0 - 30; if (q.x < x0 - 40) q.x = x1 + 30; if (q.y > y1 + 40) q.y = y0 - 30; if (q.y < y0 - 40) q.y = y1 + 30; };
+      const cnt = n => Math.min(1100, Math.round(n * area));
       if (t === 'rain' || t === 'blood' || t === 'acid') {
-        const col = t === 'blood' ? '180,16,28' : t === 'acid' ? '128,255,70' : '205,225,255', al = t === 'rain' ? .42 : .55;
+        const col = t === 'blood' ? '196,14,26' : t === 'acid' ? '110,235,40' : '205,225,250', al = t === 'rain' ? .75 : .9;
         if (I > .55) { g.fillStyle = `rgba(8,14,26,${(I - .55) * .5})`; g.fillRect(x0, y0, bw, bh); }
-        if (t !== 'rain') { g.fillStyle = `rgba(${col},${.05 + I * .09})`; g.fillRect(x0, y0, bw, bh); }
-        fill(120 + I * 900, mkAt(() => ({ v: rnd(900, 1500), l: rnd(.012, .026), a: rnd(.5, 1) })));
-        g.lineCap = 'round'; g.lineWidth = (.8 + I * .9) * sc; 
-        const dx = wind * .5;
-        wxParts.forEach(q => {
-          const vy = q.v * sc * (.85 + I * .3), vx = vy * dx; q.x += vx * dt; q.y += vy * dt; wrap(q);
-          const len = q.l * ch * (.7 + I * .8) * sc * .55;
-          g.strokeStyle = `rgba(${col},${al * q.a})`; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - dx * len, q.y - len); g.stroke();
-        });
+        const rate = (60 + I * 1100) * area; wxAcc += rate * dt;
+        while (wxAcc >= 1 && wxParts.length < 900) { wxAcc--; wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: 0, d: rnd(.1, .22) * (1.4 - wl * .6), a: rnd(.6, 1) }); }
+        wxAcc = Math.min(wxAcc, 5);
+        const vel = (90 + 800 * wl) * sc;
+        g.lineCap = 'round';
+        for (let i = wxParts.length - 1; i >= 0; i--) {
+          const q = wxParts[i]; q.t += dt; const hx = q.x + DX * vel * q.t, hy = q.y + DY * vel * q.t, tl = (5 + 16 * wl + I * 5) * sc;
+          if (q.t >= q.d) { if (wxRings.length < 700) wxRings.push({ x: hx, y: hy, t: 0, a: q.a }); wxParts.splice(i, 1); continue; }
+          g.strokeStyle = `rgba(${col},${al * q.a})`; g.lineWidth = (1.2 + I * .8) * sc; g.beginPath(); g.moveTo(hx - DX * tl, hy - DY * tl); g.lineTo(hx, hy); g.stroke();
+        }
+        const rm = (5 + I * 7) * sc;
+        for (let i = wxRings.length - 1; i >= 0; i--) {
+          const r = wxRings[i]; r.t += dt; const p = r.t / .5; if (p >= 1) { wxRings.splice(i, 1); continue; }
+          g.strokeStyle = `rgba(${col},${Math.min(1, al * (1 - p) * r.a * 1.25)})`; g.lineWidth = Math.max(.8, 1.7 * sc * (1 - p)); g.beginPath(); g.arc(r.x, r.y, 1 + rm * p, 0, 6.283); g.stroke();
+          if (p < .35) { g.fillStyle = `rgba(${col},${al * (1 - p * 2.5)})`; g.beginPath(); g.arc(r.x, r.y, 1.3 * sc, 0, 6.283); g.fill(); }
+        }
         if (I >= .8) {
           if (!wxNext) wxNext = wxT + rnd(1.5, 4);
           if (wxT >= wxNext) { wxFlash = 1; wxNext = wxT + rnd(2.5, 7) * (1.3 - I * .6); if (Math.random() < .4) setTimeout(() => { wxFlash = Math.max(wxFlash, .7); }, 160); }
         }
         if (wxFlash > .01) { g.fillStyle = `rgba(255,255,255,${Math.min(.92, wxFlash * .9)})`; g.fillRect(x0, y0, bw, bh); wxFlash *= Math.pow(.0025, dt); }
       } else if (t === 'snow') {
-        fill(60 + I * 520, mkAt(() => ({ v: rnd(35, 110), r: rnd(1, 3.4), ph: rnd(0, 6.28), a: rnd(.6, 1) })));
-        g.fillStyle = '#fff';
+        const N = cnt(60 + I * 520); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 3), life: rnd(2, 5), r: rnd(1.3, 3.6), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         wxParts.forEach(q => {
-          q.y += q.v * sc * (.7 + I * .8) * dt; q.x += (Math.sin(wxT * 1.2 + q.ph) * 22 + wind * 160) * dt; wrap(q);
-          g.globalAlpha = .85 * q.a; g.beginPath(); g.arc(q.x, q.y, q.r * sc, 0, 6.283); g.fill();
+          q.t += dt; if (q.t > q.life) { q.t = 0; q.life = rnd(2, 5); q.x = rnd(x0, x1); q.y = rnd(y0, y1); }
+          const p = q.t / q.life, sp = (24 + 220 * wl) * ws / 1.4;
+          q.x += (DX * sp + Math.sin(wxT * 1.1 + q.ph) * 12) * dt; q.y += (DY * sp + Math.cos(wxT * .9 + q.ph) * 12) * dt; wrap(q);
+          g.fillStyle = `rgba(255,255,255,${Math.sin(p * Math.PI) * .9})`; g.beginPath(); g.arc(q.x, q.y, q.r * sc * (.4 + p * .8), 0, 6.283); g.fill();
         });
-        g.globalAlpha = 1;
         if (I > .6) { g.fillStyle = `rgba(230,240,255,${(I - .6) * .22})`; g.fillRect(x0, y0, bw, bh); }
       } else if (t === 'sand') {
-        const dir = wind >= 0 ? 1 : -1, sp = 450 + Math.abs(wind) * 900 + I * 500;
-        g.fillStyle = `rgba(196,150,84,${.08 + I * .3})`; g.fillRect(x0, y0, bw, bh);
-        fill(150 + I * 800, mkAt(() => ({ v: rnd(.6, 1.3), r: rnd(.7, 2.2), a: rnd(.35, .9), dy: rnd(-40, 40) })));
+        const sp = 260 + wl * 1500 + I * 250;
+        g.fillStyle = `rgba(196,150,84,${.06 + I * .24})`; g.fillRect(x0, y0, bw, bh);
+        const N = cnt(150 + I * 800); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), v: rnd(.6, 1.3), r: rnd(.7, 2.2), a: rnd(.35, .9), dy: rnd(-25, 25) }); if (wxParts.length > N) wxParts.length = N;
         wxParts.forEach(q => {
-          q.x += dir * sp * q.v * dt; q.y += (q.dy + Math.sin(wxT * 3 + q.x * .01) * 30) * dt; wrap(q);
-          g.fillStyle = `rgba(222,178,108,${q.a * (.5 + I * .5)})`; g.fillRect(q.x, q.y, q.r * sc * 2.2, q.r * sc * .9);
+          q.x += sp * q.v * dt; q.y += (q.dy + sp * .14 * q.v + Math.sin(wxT * 3 + q.x * .01) * 30) * dt; wrap(q);
+          g.fillStyle = `rgba(222,178,108,${q.a * (.5 + I * .5)})`; g.fillRect(q.x, q.y, q.r * sc * (2 + wl * 4), q.r * sc * .9);
         });
-        const N = 5; for (let k = 0; k < N; k++) { const cx = x0 + ((wxT * dir * (70 + k * 25) + k * bw / N) % (bw + 400) + (bw + 400)) % (bw + 400) - 200, cy = y0 + bh * (k + .5) / N; const r = Math.max(bw, bh) * .35; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(205,160,95,${I * .22})`); gr.addColorStop(1, 'rgba(205,160,95,0)'); g.fillStyle = gr; g.fillRect(x0, y0, bw, bh); }
+        for (let k = 0; k < 5; k++) { const span = bw + 500, cx = x0 + ((wxT * (60 + k * 22) * ws * 1.6 + k * span / 5) % span) - 250, cy = y0 + bh * (k + .5) / 5, r = Math.max(bw, bh) * .35, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(205,160,95,${I * .22})`); gr.addColorStop(1, 'rgba(205,160,95,0)'); g.fillStyle = gr; g.fillRect(x0, y0, bw, bh); }
       } else if (t === 'fog') {
-        const N = 9 + Math.round(I * 5); while (wxClouds.length < N) wxClouds.push({ x: rnd(0, 1), y: rnd(0, 1), r: rnd(.25, .5), v: rnd(.006, .02), a: rnd(.5, 1), ph: rnd(0, 6.28) });
-        g.fillStyle = `rgba(214,222,230,${I * .22})`; g.fillRect(x0, y0, bw, bh);
+        const N = 12 + Math.round(I * 12);
+        while (wxClouds.length < N) { const r = rnd(.14, .34); wxClouds.push({ x: rnd(-.2, 1.2), y: rnd(-.1, 1.1), r, v: rnd(.5, 1.5), a: rnd(.5, 1), bl: Array.from({ length: 4 }, () => ({ dx: rnd(-.8, .8), dy: rnd(-.5, .5), r: rnd(.45, .95), ph: rnd(0, 6.28), a: rnd(.5, 1) })) }); }
+        if (wxClouds.length > N) wxClouds.length = N;
+        g.fillStyle = `rgba(210,218,226,${I * .08})`; g.fillRect(x0, y0, bw, bh);
         const R = Math.max(bw, bh);
         wxClouds.forEach(c => {
-          c.x += (c.v + wind * .02) * dt; if (c.x > 1.4) c.x = -.4; if (c.x < -.4) c.x = 1.4;
-          const cx = x0 + c.x * bw, cy = y0 + (c.y + Math.sin(wxT * .15 + c.ph) * .04) * bh, r = c.r * R;
-          const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(226,232,238,${.55 * I * c.a})`); gr.addColorStop(1, 'rgba(226,232,238,0)');
-          g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+          const sp = (.004 + .03 * wl) * c.v * (.6 + .4 * 1);
+          c.x += DX * sp * dt; c.y += DY * sp * .6 * dt; if (c.x > 1.45) { c.x = -.45; c.y = rnd(-.1, 1.1); } if (c.y > 1.3) c.y = -.3;
+          c.bl.forEach(b => {
+            const cx = x0 + (c.x + b.dx * c.r * .9 + Math.sin(wxT * .12 + b.ph) * .02) * bw, cy = y0 + (c.y + b.dy * c.r * .9 + Math.cos(wxT * .1 + b.ph) * .02) * bh, r = c.r * b.r * R;
+            const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), a = .5 * I * c.a * b.a; gr.addColorStop(0, `rgba(228,234,240,${a})`); gr.addColorStop(.55, `rgba(228,234,240,${a * .55})`); gr.addColorStop(1, 'rgba(228,234,240,0)');
+            g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+          });
         });
       } else if (t === 'sun') {
-        const ax = x0 + bw * (wind >= 0 ? .08 : .92), ay = y0 - bh * .08, dir = wind >= 0 ? 1 : -1, n = 5 + Math.round(I * 5);
+        const key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10);
+        if (!wxSun || wxSun.key !== key) wxSun = { key, a: sunLayer(bw, bh, I, 1), b: sunLayer(bw, bh, I, 7) };
         g.globalCompositeOperation = 'lighter';
-        const gl = g.createRadialGradient(ax, ay, 0, ax, ay, Math.max(bw, bh) * .9); gl.addColorStop(0, `rgba(255,214,130,${.22 + I * .32})`); gl.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
-        const L = Math.hypot(bw, bh) * 1.3;
-        for (let k = 0; k < n; k++) {
-          const a0 = .3 + (k / Math.max(1, n - 1)) * 1.0, ang = (dir > 0 ? a0 : Math.PI - a0) + Math.sin(wxT * .25 + k * 1.7) * .03, wd = (.035 + (k % 3) * .02) * (.7 + I * .6);
-          const pulse = .55 + .45 * Math.sin(wxT * .5 + k * 2.1), a = (.05 + I * .17) * pulse;
-          const ex = ax + Math.cos(ang) * L, ey = ay + Math.sin(ang) * L, nx = -Math.sin(ang), ny = Math.cos(ang), hw = L * wd;
-          const gr = g.createLinearGradient(ax, ay, ex, ey); gr.addColorStop(0, `rgba(255,226,160,${a})`); gr.addColorStop(1, 'rgba(255,226,160,0)');
-          g.fillStyle = gr; g.beginPath(); g.moveTo(ax - nx * 6, ay - ny * 6); g.lineTo(ax + nx * 6, ay + ny * 6); g.lineTo(ex + nx * hw, ey + ny * hw); g.lineTo(ex - nx * hw, ey - ny * hw); g.closePath(); g.fill();
-        }
-        g.globalCompositeOperation = 'source-over';
+        const gl = g.createRadialGradient(x0, y0, 0, x0, y0, Math.max(bw, bh) * .95); gl.addColorStop(0, `rgba(255,214,130,${.2 + I * .3})`); gl.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
+        g.globalAlpha = .55 + .45 * Math.sin(wxT * .35); g.drawImage(wxSun.a, x0, y0, bw, bh);
+        g.globalAlpha = .55 + .45 * Math.sin(wxT * .27 + 2); g.drawImage(wxSun.b, x0, y0, bw, bh);
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         g.fillStyle = `rgba(255,190,90,${.03 + I * .06})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
-        fill(30 + I * 260, mkAt(() => ({ v: rnd(30, 110), r: rnd(1, 2.8), ph: rnd(0, 6.28), a: rnd(.5, 1) })));
+        const N = cnt(30 + I * 260); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         g.globalCompositeOperation = 'lighter';
         wxParts.forEach(q => {
-          q.y -= q.v * sc * (.6 + I) * dt; q.x += (Math.sin(wxT * 2 + q.ph) * 24 + wind * 120) * dt; wrap(q);
-          const f = .5 + .5 * Math.sin(wxT * 6 + q.ph); g.fillStyle = `rgba(255,${120 + Math.round(f * 80)},40,${q.a * (.45 + f * .5)})`; g.beginPath(); g.arc(q.x, q.y, q.r * sc, 0, 6.283); g.fill();
+          q.t += dt; if (q.t > q.life) { q.t = 0; q.life = rnd(1.5, 4); q.x = rnd(x0, x1); q.y = rnd(y0, y1); }
+          const p = q.t / q.life, sp = (18 + 200 * wl) * ws / 1.4;
+          q.x += (DX * sp + Math.sin(wxT * 2 + q.ph) * 26) * dt; q.y += (DY * sp + Math.cos(wxT * 1.7 + q.ph) * 26) * dt; wrap(q);
+          const f = .5 + .5 * Math.sin(wxT * 6 + q.ph); g.fillStyle = `rgba(255,${120 + Math.round(f * 80)},40,${Math.sin(p * Math.PI) * (.45 + f * .5)})`; g.beginPath(); g.arc(q.x, q.y, q.r * sc * (.6 + (1 - p) * .6), 0, 6.283); g.fill();
         });
         g.globalCompositeOperation = 'source-over';
       }
@@ -325,23 +352,24 @@
     let wxList = null;
     const WXI = ['Légère', 'Modérée', 'Forte', 'Intense', 'Tempête'];
     const wxLab = i => WXI[Math.min(4, Math.floor((i - 1) / 20))];
+    const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort';
     async function popWx() {
       const wp = S.opt.wp, cur = S.opt.wx || '', keepSl = pop.querySelector('.wxs input:active');
       if (!wxList) { pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>'; wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n)); }
       const nm = f => f.n.replace(/\.[^.]+$/, '').replace(/^meteo[\s_-]*/i, '') || f.n;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg"><button type="button" data-wp="" class="${!wp && !cur ? 'on' : ''}">Aucune</button>${Object.keys(WX).map(k => `<button type="button" data-wp="${k}" class="${wp && wp.t === k ? 'on' : ''}">${esc(WX[k])}</button>`).join('')}</div>
-        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>Vent <b class="wxw">${wp.w > 8 ? 'vers la droite' : wp.w < -8 ? 'vers la gauche' : 'calme'}</b></label><input type="range" min="-100" max="100" value="${wp.w}" data-wk="w"></div>` : ''}
+        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>Vent <b class="wxw">${wxWind(wp.w)}</b></label><input type="range" min="0" max="100" value="${wp.w}" data-wk="w"></div>` : ''}
         ${wxList.length ? `<div class="pg sep"><b>Fichiers animés</b></div><div class="wxl">${wxList.map((f, i) => `<button type="button" data-wx="${i}" class="${cur === f.url ? 'on' : ''}">${esc(nm(f))}</button>`).join('')}</div>` : ''}`;
     }
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('[data-wp]'); if (!b || !gm) return;
-      const k = b.dataset.wp; S.opt.wx = ''; S.opt.wp = k ? { t: k, i: (S.opt.wp && S.opt.wp.i) || 50, w: (S.opt.wp && S.opt.wp.w) || 0 } : null;
+      const k = b.dataset.wp; S.opt.wx = ''; S.opt.wp = k ? { t: k, i: (S.opt.wp && S.opt.wp.i) || 50, w: S.opt.wp ? Math.abs(S.opt.wp.w) : 30 } : null;
       if (!k) delete S.opt.wp; saveMap(); paintWx(); popWx();
     });
     pop.addEventListener('input', ev => {
       const r = ev.target.closest('[data-wk]'); if (!r || !gm || !S.opt.wp) return;
       S.opt.wp[r.dataset.wk] = +r.value; wxSet(S.opt.wp); saveMap();
-      const l = pop.querySelector(r.dataset.wk === 'i' ? '.wxv' : '.wxw'); if (l) l.textContent = r.dataset.wk === 'i' ? wxLab(+r.value) : (+r.value > 8 ? 'vers la droite' : +r.value < -8 ? 'vers la gauche' : 'calme');
+      const l = pop.querySelector(r.dataset.wk === 'i' ? '.wxv' : '.wxw'); if (l) l.textContent = r.dataset.wk === 'i' ? wxLab(+r.value) : wxWind(+r.value);
     });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('[data-wx]'); if (!b || !gm) return;
