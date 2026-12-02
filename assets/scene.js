@@ -552,12 +552,15 @@
   /* bibliotheque d'effets integree (img/fx) : cercles et carres animes par element */
   const FXB = ['Feu - Carre.webp','Feu - Cercle.webp','Feu - Mur.webp','Foudre - Carre.webp','Foudre - Cercle.webp','Foudre - Mur.webp','Glace - Carre.webp','Glace - Cercle.webp','Glace - Mur.webp','Magie - Carre.webp','Magie - Cercle.webp','Magie - Mur.webp','Poison - Carre.webp','Poison - Cercle.webp','Poison - Mur.webp','Rose - Carre.webp','Rose - Cercle.webp','Rose - Mur.webp','Tenebres - Carre.webp','Tenebres - Cercle.webp','Tenebres - Mur.webp','Terre - Carre.webp','Terre - Cercle.webp','Terre - Mur.webp'];
   const FXV = ((document.querySelector('script[src*="scene.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
+  /* cartes de villes du Savoir, pre-chargees (img/cartes), sans epingles */
+  const CMAPS = [['agran','Agran'],['azuren-kai','Azuren Kai'],['brakka','Brakka'],['camont','Camont'],['cap-cornes','Cap Cornes'],['corvalis','Corvalis'],['havre-noir','Havre Noir'],['keras-tauroc','Keras Tauroc'],['leyenmil','Leyenmill'],['lunsk','Lunsk'],['obaline','Obaline'],['outreterre','Outreterre'],['port-blanc','Port Blanc'],['port-doelan','Port Doëlan'],['pyrrah','Pyrrah'],['roshen-buru-ville','Roshen Buru','Ville'],['roshen-buru-palais','Roshen Buru','Palais'],['seiran-vale','Seiran Vale'],['uruzal','Uruzal'],['voros','Voros']];
+  const cmapItems = () => CMAPS.map(([f, city, lab]) => ({ n: city + ' - ' + (lab || 'Plan de la ville') + '.webp', url: new URL('img/cartes/' + f + '.webp', location.href).href, size: 0, th: '' }));
   let ASSETS = { map: [], tok: [], fx: [] };
   async function loadAssets() {
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
-    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
+    ASSETS = { map: m.concat(cmapItems().filter(x => !m.some(y => y.n === x.n))).map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
   const tokOf = el => {
