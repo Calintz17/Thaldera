@@ -529,22 +529,23 @@
   }
   const ancIds = id => { const out = new Set(), BY = CX().BY; let e = BY[id], g = 0; while (e && g++ < 12) { out.add(e.id); e = BY[e.parent]; } return out; };
   const parseAsset = (n, kind) => { const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
-  let ASSETS = { map: [], tok: [] };
+  let ASSETS = { map: [], tok: [], fx: [] };
   async function loadAssets() {
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
-    const [m, t] = await Promise.all([V.list('maps'), V.list('tokens')]);
+    const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
-    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')) };
+    ASSETS = { map: m.map(x => fix(x, 'map')), tok: t.map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
   const tokOf = el => {
+    if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; return it ? { src: it.url, n: '', fx: 1 } : null; }
     if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
     const it = ASSETS.tok[+el.dataset.i]; return it ? { src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') } : null;
   };
   async function doUpload(files) {
-    const V = window.__vtt, s = sel(), tab = s.tab === 'tok' ? 'tokens' : s.tab === 'map' ? 'maps' : '';
-    files = files.filter(f => /^image\//.test(f.type));
-    if (!V || !tab || !files.length) return toast(tab ? 'Aucune image à importer' : 'Ouvre l\'onglet Map ou Token pour importer');
+    const V = window.__vtt, s = sel(), tab = s.tab === 'tok' ? 'tokens' : s.tab === 'map' ? 'maps' : s.tab === 'fx' ? 'effets' : '';
+    files = files.filter(f => /^image\//.test(f.type) || (tab !== 'tokens' && /^video\/(webm|mp4)$/.test(f.type)));
+    if (!V || !tab || !files.length) return toast(tab ? 'Aucune image à importer' : 'Ouvre l\'onglet Map, Token ou Effet pour importer');
     const st = $('.sc-upst', boardEl), prefix = ($('#sc-upf', boardEl) || {}).value || '';
     const res = await V.upload(files, tab, prefix.trim(), (i, n, r) => { if (st) st.textContent = `Import ${i} / ${n}${r && !r.ok ? ' : erreur sur ' + r.name : ''}`; });
     const ok = res.filter(r => r.ok).length;
@@ -557,13 +558,13 @@
     const regs = s.c ? kidsOf(s.c, ['region']) : [];
     const parent = s.r || s.c;
     const places = parent ? kidsOf(parent, ['ville', 'evenement', 'lieu', 'organisation', 'clan']) : [];
-    const tab = ['pnj', 'land', 'map', 'tok'].includes(s.tab) ? s.tab : 'pnj';
+    const tab = ['pnj', 'land', 'map', 'tok', 'fx'].includes(s.tab) ? s.tab : 'pnj';
     const csel = (lvl, list, v, ph) => { const cur = list.find(e => e.id === v); return `<div class="cs" data-lvl="${lvl}"><button type="button" class="cs-b${cur ? ' set' : ''}" data-g="cs" aria-haspopup="listbox" aria-label="${ph}"><span>${esc(cur ? cur.nom : ph)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cs-m" role="listbox" hidden><button type="button" data-g="csopt" data-lvl="${lvl}" data-v="" class="${v ? '' : 'on'}">${ph}</button>${list.map(e => `<button type="button" data-g="csopt" data-lvl="${lvl}" data-v="${esc(e.id)}" class="${e.id === v ? 'on' : ''}">${esc(e.nom)}</button>`).join('')}</div></div>`; };
     const nodeSel = cx.BY[s.l || s.r || s.c];
-    const up = (tab === 'map' || tab === 'tok') ? `<div class="sc-up"><input id="sc-upf" type="text" placeholder="Lieu des fichiers" title="Préfixe du nom des fichiers importés" value="${esc(nodeSel ? nodeSel.nom : '')}" autocomplete="off"><label class="sc-drop" title="Glisser des images ici, ou cliquer pour importer"><span>Importer</span><input id="sc-file" type="file" multiple accept="image/*" hidden></label><div class="sc-upst"></div></div>` : '';
+    const up = (tab === 'map' || tab === 'tok' || tab === 'fx') ? `<div class="sc-up"><input id="sc-upf" type="text" placeholder="Lieu des fichiers" title="Préfixe du nom des fichiers importés" value="${esc(nodeSel ? nodeSel.nom : '')}" autocomplete="off"><label class="sc-drop" title="Glisser des images ici, ou cliquer pour importer"><span>Importer</span><input id="sc-file" type="file" multiple accept="image/*,video/webm,video/mp4" hidden></label><div class="sc-upst"></div></div>` : '';
     const tb = (v, n) => `<button type="button" data-g="tab" data-v="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`;
     b.innerHTML = `<div class="sc-sel">${csel('c', conts, s.c, 'Continent')}${regs.length ? csel('r', regs, s.r, 'Région') : ''}${places.length ? csel('l', places, s.l, 'Ville ou lieu') : ''}</div>
-      <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('map', 'Map')}${tb('tok', 'Token')}</div>
+      <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('map', 'Map')}${tb('tok', 'Token')}${tb('fx', 'Effet')}</div>
       <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">${up}
       <div class="sc-list"></div>`;
     paintList(); paintGMState();
@@ -576,7 +577,7 @@
   function paintList() {
     const list = $('.sc-list', gmEl); if (!list) return;
     const s = sel(), cx = CX(), node = cx.BY[s.l || s.r || s.c];
-    if (s.tab === 'map' || s.tab === 'tok') { paintAssets(list, s, node); return; }
+    if (s.tab === 'map' || s.tab === 'tok' || s.tab === 'fx') { paintAssets(list, s, node); return; }
     if (!node) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville.</p>'; return; }
     const q = (s.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
@@ -594,12 +595,17 @@
   function paintAssets(list, s, node) {
     const q = nrm(s.q || ''), kind = s.tab, V = window.__vtt;
     let items = ASSETS[kind].filter(it => !q || nrm(it.label + ' ' + it.city).includes(q));
-    if (node) { const ok = ancIds; items = items.filter(it => { const e = entOfCity(it.city); return e && ok(e).has(node.id); }); }
+    if (node && kind !== 'fx') { const ok = ancIds; items = items.filter(it => { const e = entOfCity(it.city); return e && ok(e).has(node.id); }); }
     const idx = it => ASSETS[kind].indexOf(it);
     if (kind === 'map') {
       const rows = items.sort((a, b) => a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
         .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && scene.id === it.n ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
       list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Importe-en avec la zone ci-dessus.</p>'; return;
+    }
+    if (kind === 'fx') {
+      const g = {}; items.forEach(it => (g[it.city] = g[it.city] || []).push(it));
+      list.innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<section><h4>${esc(c)}</h4><div class="sc-grid sc-fxg">${g[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tk sc-fx" draggable="true" data-g="tok" data-fx="1" data-i="${idx(it)}" title="${esc(it.label)}"><img src="${esc(it.url)}" alt="" draggable="false" loading="lazy" decoding="async"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`).join('') || '<p class="sc-empty">Aucun effet. Importe des WebP animés avec la zone ci-dessus.</p>';
+      return;
     }
     const chars = (CFG && CFG.chars) || [];
     const row = (attrs, img, name) => `<button type="button" class="sc-pnj sc-tk" draggable="true" data-g="tok" ${attrs}><img src="${esc(img)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="t"><b>${esc(name)}</b></span></button>`;

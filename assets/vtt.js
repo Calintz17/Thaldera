@@ -25,6 +25,7 @@
   }
   /* PV d'un token : PJ = fiche Liveplay ; autre = valeurs posees a la main (1/1 par defaut), visibles du MJ seul */
   function hpView(d, gm) {
+    if (d.fx) return null;
     if (d.pj) return hpOf(d.pj);
     if (!gm) return null;
     if (d.hc == null) return { pct: 0, lost: 0, tmp: 0, cur: '', max: '', hasTmp: false, unset: true };
@@ -125,7 +126,7 @@
   };
   V.addToken = (d, at) => view && view.add(d, at);
   V.count = () => S.tokens.size;
-  V.tokenList = () => [...S.tokens.values()].map(t => ({ id: t.id, n: t.d.n || '', pj: t.d.pj || '', gm: !!t.d.gm }));
+  V.tokenList = () => [...S.tokens.values()].filter(t => !t.d.fx).map(t => ({ id: t.id, n: t.d.n || '', pj: t.d.pj || '', gm: !!t.d.gm }));
 
   /* ---------- icones ---------- */
   const I = {
@@ -138,6 +139,7 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 01-.4-9A6 6 0 0118 10.5 3.8 3.8 0 0117.5 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -147,17 +149,17 @@
   /* ---------- vue ---------- */
   function build(host) {
     const gm = isGM();
-    host.classList.add('vtt-host');
-    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-fx"></div></div><div class="vtt-tks"></div>
+    host.classList.add('vtt-host'); host.classList.toggle('vtt-gm', gm);
+    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-fx"></div></div><div class="vtt-tks"></div><div class="vtt-wx"></div>
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
-    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), wxEl = $('.vtt-wx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
@@ -173,7 +175,7 @@
       el.style.width = size + 'px';
       el.style.height = size + 'px';
     }
-    const apply = () => { world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
+    const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -185,15 +187,49 @@
       const r = rect(), px = cx - r.left, py = cy - r.top, k = Math.max(.04, Math.min(5, cam.k * f)), s = k / cam.k;
       cam.x = px - (px - cam.x) * s; cam.y = py - (py - cam.y) * s; cam.k = k; apply();
     }
+    const isVid = u => /\.(mp4|webm)(\?|#|$)/i.test(u || '');
+    let vid = null;
     function setSrc() {
       if (img.dataset.src === S.src) return;
       img.dataset.src = S.src; msg.textContent = 'Chargement de la map…'; msg.hidden = false;
-      img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; world.style.width = W + 'px'; world.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
+      const ready = (w, h) => { W = w; H = h; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
+      if (vid) { vid.remove(); vid = null; }
+      if (isVid(S.src)) {
+        img.style.display = 'none'; img.removeAttribute('src');
+        vid = document.createElement('video'); vid.className = 'vtt-img'; vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+        vid.onloadedmetadata = () => { ready(vid.videoWidth, vid.videoHeight); const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); };
+        vid.onerror = () => { msg.textContent = 'Vidéo introuvable'; };
+        world.insertBefore(vid, img); vid.src = S.src; return;
+      }
+      img.style.display = '';
+      img.onload = () => ready(img.naturalWidth, img.naturalHeight);
       img.onerror = () => { msg.textContent = 'Map introuvable'; };
       img.src = S.src;
     }
+    /* meteo : overlay plein map, intouchable, etat dans S.opt.wx */
+    function paintWx() {
+      const u = S.opt.wx || '';
+      if ((wxEl.dataset.src || '') === u) return;
+      wxEl.dataset.src = u; wxEl.innerHTML = '';
+      if (!u) return;
+      let e;
+      if (isVid(u)) { e = document.createElement('video'); e.muted = true; e.loop = true; e.autoplay = true; e.playsInline = true; e.setAttribute('playsinline', ''); e.setAttribute('muted', ''); e.src = u; const pr = e.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else { e = document.createElement('img'); e.alt = ''; e.draggable = false; e.src = u; }
+      wxEl.appendChild(e);
+    }
+    let wxList = null;
+    async function popWx() {
+      pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>';
+      if (!wxList) wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n));
+      const cur = S.opt.wx || '', nm = f => f.n.replace(/\.[^.]+$/, '').replace(/^meteo[\s_-]*/i, '') || f.n;
+      pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxl"><button type="button" data-wx="" class="${cur ? '' : 'on'}">Aucune</button>${wxList.map((f, i) => `<button type="button" data-wx="${i}" class="${cur === f.url ? 'on' : ''}">${esc(nm(f))}</button>`).join('')}</div>${wxList.length ? '' : '<p class="ph">Aucun fichier. Importe dans l\'onglet Effet des fichiers nommés Meteo ...</p>'}`;
+    }
+    pop.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-wx]'); if (!b || !gm) return;
+      S.opt.wx = b.dataset.wx === '' ? '' : (wxList[+b.dataset.wx] || {}).url || ''; saveMap(); paintWx(); popWx();
+    });
     function paintGrid() {
-      const g = S.grid;
+      const g = S.grid; paintWx();
       gridEl.style.display = g.on ? '' : 'none';
       const sz = Math.max(8, +g.size || 100);
       gridEl.innerHTML = `<defs><pattern id="vgp" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse" x="${+g.ox || 0}" y="${+g.oy || 0}"><path d="M${sz} 0H0V${sz}" fill="none" stroke="${esc(g.col || '#fff')}" stroke-opacity="${g.op == null ? .35 : g.op}" stroke-width="1.4" vector-effect="non-scaling-stroke"/></pattern></defs><rect width="100%" height="100%" fill="url(#vgp)"/>`;
@@ -233,7 +269,9 @@
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w });
-      el.style.zIndex = 10 + ((d.z || 0) % 100000);
+      el.classList.toggle('fx', !!d.fx);
+      im.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
+      el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
@@ -246,12 +284,12 @@
       const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w });
     }
     function add(d, at) {
-      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || cell();
+      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * 3 : cell());
       if (d.pj) { const ex = [...S.tokens.values()].find(t => t.d.pj === d.pj); if (ex) { toast(d.n + ' est déjà sur la map'); centerOn(ex.d.x, ex.d.y); return; } }
       let n = d.n || '';
-      if (!d.pj && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
+      if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
       const p = snap(c.x, c.y, w), id = rid();
-      S.tokens.set(id, { id, rev: 0, d: { src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 } });
+      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.fx ? { fx: 1, rot: +d.rot || 0 } : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
     function centerOn(x, y) { const r = rect(); cam.x = r.width / 2 - x * cam.k; cam.y = r.height / 2 - y * cam.k; apply(); }
@@ -288,7 +326,7 @@
       if (tool === 'calib') { gesture = { type: 'calib', a: w }; return; }
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
-        const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
+        const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm)) return;
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
@@ -378,7 +416,13 @@
         if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); }
         else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
         items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
-      if (tk && gm) {
+      if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
+        const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
+        const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
+        items.push(['Pivoter de 45°', rot(45)]); items.push(['Pivoter de -45°', rot(-45)]);
+        items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
+        items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
+      } else if (tk && gm) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
@@ -601,7 +645,7 @@
       const r = rect(), X = x => x * cam.k + cam.x, Y = y => y * cam.k + cam.y; let svg = '', lab = '';
       list.forEach(m => {
         const sh = shapeOf(m), col = m.c || '#f2d78d'; let hits = 0;
-        if (!sh.line) S.tokens.forEach((t, id) => { const el = els.get(id); if (!el) return; const hit = sh.circle ? Math.hypot(t.d.x - sh.circle.x, t.d.y - sh.circle.y) <= sh.circle.r : inPoly(t.d.x, t.d.y, sh.poly); if (hit) { hits++; el.classList.add('mh'); } });
+        if (!sh.line) S.tokens.forEach((t, id) => { const el = els.get(id); if (!el || t.d.fx) return; const hit = sh.circle ? Math.hypot(t.d.x - sh.circle.x, t.d.y - sh.circle.y) <= sh.circle.r : inPoly(t.d.x, t.d.y, sh.poly); if (hit) { hits++; el.classList.add('mh'); } });
         if (sh.circle) svg += `<circle cx="${X(sh.circle.x)}" cy="${Y(sh.circle.y)}" r="${sh.circle.r * cam.k}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
         else if (sh.poly) svg += `<polygon points="${sh.poly.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
         else svg += `<line x1="${X(m.ax)}" y1="${Y(m.ay)}" x2="${X(m.bx)}" y2="${Y(m.by)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/><circle cx="${X(m.bx)}" cy="${Y(m.by)}" r="4" fill="${col}"/>`;
@@ -627,7 +671,7 @@
     /* barre d'outils et reglages de grille */
     function setTool(t) {
       tool = t; closeMenu(); pop.style.left = pop.style.top = '';
-      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
+      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer', 'wx'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
       if (pen) { pen = null; paintPen(); }
       clearInterval(tmrI); if (t !== 'ruler' && meas) { meas = null; renderMeas(); send('meas', { k: null }); }
@@ -671,6 +715,7 @@
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
+      else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxl')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
       else setTool(t);
@@ -699,7 +744,7 @@
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
-      destroy: () => { window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host'); host.innerHTML = ''; }
+      destroy: () => { window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();
     return inst;
@@ -711,7 +756,7 @@
     if (!sb) return [];
     const { data, error } = await sb.storage.from(bucket).list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
     if (error) return [];
-    return (data || []).filter(f => /\.(webp|png|jpe?g|gif|webm)$/i.test(f.name)).map(f => ({ n: f.name, url: sb.storage.from(bucket).getPublicUrl(f.name).data.publicUrl, size: (f.metadata && f.metadata.size) || 0 }));
+    return (data || []).filter(f => /\.(webp|png|jpe?g|gif|webm|mp4)$/i.test(f.name)).map(f => ({ n: f.name, url: sb.storage.from(bucket).getPublicUrl(f.name).data.publicUrl, size: (f.metadata && f.metadata.size) || 0 }));
   };
   const safeName = s => noAcc(s).replace(/[^A-Za-z0-9 _().,'\-]/g, '').replace(/\s+/g, ' ').trim();
   async function toWebp(file, maxDim, q) {

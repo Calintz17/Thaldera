@@ -171,3 +171,17 @@
 .vtt-drawer .s-poisoned { --sc: #6fd96f; } .vtt-drawer .s-burning { --sc: #ff8a3d; } .vtt-drawer .s-unsettled { --sc: #7fd0ff; } .vtt-drawer .s-hex { --sc: #d06bff; }
 .vtt-drawer .drm { height: 36px; border-radius: 8px; border: 1px solid #e0707f; background: transparent; color: #ff9aa6; font: 600 13px 'Inter', system-ui, sans-serif; cursor: pointer; margin-top: auto; }
 .vtt-drawer .drm:hover { background: #e0707f; color: #1b0509; }
+
+/* v239 : effets au sol, meteo, map video */
+.vtt > .vtt-wx { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.vtt-wx img, .vtt-wx video { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+video.vtt-img { object-fit: fill; }
+.vtt > .vtt-tks .vtt-tk.fx { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.vtt > .vtt-tks .vtt-tk.fx img { border-radius: 0; object-fit: contain; object-position: center; }
+.vtt > .vtt-tks .vtt-tk.fx .vtt-nm, .vtt > .vtt-tks .vtt-tk.fx .vtt-hp, .vtt > .vtt-tks .vtt-tk.fx .vtt-st { display: none; }
+.vtt > .vtt-tks .vtt-tk.fx.sel { outline: calc(2px / var(--k)) dashed #7fd0ff; outline-offset: calc(2px / var(--k)); }
+.vtt > .vtt-tks .vtt-tk.fx.mh { box-shadow: none; }
+.vtt-host:not(.vtt-gm) .vtt-tk.fx { pointer-events: none; }
+.wxl { display: flex; flex-direction: column; gap: 4px; }
+.wxl button { text-align: left; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: inherit; cursor: pointer; }
+.wxl button.on { border-color: #7fd0ff; background: rgba(127,208,255,.16); }
