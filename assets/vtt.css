@@ -309,3 +309,6 @@ video.vtt-img { object-fit: fill; }
 .vtt-menu details.mg > button { padding-left: 22px; }
 .vtt-menu button.cur { font-weight: 700; }
 .vtt-menu button.cur::before { content: '\2713\00a0'; }
+
+/* zones de vent plus transparentes (environ 30 %) */
+.vtt > .vtt-tks .vtt-tk.fx.fxvent img { opacity: .7; }

@@ -772,6 +772,7 @@
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
+      el.classList.toggle('fxvent', !!d.fx && /Vent - /.test(decodeURIComponent(String(d.src || ''))));
       el.classList.toggle('fx', !!d.fx); el.classList.toggle('fxo', !!d.fx && !!d.ow);
       { let xz = $('.vtt-xz', el); if (d.fx && d.ow) { if (!xz) { xz = document.createElement('i'); xz.className = 'vtt-xz'; xz.title = 'Supprimer la zone'; xz.textContent = '✕'; el.appendChild(xz); } } else if (xz) xz.remove(); }
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';

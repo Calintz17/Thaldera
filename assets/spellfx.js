@@ -233,11 +233,11 @@
     Soin: { sym: ['plus'], fx: 'rays' },
     Radiant: { sym: ['cross'], fx: 'rays' },
     Feu: { sym: ['flame'], fx: 'embers' },
-    Foudre: { sym: ['bolt'], fx: 'arcs' },
-    Tonnerre: { sym: ['wave'], fx: 'shock' },
+    Foudre: { sym: [], fx: 'arcs' },
+    Tonnerre: { sym: [], fx: 'blast' },
     Glace: { sym: ['flake', 'flake', 'icicle'], fx: 'frost' },
-    Eau: { sym: ['drop'], fx: 'ripples' },
-    Vent: { sym: ['swirl'], fx: 'streaks' },
+    Eau: { sym: ['bubble'], fx: 'ripples' },
+    Vent: { sym: ['gust'], fx: 'airband' },
     Terre: { sym: ['leaf', 'frag'], fx: 'dust' },
     Poison: { sym: ['fly'], fx: 'mist', buzz: 1 },
     Acide: { sym: ['bubble', 'drop'], fx: 'mist' },
@@ -254,6 +254,22 @@
   function poly(c, pts, k) { c.beginPath(); for (var i = 0; i < pts.length; i++) { var x = pts[i][0] * k, y = pts[i][1] * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }
   function drop(c, s, k) { c.beginPath(); c.moveTo(0, -s * k); c.bezierCurveTo(s * 0.25 * k, -s * 0.4 * k, s * 0.62 * k, s * 0.02 * k, s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(-s * 0.62 * k, s * 0.02 * k, -s * 0.25 * k, -s * 0.4 * k, 0, -s * k); c.closePath(); }
   var SYM = {
+    /* rafale : bandes d'air translucides tres floutees, comme les effets de vent */
+    gust: function (c, x, y, s, rot, P, a) {
+      c.save(); c.translate(x, y); c.rotate(rot); c.lineCap = 'round';
+      [[0, 1, 0.5], [0.55, 0.75, 0.32], [-0.55, 0.7, 0.28]].forEach(function (b) {
+        c.shadowColor = rgba(P[1], a * 0.5); c.shadowBlur = s * 0.9; c.strokeStyle = rgba(P[0], a * 0.32 * b[2] / 0.5); c.lineWidth = s * 0.34;
+        c.beginPath(); c.arc(-s * 0.9 * b[1], b[0] * s, s * 1.9 * b[1], -0.55, 0.55); c.stroke();
+      });
+      c.restore();
+    },
+    /* bulle d'eau : disque translucide flou avec un reflet, sans contour dessine */
+    bubble: function (c, x, y, s, rot, P, a) {
+      var g = c.createRadialGradient(x - s * 0.25, y - s * 0.3, s * 0.05, x, y, s * 0.9);
+      g.addColorStop(0, rgba(P[0], a * 0.7)); g.addColorStop(0.6, rgba(P[1], a * 0.22)); g.addColorStop(1, rgba(P[1], 0));
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 0.9, 0, TAU); c.fill();
+      c.fillStyle = rgba(P[0], a * 0.6); c.beginPath(); c.arc(x - s * 0.28, y - s * 0.3, s * 0.12, 0, TAU); c.fill();
+    },
     plus: function (c, x, y, s, rot, P, a) { plus(c, x, y, s * 1.5, rot, P[1], P[0], a); },
     star: function (c, x, y, s, rot, P, a) { star(c, x, y, s * 1.1, rot, P[1], P[0], a); },
     cross: function (c, x, y, s, rot, P, a) {
@@ -441,7 +457,7 @@
     var core = pal[0], mid = pal[1], deep = pal[2], acc = pal[3];
     var ps = [], sy = [], cut = [], NS = 16, NSEG = 72;
     for (i = 0; i < 72; i++) ps.push({ a: r() * TAU, tb: TH - 0.65 + r() * 0.85, life: 0.4 + r() * 0.5, v: (0.3 + 1.5 * r()) * gap, sz: rt * (0.05 + 0.1 * r()), ph: r() * TAU, sg: r() < 0.5 ? -1 : 1 });
-    for (i = 0; i < NS; i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.2, k: i % cfg.sym.length, tb: TH - 0.18 + (i % 4) * 0.03, life: 0.85, ph: r() * TAU, sz: rt * ((cfg.buzz ? 0.12 : 0.15) + (cfg.buzz ? 0.06 : 0.2) * r()), ro: (r() - 0.35) * 1.5, sp: (r() - 0.5) * 1.6 });
+    for (i = 0; i < (cfg.sym.length ? NS : 0); i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.2, k: i % Math.max(1, cfg.sym.length), tb: TH - 0.18 + (i % 4) * 0.03, life: 0.62, ph: r() * TAU, sz: rt * ((cfg.buzz ? 0.12 : 0.15) + (cfg.buzz ? 0.06 : 0.2) * r()), ro: (r() - 0.35) * 1.5, sp: (r() - 0.5) * 1.6 });
     for (i = 0; i < NSEG; i++) cut.push(r());
 
     function lwAt(t) { return t < TH ? lw0 * (0.95 + 0.15 * t / TH) : lw0 + (lw1 - lw0) * clamp((t - TH) / 0.3, 0, 1); }
@@ -519,13 +535,38 @@
           }
           for (k = 0; k < ps.length; k += 2) { p = ps[k]; q = pp(p, t); if (!q) continue; star(c, q.x, q.y, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 14 + p.ph))); }
         } else if (fx === 'arcs') {
-          var frame = Math.floor(t * 22), nb = hit ? (th < 0.6 ? 8 : 0) : Math.round(2 + 5 * ch);
+          var frame = Math.floor(t * 22), nb = hit ? (th < 0.5 ? 13 : 0) : Math.round(2 + 6 * ch);
           for (k = 0; k < nb; k++) {
             var rg = rng(seed + frame * 31 + k * 977), on = hit || rg() < 0.6 * ch + 0.15; if (!on) continue;
-            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 1.1 : 0.55) * gap + rg() * 0.6 * gap, dir = rg() < 0.5 ? 1 : -1, al3 = hit ? env(th / 0.6, 0.05, 0.7) : 0.9;
+            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 1.5 : 0.6) * gap + rg() * (hit ? 1.4 : 0.6) * gap, dir = rg() < 0.5 ? 1 : -1, al3 = hit ? env(th / 0.5, 0.05, 0.6) : 0.9;
             if (rg() < 0.5) zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A) * (rad + L), R + Math.sin(A) * (rad + L), rg, Math.max(1, rt * 0.04), mid, core, al3);
             else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, Math.max(1, rt * 0.04), mid, core, al3);
           }
+        } else if (fx === 'blast') {
+          /* souffle explosif : onde pleine, pointes de choc, etincelles projetees */
+          if (hit && th < 0.45) {
+            var bu = th / 0.45, be = easeOut(Math.min(1, th / 0.22)), bo = 1 - bu;
+            var gr = c.createRadialGradient(R, R, rC * 0.5, R, R, rC + (rE + gap * 1.4 - rC) * be);
+            gr.addColorStop(0, rgba(core, 0.85 * bo)); gr.addColorStop(0.45, rgba(mid, 0.5 * bo)); gr.addColorStop(1, rgba(deep, 0));
+            c.fillStyle = gr; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.4 - rC) * be, 0, TAU); c.fill();
+            var nsp = 14;
+            for (k = 0; k < nsp; k++) {
+              var sa2 = k / nsp * TAU + 0.2, sr = rng(seed + k * 53), w2 = 0.09 + sr() * 0.07, l2 = (1.1 + sr() * 1.4) * gap * be, d0 = rad - lw;
+              c.fillStyle = rgba(k % 2 ? core : acc, 0.85 * bo); c.beginPath();
+              c.moveTo(R + Math.cos(sa2 - w2) * d0, R + Math.sin(sa2 - w2) * d0); c.lineTo(R + Math.cos(sa2) * (d0 + l2), R + Math.sin(sa2) * (d0 + l2)); c.lineTo(R + Math.cos(sa2 + w2) * d0, R + Math.sin(sa2 + w2) * d0); c.closePath(); c.fill();
+            }
+            c.strokeStyle = rgba(core, 0.9 * bo); c.lineWidth = lw * 1.4 * bo + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 0.9 - rC) * be, 0, TAU); c.stroke();
+          }
+          for (k = 0; k < ps.length; k++) { p = ps[k]; var bq = (th - 0.02 - (k % 6) * 0.01) / 0.5; if (!hit || bq < 0 || bq > 1) continue; var bd = rC + p.v * 1.6 * easeOut(bq) + gap * 0.3, bl = gap * 0.5 * (1 - bq); c.strokeStyle = rgba(k % 3 ? mid : core, 0.9 * (1 - bq)); c.lineWidth = Math.max(1, p.sz * 0.35); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(p.a) * bd, R + Math.sin(p.a) * bd); c.lineTo(R + Math.cos(p.a) * (bd + bl), R + Math.sin(p.a) * (bd + bl)); c.stroke(); }
+          if (!hit) { glow(c, R, R, rt * (1.1 + 0.15 * Math.sin(t * 60)), mid, 0.35 * tn); }
+        } else if (fx === 'airband') {
+          /* bandes d'air translucides tres floutees qui tournent autour de l'anneau */
+          var fv = hit ? 1 - clamp(th / 0.45, 0, 1) : 1;
+          for (k = 0; k < 11; k++) {
+            var ba = k / 11 * TAU + t * (0.9 + 0.3 * (k % 3)) * (k % 2 ? 1 : -1), bd2 = rad + gap * (0.35 + 0.5 * ((k * 5) % 4) / 4) * (hit ? 1 + th * 2 : 1), sp2 = 0.45 + 0.25 * (k % 3);
+            c.save(); c.shadowColor = rgba(mid, 0.5 * fv); c.shadowBlur = rt * 0.22; c.strokeStyle = rgba(k % 2 ? core : mid, 0.26 * fv * ain); c.lineWidth = rt * (0.1 + 0.05 * (k % 3)); c.lineCap = 'round'; c.beginPath(); c.arc(R, R, bd2, ba, ba + sp2); c.stroke(); c.restore();
+          }
+          for (k = 0; k < ps.length; k += 2) { q = pp(ps[k], t); if (!q) continue; glow(c, q.x, q.y, ps[k].sz * 0.5, core, q.al * 0.55); }
         } else if (fx === 'shock') {
           for (k = 0; k < 5; k++) { u = (t - 0.2 - k * 0.2) / 0.4; if (hit || u < 0 || u > 1) continue; c.strokeStyle = rgba(mid, 0.4 * (1 - u) * ain * (0.4 + 0.6 * tn)); c.lineWidth = Math.max(1, lw * 0.35); c.beginPath(); c.arc(R, R, rad + gap * 1.3 * easeOut(u), 0, TAU); c.stroke(); }
           for (k = 0; k < 4; k++) { u = (th - k * 0.06) / 0.4; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.7 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
@@ -552,7 +593,7 @@
           p = sy[k]; u = (t - p.tb) / p.life; if (u < 0 || u > 1) continue;
           var rs = ringR(Math.max(0, t - 0.06)) + p.ro * gap * easeOut(u) + gap * 0.25 * Math.sin(p.ph + t * 3), an = p.a + 0.25 * Math.sin(t * 1.3 + p.ph) + p.sp * 0.15 * (t - p.tb);
           if (cfg.buzz) { rs += gap * 0.5 * Math.sin(t * 23 + p.ph * 2) + gap * 0.2 * Math.sin(t * 61 + p.ph); an += 0.12 * Math.sin(t * 17 + p.ph) + 0.05 * Math.sin(t * 47 + p.ph * 3); }
-          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * (0.45 + 0.55 * easeOut(u * 2.4)), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb) + (cfg.buzz ? 0.5 * Math.sin(t * 19 + p.ph) : 0)), pal, env(u, 0.18, 0.4));
+          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * (0.45 + 0.55 * easeOut(u * 2.4)) * (1 - 0.35 * u), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb) + (cfg.buzz ? 0.5 * Math.sin(t * 19 + p.ph) : 0)), pal, env(u, 0.18, 0.55));
         }
       }
     };

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     check('Light, Dancing Lights, Starry Wisp en Magie', page.evaluate("['Light','Dancing Lights','Starry Wisp'].map(n=>SpellFX.elemOf({en:n}))") == ['Magie']*3)
     wp = page.evaluate("['Ichi No Kata, Raimei Senkoku : Sentence','Ni No Kata, Raimei Kirameki : Fallen Star','Omen, Forme 2 : ligne','Fire Bolt','Burning Hands'].map(n=>SpellFX.elemOf({en:n}))")
     check('armes : Ruin tonnerre, Omen foudre, Fukuro feu', wp == ['Tonnerre', 'Tonnerre', 'Foudre', 'Feu', 'Feu'], str(wp))
-    check('tonnerre violet, ondes de choc', page.evaluate("SpellFX.PAL.Tonnerre[1]==='#8f6bff' && SpellFX.CFG.Tonnerre.fx==='shock'"))
+    check('tonnerre violet, ondes de choc', page.evaluate("SpellFX.PAL.Tonnerre[1]==='#8f6bff' && SpellFX.CFG.Tonnerre.fx==='blast'"))
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Fireball'})")
     box = page.evaluate("(()=>{const e=document.querySelector('.vtt-tk.pj');if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})()")
     check('token PJ visible', box is not None and box['width'] > 10, str(box))
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         if first is None and r: first = r
         if r and r['width'] > 0: page.screenshot(path=f'{OUT}/cast_{ms}.png', clip=r)
     check('animation au-dessus des tokens', zi is not None and zi[0] > zi[1], str(zi))
-    check('animation visible pendant le lancement', n_on[:6] == [1] * 6, str(n_on))
+    check('animation visible pendant le lancement', n_on[:4] == [1] * 4, str(n_on))
     check('anneau centre sur le token', first is not None and abs((first['x'] + first['width'] / 2) - (box['x'] + box['width'] / 2)) < 2 and abs((first['y'] + first['height'] / 2) - (box['y'] + box['height'] / 2)) < 2, str(first))
     # diametre = token + 2 x 6 x 14 px (6 fois l'ecart de l'anneau d'initiative de chaque cote)
     exp_d = box['width'] + 2 * 6 * 14
