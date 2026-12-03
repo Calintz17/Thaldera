@@ -361,7 +361,7 @@
       S.tokens.forEach(t => { let ch = false; ['bub', 'ov'].forEach(bag => { if (!t.d[bag]) return; const b = Object.assign({}, t.d[bag]); Object.keys(b).forEach(k => { if (pred(b[k], k, t)) { delete b[k]; ch = true; } }); if (ch) { if (Object.keys(b).length) t.d[bag] = b; else delete t.d[bag]; } }); if (ch) { paint(t.id); saveTok(t.id); } });
     }
     const SHIELD_E = { philippa: 'Necro', harfang: 'Rose', jane: 'Tenebres' };
-    const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Magie', 10] };
+    const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Vent', 10] };
     /* animation de lancement par-dessus le token du lanceur (vue du dessus), vue par toute la table */
     function sfxPos(el, box) {
       if (!el._sfx || !box) return;
@@ -384,7 +384,7 @@
       const w = c * (z.s === 'm' ? z.l : z.d) / 5 / fr, id = rid();
       const d = { fx: 1, src: new URL('img/fx/' + encodeURIComponent(z.el + ' - ' + nm + '.webp'), location.href).href + '?v=' + ASV, n: '', x: 0, y: 0, w, pj: '', ow: pj, sp: en, gm: false, rot: 0, fr, shp: z.s === 'c' ? 'c' : z.s === 'm' ? 'm' : 's', z: Date.now() % 100000000 };
       if (z.s === 'm') { d.mur = 1; d.h = c * (z.t || 5) / 5 / .76; }
-      if (z.cc) d.cc = en; else d.exp = Date.now() + 5 * 60000;
+      if (z.cc) d.cc = en; else d.exp = Date.now() + (z.m || 5) * 60000;
       const q = snapD(d, ctr.x, ctr.y); d.x = q.x; d.y = q.y;
       S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id);
       const sx = cam.x + d.x * cam.k, sy = cam.y + d.y * cam.k; if (sx < 0 || sy < 0 || sx > r.width || sy > r.height) centerOn(d.x, d.y);
@@ -420,7 +420,7 @@
     function roundEnd(r) { if (gm) fxPrune(e => e && e.rd >= 0 && r > e.rd); }
     const fxTm = setInterval(() => { if (gm) { fxPrune(e => e && e.exp && e.exp < Date.now()); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); } }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
-    const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
+    const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Vent'];
     const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Magie', 'Foudre', 'Terre', 'Poison'];
     function auraRm(el) { if (el && el._aus) { Object.keys(el._aus).forEach(k => el._aus[k].remove()); el._aus = null; } }
     function auraPos(el, box) {

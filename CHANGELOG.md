@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v294 : zones de sorts limitees aux sorts qui laissent une trace au sol d un tour a l autre (concentration ou duree), 39 sorts ; sorts instantanes (Fireball, Thunderwave, Shatter...) sans zone. Nouvel element Vent en trois formes (Cercle, Carre, Mur), ajoute au choix d aura. Animation de soin au-dessus du token. Zones de concentration retirees a la fin de la concentration, zones a duree retirees a l expiration.
 - v293 : effets de sorts. Animation de lancement par-dessus le token en vue du dessus (soin vert avec etincelles et croix, vue par toute la table) et zones posees automatiquement au centre de la map (forme, taille et element selon le sort), que le joueur deplace ensuite. Tables dans assets/spellfx.js, test dans tests/e2e/spellfx.py.
 - v292 : course mount/unmount de Liveplay corrigee (garde d annulation, client Supabase reutilise, 0 canal orphelin), banc d essai navigateur versionne dans tests/e2e, README mis a jour.
 - v289 a v291 : auras Magie, Foudre, Terre, Poison en 640 px, config Supabase legere (data/live-light.json, a regenerer avec tools/build_live_light.py apres toute modification de data/liveplay.json), iframes Liveplay sans chargement de la base du Codex, zones tactiles invisibles.

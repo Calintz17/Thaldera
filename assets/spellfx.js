@@ -19,75 +19,64 @@
     Rose: ['#fff0f6', '#ff8fc0', '#c02a73', '#ffd0e6'],
     Tenebres: ['#e8dcff', '#7a4fd0', '#1b0f33', '#b58cff'],
     Terre: ['#f3ecd6', '#c2a060', '#6a4a1c', '#a8e06a'],
-    Eau: ['#eafcff', '#5cc8ff', '#1a5fb0', '#b8f0ff']
+    Eau: ['#eafcff', '#5cc8ff', '#1a5fb0', '#b8f0ff'],
+    Vent: ['#ffffff', '#c8f2f0', '#5aa8b0', '#e8fffb']
   };
 
   /* sorts de soin : animation verte avec des "+" (les sorts qui ont un soin chiffre dans la fiche en font aussi partie) */
   var HEAL = { 'Healing Word': 1, 'Mass Healing Word': 1, 'Cure Wounds': 1, 'Mass Cure Wounds': 1, 'Heal': 1 };
 
-  /* zones posees au centre de la map (ou sur le lanceur si self:1), a deplacer ensuite par le joueur.
+  /* zones posees au centre de la map pour les sorts qui laissent une trace au sol, encore pertinente au tour suivant
+     (concentration, terrain difficile, mur, nuage). Les sorts instantanes sans residu (Fireball...) n'en ont pas.
      s : c cercle, q carre, m mur ou ligne. d : diametre du cercle ou cote du carre en ft.
      l et t : longueur et epaisseur en ft pour un mur ou une ligne. el : element (voir PAL).
-     cc : 1 si le sort demande de la concentration (la zone disparait avec elle), sinon elle expire seule. */
+     cc : 1 si le sort demande de la concentration (la zone disparait avec elle), sinon elle expire seule apres m minutes (5 par defaut). */
   var ZONES = {
     /* feu */
-    'Fireball': { s: 'c', d: 40, el: 'Feu' },
-    'Flame Strike': { s: 'c', d: 20, el: 'Feu' },
-    'Mandate of the Blazing Dunes': { s: 'c', d: 40, el: 'Feu' },
     'Flaming Sphere': { s: 'c', d: 5, el: 'Feu', cc: 1 },
     'Create Bonfire': { s: 'q', d: 5, el: 'Feu', cc: 1 },
     'Wall of Fire': { s: 'm', l: 60, t: 5, el: 'Feu', cc: 1 },
-    "Aganazzar's Scorcher": { s: 'm', l: 30, t: 5, el: 'Feu' },
-    /* foudre et tonnerre */
+    /* foudre */
     'Call Lightning': { s: 'c', d: 10, el: 'Foudre', cc: 1 },
-    'Shatter': { s: 'c', d: 20, el: 'Foudre' },
-    'Thunderwave': { s: 'q', d: 15, el: 'Foudre', self: 1 },
-    'Thunderclap': { s: 'c', d: 10, el: 'Foudre', self: 1 },
     /* glace */
-    'Ice Storm': { s: 'c', d: 40, el: 'Glace' },
     'Sleet Storm': { s: 'c', d: 40, el: 'Glace', cc: 1 },
-    "Snilloc's Snowball Swarm": { s: 'c', d: 10, el: 'Glace' },
+    'Ice Storm': { s: 'c', d: 40, el: 'Glace', m: 3 },
     /* radiant */
     'Moonbeam': { s: 'c', d: 10, el: 'Radiant', cc: 1 },
     'Sunbeam': { s: 'm', l: 60, t: 5, el: 'Radiant', cc: 1 },
-    'Daylight': { s: 'c', d: 120, el: 'Radiant' },
-    /* tenebres et necro */
+    'Daylight': { s: 'c', d: 120, el: 'Radiant', m: 60 },
+    /* tenebres */
     'Darkness': { s: 'c', d: 30, el: 'Tenebres', cc: 1 },
-    'Couronnement du Repos Noir': { s: 'c', d: 20, el: 'Necro' },
-    'Procession de la Tombe': { s: 'm', l: 60, t: 5, el: 'Necro' },
     /* eau */
-    'Fog Cloud': { s: 'c', d: 40, el: 'Eau', cc: 1 },
-    'Grease': { s: 'q', d: 10, el: 'Eau' },
-    'Tidal Wave': { s: 'm', l: 30, t: 10, el: 'Eau' },
     'Wall of Water': { s: 'm', l: 30, t: 5, el: 'Eau', cc: 1 },
     'Maelstrom': { s: 'c', d: 60, el: 'Eau', cc: 1 },
     'Watery Sphere': { s: 'c', d: 10, el: 'Eau', cc: 1 },
-    /* nature */
-    'Entangle': { s: 'q', d: 20, el: 'Rose', cc: 1 },
-    'Spike Growth': { s: 'c', d: 40, el: 'Rose', cc: 1 },
-    'Wall of Thorns': { s: 'm', l: 60, t: 5, el: 'Rose', cc: 1 },
-    /* terre */
+    'Control Water': { s: 'q', d: 100, el: 'Eau', cc: 1 },
+    /* vent */
+    'Fog Cloud': { s: 'c', d: 40, el: 'Vent', cc: 1 },
+    'Wind Wall': { s: 'm', l: 50, t: 5, el: 'Vent', cc: 1 },
+    'Control Winds': { s: 'q', d: 100, el: 'Vent', cc: 1 },
+    /* terre et nature */
     'Dust Devil': { s: 'c', d: 5, el: 'Terre', cc: 1 },
-    'Erupting Earth': { s: 'q', d: 20, el: 'Terre' },
+    'Erupting Earth': { s: 'q', d: 20, el: 'Terre', m: 30 },
     "Maximilian's Earthen Grasp": { s: 'q', d: 5, el: 'Terre', cc: 1 },
     'Wall of Stone': { s: 'm', l: 60, t: 5, el: 'Terre', cc: 1 },
-    'Effondrement du Monde': { s: 'c', d: 40, el: 'Terre' },
-    'Earth Tremor': { s: 'c', d: 20, el: 'Terre', self: 1 },
-    /* poison et acide */
-    'Acid Splash': { s: 'c', d: 10, el: 'Poison' },
+    'Entangle': { s: 'q', d: 20, el: 'Terre', cc: 1 },
+    'Spike Growth': { s: 'c', d: 40, el: 'Terre', cc: 1 },
+    'Wall of Thorns': { s: 'm', l: 60, t: 5, el: 'Terre', cc: 1 },
+    'Grease': { s: 'q', d: 10, el: 'Terre' },
+    'Transmute Rock': { s: 'q', d: 40, el: 'Terre', m: 60 },
+    'Move Earth': { s: 'q', d: 40, el: 'Terre', cc: 1 },
+    /* poison */
     'Insect Plague': { s: 'c', d: 40, el: 'Poison', cc: 1 },
-    /* air (pas d'element propre, en attendant) */
-    'Gust of Wind': { s: 'm', l: 60, t: 10, el: 'Magie', cc: 1 },
-    'Wind Wall': { s: 'm', l: 50, t: 5, el: 'Magie', cc: 1 },
     /* magie, controle et illusions */
     'Silence': { s: 'c', d: 40, el: 'Magie', cc: 1 },
     'Calm Emotions': { s: 'c', d: 40, el: 'Magie', cc: 1 },
-    'Zone of Truth': { s: 'c', d: 30, el: 'Magie' },
+    'Zone of Truth': { s: 'c', d: 30, el: 'Magie', m: 10 },
     'Confusion': { s: 'c', d: 20, el: 'Magie', cc: 1 },
-    'Sleep': { s: 'c', d: 10, el: 'Magie' },
     'Hypnotic Pattern': { s: 'q', d: 30, el: 'Magie', cc: 1 },
     'Faerie Fire': { s: 'q', d: 20, el: 'Magie', cc: 1 },
-    'Magic Circle': { s: 'c', d: 20, el: 'Magie' },
+    'Magic Circle': { s: 'c', d: 20, el: 'Magie', m: 60 },
     'Web': { s: 'q', d: 20, el: 'Magie', cc: 1 },
     'Silent Image': { s: 'q', d: 15, el: 'Magie', cc: 1 },
     'Major Image': { s: 'q', d: 20, el: 'Magie', cc: 1 },

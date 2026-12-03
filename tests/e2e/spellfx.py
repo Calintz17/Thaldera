@@ -21,7 +21,7 @@ with sync_playwright() as p:
     page.evaluate("(()=>{const h=document.createElement('div');h.style.cssText='position:fixed;inset:0;z-index:999';document.body.appendChild(h);__vtt.mount(h);__vtt.setMap({id:'tm',src:'img/cartes/agran.webp',title:'t'})})()"); page.wait_for_timeout(3000)
 
     # 1. animation de soin
-    check('SpellFX charge', page.evaluate("typeof SpellFX==='object' && !!SpellFX.zoneOf('Fireball')"))
+    check('SpellFX charge', page.evaluate("typeof SpellFX==='object' && !!SpellFX.zoneOf('Dust Devil') && !SpellFX.zoneOf('Fireball')"))
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Healing Word',heal:true})")
     box = page.evaluate("(()=>{const e=document.querySelector('.vtt-tk.pj');if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})()")
     check('token PJ visible', box is not None and box['width'] > 10, str(box))
@@ -32,6 +32,8 @@ with sync_playwright() as p:
         r = page.evaluate("(()=>{const e=document.querySelector('.vtt-spfx');if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})()")
         if first is None and r: first = r
         if r and r['width'] > 0: page.screenshot(path=f'{OUT}/heal_{ms}.png', clip=r)
+    zi = page.evaluate("(()=>{const a=document.querySelector('.vtt-spfx');const t=[...document.querySelectorAll('.vtt-tk')].reduce((m,e)=>Math.max(m,+getComputedStyle(e).zIndex||0),0);return a?[+getComputedStyle(a).zIndex,t]:null})()")
+    check('animation au-dessus des tokens', zi is not None and zi[0] > zi[1], str(zi))
     check('animation visible pendant le lancement', n_on[:4] == [1, 1, 1, 1], str(n_on))
     check('animation centree sur le token', first is not None and abs((first['x'] + first['width'] / 2) - (box['x'] + box['width'] / 2)) < 2 and abs((first['y'] + first['height'] / 2) - (box['y'] + box['height'] / 2)) < 2, str(first))
     page.wait_for_timeout(1200)
@@ -39,7 +41,7 @@ with sync_playwright() as p:
 
     # 2. zones
     def zones(): return page.evaluate("__vtt.fxList()")
-    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Fireball', 'Feu - Cercle', 40, 'c'), ('Entangle', 'Rose - Carre', 20, 'q'), ('Wall of Fire', 'Feu - Mur', 60, 'm')]
+    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Grease', 'Terre - Carre', 10, 'q'), ('Entangle', 'Terre - Carre', 20, 'q'), ('Fog Cloud', 'Vent - Cercle', 40, 'c'), ('Wind Wall', 'Vent - Mur', 50, 'm'), ('Wall of Fire', 'Feu - Mur', 60, 'm')]
     for en, srcpart, ft, shape in cases:
         page.evaluate(f"__vtt.castFx({{pj:'harfang',en:{json.dumps(en)}}})"); page.wait_for_timeout(300)
         z = [t for t in zones() if t.get('sp') == en]
@@ -54,13 +56,22 @@ with sync_playwright() as p:
     zs = zones(); cw, ch = page.evaluate("[document.querySelector('.vtt-img').naturalWidth/2, document.querySelector('.vtt-img').naturalHeight/2]")
     check('zones au centre de la map', all(abs(z['x'] - cw) < 40 and abs(z['y'] - ch) < 40 for z in zs), str([(z.get('sp'), round(z['x']), round(z['y'])) for z in zs]))
     # remplacement
-    page.evaluate("__vtt.castFx({pj:'harfang',en:'Fireball'})"); page.wait_for_timeout(300)
-    check('relancer remplace la zone', len([t for t in zones() if t.get('sp') == 'Fireball']) == 1)
+    page.evaluate("__vtt.castFx({pj:'harfang',en:'Dust Devil'})"); page.wait_for_timeout(300)
+    check('relancer remplace la zone', len([t for t in zones() if t.get('sp') == 'Dust Devil']) == 1)
     # fin de concentration
     page.evaluate("__vtt.syncFx({pj:'harfang',concEn:'Dust Devil',tmp:0})"); page.wait_for_timeout(300)
     sp = {t.get('sp') for t in zones()}
-    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Wall of Fire' not in sp and 'Fireball' in sp, str(sp))
+    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
     page.screenshot(path=f'{OUT}/zones.png')
+    # sorts instantanes sans residu : aucune zone
+    n0 = len(zones())
+    for en in ['Fireball', 'Thunderwave', 'Gust of Wind', 'Shatter', 'Acid Splash', 'Earth Tremor', 'Flame Strike']:
+        page.evaluate(f"__vtt.castFx({{pj:'harfang',en:{json.dumps(en)}}})")
+    page.wait_for_timeout(300)
+    check('sorts sans residu : pas de zone', len(zones()) == n0)
+    # fichiers de l'element Vent
+    st = page.evaluate("Promise.all(['Cercle','Carre','Mur'].map(n=>fetch('img/fx/Vent - '+n+'.webp').then(r=>r.status)).concat(['Cercle','Carre','Mur'].map(n=>fetch('img/fx/th/Vent - '+n+'.png').then(r=>r.status))))")
+    check('assets Vent presents', st == [200] * 6, str(st))
     # sort sans animation ni zone
     n = len(zones()); page.evaluate("__vtt.castFx({pj:'harfang',en:'Mage Hand'})"); page.wait_for_timeout(200)
     check('un sort sans fx ne pose pas de zone', len(zones()) == n)
@@ -72,7 +83,7 @@ with sync_playwright() as p:
     errs = []; page.on('pageerror', lambda e: errs.append(str(e)[:120]))
     page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(1500)
     page.evaluate("(()=>{const h=document.createElement('div');h.style.cssText='position:fixed;inset:0;z-index:999';document.body.appendChild(h);__vtt.mount(h);__vtt.setMap({id:'tm',src:'img/cartes/agran.webp',title:'t'})})()"); page.wait_for_timeout(3000)
-    page.evaluate("__vtt.castFx({pj:'harfang',en:'Fireball'})"); page.wait_for_timeout(500)
+    page.evaluate("__vtt.castFx({pj:'harfang',en:'Dust Devil'})"); page.wait_for_timeout(500)
     z = page.query_selector('.vtt-tk.fx')
     check('joueur : zone presente et saisissable', bool(z) and page.evaluate("getComputedStyle(document.querySelector('.vtt-tk.fx')).pointerEvents") == 'auto')
     if z:
