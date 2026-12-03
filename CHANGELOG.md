@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v289 a v291 : auras Magie, Foudre, Terre, Poison en 640 px, config Supabase legere (data/live-light.json, a regenerer avec tools/build_live_light.py apres toute modification de data/liveplay.json), iframes Liveplay sans chargement de la base du Codex, zones tactiles invisibles.
 - v287 et v288 : nettoyage (fonctions et CSS morts, variantes d image legeres, correctif largeur Liveplay mobile).
 - v280 a v286 : tokens fournis, alignement vert/orange/rouge, menu token en volets, auras mesurees depuis le bord du token (640 px), anneau du tour a distance constante a l'ecran, tableau de controle MJ compact (concentration entre PV temp et po), audits externe et interne.
 - v260 a v279 : mobile MJ, marchands, D20 3D, pont sorts vers map, auras, tokens ronds.

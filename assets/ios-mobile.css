@@ -257,3 +257,13 @@ body.explorer-open { overflow:hidden; }
     top:0 !important;
   }
 }
+
+/* Cibles tactiles : zones invisibles pour atteindre 44 px sans changer le rendu (v291) */
+.brand, .crumbs a, .wgroup a, .doc-evidence a, a.chip, .doc-back, .lp-hpctl button, .lp-restc button, .lp-hudfilters .lp-chip, .lp-chargepip, .lp-wsinline .lp-gp { position: relative; }
+.brand::after, .crumbs a::after, .wgroup a::after, a.chip::after, .lp-hpctl button::after, .lp-restc button::after, .lp-hudfilters .lp-chip::after, .lp-chargepip::after, .lp-wsinline .lp-gp::after, .doc-back::after, .doc-evidence a::after { content: ""; position: absolute; inset: -6px -3px; }
+.lp-hpctl button::after, .lp-restc button::after { inset: -4px 0; }
+.lp-hudfilters .lp-chip::after, a.chip::after { inset: -5px -2px; }
+.doc-evidence a::after { inset: -11px 0; }
+.doc-back::after { inset: -8px -4px; }
+.lp-chargepip::after { inset: -9px -4px; }
+.lp-wsinline .lp-gp::after { inset: -8px -6px; }
