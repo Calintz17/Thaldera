@@ -386,7 +386,7 @@
     const fxTm = setInterval(() => { if (gm) fxPrune(e => e && e.exp && e.exp < Date.now()); }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
-    const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
+    const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Magie', 'Foudre', 'Terre', 'Poison'];
     function auraRm(el) { if (el && el._aus) { Object.keys(el._aus).forEach(k => el._aus[k].remove()); el._aus = null; } }
     function auraPos(el, box) {
       if (!el._aus || !box) return;
