@@ -1,25 +1,10 @@
 /* Porcelain UX v235. Presentation only: original journal/GM handlers remain attached to their original IDs. */
 (() => {
   'use strict';
-  const KEY = 'thaldera-ui-theme';
   const root = document.documentElement;
-  const read = () => { try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; } };
-  const apply = (mode, persist = false) => {
-    mode = mode === 'light' ? 'light' : 'dark';
-    root.dataset.uiTheme = mode;
-    const sw = document.getElementById('td-theme-switch');
-    if (sw) sw.setAttribute('aria-checked', String(mode === 'dark'));
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = mode === 'dark' ? '#0b1230' : '#f7f1e6';
-    if (persist) { try { localStorage.setItem(KEY, mode); } catch (_) {} }
-  };
-  apply(read());
-  window.addEventListener('storage', ev => { if (ev.key === KEY || ev.key === null) apply(read()); });
+  root.dataset.uiTheme = 'dark';
   const mount = () => {
-    const sw = document.getElementById('td-theme-switch');
-    if (sw) sw.addEventListener('click', () => apply(root.dataset.uiTheme === 'dark' ? 'light' : 'dark', true));
-    apply(read());
-    const pairs = [['knowledgebtn', 'knowledgemenu'], ['settingsbtn', 'settingsmenu']]
+    const pairs = [['knowledgebtn', 'knowledgemenu']]
       .map(([b, m]) => [document.getElementById(b), document.getElementById(m)])
       .filter(([b,m]) => b && m);
     const close = ([btn, menu], focus = false) => {

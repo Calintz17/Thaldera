@@ -212,13 +212,13 @@
   var EL = {};
   [
     ['Soin', ['Healing Word', 'Mass Healing Word', 'Cure Wounds', 'Mass Cure Wounds', 'Heal', 'Aid', 'Aura of Vitality', 'Goodberry', 'Revivify', 'Greater Restoration', 'Lesser Restoration', 'Spare the Dying', "Heroes' Feast"]],
-    ['Feu', ['Hellish Rebuke', 'Heat Metal', 'Pyrotechnics', 'Control Flames', 'Fire Bolt', 'Burning Hands', "Aganazzar's Scorcher", 'Continual Flame', "Dragon's Breath", 'Flaming Sphere', 'Scorching Ray', 'Flame Blade', 'Fireball', 'Fire Shield', 'Wall of Fire', 'Flame Strike', 'Produce Flame', 'Flame Arrows', 'Investiture of Flame', 'Create Bonfire', 'Mandate of the Blazing Dunes', 'Conjure Minor Elementals', 'Summon Elemental', 'Conjure Elemental']],
+    ['Feu', ['Heat Metal', 'Pyrotechnics', 'Control Flames', 'Fire Bolt', 'Burning Hands', "Aganazzar's Scorcher", 'Continual Flame', "Dragon's Breath", 'Flaming Sphere', 'Scorching Ray', 'Flame Blade', 'Fireball', 'Fire Shield', 'Wall of Fire', 'Flame Strike', 'Produce Flame', 'Flame Arrows', 'Investiture of Flame', 'Create Bonfire', 'Mandate of the Blazing Dunes', 'Conjure Minor Elementals', 'Summon Elemental', 'Conjure Elemental']],
     ['Glace', ['Armor of Agathys', 'Frostbite', 'Ray of Frost', 'Ice Knife', "Snilloc's Snowball Swarm", 'Ice Storm', 'Cone of Cold', 'Sleet Storm', 'Investiture of Ice']],
     ['Foudre', ['Shocking Grasp', 'Call Lightning', 'Lightning Bolt', 'Omen, Forme 1 : ruée', 'Omen, Forme 2 : ligne', 'Omen, Forme 3 : combo']],
     ['Tonnerre', ['Thunderwave', 'Shatter', 'Thunderclap', 'Booming Blade', 'Ichi No Kata, Raimei Senkoku : Sentence', 'Ni No Kata, Raimei Kirameki : Fallen Star', 'San No Kata, Arashi Soten Ryodan Tachi : Splitting Heaven']],
     ['Acide', ['Acid Splash', "Melf's Acid Arrow"]],
     ['Poison', ['Poison Spray', 'Ray of Sickness', 'Contagion', 'Insect Plague', 'Giant Insect']],
-    ['Necro', ['Toll the Dead', 'Hex', 'Bestow Curse', 'Vampiric Touch', 'Blight', 'Chill Touch', 'Gentle Repose', 'Feign Death', 'False Life', 'Couronnement du Repos Noir', 'Procession de la Tombe', 'Orbite Brisée', 'Gravité Funèbre', 'Effondrement du Monde', 'Memory of the Flesh', 'Veil Shield, Quiet Passing', 'Déni par la Garde', 'Acceptance', "Threshold's Mercy", 'Weight of Eternity', 'Forced Balance']],
+    ['Necro', ['Hellish Rebuke', 'Toll the Dead', 'Hex', 'Bestow Curse', 'Vampiric Touch', 'Blight', 'Chill Touch', 'Gentle Repose', 'Feign Death', 'False Life', 'Couronnement du Repos Noir', 'Procession de la Tombe', 'Orbite Brisée', 'Gravité Funèbre', 'Effondrement du Monde', 'Memory of the Flesh', 'Veil Shield, Quiet Passing', 'Déni par la Garde', 'Acceptance', "Threshold's Mercy", 'Weight of Eternity', 'Forced Balance']],
     ['Radiant', ['Branding Smite', 'Moonbeam', 'Sunbeam', 'Daylight', 'Fount of Moonlight', 'Protection from Evil and Good']],
     ['Rose', ['Vicious Mockery', 'Mind Sliver', 'Dissonant Whispers', 'Mind Spike', 'Phantasmal Force', 'Phantasmal Killer', 'Staggering Smite', 'Detect Thoughts', 'Charm Person', 'Charm Monster', 'Suggestion', 'Enthrall', 'Command', 'Dominate Beast', 'Geas', "Tasha's Hideous Laughter", 'Animal Friendship', 'Calm Emotions', 'Fear', 'Hypnotic Pattern', 'Confusion', 'Heroism', 'Bane', 'Sleep', 'Hold Person']],
     ['Terre', ['Earth Tremor', 'Mold Earth', 'Grease', "Maximilian's Earthen Grasp", 'Entangle', 'Spike Growth', 'Meld into Stone', 'Plant Growth', 'Stone Shape', 'Move Earth', 'Wall of Thorns', 'Shillelagh', 'Transmute Rock', 'Bones of the Earth', 'Investiture of Stone', 'Wall of Stone', 'Dust Devil', 'Erupting Earth', 'Earthbind', 'Magic Stone', 'Stoneskin', 'Barkskin', 'Druidcraft', 'Speak with Plants', 'Transport via Plants', 'Tree Stride', 'Grasping Vine', 'Awaken', 'Beast Bond', 'Commune with Nature', 'Conjure Animals', 'Conjure Woodland Beings', 'Summon Fey', 'Summon Beast', 'Animal Messenger', 'Speak with Animals', 'Locate Animals or Plants', 'Pass without Trace', 'Reincarnate', 'Conjure Fey', 'Beast Sense', 'Flesh to Stone']],
@@ -611,6 +611,76 @@
     if (jobs.length) raf = requestAnimationFrame(tick);
   }
 
+  /* balance de Philippa : construite en polygones tres floues (halo large, coeur, contour fin, veines de marbre).
+     Deseequilibree pendant la contraction de l'anneau, elle revient d'un coup a l'horizontale au claquage. */
+  function balanceScene(N, seed) {
+    var R = N / 2, W = N * 0.46, T = 2.1, TH = 1.25, TH0 = -0.21, r = rng(seed + 5);
+    var C0 = '#d6ffee', C1 = '#22e08f', C2 = '#06613c', dpr = Math.min(2, window.devicePixelRatio || 1), BIG = 30000;
+    var CH = 0.62 * W, L = 0.74 * W;
+    function sprite(w, h, ox, oy, shapes, veins) {
+      var cv = document.createElement('canvas'); cv.width = Math.ceil(w); cv.height = Math.ceil(h);
+      var c = cv.getContext('2d'); c.translate(ox, oy);
+      var path = function () { c.beginPath(); shapes.forEach(function (s) { if (s.circ) { c.moveTo(s.circ[0] + s.circ[2], s.circ[1]); c.arc(s.circ[0], s.circ[1], s.circ[2], 0, TAU); } else { s.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); } }); };
+      /* flou du polygone lui-meme : on ne dessine que son ombre (decalee hors du canvas) */
+      var blurFill = function (col, a, blur) { c.save(); c.translate(-BIG, 0); c.shadowOffsetX = BIG; c.shadowColor = rgba(col, a); c.shadowBlur = blur * dpr; c.fillStyle = '#000'; path(); c.fill(); c.restore(); };
+      c.globalCompositeOperation = 'lighter';
+      blurFill(C2, 0.9, W * 0.16); blurFill(C1, 0.55, W * 0.07); blurFill(C1, 0.5, W * 0.025);
+      c.save(); path(); c.clip(); c.fillStyle = rgba(C1, 0.13); c.fillRect(-w, -h, 2 * w, 2 * h);
+      var g = rng(seed + 11), k, j, x, y; c.lineCap = 'round'; c.shadowColor = rgba(C1, 0.6); c.shadowBlur = W * 0.01 * dpr;
+      for (k = 0; k < (veins || 12); k++) { c.strokeStyle = rgba(k % 3 ? C1 : C0, 0.16 + 0.12 * g()); c.lineWidth = W * (0.004 + 0.006 * g()); x = (g() - 0.5) * w; y = (g() - 0.5) * h; c.beginPath(); c.moveTo(x, y); for (j = 0; j < 4; j++) { x += (g() - 0.5) * W * 0.22; y += (g() - 0.5) * W * 0.22; c.lineTo(x, y); } c.stroke(); }
+      c.restore();
+      c.shadowColor = rgba(C1, 0.9); c.shadowBlur = W * 0.018 * dpr; c.strokeStyle = rgba(C0, 0.75); c.lineWidth = Math.max(1, W * 0.007); c.lineJoin = 'round'; path(); c.stroke();
+      return cv;
+    }
+    var tp = function (a, dy) { return a.map(function (p) { return [p[0], p[1] + dy]; }); };
+    /* pied, colonne, bloc d'axe et fleuron (origine = axe de la balance) */
+    var BASEY = 0.66 * W, TOPY = -0.04 * W;
+    var stat = sprite(W * 1.2, W * 1.5, W * 0.6, W * 0.7, [
+      [[-0.34 * W, BASEY], [0.34 * W, BASEY], [0.3 * W, BASEY - 0.05 * W], [-0.3 * W, BASEY - 0.05 * W]],
+      [[-0.24 * W, BASEY - 0.05 * W], [0.24 * W, BASEY - 0.05 * W], [0.2 * W, BASEY - 0.1 * W], [-0.2 * W, BASEY - 0.1 * W]],
+      [[-0.15 * W, BASEY - 0.1 * W], [-0.07 * W, BASEY - 0.3 * W], [-0.055 * W, 0.12 * W], [0.055 * W, 0.12 * W], [0.07 * W, BASEY - 0.3 * W], [0.15 * W, BASEY - 0.1 * W]],
+      [[-0.085 * W, 0.2 * W], [0.085 * W, 0.2 * W], [0.075 * W, 0.17 * W], [-0.075 * W, 0.17 * W]],
+      [[-0.09 * W, TOPY - 0.16 * W], [0.09 * W, TOPY - 0.16 * W], [0.09 * W, 0.1 * W], [-0.09 * W, 0.1 * W]],
+      [[0, TOPY - 0.42 * W], [0.07 * W, TOPY - 0.3 * W], [0.03 * W, TOPY - 0.2 * W], [-0.03 * W, TOPY - 0.2 * W], [-0.07 * W, TOPY - 0.3 * W]],
+      [[-0.1 * W, TOPY - 0.3 * W], [-0.03 * W, TOPY - 0.27 * W], [-0.03 * W, TOPY - 0.21 * W], [-0.09 * W, TOPY - 0.22 * W]],
+      [[0.1 * W, TOPY - 0.3 * W], [0.03 * W, TOPY - 0.27 * W], [0.03 * W, TOPY - 0.21 * W], [0.09 * W, TOPY - 0.22 * W]]
+    ], 16);
+    /* fleau : courbe vers le haut aux extremites, volutes aux bouts */
+    var bm = [], bt = []; var i2;
+    for (i2 = 0; i2 <= 12; i2++) { var u = i2 / 12 * 2 - 1, th2 = 0.075 * W * (1 - 0.55 * Math.abs(u)); bm.push([u * L, -0.07 * W * u * u - th2 / 2]); bt.push([u * L, -0.07 * W * u * u + th2 / 2]); }
+    var beamShape = bm.concat(bt.reverse());
+    var beam = sprite(L * 2 + W * 0.3, W * 0.5, L + W * 0.15, W * 0.25, [beamShape, { circ: [-L, -0.1 * W, 0.045 * W] }, { circ: [L, -0.1 * W, 0.045 * W] }, [[-0.07 * W, -0.06 * W], [0, -0.1 * W], [0.07 * W, -0.06 * W], [0, 0.07 * W]]], 8);
+    var bw = 0.2 * W, bh = 0.1 * W, bp = []; for (i2 = 0; i2 <= 10; i2++) { var a2 = i2 / 10 * Math.PI; bp.push([-Math.cos(a2) * bw, Math.sin(a2) * bh]); }
+    var bowl = sprite(bw * 2 + W * 0.2, bh * 2 + W * 0.2, bw + W * 0.1, W * 0.1, [bp.concat([[bw * 0.9, -0.012 * W], [-bw * 0.9, -0.012 * W]])], 7);
+
+    function theta(t) { if (t < TH) return TH0 * (1 + 0.035 * Math.sin(t * 8.5) + 0.02 * Math.sin(t * 21)) * (0.94 + 0.06 * Math.min(1, t / 0.4)); var th = t - TH; return TH0 * Math.exp(-9 * th) * Math.cos(26 * th); }
+    function alpha(t) { var a = clamp(t / 0.45, 0, 1) * 0.7; if (t >= TH) { var th = t - TH; a = 0.7 + 0.3 * Math.exp(-th * 7); a *= 1 - clamp((th - 0.2) / 0.62, 0, 1); } return a; }
+    return {
+      T: T,
+      draw: function (c, t) {
+        c.clearRect(0, 0, N, N); var a = alpha(t); if (a <= 0.004) return;
+        var px = R, py = R - 0.02 * W, th = theta(t), cs = Math.cos(th), sn = Math.sin(th), k, s;
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
+        c.drawImage(stat, px - W * 0.6, py - W * 0.7);
+        c.save(); c.translate(px, py); c.rotate(th); c.drawImage(beam, -L - W * 0.15, -W * 0.25); c.restore();
+        [-1, 1].forEach(function (sd) {
+          var ex = px + sd * L * cs, ey = py + sd * L * sn - 0.1 * W * cs, bx = ex, by = ey + CH;
+          /* chaines : trois brins vers le bord et le centre du plateau, maillons en pointilles */
+          c.save(); c.setLineDash([W * 0.012, W * 0.012]); c.lineCap = 'round'; c.shadowColor = rgba(C1, 0.9); c.shadowBlur = W * 0.015 * dpr;
+          [[-bw * 0.95, 0.7], [0, 0.55], [bw * 0.95, 0.7]].forEach(function (q) { c.strokeStyle = rgba(C1, 0.7 * q[1]); c.lineWidth = Math.max(1, W * 0.007); c.beginPath(); c.moveTo(ex, ey + W * 0.03); c.lineTo(bx + q[0], by); c.stroke(); });
+          c.restore();
+          c.drawImage(bowl, bx - bw - W * 0.1, by - W * 0.1);
+        });
+        c.globalAlpha = 1;
+        /* eclat a l'axe, plus fort quand la balance se redresse */
+        var fl = t >= TH ? Math.exp(-(t - TH) * 9) : 0.2 * Math.min(1, t / 0.6);
+        glow(c, px, py, W * (0.14 + 0.2 * fl), C0, (0.25 + 0.65 * fl) * a);
+        glow(c, px, py + BASEY - 0.02 * W, W * 0.3, C1, 0.3 * a);
+        c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+      }
+    };
+  }
+
   /* joue une animation dans un canvas (la taille a l'ecran est geree par la feuille de style) */
   function play(cv, o, done) {
     o = o || {};
@@ -618,13 +688,13 @@
     cv.width = cv.height = Math.round(N * dpr);
     var cx = cv.getContext('2d'); cx.scale(dpr, dpr);
     var seed = (Date.now() & 0xffff) + (++live);
-    var sc = o.k === 'cast' ? castScene(pal, N, seed, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed);
+    var sc = o.k === 'bal' ? balanceScene(N, seed) : o.k === 'cast' ? castScene(pal, N, seed, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed);
     jobs.push({ cv: cv, cx: cx, sc: sc, done: done, t0: null });
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
   /* scene(o, N, seed) : scene brute (T et draw(ctx, t)) pour l'apercu et les tests */
-  function scene(o, N, seed) { var pal = PAL[o.e] || PAL.Magie; return o.k === 'cast' ? castScene(pal, N, seed || 1, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed || 1); }
+  function scene(o, N, seed) { var pal = PAL[o.e] || PAL.Magie; if (o.k === 'bal') return balanceScene(N, seed || 1); return o.k === 'cast' ? castScene(pal, N, seed || 1, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed || 1); }
 
   window.SpellFX = { play: play, scene: scene, kindOf: kindOf, elemOf: elemOf, zoneOf: zoneOf, PAL: PAL, ZONES: ZONES, HEAL: HEAL, EL: EL, CFG: CFG, CAST_SPAN: CAST_SPAN };
 })();

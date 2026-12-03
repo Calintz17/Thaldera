@@ -300,8 +300,7 @@ body.mj-open { overflow: hidden; }
 .top .search { min-width: 120px; }
 .mj-prev.empty .mj-frame { display: none; }
 .mj-prev.empty { justify-content: center; }
-.top > * { order: 2; } .top > .brand { order: 0; } .top > .gmsw { order: 1; margin: 0 4px; }
-@media (max-width: 900px) { .top > .gmsw { order: 1; } }
+.top > * { order: 2; } .top > .brand { order: 0; } .top > .gmsw { order: 2; margin: 0; }
 .gmsw > * { flex: none; white-space: nowrap; }
 @media (max-width: 900px) { .top > .gmsw { order: 3; margin: 2px 0 0; } }
 .sc-xs .sc-gmsw { order: 3; background: var(--tdc-36); }

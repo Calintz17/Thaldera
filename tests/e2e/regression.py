@@ -14,7 +14,7 @@ def safe(fn, name):
     except Exception as e: print('ERR', name, str(e)[:90])
 with sync_playwright() as p:
     for vw, mob in [(1440, False), (375, True)]:
-        for th in ('dark', 'light'):
+        for th in ('dark',):
             tag = f'{vw}_{th}'
             b, ctx, page = browser(p, mobile=mob, gm=True, theme=th, data=data, seed=True, freeze=True, size=(375, 812), dsf=1)
             page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(1800)
@@ -29,7 +29,7 @@ with sync_playwright() as p:
                     if pre: page.click(pre, timeout=1500); page.wait_for_timeout(150)
                     page.click(bid, timeout=1500); page.wait_for_timeout(900); shot(page, f'{tag}_ov_{nm}'); page.keyboard.press('Escape'); page.wait_for_timeout(250); page.evaluate("location.hash='#/'")
                 safe(f, nm)
-            for nm, bid in [('patch', '#pnbtn'), ('liveplay_menu', '#lpbtn'), ('settings', '#settingsbtn'), ('savoir_menu', '#knowledgebtn')]:
+            for nm, bid in [('patch', '#pnbtn'), ('liveplay_menu', '#lpbtn'), ('savoir_menu', '#knowledgebtn')]:
                 def f(): page.click(bid, timeout=1500); page.wait_for_timeout(400); shot(page, f'{tag}_menu_{nm}'); page.keyboard.press('Escape'); page.wait_for_timeout(200)
                 safe(f, nm)
             safe(lambda: (go(page, '#/patchnote'), shot(page, f'{tag}_patchnote')), 'patchnote')

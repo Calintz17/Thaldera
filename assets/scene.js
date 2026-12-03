@@ -588,7 +588,7 @@
   const tokOf = el => {
     if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; if (!it) return null; const mm = / - (Cercle|Carre|Mur)\.[a-z0-9]+$/i.exec(it.n), k = mm ? mm[1].toLowerCase() : ''; return Object.assign({ src: it.url, n: '', fx: 1 }, k === 'mur' ? { mur: 1 } : {}, it.th && k ? { fr: k === 'mur' ? .92 : .76, shp: k === 'cercle' ? 'c' : k[0] === 'm' ? 'm' : 's' } : {}); }
     if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
-    if (el.dataset.xn) return Object.assign({ src: el.dataset.src, n: el.dataset.xn, al: 'a' }, el.dataset.tr ? { tr: 1 } : {});
+    if (el.dataset.xn) return Object.assign({ src: el.dataset.src, n: el.dataset.xn, al: 'a', xs: 1 }, el.dataset.tr ? { tr: 1 } : {});
     const it = ASSETS.tok[+el.dataset.i]; return it ? Object.assign({ src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') }, /tentacule|\(libre\)|forme libre/i.test(it.n) ? { ff: 1 } : {}) : null;
   };
   async function doUpload(files) {

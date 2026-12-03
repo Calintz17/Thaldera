@@ -54,5 +54,5 @@ def browser(p, mobile=False, gm=False, theme='dark', data=None, seed=False, free
 def enter_mj(page):
     """Active le mode MJ depuis les reglages puis ouvre le poste Scene."""
     page.evaluate("document.querySelectorAll('.sc-ov').forEach(e=>e.remove())")
-    page.click('#settingsbtn'); page.click('#gmsw'); page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    page.click('#gmsw'); page.wait_for_timeout(400)
     page.click('#mjbtn'); page.wait_for_timeout(2500)

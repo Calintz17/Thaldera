@@ -372,13 +372,20 @@
       if (!el._sfx || !box) return;
       const sz = (+box.w || cell()) * cam.k;
       el._sfx.forEach(b => {
-        const D = b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8;
+        const D = b._mul ? sz * b._mul : b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8;
         b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px';
       });
     }
     /* o = { tk | pj, k: 'heal' | 'cast', e: element } : joue l'animation sur le token (par-dessus tout) */
     function sfx(o) {
       const t = o && (o.tk ? S.tokens.get(o.tk) : o.pj && onMap(o.pj)), el = t && els.get(t.id); if (!el || !window.SpellFX) return false;
+      if (o.k === 'cast' && o.e === 'Necro' && (o.pj || t.d.pj) === 'philippa') {
+        /* balance de Philippa derriere l'anneau : plateaux desequilibres qui se remettent d'aplomb au claquage */
+        const b2 = document.createElement('div'); b2.className = 'vtt-spfx'; b2.innerHTML = '<canvas></canvas>'; b2._mul = 6; tks.appendChild(b2);
+        (el._sfx = el._sfx || []).push(b2); sfxPos(el, tokenBoxes.get(el));
+        const D2 = (+(tokenBoxes.get(el) || {}).w || cell()) * cam.k * 6;
+        SpellFX.play(b2.firstChild, { k: 'bal', N: Math.max(256, Math.min(640, Math.round(D2 * Math.min(2, window.devicePixelRatio || 1) * 0.6))) }, () => { b2.remove(); el._sfx = (el._sfx || []).filter(x => x !== b2); if (!el._sfx.length) el._sfx = null; });
+      }
       const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; tks.appendChild(b);
       (el._sfx = el._sfx || []).push(b); const bx = tokenBoxes.get(el); sfxPos(el, bx);
       const po = { k: o.k, e: o.e };
@@ -740,6 +747,8 @@
     }
     const SHD = '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".55" stop-color="#5f8fe0"/><stop offset="1" stop-color="#22397a"/></linearGradient></defs><path d="M32 3 58 12v22c0 17-11 30-26 39C17 64 6 51 6 34V12z" fill="url(#shg)" stroke="#e3c273" stroke-width="3" stroke-linejoin="round"/><path d="M32 12 50 18v16c0 12-8 22-18 29-10-7-18-17-18-29V18z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><path d="M32 20v38M20 32h24" stroke="rgba(255,243,207,.75)" stroke-width="2.4" stroke-linecap="round"/></svg>';
     const setAl = k => { [...sel].forEach(i => { const t = S.tokens.get(i); if (t && !t.d.fx) { t.d.al = k; paint(i); saveTok(i); } }); };
+    /* le joueur peut supprimer ses zones, invocations, clones et personnages secondaires */
+    const pDel = d => !!d && (d.fx ? !!d.ow : !!(d.cl || d.xs));
     const alOf = d => d.al || (d.pj || d.cl ? 'a' : 'e');
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
     /* les zones s'empilent par ordre d'apparition (la plus recente dessus), toujours sous les tokens */
@@ -774,7 +783,7 @@
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fxvent', !!d.fx && /Vent - /.test(decodeURIComponent(String(d.src || ''))));
       el.classList.toggle('fx', !!d.fx); el.classList.toggle('fxo', !!d.fx && !!d.ow);
-      { let xz = $('.vtt-xz', el); if (d.fx && d.ow) { if (!xz) { xz = document.createElement('i'); xz.className = 'vtt-xz'; xz.title = 'Supprimer la zone'; xz.textContent = '✕'; el.appendChild(xz); } } else if (xz) xz.remove(); }
+      { let xz = $('.vtt-xz', el); if (pDel(d) && (d.fx || !gm)) { if (!xz) { xz = document.createElement('i'); xz.className = 'vtt-xz'; xz.title = d.fx ? 'Supprimer la zone' : 'Supprimer'; xz.textContent = '✕'; el.appendChild(xz); } } else if (xz) xz.remove(); }
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
@@ -842,6 +851,7 @@
       if (tk) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm && !t.d.ow)) return;
         if (t.d.fx && !gm && (ev.target.classList.contains('vtt-cn') || ev.target.classList.contains('vtt-rz'))) return;
+        if (!gm && pDel(t.d) && ev.target.classList.contains('vtt-xz')) { delTok(id); sel.delete(id); paintSel(); return; }
         if (!gm && !t.d.pj && !t.d.cl && !t.d.ow) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (t.d.fx && t.d.ow && ev.target.classList.contains('vtt-xz')) { delTok(id); sel.delete(id); paintSel(); return; }
@@ -984,8 +994,8 @@
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
         if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (vert)', () => setAl('a'), alOf(t.d) === 'a' ? 'cur' : ''], ['Neutre (orange)', () => setAl('n'), alOf(t.d) === 'n' ? 'cur' : ''], ['Ennemi (rouge)', () => setAl('e'), alOf(t.d) === 'e' ? 'cur' : '']);
-      } else if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.cl) {
-        const cid = tk.dataset.id; items.push([(S.tokens.get(cid) || { d: {} }).d.sm ? 'Supprimer' : 'Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
+      } else if (tk && !gm && ((S.tokens.get(tk.dataset.id) || { d: {} }).d.cl || (S.tokens.get(tk.dataset.id) || { d: {} }).d.xs)) {
+        const cid = tk.dataset.id; items.push([(S.tokens.get(cid) || { d: {} }).d.sm || (S.tokens.get(cid) || { d: {} }).d.xs ? 'Supprimer' : 'Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
@@ -1346,7 +1356,7 @@
     });
     const onKey = ev => {
       if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
-      if (!gm && !/input|textarea|select/i.test((ev.target.tagName || '')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { const mine = [...sel].filter(i => { const x = S.tokens.get(i); return x && x.d.fx && x.d.ow; }); if (mine.length) { mine.forEach(delTok); sel = new Set(); paintSel(); return; } }
+      if (!gm && !/input|textarea|select/i.test((ev.target.tagName || '')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { const mine = [...sel].filter(i => { const x = S.tokens.get(i); return x && pDel(x.d); }); if (mine.length) { mine.forEach(delTok); sel = new Set(); paintSel(); return; } }
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
       if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); V.undo(); return; }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }

@@ -5735,6 +5735,10 @@
       {
         "img": "img/paysages/tzakar/balamor-balam-kaal.webp",
         "legende": "Le Balam Kaal"
+      },
+      {
+        "img": "img/paysages/tzakar/balamor-ahalkun.webp",
+        "legende": "Ahalkun la Preneuse attaque le Balam Kaal"
       }
     ],
     "relations": [
