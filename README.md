@@ -20,8 +20,6 @@ Supabase (7 tables, 12 fonctions RPC, canaux `lp-live`, `lp-scene`, `lp-vtt`, `s
 ## Versions et cache
 A chaque livraison : incrementer `const VER` dans `assets/app.js` et les `?v=NNN` de `index.html`, lancer les tests, pousser sur `main`. Historique dans `CHANGELOG.md`. Anciens rapports dans `docs/archive/`, audits courants dans `audit/`.
 
-- `/factions/` : page historique des factions et blasons (conservée telle quelle).
-
 ## Données
 Chaque fiche est un objet JSON (voir `data/roshen-buru.json`). Deux voix :
 - bloc `portee: "groupe"` : « vous » (ce que le groupe sait)
@@ -48,6 +46,14 @@ Les coordonnées cartographiques sont relatives à chaque carte (0–1). Pour re
 ouvrir le site avec `?edit` et utiliser Alt + clic (point) ou Shift + deux clics (zone).
 Les retouches géographiques précises nécessitent une comparaison visuelle avec la carte source.
 
+## Configuration légère du temps réel
+`data/live-light.json` (config Supabase et champs légers des personnages) est lu par la scène et le VTT à la place de `data/liveplay.json`. Après toute modification de `data/liveplay.json` : `python3 tools/build_live_light.py` (la CI vérifie avec `--check`).
+
+## Tests
+- `node tests/navigation.test.cjs` et `node tests/documents.test.cjs` : inventaire, navigation, documents.
+- `python3 tools/check_data.py` : intégrité des fiches et relations.
+- `tests/e2e/` : banc d'essai navigateur (Playwright, Supabase simulé), voir `tests/e2e/README.md` : captures de non-régression, course Liveplay, session VTT longue, mesures de chargement.
+
 ## Contrôles continus
 Le workflow GitHub Actions `Codex integrity` exécute les contrôles à chaque push.
 Diagnostic et limites dans `docs/archive/AUDIT_UX_TECHNIQUE.md`.
@@ -63,7 +69,7 @@ Rapport de relecture sans modification de lore : `docs/archive/AUDIT_REPETITIONS
 
 
 ## Résumés de parties
-La nouvelle page `resumes/` affiche les séances jouées depuis `data/parties.json`, au format liste cliquable et panneau de lecture. Le fichier est vide jusqu'à réception de comptes rendus authentiques. Il ne faut jamais déduire les séances jouées des scénarios écrits.
+La page `resumes/` affiche les séances jouées depuis `data/parties.json` (28 résumés à ce jour), au format liste cliquable et panneau de lecture. Ne jamais déduire les séances jouées des scénarios écrits.
 
 Exemple d'entrée dans le tableau `parties` :
 ```json

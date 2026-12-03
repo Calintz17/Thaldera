@@ -374,15 +374,17 @@
       setTimeout(() => rej(new Error('timeout')), 6000);
     });
   }
-  async function connect() {
+  async function connect(stale) {
     try {
       await loadLib();
-      sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
+      if (stale && stale()) return;
+      if (!sb) sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
       const { data, error } = await sb.from('characters').select('*');
       if (error) throw error;
       data.forEach(r => { if (cfgOf(r.id)) { ST[r.id] = norm(cfgOf(r.id), Object.assign({}, r.state, { rev: r.rev })); delete PREV[r.id]; } });
       const ev = await sb.from('events').select('*').order('at', { ascending: false }).limit(80);
       EV = ev.data || [];
+      if (stale && stale()) return;
       chan = sb.channel('lp-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => {
           const r = p.new; if (!r || !cfgOf(r.id)) return;
@@ -1485,22 +1487,29 @@
   }
 
   /* ---------- montage ---------- */
+  let mountGen = 0; /* incremente a chaque montage et demontage : annule les montages devenus obsoletes pendant un await */
   async function mount(el, sub) {
+    const my = ++mountGen, stale = () => my !== mountGen || root !== el;
     root = el;
     if (!CFG) CFG = await fetch('data/liveplay.json?v=' + (window.__VER || '')).then(r => r.json());
+    if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
+    if (stale()) return;
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }
     if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
+    if (stale()) return;
     bindShop();
     go(sub);
-    await connect();
+    await connect(stale);
+    if (stale()) return;
     render();
     tick = setInterval(() => { if (view.mode === 'dm') render(); }, 30000);
   }
   function unmount() {
     const detachedTip=document.querySelector('body > .lp-tip'); if(detachedTip)detachedTip.remove();
+    mountGen++;
     clearInterval(tick);
     if (chan && sb) { try { sb.removeChannel(chan); } catch (e) { /* ignore */ } chan = null; }
     root = null;
