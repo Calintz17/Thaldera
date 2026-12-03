@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '289';
+const VER = '290';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -1698,7 +1698,10 @@ function initPatchNotes() {
   window.addEventListener('hashchange', close);
 }
 
-(async function init() {
+/* Dans une iframe qui n'affiche que Liveplay (mini, embed, solo), la base du Codex n'est pas utilisee :
+   on ne la charge qu'en cas de sortie vers une page du Codex. */
+const liveFrame = () => window.top !== window.self && /^#\/live(\/|$)/.test(location.hash);
+async function boot() {
   try {
     await load();
   } catch (err) {
@@ -1724,6 +1727,17 @@ function initPatchNotes() {
   initPatchNotes();
   initLive();
   window.addEventListener('hashchange', route);
+  route();
+}
+(function init() {
+  if (!liveFrame()) { boot(); return; }
+  syncTop(); syncMobileViewport(); measure();
+  const onHash = () => {
+    if (liveFrame()) { route(); return; }
+    window.removeEventListener('hashchange', onHash);
+    boot();
+  };
+  window.addEventListener('hashchange', onHash);
   route();
 })();
 /* zoom molette et glisser sur la carte */

@@ -1,0 +1,38 @@
+{
+ "supabase": {
+  "url": "https://ebfcnmdcdtapgylbgslz.supabase.co",
+  "key": "sb_publishable_N3cKdZ0Gl7yJKLD73x9xpQ_Tim5DYBH"
+ },
+ "chars": [
+  {
+   "id": "philippa",
+   "nom": "Philippa Rougetoison",
+   "court": "Philippa",
+   "classe": "Occultiste 8 / Barde 3",
+   "portrait": "img/liveplay/philippa.webp",
+   "chibi": "img/patch/chibi-philippa.webp",
+   "tok": "Player Philippa Token.png",
+   "hp": 91
+  },
+  {
+   "id": "jane",
+   "nom": "Jane Merigold",
+   "court": "Jane",
+   "classe": "Roublarde 11 (Arcane Trickster)",
+   "portrait": "img/liveplay/jane.webp",
+   "chibi": "img/patch/chibi-jane.webp",
+   "tok": "Player Jane Token.png",
+   "hp": 80
+  },
+  {
+   "id": "harfang",
+   "nom": "Harfang Tsuren",
+   "court": "Harfang",
+   "classe": "Druide 11 (Cercle de la Chouette)",
+   "portrait": "img/liveplay/harfang.webp",
+   "chibi": "img/patch/chibi-harfang.webp",
+   "tok": "Player Harfang Token.png",
+   "hp": 102
+  }
+ ]
+}
