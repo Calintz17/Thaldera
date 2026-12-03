@@ -1,0 +1,249 @@
+THALDERA CODEX : DOSSIER DE REFERENCE ET CAHIER DES CHARGES D'AUDIT
+Version du site au moment de l'écriture : v285 (3 décembre 2026)
+Dépôt : github.com/Calintz17/Thaldera (public, branche main, publication GitHub Pages)
+Rédigé par Claude pour Roman (MJ). Destinataire de l'audit : Astra (regard extérieur).
+
+Ce fichier a trois parties.
+  PARTIE 1 : structure du dépôt et architecture (état réel, mesuré).
+  PARTIE 2 : inventaire des features depuis le premier jour, avec usage et architecture. C'est la liste de ce qui NE DOIT PAS CASSER.
+  PARTIE 3 : cahier des charges de l'audit (missions, scénarios de test, livrables, interdits).
+
+
+======================================================================
+PARTIE 1. STRUCTURE DU DÉPÔT ET ARCHITECTURE
+======================================================================
+
+1.1 Principes
+1. Site statique, aucun build : index.html charge directement les fichiers de assets/. Pas de bundler, pas de npm côté site.
+2. Une seule page (SPA à routage par hash, #/...) plus deux pages historiques indépendantes : /factions/ et /resumes/.
+3. Backend unique : Supabase (projet ebfcnmdcdtapgylbgslz), utilisé pour le temps réel (Liveplay, Scène, VTT, marchands, musique). Le client est chargé à la volée depuis cdn.jsdelivr.net (supabase-js v2).
+4. Le dépôt est public : aucun secret MJ ne doit jamais y figurer. Le verrou MJ repose sur une empreinte SHA-256 salée, jamais le code en clair. L'audit ne doit ni chercher à le contourner ni réécrire cette empreinte.
+5. Cache busting : chaque fichier est appelé avec ?v=NNN (index.html) et const VER = 'NNN' dans assets/app.js. Chaque release incrémente les deux et invalide tout le cache navigateur.
+6. Écriture du français : tous les textes visibles sont en français. Aucun tiret long (cadratin) n'est toléré dans le contenu produit.
+
+1.2 Arborescence (mesurée)
+Racine
+  index.html (86 lignes, point d'entrée unique)
+  README.md (daté, voir 3.6)
+  AUDIT_*.md x6, SUIVI_MEDIAS_V94.md (anciens rapports d'audit à la racine)
+  dump (fichier de 25 Ko sans extension à la racine)
+  pn.png (image à la racine)
+  assets/ (16 fichiers, 964 Ko)
+    app.js 100 Ko : Codex (atlas, fiches, explorateur, recherche, relations, journaux, documents, patch notes, routage, MJ lock, bascules)
+    liveplay.js 166 Ko et liveplay.css 181 Ko : fiches de personnage jouables et tour de contrôle MJ
+    scene.js 65 Ko et scene.css 90 Ko : onglet Scène, poste MJ (diffusion aux joueurs, musique, timer, initiative)
+    vtt.js 122 Ko et vtt.css 31 Ko : table virtuelle (map, tokens, murs, vision, effets, auras, D20)
+    shop.js 10 Ko : inventaires marchands synchronisés
+    codex.css 50 Ko, arcane-theme.css 43 Ko, porcelain-ui.css 54 Ko, porcelain-ui.js 4 Ko : thème (couche Porcelain clair/nuit par dessus le thème Arcane)
+    documents.css, patch.css, ios-mobile.css (media max-width 860px), liveplay-icons.css
+  data/ (16 fichiers, 2 Mo)
+    Lore : monde.json, thaldera.json (428 Ko), roshen-buru.json, keras-tauroc.json (404 Ko), index.json (liste des 4 fichiers de fiches chargés au démarrage)
+    Annexes : documents.json, parties.json, quetes.json, patchnotes.json
+    Liveplay : liveplay.json (402 Ko), glossary.json, items-library.json (178 Ko), item-tags.json, elixirs.json, wildshape.json, liveplay-spell-audit-v163.json (108 Ko, rapport d'audit, usage à confirmer)
+  img/ (2070 fichiers, 412 Mo) : presentations/ (852 fichiers, 163 Mo), pnj/ (505, 69 Mo), fx/ (72, 64 Mo, effets animés et auras), paysages/ (426, 59 Mo), cartes/ (29, 26 Mo), props/, liveplay/, azuren-kai/, items/, blasons/, ui/, tokens/, patch/, groupe/, thaldera/, istra/, istra-belig/, keras-tauroc/, placeholder/
+  crests/ (12 PNG, 8,4 Mo, blasons de factions)
+  factions/ (index.html + atlas.css : page historique)
+  resumes/ (index.html, journal.js, journal.css : page historique des résumés de séances)
+  tests/ (navigation.test.cjs, documents.test.cjs)
+  tools/ (32 fichiers, 1,4 Mo) : scripts Python de génération et de contrôle (check_data, audit_assets, audit_visual_assets, audit_repetitions, optimize_images, build_presentation, build_wildshape, tag_items, landmask, snap_regions, activer_balamor...), sous-dossiers balamor/, presentation/ (polices, gabarit), regions/ (segmentation)
+  .github/workflows/codex-integrity.yml : CI (node --check app.js, tests/*.cjs, tools/check_data.py, audit_assets.py, audit_visual_assets.py, audit_repetitions.py)
+
+1.3 Poids du dépôt (mesuré)
+  Dossier .git : 678 Mo (pack 181 Mo). Fichiers suivis : 2167. 250 commits.
+  Fichiers compilés suivis par erreur : tools/__pycache__/*.pyc (3 fichiers).
+  Les gros assets (auras de 3 à 6 Mo chacune, murs et carrés d'effets de près de 3 Mo) sont chargés à la demande par le VTT.
+
+1.4 Base de données Supabase (état réel)
+  Tables (RLS activée) : characters (3 lignes : philippa, jane, harfang), events (305, journal des actions), live_scene (4 : scène, musique, initiative, timer), vtt_map (3), vtt_token (16), vtt_wall (106), shop_stock (3).
+  Fonctions RPC : lp_save, scene_set, music_set, init_set, timer_set, shop_set, shop_buy, vtt_map_set, vtt_token_set, vtt_token_del, vtt_wall_set, vtt_wall_del.
+  Index : events_char_at, vtt_token_map_idx, vtt_wall_map_idx plus les clés primaires.
+  Storage : buckets music (pistes servies au lecteur MJ) et tokens (visuels des tokens joueurs).
+  Temps réel : canaux Realtime lp-live (characters, events), lp-scene (live_scene), lp-vtt (vtt_token, vtt_wall, vtt_map, characters, plus broadcast), shop-live (shop_stock).
+  Rafraîchissements périodiques connus : scene.js toutes les 20 s plus au retour de visibilité, vtt.js toutes les 20 s, tableau de contrôle MJ toutes les 30 s, timer toutes les 250 ms (affichage local).
+
+1.5 Chargement des données au démarrage
+  app.js charge data/index.json puis les 4 fichiers de fiches en parallèle, puis documents.json. Les autres JSON se chargent à l'ouverture de la fonction concernée (parties, quêtes, patch notes, liveplay.json, glossary, wildshape, elixirs, items-library). wildshape.json est aussi lu par vtt.js sans paramètre de version.
+
+1.6 Modules et couplages à connaître
+  1. app.js expose window.__VER et gère le routage. liveplay.js, scene.js, vtt.js, shop.js sont chargés dans index.html (app.js en synchrone, les autres en defer).
+  2. liveplay.js et scene.js injectent chacun leur propre balise script pour supabase-js (vérifier la double injection) et créent chacun un client Supabase.
+  3. La Scène (scene.js) affiche la fiche Liveplay dans une iframe en mode "lp-embed" (classe html.lp-embed). Beaucoup de règles de scene.css ciblent html.lp-embed et surchargent liveplay.css avec !important.
+  4. vtt.js dialogue avec liveplay.js par un pont : vttOf() renvoie l'instance VTT montée (window, parent ou top). Les sorts lancés depuis une fiche déclenchent castFx dans le VTT.
+  5. Les feuilles de style se superposent : codex.css, arcane-theme.css, ios-mobile.css, documents.css, patch.css, liveplay.css, liveplay-icons.css, scene.css, vtt.css, porcelain-ui.css (dernier chargé, donc dernier mot).
+
+
+======================================================================
+PARTIE 2. INVENTAIRE DES FEATURES (depuis le premier jour)
+======================================================================
+Légende : [P] visible joueur, [MJ] visible MJ seulement, [S] synchronisé Supabase.
+Pour chaque bloc : ce que ça fait, comment on l'utilise, où ça vit.
+
+A. CODEX DES JOUEURS (app.js, data/*.json, codex.css, arcane-theme.css)  [P]
+A1. Atlas / monde : carte du monde connu, continents, régions, villes, lieux. Points et noms positionnés à l'écran indépendamment du zoom. Contours des régions tirés des polygones des données. Cartes haute résolution chargées au zoom, version intermédiaire au départ.
+A2. Fiches (783 environ) : PNJ, lieux, villes, régions, continents, factions. Deux voix (bloc "groupe" = vous, bloc "harfang" = tu). Une fiche n'apparaît que si elle a un bloc visible. Fiches verrouillées (locked) cachées (lot Balamor, Uruzal) et activables par script. Redirections (redirige), anciens ids (LEGACY_IDS).
+A3. Navigation : routage #/id, fil d'Ariane, bouton retour, remontée au parent (goUp), liens internes dans les textes, retour au contexte après lecture d'un document (DOC_CONTEXT).
+A4. Recherche : champ en en-tête, raccourci clavier /, résultats listés. Le champ sert aussi de saisie pour le code MJ.
+A5. Explorateur global (bouton Explorer, #elog) : filtres continent, région, type, recherche.
+A6. Savoir (menu déroulant) : Runes de Philippa, Journal de quêtes (data/quetes.json), Relations du groupe (alliés et ennemis vivants), Documents retrouvés (data/documents.json, lecteur multi pages, liens vers fiches), Résumés des parties (data/parties.json).
+A7. Patch notes (menu déroulant, data/patchnotes.json) : page du 25/11, encadrés par personnage et objet, armes de Philippa, dégâts moyens.
+A8. Visuels de présentation : 373 PNJ ont un visuel composite (paysage défilant, bandeau, PNJ, titre) généré par tools/build_presentation.py, calque fixe au dessus des paysages.
+A9. Thème : Arcane (base) plus couche Porcelain clair et nuit (bouton dans Settings), persistant par appareil. Mobile : ios-mobile.css (zones 44 px, safe-area).
+A10. Pages historiques : /factions/ (atlas des factions et blasons), /resumes/ (journal des séances).
+A11. Mode édition ?edit : relevé de points (Alt+clic) et zones (Shift+deux clics) sur les cartes.
+
+B. BASCULE JOUEUR / MJ ET VERROU MJ (app.js, porcelain-ui.js)
+B1. Interrupteur Joueur / MJ dans Settings (Joueur par défaut). Le mode MJ reste après rechargement s'il a été déverrouillé.
+B2. Verrou MJ : un code tapé dans la barre de recherche, comparé à une empreinte SHA-256 salée, mémorisé par appareil. À ne jamais exposer ni affaiblir.
+B3. Le mode MJ révèle le bouton Scène (mjbtn) et les outils MJ.
+
+C. LIVEPLAY, FICHES DE PERSONNAGES JOUABLES (liveplay.js, liveplay.css, data/liveplay.json et annexes)  [P][S]
+Trois personnages : Philippa (Occultiste/Barde), Jane (Roublarde), Harfang (Druide), accès par le menu Liveplay et #/live/<id>.
+C1. Fiche : PV, PV temporaires, PV perdus (barre hachurée), CA et vitesse dynamiques, caractéristiques, jets de sauvegarde, compétences lançables (jet automatique), bonus de maîtrise conditionnel, monnaies (bourse avec icônes), états 2024.
+C2. Onglets : Fiche, Actions, Sorts (Grimoire), Capacités, Équipement (armes, équipables, consommables, recherche), Arsenal (Philippa : tirage de tarot de la Loi d'Équilibre, animations de cartes), Shapeshift (Harfang : formes sauvages, fiche de la bête, PV de forme).
+C3. Sorts : emplacements en gemmes, Pacte en carrés violets, concentration, rituels, lancer par bouton, descriptions FR avec glossaire à pop-ups, noms anglais (data/glossary.json), audit des règles PHB 2024 / XGE / TCE.
+C4. Ressources : charges d'objets, usages quotidiens, repos court et long, Bardic, Forme sauvage, pools d'actions doubles.
+C5. Bibliothèque d'objets : catalogue de 169 objets, ajout en un clic, équipement avec effets automatiques (armes, armures, boucliers, bottes), tags (type d'arme D&D, rareté), prix des pays d'Istra, inventaires de vendeurs.
+C6. Élixirs (bulles de potions durables, résistances), annulation (historique), journal d'événements synchronisé (table events).
+C7. Synchronisation : tables characters et events, canal Realtime lp-live, RPC lp_save. Plusieurs écrans voient les mêmes changements en direct.
+C8. Marchands (shop.js) : popup d'inventaire marchand, achat, stock partagé en direct (shop_stock, shop_buy, shop_set).
+
+D. SCÈNE ET POSTE MJ (scene.js, scene.css, scene.js lié à live_scene)  [MJ][S]
+D1. Diffusion aux joueurs : le MJ pousse en plein écran un paquet de PNJ, un paysage, une map ou un document ("Doc"), avec mini-fiche Liveplay. Onglets Landscape, PNJ, Map, Token, Doc, sur une ligne.
+D2. Poste MJ en 3 colonnes (desktop) : affichage unique map/asset au centre, sélecteur et musique à gauche, tour de contrôle des 3 personnages à droite (cartes PV, PV temp, concentration, po, équipé, emplacements, charges). Fiche MJ ouvrable en grand dans une iframe (sans flash de la homepage).
+D3. Sélecteur : inclut les fiches verrouillées. 20 cartes de villes et cartes du monde préchargées en haute définition.
+D4. Musique : lecteur partagé, pistes servies depuis le bucket Supabase music, filtre par album, volume à courbe cubique, boucle par défaut, doublons masqués. Diffusion synchronisée (music_set).
+D5. Timer synchronisé (rouge), ancré en haut à droite de la zone d'affichage. Initiative (init_set) avec cloche, clôturable et rouvrable, ajout par clic droit, round suivi.
+D6. Mobile MJ : barre d'outils sur une ligne, panneaux en bottom sheet, initiative ancrée, menu contextuel par appui long.
+D7. Retour à l'asset précédent (bouton doré), ping jaune fluo, focus ping.
+
+E. VTT, TABLE VIRTUELLE (vtt.js, vtt.css)  [P][MJ][S]
+E1. Map plein cadre (images ou vidéos), grille réglable (5 ft par case), caméra (zoom, déplacement).
+E2. Tokens : bibliothèque Map et Token, import par lot, déplacement synchronisé, joueurs ne déplacent que leurs tokens (et leurs invocations), PV et barres, noms, forme libre (sans rond), rotation, tokens joueurs réels (bucket tokens), tokens PNG transparents.
+E3. Alignement (vert allié, orange neutre, rouge ennemi) par contour. Menu clic droit en volets (Alignement, Affichage...). Anneau vert du tour en cours, écarté du token à distance constante à l'écran.
+E4. Statuts (grille de statuts colorés, grappled...), initiative en overlay, annulation Ctrl+Z.
+E5. Murs, portes, fenêtres, verrous, portes secrètes, lampes, brouillard de guerre, vision, mémoire d'exploration persistante par map. Stylo à murs.
+E6. Mesure : cercle, cône 5e, cube, rayon, comptage des cibles. Effets au sol (couche sous les tokens, taille en ft, poignées, rotation) en 10 éléments (Feu, Glace, Eau, Foudre, Terre, Poison, Magie, Ténèbres, Nécro, Radiant) x cercle, carré, mur. Météo procédurale (pluie, neige, sable, brume, soleil, braises, sang, acide) avec vent et éclairs.
+E7. Auras : aura de token (clic droit), distance mesurée depuis le bord du token (émanation D&D 2024), animées en rotation, assets img/fx/aura/*.webp.
+E8. Pont sorts vers map (castFx) : Bouclier (bulle 1 ft, fin de round), Armure d'Agathys, Ombre de Moil, auras de concentration (Passage sans trace, Aura de vitalité, Élémentaires mineurs, Êtres sylvestres, Barrière antivie, Vent protecteur), invocations (Main du mage, Familier, Chouette, Chouette géante, Rejeton de l'ombre avec PV), Shadow double (Shadow-Cat Armor). Uniquement si la map est projetée et le token du PJ présent.
+E9. D20 public 3D (icosaèdre en canvas, physique, tirage uniforme crypto, graine diffusée, cooldown 3 s).
+E10. Synchronisation : tables vtt_map, vtt_token, vtt_wall, canal lp-vtt, broadcast pour D20 et pings, RPC vtt_*_set/del.
+
+F. OUTILS ET QUALITÉ (tools/, tests/, .github)
+F1. CI Codex integrity : syntaxe app.js, tests navigation et documents, intégrité des données, audit des images, rapport de répétitions narratives.
+F2. Scripts de production : optimisation d'images, génération des présentations, formes sauvages, tags d'objets, activation des lots verrouillés.
+
+
+======================================================================
+PARTIE 3. CAHIER DES CHARGES DE L'AUDIT
+======================================================================
+
+3.0 Qui, quoi, pourquoi
+Astra réalise un audit externe en lecture seule. Elle ne modifie AUCUN fichier existant du dépôt. Elle crée uniquement un dossier "audit/" à la racine et y dépose son compte rendu. Claude relira ce dossier, fera son propre audit, comparera, puis Roman et Claude décideront des actions.
+
+Raison de l'audit : le site a été construit brique par brique en quelques semaines (250 commits, v118 à v285). Il y a probablement du code mort, des surcharges CSS empilées, des chargements inutiles, une organisation de dossiers à reprendre, un README et un changelog périmés, et des centaines de lignes là où une dizaine suffiraient.
+
+3.1 Règles absolues
+1. Lecture seule sur tout sauf audit/. Pas de correction, pas de refactor, pas de suppression, pas de renommage, pas de commit hors audit/. On pointe les problèmes, on ne les répare pas.
+2. L'interface et les features ne doivent pas changer : chaque recommandation doit préciser comment éviter une régression (voir la liste PARTIE 2). Toute recommandation qui supprimerait ou modifierait une feature de la PARTIE 2 doit être marquée "RISQUE FEATURE" et justifiée.
+3. Ne rien inventer : chaque constat est appuyé par une preuve (fichier et ligne, mesure, capture, commande). Distinguer clairement FAIT MESURÉ, FAIT LU DANS LE CODE, HYPOTHÈSE.
+4. Ne pas toucher au lore ni aux textes narratifs. Ne pas tenter de contourner le verrou MJ.
+5. Ne pas exécuter d'écriture sur la base Supabase de production (tables, RPC) : lecture et observation du trafic seulement. Si un test nécessite des écritures, utiliser un autre projet Supabase ou décrire le test sans l'exécuter.
+6. Pas de tiret cadratin dans les textes rendus. Rédaction en français, listes numérotées, directes, sans formules creuses.
+
+3.2 Mission 1 : performance, latence, fluidité (priorité 1)
+Mesurer, pas supposer. Pour chaque scénario, relever : requêtes réseau (nombre, poids, doublons), temps jusqu'à interactif, long tasks, rechargements inutiles, fuites (écouteurs, intervalles, canaux Realtime non fermés), mémoire après 10 allers retours, FPS pendant les animations (D20, auras, météo, effets).
+
+Scénarios de test obligatoires (chronométrés, chacun répété à froid puis à chaud, desktop et mobile émulé) :
+ S1. Premier chargement du site (cache vide) puis rechargement (cache chaud).
+ S2. Atlas vers une région, une ville, un lieu, une fiche PNJ, retour, 10 fois de suite (fuites, rechargements d'images, re-rendu complet).
+ S3. Ouverture et fermeture de TOUS les overlays : Explorer, Quêtes, Runes, Relations, Résumés, Documents (avec lecteur), Patch notes, menus Savoir, Settings, Liveplay.
+ S4. Passage d'une page à l'autre via le hash (monde, fiche, document, live/<id>), bouton retour du navigateur, rechargement en plein milieu.
+ S5. Bascule Joueur vers MJ (déverrouillé) et retour : que se recharge ? que se recrée (clients Supabase, canaux, iframes) ?
+ S6. Poste MJ : ouvrir l'onglet Scène, changer d'asset (Landscape, PNJ, Map, Doc) 20 fois, ouvrir une fiche MJ en grand, la fermer, revenir au tableau.
+ S7. Vue joueur pendant qu'une scène est diffusée : recevoir une diffusion, ouvrir le Savoir du Codex par dessus, revenir à la scène, rouvrir le Codex, revenir. Vérifier ce qui se recharge à chaque aller retour (JSON, images, iframe, abonnements).
+ S8. Liveplay : ouvrir les 3 fiches, changer d'onglet sur chacune, lancer des sorts, repos court et long, ouvrir la bibliothèque d'objets et les marchands.
+ S9. VTT : charger une map avec murs et brouillard, déplacer un token, poser des effets, des auras, la météo, lancer un D20, lancer des sorts qui créent des bulles et des invocations, 10 minutes de session continue (mémoire, nombre d'éléments DOM, intervalles actifs).
+ S10. Deux clients simultanés (MJ et joueur) : volume de messages Realtime, doublons d'événements, cohérence, requêtes périodiques (20 s, 30 s) réellement nécessaires ou remplaçables par le temps réel.
+ S11. Mobile (iPhone et iPad émulés, réseau 4G lent) : poids total, scroll, zones tactiles, bottom sheets.
+
+Points précis à examiner (liste non limitative) :
+ 1. Volume de JSON chargé au démarrage (4 fichiers de fiches, environ 1,2 Mo) : tout est il nécessaire à l'écran d'accueil ? Possibilité de chargement par région ?
+ 2. Fichiers JSON volumineux de Liveplay et bibliothèque (liveplay.json, items-library.json, glossary.json) : chargés quand ? chargés deux fois ? (shop.js et liveplay.js lisent items-library.json, vtt.js lit wildshape.json sans version).
+ 3. Double injection du script supabase-js (liveplay.js et scene.js) et clients multiples : un seul client suffirait il ?
+ 4. Canaux Realtime et sondages périodiques : redondance entre postgres_changes et setInterval de 20 s et 30 s.
+ 5. Re-rendu complet du DOM à chaque événement (render() de Liveplay, paintAll du VTT) : granularité, coût mesuré.
+ 6. Images : poids (auras de 3 à 6 Mo, effets de 3 Mo), formats, tailles trop grandes pour l'usage, chargement paresseux, préchargement inutile, absence de dimensions explicites, effets de décalage de mise en page.
+ 7. Polices : deux liens Google Fonts, nombre de familles et graisses réellement utilisées.
+ 8. Feuilles de style : 12 fichiers CSS, environ 450 Ko, règles inutilisées (couverture de code réelle via DevTools), nombre de !important, règles qui se surchargent entre liveplay.css, scene.css (html.lp-embed) et porcelain-ui.css.
+ 9. Scripts : app.js synchrone en fin de body, autres en defer : ordre, blocage du rendu, parse time.
+ 10. Cache busting par ?v= sur tout : une release invalide 100 % du cache, y compris les gros JSON et images. Stratégie plus fine possible sans build ?
+ 11. Animations et canvas (D20, auras en rotation, météo, effets) : usage du GPU, requestAnimationFrame arrêtés quand l'onglet est caché, will-change.
+ 12. Écouteurs d'événements, intervalles et observers jamais nettoyés (cycle montage et démontage des vues).
+ 13. iframe Liveplay dans la Scène : rechargée à chaque ouverture ? reconstruit tout le module ?
+
+3.3 Mission 2 : responsive et interface (sans rien changer)
+ 1. Tester les largeurs 320, 375, 414, 768, 1024, 1280, 1440, 1920 et ultra large, en portrait et paysage, avec safe-area iOS.
+ 2. Lister : débordements horizontaux, chevauchements, textes coupés, zones tactiles sous 44 px, éléments inaccessibles, modales qui dépassent l'écran, comportements différents entre clair et nuit.
+ 3. Vérifier la base responsive : points de rupture cohérents ou dispersés, unités (vh, dvh, clamp) cohérentes, dépendances fragiles à la hauteur de fenêtre (le tableau MJ utilise beaucoup de clamp en vh).
+ 4. Documenter sans corriger. Fournir captures nommées (ex : audit/captures/375x812_scene_mj.png).
+
+3.4 Mission 3 : code mort, redondance, simplification
+ 1. Code mort JS : fonctions jamais appelées, variables inutilisées, branches inatteignables, anciens flags, vieux chemins redirigés devenus inutiles, styles ou classes référencés nulle part (ex : .vtt-shd noté inutilisé).
+ 2. CSS mort et surcharges : règles sans élément correspondant, blocs "vNNN" empilés qui annulent des blocs plus anciens, doublons de sélecteurs, !important en cascade. Proposer pour chaque fichier une estimation de la taille consolidable.
+ 3. Données mortes : champs JSON jamais lus, fiches orphelines, images non référencées (img/ pèse 412 Mo), doublons d'images, variantes anciennes, fichiers volumineux dont l'usage est à confirmer (data/liveplay-spell-audit-v163.json).
+ 4. Redondance de logique : fonctions écrites plusieurs fois (formatage, sécurité d'échappement esc, gestion des menus, popups, pointeurs, caméra), patterns copiés entre liveplay.js, scene.js, vtt.js, app.js. Proposer des mutualisations avec estimation de lignes économisées.
+ 5. Surcomplexité : endroits où des centaines de lignes pourraient être remplacées par des dizaines (donner l'exemple concret avec un pseudo plan, pas de code de remplacement complet).
+ 6. Dépendances externes : jsdelivr, Google Fonts : nécessité, risque de panne, alternative locale.
+ 7. Fichiers de 1000+ lignes ou de 100+ Ko (liveplay.css 181 Ko, liveplay.js 166 Ko, vtt.js 122 Ko, app.js 100 Ko, scene.css 90 Ko) : proposition de découpage logique SANS changer le comportement ni imposer un build.
+ 8. Tests : couverture réelle de tests/*.cjs et du workflow, ce qui n'est pas testé (VTT, Liveplay, Scène), tests minimaux à ajouter pour sécuriser le futur nettoyage.
+
+3.5 Mission 4 : organisation du dépôt GitHub
+ 1. Proposer une arborescence cible (dossiers, noms) avec table de correspondance ancien chemin vers nouveau chemin, et la liste exacte des références à mettre à jour (index.html, JSON, CSS url(), scripts Python, workflow). Aucun déplacement ne doit être effectué par Astra.
+ 2. Racine : décider du sort de AUDIT_*.md x6, SUIVI_MEDIAS_V94.md, dump, pn.png, tools/__pycache__ (fichiers compilés suivis). Proposer .gitignore.
+ 3. Poids de .git (678 Mo) et de img/ (412 Mo) : diagnostic (quels fichiers pèsent le plus dans l'historique), options (compression, Git LFS, nettoyage d'historique) avec risques. Aucune réécriture d'historique sans validation.
+ 4. Nommage : cohérence des noms de fichiers, accents, espaces, casse (ex : "Crest_Altéra.png", "Crest_Port Doelan.png"), conventions d'ids.
+ 5. Séparation des responsabilités : assets/ mélange Codex, Liveplay, Scène, VTT et thèmes : proposer un découpage par domaine.
+ 6. Scripts tools/ : lesquels sont encore utiles, lesquels sont des one shot obsolètes.
+
+3.6 Mission 5 : documentation
+ 1. README.md : liste précise de tout ce qui est périmé (il décrit encore la v57 et ignore Liveplay, Scène, VTT, Supabase, thème Porcelain, mode MJ, marchands). Plan de réécriture proposé.
+ 2. Changelog : il n'existe pas de CHANGELOG du dépôt (patchnotes.json est le patch note joueur). Proposer le format et reconstituer le squelette depuis l'historique git (250 commits, v118 à v285) : groupes par version majeure.
+ 3. Documentation d'architecture manquante : schéma des modules et du pont Liveplay/VTT, tables et RPC Supabase, conventions (cache busting, tokens de couleur, classes de statut), procédure de release (incrément de ?v= et VER, tests à lancer).
+ 4. Vérifier que rien de secret n'apparaît dans les docs (dépôt public).
+
+3.7 Mission 6 : robustesse et sécurité légère (secondaire)
+ 1. Politiques RLS des 7 tables et exposition des RPC (qui peut écrire quoi avec la clé publique). Lecture seule, sans exploitation.
+ 2. Gestion d'erreur réseau : que se passe t il si Supabase est injoignable, si jsdelivr est bloqué, si un JSON est absent ? Dégradation propre ou écran vide ?
+ 3. XSS : points d'injection de HTML (innerHTML avec données de la base : noms de tokens, journaux, événements) et usage de la fonction d'échappement.
+ 4. Conditions de concurrence : deux écrans qui écrivent le même état (characters, vtt_token), perte de mise à jour.
+
+3.8 Méthode recommandée
+ 1. Outils : DevTools (Network, Performance, Memory, Coverage, Lighthouse), serveur statique local (python3 -m http.server), Playwright si disponible, analyse statique (grep, dépendances, comptage de lignes), git log et git blame pour dater le code.
+ 2. Mesurer à froid et à chaud, 3 passes par scénario, donner médiane et pire cas. Conditions : desktop sans limitation, puis 4G rapide et lente.
+ 3. Ne pas se limiter aux pistes de la liste : elles sont des points d'attention connus, pas des conclusions. Signaler tout ce qui semble anormal.
+ 4. Quand un constat dépend d'une donnée qu'Astra ne peut pas obtenir (compte Supabase, appareils réels), le dire explicitement.
+
+3.9 Livrables (tous dans audit/, créé par Astra)
+  audit/00_SYNTHESE.txt : 1 page. Les 10 constats les plus importants classés par impact, avec gain estimé et risque de régression.
+  audit/01_PERFORMANCE.txt : résultats des scénarios S1 à S11 (tableau : scénario, mesure, valeur, seuil acceptable, verdict), constats détaillés, preuves.
+  audit/02_RESPONSIVE.txt + audit/captures/ : constats par largeur.
+  audit/03_CODE_MORT_ET_REDONDANCE.txt : liste par fichier (ligne, nature, certitude, gain en lignes ou en Ko).
+  audit/04_ORGANISATION_REPO.txt : arborescence cible, table de correspondance, plan de migration en étapes réversibles.
+  audit/05_DOCUMENTATION.txt : état du README et du changelog, plan, squelette de changelog.
+  audit/06_ROBUSTESSE_SECURITE.txt : constats secondaires.
+  audit/07_PLAN_D_ACTION.txt : toutes les recommandations numérotées avec : identifiant, description, fichiers concernés, gain attendu, effort (S/M/L), risque de régression (faible/moyen/élevé), features de la PARTIE 2 potentiellement touchées, test de non régression à jouer, dépendances entre recommandations, ordre conseillé.
+  audit/08_LIMITES.txt : ce qui n'a pas pu être mesuré ou vérifié et pourquoi.
+
+Format : texte brut en UTF-8, français, listes numérotées, constats datés de la version auditée (v285), chaque constat avec un identifiant stable (ex : PERF-03, CSS-12, REPO-05) réutilisable dans le plan d'action.
+
+3.10 Critères de qualité de l'audit
+ 1. Chaque constat est reproductible (une commande, un scénario, un fichier et une ligne).
+ 2. Aucun constat n'est présenté comme certain s'il est une hypothèse.
+ 3. Chaque recommandation est chiffrée (gain) et assortie d'un test de non régression issu de la PARTIE 2.
+ 4. Le plan d'action est ordonné de sorte que la première vague (quick wins, risque faible) puisse être appliquée sans toucher à l'interface.
+ 5. Aucun fichier hors audit/ n'a été modifié (vérifiable avec git status et git diff).
+
+3.11 Définition de "terminé"
+L'audit est terminé quand les fichiers de 3.9 existent dans audit/, que git diff hors audit/ est vide, et que Roman peut lire 00_SYNTHESE.txt puis 07_PLAN_D_ACTION.txt et décider quoi lancer sans avoir à poser de question.
+
+FIN DU DOCUMENT
