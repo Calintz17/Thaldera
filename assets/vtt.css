@@ -290,3 +290,7 @@ video.vtt-img { object-fit: fill; }
 @keyframes vtt-shpop { from { transform: translateX(-50%) scale(.2); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 @keyframes vtt-shfl { 50% { transform: translateX(-50%) translateY(-7%); } }
 @keyframes vtt-shglow { 50% { opacity: .45; transform: scale(1.15); } }
+
+/* alignement des tokens : allie vert, neutre orange, ennemi rouge ; fond transparent pour les PNG detoures */
+.vtt-tk.al-a:not(.mj) { border-color: #2fd07a; } .vtt-tk.al-n:not(.mj) { border-color: #ff9f43; } .vtt-tk.al-e:not(.mj) { border-color: #e0707f; }
+.vtt-tk.tr { background: transparent; }

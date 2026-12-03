@@ -685,6 +685,8 @@
       return { x: Math.round((x - wi / 2 - ox) / c) * c + ox + wi / 2, y: Math.round((y - hi / 2 - oy) / c) * c + oy + hi / 2 };
     }
     const SHD = '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".55" stop-color="#5f8fe0"/><stop offset="1" stop-color="#22397a"/></linearGradient></defs><path d="M32 3 58 12v22c0 17-11 30-26 39C17 64 6 51 6 34V12z" fill="url(#shg)" stroke="#e3c273" stroke-width="3" stroke-linejoin="round"/><path d="M32 12 50 18v16c0 12-8 22-18 29-10-7-18-17-18-29V18z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><path d="M32 20v38M20 32h24" stroke="rgba(255,243,207,.75)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    const setAl = k => { [...sel].forEach(i => { const t = S.tokens.get(i); if (t && !t.d.fx) { t.d.al = k; paint(i); saveTok(i); } }); };
+    const alOf = d => d.al || (d.pj || d.cl ? 'a' : 'e');
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
     function paint(id) {
       const t = S.tokens.get(id); let el = els.get(id);
@@ -720,7 +722,7 @@
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';
       { const so = !d.fx && d.ov && d.ov.shield; let sh = $('.vtt-shd', el); if (so && !sh) { sh = document.createElement('i'); sh.className = 'vtt-shd'; sh.innerHTML = SHD; el.appendChild(sh); } else if (!so && sh) sh.remove(); }
-      el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
+      el.classList.toggle('pj', !!d.pj); el.classList.toggle('tr', !!(d.sm || d.tr)); ['a', 'n', 'e'].forEach(k => el.classList.toggle('al-' + k, !d.fx && alOf(d) === k)); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
     }
     const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { auraRm(el); el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
@@ -736,7 +738,7 @@
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
       const p = d.fx ? snapD({ fx: 1, w, fr: d.fr || 1, mur: d.mur, h: d.h || cell() / .76, rot: +d.rot || 0 }, c.x, c.y) : snap(c.x, c.y, w), id = rid();
-      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.ff && !d.fx ? { ff: 1, rot: +d.rot || 0 } : {}, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
+      S.tokens.set(id, { id, rev: 0, d: Object.assign({ src: d.src, n, x: p.x, y: p.y, w, pj: d.pj || '', gm: !!d.gm, z: Date.now() % 100000000 }, d.al ? { al: d.al } : {}, d.tr ? { tr: 1 } : {}, d.ff && !d.fx ? { ff: 1, rot: +d.rot || 0 } : {}, d.fx ? Object.assign({ fx: 1, rot: +d.rot || 0, fr: d.fr || 0, shp: d.shp || '' }, d.mur ? { mur: 1, h: d.h || cell() / .76 } : {}) : {}) });
       paint(id); saveTok(id); sel = new Set([id]); paintSel();
     }
     function centerOn(x, y) { const r = rect(); cam.x = r.width / 2 - x * cam.k; cam.y = r.height / 2 - y * cam.k; apply(); }
@@ -917,6 +919,7 @@
         if (!t.d.pj) items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
+        if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (contour vert)', () => setAl('a')], ['Neutre (contour orange)', () => setAl('n')], ['Ennemi (contour rouge)', () => setAl('e')]);
       } else if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.cl) {
         const cid = tk.dataset.id; items.push([(S.tokens.get(cid) || { d: {} }).d.sm ? 'Supprimer' : 'Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
       } else if (!tk && !wl) {
