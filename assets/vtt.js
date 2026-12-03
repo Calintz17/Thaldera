@@ -397,11 +397,11 @@
     }
     /* liste des auras d'un token : l'aura manuelle (d.aura) + les bulles automatiques des sorts (d.bub) */
     function auraList(d) {
-      const l = [], a = d.aura;
-      if (!d.fx && a && a.on && AUE.includes(a.e)) l.push({ k: 'm', e: a.e, r: Math.max(5, Math.min(120, +a.r || 20)) });
+      const l = [], a = d.aura, half = (+d.w || cell()) / cell() * 2.5; /* distance mesuree depuis le bord du token (emanation) */
+      if (!d.fx && a && a.on && AUE.includes(a.e)) l.push({ k: 'm', e: a.e, r: Math.max(5, Math.min(120, +a.r || 20)) + half });
       if (!d.fx && d.bub) Object.keys(d.bub).forEach(k => {
         const b = d.bub[k]; if (!b || !AUE.includes(b.e)) return;
-        l.push({ k: 'b' + k, e: b.e, bub: 1, op: +b.op || 0, r: b.abs ? Math.max(5, +b.r || 10) : ((+d.w || cell()) / cell() * 2.5 + (+b.r || 1)) });
+        l.push({ k: 'b' + k, e: b.e, bub: 1, op: +b.op || 0, r: half + (b.abs ? Math.max(5, +b.r || 10) : (+b.r || 1)) });
       });
       return l;
     }
@@ -918,10 +918,9 @@
         items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Aura...', () => popAura(id)]);
-        if (!t.d.pj) items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
-        if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (contour vert)', () => setAl('a')], ['Neutre (contour orange)', () => setAl('n')], ['Ennemi (contour rouge)', () => setAl('e')]);
+        if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (vert)', () => setAl('a'), alOf(t.d) === 'a' ? 'cur' : ''], ['Neutre (orange)', () => setAl('n'), alOf(t.d) === 'n' ? 'cur' : ''], ['Ennemi (rouge)', () => setAl('e'), alOf(t.d) === 'e' ? 'cur' : '']);
       } else if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.cl) {
         const cid = tk.dataset.id; items.push([(S.tokens.get(cid) || { d: {} }).d.sm ? 'Supprimer' : 'Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
       } else if (!tk && !wl) {
@@ -930,8 +929,20 @@
       }
       if (!items.length) return;
       const mb = (it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`;
-      const main = items.map((it, i) => [it, i]).filter(([it]) => !/^st/.test(it[2] || '') ), sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || ''));
-      menu.innerHTML = main.map(([it, i]) => mb(it, i)).join('') + (sts.length ? `<div class="ms"><b>Status</b><div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}</div>` : '');
+      /* volets : les entrees proches sont regroupees dans un bloc qui se deplie */
+      const grpOf = it => /^(Allié|Neutre|Ennemi)/.test(it[0]) ? 'Alignement' : /^(Longueur|Épaisseur|Taille) \d/.test(it[0]) ? it[0].split(' ')[0] : /^Pivoter/.test(it[0]) ? 'Rotation' : /^(Forme libre|Remettre en rond|Cacher aux|Montrer aux)/.test(it[0]) ? 'Affichage' : '';
+      const sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || '')), seen = {};
+      let html = '';
+      items.forEach((it, i) => {
+        if (/^st/.test(it[2] || '')) return;
+        const g = grpOf(it);
+        if (!g) { html += mb(it, i); return; }
+        if (seen[g]) return; seen[g] = 1;
+        const mem = items.map((x, k) => [x, k]).filter(([x]) => grpOf(x) === g);
+        if (mem.length < 2) { html += mb(it, i); return; }
+        html += `<details class="mg"><summary>${esc(g)}</summary>${mem.map(([x, k]) => mb(x, k)).join('')}</details>`;
+      });
+      menu.innerHTML = html + (sts.length ? `<div class="ms"><b>Status</b><div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}</div>` : '');
       menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
       menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
     }
@@ -977,7 +988,7 @@
       pop.innerHTML = `<div class="pg"><b>Aura</b></div><label class="tg"><input type="checkbox" data-au="on" ${a.on ? 'checked' : ''}><span>Activée</span></label>`
         + `<div class="pr pr2">${AUE.map(n => `<button type="button" data-au="e" data-v="${n}" class="${n === e ? 'on' : ''}">${n === 'Tenebres' ? 'Ténèbres' : n}</button>`).join('')}</div>`
         + `<div class="aur"><span>Distance</span><div class="aui"><input type="number" inputmode="numeric" min="5" max="120" step="5" data-au="r" value="${rr}" aria-label="Distance de l'aura en ft"><em>ft</em></div></div>`
-        + `<p class="ph">Cercle autour du token, par défaut 20 ft. Il suit le token et tourne lentement.</p>`;
+        + `<p class="ph">Distance mesurée depuis le bord du token, comme une émanation : 20 ft = 4 cases au-delà du token.</p>`;
     }
     function auSet(patch) {
       const t = S.tokens.get(auEd); if (!t) return;

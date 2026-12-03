@@ -292,3 +292,15 @@ video.vtt-img { object-fit: fill; }
 /* alignement des tokens : allie vert, neutre orange, ennemi rouge ; fond transparent pour les PNG detoures */
 .vtt-tk.al-a:not(.mj) { border-color: #2fd07a; } .vtt-tk.al-n:not(.mj) { border-color: #ff9f43; } .vtt-tk.al-e:not(.mj) { border-color: #e0707f; }
 .vtt-tk.tr { background: transparent; }
+
+/* menu contextuel : volets (v283) */
+.vtt-menu { max-height: calc(100% - 12px); overflow-y: auto; }
+.vtt-menu details.mg { border-radius: 5px; }
+.vtt-menu details.mg > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 10px; border-radius: 5px; color: var(--tdc-372); font: 13px 'Inter',system-ui, sans-serif; cursor: pointer; }
+.vtt-menu details.mg > summary::-webkit-details-marker { display: none; }
+.vtt-menu details.mg > summary::after { content: '\203A'; font-size: 16px; opacity: .7; transition: transform .15s; }
+.vtt-menu details.mg[open] > summary::after { transform: rotate(90deg); }
+.vtt-menu details.mg > summary:hover { background: var(--tdc-435); }
+.vtt-menu details.mg > button { padding-left: 22px; }
+.vtt-menu button.cur { font-weight: 700; }
+.vtt-menu button.cur::before { content: '\2713\00a0'; }
