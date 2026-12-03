@@ -50,10 +50,12 @@
   V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/' + encodeURIComponent(c.tok) : (c && c.chibi) || '';
   const ASV = ((document.querySelector('script[src*="vtt.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   const bust = u => ASV && /\/img\/fx\//.test(u || '') ? u.split('?')[0] + '?v=' + ASV : u;
+  const TKN = { 'main-du-mage': 'main-du-mage-r', 'rejeton-de-l-ombre': 'rejeton-r', 'chouette-geante': 'chouette-geante-r', 'chouette': 'chouette-r' };
+  const fixSrc = u => String(u || '').replace(/img\/(?:tokens|liveplay\/shapeshift)\/(main-du-mage|rejeton-de-l-ombre|chouette-geante|chouette)\.webp/, (m, k) => 'img/tokens/' + TKN[k] + '.webp');
   function srcOf(d) {
     const pc = d.pj && CFG && CFG.chars && CFG.chars.find(c => c.id === d.pj), tu = pc && pc.tok ? V.tokUrl(pc) : '';
     const st = d.pj && S.chars[d.pj], f = st && st.form;
-    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : (tu || bust(d.src));
+    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : (tu || bust(fixSrc(d.src)));
   }
   const rid = () => Math.random().toString(36).slice(2, 12);
   const me = () => LS.get('lp-me') || '';
@@ -366,10 +368,10 @@
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
       if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
       if (AURAS[en]) return fxPut(pj, 'bub', 'sp', Object.assign({ e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en }, AURAS[en][1] >= 30 ? { op: .5 } : {}));
-      if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage.webp', n: 'Main du mage', w: .7, nh: 1 });
-      if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/tokens/chouette.webp', n: 'Chouette', w: .7, nh: 1 });
-      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/tokens/chouette-geante.webp', n: 'Chouette géante', w: 2, nh: 1 });
-      if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-de-l-ombre.webp', n: 'Rejeton de l\'ombre', w: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
+      if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage-r.webp', n: 'Main du mage', w: .7, nh: 1 });
+      if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/tokens/chouette-r.webp', n: 'Chouette', w: .7, nh: 1 });
+      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/tokens/chouette-geante-r.webp', n: 'Chouette géante', w: 2, nh: 1 });
+      if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-r.webp', n: 'Rejeton de l\'ombre', w: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
       return false;
     }
     /* etat de la fiche -> bulles qui dependent des PV temporaires ou de la concentration */

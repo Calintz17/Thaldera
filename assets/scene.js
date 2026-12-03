@@ -666,7 +666,7 @@
     }
     const chars = (CFG && CFG.chars) || [];
     /* personnages joues par le MJ, sans fiche Liveplay : token libre, deplace par le MJ */
-    const XPJ = [['Ink', 'Player Ink token.png'], ['Olyssane', 'Player Olyssane Token.png']], XSM = [['Chouette', 'img/tokens/chouette.webp'], ['Main du mage', 'img/tokens/main-du-mage.webp'], ['Rejeton de l\'ombre', 'img/tokens/rejeton-de-l-ombre.webp']];
+    const XPJ = [['Ink', 'Player Ink token.png'], ['Olyssane', 'Player Olyssane Token.png']], XSM = [['Chouette', 'img/tokens/chouette-r.webp'], ['Main du mage', 'img/tokens/main-du-mage-r.webp'], ['Rejeton de l\'ombre', 'img/tokens/rejeton-r.webp']];
     const row = (attrs, img, name) => `<button type="button" class="sc-pnj sc-tk" draggable="true" data-g="tok" ${attrs}><img src="${esc(img)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="t"><b>${esc(name)}</b></span></button>`;
     let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, (window.__vtt && window.__vtt.tokUrl(c)) || c.chibi, c.court)).join('')}${XPJ.map(([n, f]) => { const u = (window.__vtt && window.__vtt.tokUrl({ tok: f })) || ''; return row(`data-xn="${esc(n)}" data-src="${esc(u)}"`, u, n); }).join('')}${XSM.map(([n, u]) => row(`data-xn="${esc(n)}" data-src="${esc(u)}" data-tr="1"`, u, n)).join('')}</section>` : '';
     const groups = {}; items.forEach(it => (groups[it.city] = groups[it.city] || []).push(it));

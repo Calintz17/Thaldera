@@ -1421,6 +1421,7 @@
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
     if (page) { page.scrollTop = top; root.style.setProperty('--lp-vh', page.clientHeight + 'px'); }
     { const tb = root.querySelector('.lp-tabs'), on = tb && tb.querySelector('button.on'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }
+    reapplyPress();
     if (keep) { const e = root.querySelector('#' + keep.id); if (e) { e.focus(); if (keep.s != null && e.setSelectionRange && e.type !== 'number') { try { e.setSelectionRange(keep.s, keep.s); } catch (x) { /* ignore */ } } } }
   }
 
@@ -1441,9 +1442,11 @@
     render();
     const page = root && root.closest('.livepage'); if (page) page.scrollTop = 0;
   }
-  /* confirmation visuelle d'un lancer : anneau dore qui s'etend depuis le bouton (survit au re-rendu) */
-  function flashBtn(b) {
-    try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'lp-flash'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(f); setTimeout(() => f.remove(), 750); } catch (e) { /* ignore */ }
+  /* retour visuel d'un lancer : le bouton s'enfonce brievement. Le rendu remplace le DOM, donc on memorise le sort et on re-applique l'effet apres rendu. */
+  function flashBtn(b) { view._press = { key: b.dataset.key, t: Date.now() }; b.classList.add('lp-pressed'); }
+  function reapplyPress() {
+    const p = view._press; if (!p || Date.now() - p.t > 450 || !root) return;
+    const el = [...root.querySelectorAll('[data-act="cast"]')].find(x => x.dataset.key === p.key); if (el) el.classList.add('lp-pressed');
   }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
