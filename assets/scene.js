@@ -7,7 +7,7 @@
   const inFrame = window.top !== window.self;
   const miniOn = () => /[?&]mini=1/.test(location.hash);
   const embedOn = () => /[?&]embed=1/.test(location.hash);
-  const syncMini = () => { document.documentElement.classList.toggle('lp-mini', inFrame && miniOn()); document.documentElement.classList.toggle('lp-embed', inFrame && embedOn()); };
+  const syncMini = () => { document.documentElement.classList.toggle('lp-mini', inFrame && miniOn()); document.documentElement.classList.toggle('lp-embed', inFrame && embedOn()); document.documentElement.classList.toggle('lp-solo', inFrame && /[?&]solo=1/.test(location.hash)); };
   // Dans le cadre de la mini-fiche : seulement le mode compact, aucun overlay.
   if (inFrame) {
     syncMini(); window.addEventListener('hashchange', syncMini);
@@ -18,6 +18,18 @@
     });
     return;
   }
+
+  /* fiche ouverte en grand par le MJ : iframe plein ecran sans l'en-tete du Codex, bouton de retour a la scene */
+  function closeFiche() { const o = document.getElementById('mj-fiche'); if (o) o.remove(); }
+  function openFiche(id) {
+    closeFiche();
+    const base = location.pathname.replace(/[^/]*$/, '') + 'index.html', o = document.createElement('div'); o.id = 'mj-fiche'; o.className = 'mj-fiche';
+    o.innerHTML = '<iframe title="Fiche du personnage" src="' + esc(base + '#/live/' + encodeURIComponent(id) + '?solo=1') + '"></iframe><button type="button" class="mj-fback">Revenir sur la scène</button>';
+    document.body.appendChild(o);
+    $('.mj-fback', o).addEventListener('click', closeFiche);
+  }
+  window.addEventListener('message', ev => { const d = ev.data; if (d && d.lpOpen && ev.origin === location.origin) openFiche(String(d.lpOpen)); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeFiche(); });
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
@@ -85,12 +97,18 @@
       if (ovEl) renderSide();
     } catch (e) { /* hors ligne : pas de scene */ }
   }
+  /* asset precedent : le MJ bascule d'un affichage a l'autre (map, document, landscape) sans repasser par la liste */
+  let prevScene = null; try { prevScene = JSON.parse(LS.get('lp-prev-scene') || 'null'); } catch (e) { prevScene = null; }
+  const sceneKey = x => x && (x.k || x.t || (x.s && x.s.length)) ? (x.k || '') + '|' + (x.id || '') + '|' + (x.n || 0) : '';
   async function push(d) {
     if (!sb) return toast('Hors ligne');
     const { data, error } = await sb.rpc('scene_set', { p_data: d || {} });
     if (error) return toast('Envoi impossible : ' + error.message);
+    if (sceneKey(scene) && sceneKey(scene) !== sceneKey(d)) { prevScene = scene; try { LS.set('lp-prev-scene', JSON.stringify(prevScene)); } catch (e) { /* ignore */ } }
     apply({ rev: data, data: d || {} });
+    paintGMState();
   }
+  const goBack = () => { if (!prevScene || !sceneKey(prevScene)) return toast('Aucun asset précédent'); return push(prevScene); };
   function toast(msg) {
     let t = $('.sc-toast');
     if (!t) { t = document.createElement('div'); t.className = 'sc-toast'; document.body.appendChild(t); }
@@ -308,7 +326,7 @@
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
     
     boardEl.innerHTML = `
-      <section class="mj-stage"><div class="mj-stbar"><b class="mj-st"></b><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
+      <section class="mj-stage"><div class="mj-stbar"><b class="mj-st"></b><button type="button" class="stop back" data-g="back" title="Revenir à l'asset précédent">Revenir à l'asset précédent</button><button type="button" class="stop" data-g="stop">Arrêter le partage</button></div>
         <div class="mj-prev"><div class="mj-frame"><img class="bg" alt=""><img class="ov" alt=""></div><p class="mj-cap"></p><div class="mj-nav"></div></div>
         <div class="mj-vtt"></div><p class="mj-novtt">Aucune map diffusée. Choisis une map dans le sélecteur.</p></section>
       <div class="mj-mid mj-pane ctl"></div>
@@ -533,6 +551,7 @@
   }
   function paintGMState() {
     const stop = boardEl && $('.mj-stbar [data-g="stop"]', boardEl); if (stop) stop.disabled = !slides().length;
+    { const bk = boardEl && $('.mj-stbar [data-g="back"]', boardEl); if (bk) bk.disabled = !(prevScene && sceneKey(prevScene)); }
     const tg = boardEl && $('.mj-stbar [data-g="tgo"]', boardEl), ts = boardEl && $('.mj-stbar [data-g="tstop"]', boardEl);
     if (tg) { tg.textContent = !timer.on ? 'Lancer le timer' : timer.run ? 'Pause timer' : 'Reprendre timer'; tg.classList.toggle('live', !!timer.on && !!timer.run); }
     if (ts) ts.hidden = !timer.on;
@@ -682,6 +701,7 @@
     if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });
     if (a === 'mstop') return pushMusic({});
     if (a === 'malb') { LS.set(ALK, b.dataset.a); return paintMusic(); }
+    if (a === 'back') return goBack();
     if (a === 'stop') return push({});
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {

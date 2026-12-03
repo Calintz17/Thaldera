@@ -12,7 +12,7 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
-  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex']];
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled']];
   V.STATUS = STATUS;
   const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
@@ -36,6 +36,7 @@
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
   V.initOn = false;
   S.turn = null;
+  V.shadowClone = pj => (view && view.cloneOf ? view.cloneOf(pj) : false);
   V.setTurn = (tk, pj) => { const n = tk || pj ? { tk: tk || '', pj: pj || '' } : null, o = S.turn; if (JSON.stringify(o) === JSON.stringify(n)) return; S.turn = n; if (view) { view.paintAll(); if (n && view.nudgeTurn) view.nudgeTurn(); } };
   const isTurn = t => !!S.turn && !t.d.fx && (S.turn.tk ? S.turn.tk === t.id : !!S.turn.pj && t.d.pj === S.turn.pj);
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
@@ -78,6 +79,7 @@
       .on('broadcast', { event: 'drag' }, m => { if (view) view.ghost(m.payload); })
       .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { if (view) view.ping(m.payload); })
+      .on('broadcast', { event: 'd20' }, m => { if (view && view.d20) view.d20(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
       .subscribe();
     loadChars();
@@ -160,6 +162,7 @@
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     sel: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10.5 19z" fill="currentColor"/></svg>',
     ping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.7 4.7a10.4 10.4 0 0 0 0 14.6M19.3 4.7a10.4 10.4 0 0 1 0 14.6"/></svg>',
+    d20: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 2.5 7.5 14h9zM3.5 7.5 7.5 14l-4 2.5M20.5 7.5 16.5 14l4 2.5M7.5 14 12 21.5 16.5 14"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>',
@@ -182,7 +185,7 @@
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
-        <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
+        <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Lancer un D20 (visible par tous)">${I.d20}</button>
         ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
@@ -194,8 +197,58 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
+    /* D20 public : tirage uniforme 1-20 (rejet sur crypto), diffuse a tous, meme animation de 4 s partout */
+    let d20Cool = 0, d20Box = null, d20Raf = 0, d20Tm = [];
+    const rnd20 = () => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / 20) * 20; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % 20 + 1; };
+    function rollD20(btn) {
+      const now = Date.now(); if (now < d20Cool) return;
+      d20Cool = now + 6500; if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 6500); }
+      const v = rnd20(); send('d20', { v, t: now }); playD20(v);
+    }
+    function playD20(v) {
+      cancelAnimationFrame(d20Raf); d20Tm.forEach(clearTimeout); d20Tm = []; if (d20Box) d20Box.remove();
+      v = Math.max(1, Math.min(20, v | 0));
+      const box = document.createElement('div'); box.className = 'vtt-d20';
+      box.innerHTML = '<div class="d20-in"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="d20g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a66"/><stop offset="1" stop-color="#0f1730"/></linearGradient></defs><path class="d20-b" d="M100 8 182 54v92L100 192 18 146V54z" fill="url(#d20g)"/><path class="d20-f" d="M100 8 54 128h92zM18 54l36 74-36 18M182 54l-36 74 36 18M54 128l46 64 46-64"/></svg><b class="d20-n">20</b></div>';
+      (root.querySelector('.vtt') || root).appendChild(box); d20Box = box;
+      const num = $('.d20-n', box), inn = $('.d20-in', box), T = 4000, t0 = performance.now();
+      let shown = 0, nextAt = 0;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - p, 3), wob = (1 - p) * (1 - p);
+        inn.style.transform = `perspective(700px) rotateX(${Math.sin(p * 14) * 38 * wob}deg) rotateY(${Math.cos(p * 11) * 38 * wob}deg) rotateZ(${e * 1080}deg) scale(${.82 + .18 * Math.min(1, p * 4)})`;
+        num.style.transform = `rotate(${-e * 1080}deg)`;
+        if (now >= nextAt && p < 1) { let r; do { r = 1 + Math.floor(Math.random() * 20); } while (r === shown); shown = r; num.textContent = r; nextAt = now + 55 + 380 * p * p; }
+        if (p < 1) d20Raf = requestAnimationFrame(step);
+        else { inn.style.transform = 'none'; num.style.transform = 'none'; num.textContent = v; box.classList.add('done'); if (v === 20) box.classList.add('crit'); if (v === 1) box.classList.add('fail'); d20Tm.push(setTimeout(() => box.classList.add('out'), 4200), setTimeout(() => { box.remove(); if (d20Box === box) d20Box = null; }, 4900)); }
+      };
+      d20Raf = requestAnimationFrame(step);
+    }
+    /* Shadow-Cat Armor : le double d'ombre est une copie du token a 40 %, posee sur la case libre la plus proche */
+    function cloneOf(pj) {
+      const src = [...S.tokens.values()].find(t => t.d.pj === pj && !t.d.fx); if (!src) { toast('Le token n\'est pas sur la map'); return false; }
+      [...S.tokens.values()].filter(t => t.d.cl === pj).forEach(t => delTok(t.id));
+      const c = cell(), w = +src.d.w || c, cand = [];
+      for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++) if (dx || dy) cand.push([dx, dy]);
+      cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]) || Math.abs(b[0]) - Math.abs(a[0]));
+      const others = [...S.tokens.values()].filter(t => !t.d.fx && t.id !== src.id);
+      let pos = null;
+      for (const [dx, dy] of cand) {
+        const q = snap(src.d.x + dx * c, src.d.y + dy * c, w);
+        if (W && (q.x < 0 || q.y < 0 || q.x > W || q.y > H)) continue;
+        if (others.some(t => Math.hypot(t.d.x - q.x, t.d.y - q.y) < c * .8)) continue;
+        if (Math.hypot(src.d.x - q.x, src.d.y - q.y) < c * .8) continue;
+        try { if (blockedMove(src.d.x, src.d.y, q.x, q.y)) continue; } catch (e) { /* ignore */ }
+        pos = q; break;
+      }
+      if (!pos) pos = snap(src.d.x + c, src.d.y, w);
+      const id = rid();
+      S.tokens.set(id, { id, rev: 0, d: { src: src.d.src, n: '', x: pos.x, y: pos.y, w, pj: '', cl: pj, gm: false, z: Date.now() % 100000000 } });
+      paint(id); saveTok(id); toast('Double d\'ombre invoqué');
+      return true;
+    }
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
+    const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
     function auraRm(el) { if (el && el._au) { el._au.remove(); el._au = null; } }
     function auraPos(el, box) {
       const au = el._au; if (!au || !box) return;
@@ -207,7 +260,7 @@
       if (!on) return auraRm(el);
       let au = el._au;
       if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._au = au; }
-      const src = 'img/fx/' + a.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild;
+      const own = AUO.includes(a.e), src = own ? 'img/fx/aura/' + a.e + '.webp?v=' + ASV : 'img/fx/' + a.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild; au.classList.toggle('own', own);
       if (im.getAttribute('src') !== src) im.src = src;
       el._ar = Math.max(5, Math.min(120, +a.r || 20)); au.classList.toggle('fogged', el.classList.contains('fogged'));
       auraPos(el, tokenBoxes.get(el));
@@ -513,6 +566,7 @@
         if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : d.mur ? '2.2% / 7.9%' : '7.9%'; } else if (fb) fb.remove(); }
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
+      el.classList.toggle('cl', !!d.cl); el.style.opacity = d.cl ? '.4' : '';
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
     }
@@ -570,14 +624,14 @@
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm)) return;
-        if (!gm && !t.d.pj) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
+        if (!gm && !t.d.pj && !t.d.cl) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
         if ((t.d.fx || t.d.ff) && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
-        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj)); t.d.z = Date.now() % 100000000;
+        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj) || ((S.tokens.get(i) || { d: {} }).d.cl)); t.d.z = Date.now() % 100000000;
         gesture = { type: 'drag', ids, start: w, orig: ids.map(i => ({ id: i, x: S.tokens.get(i).d.x, y: S.tokens.get(i).d.y })), sx: ev.clientX, sy: ev.clientY, moved: false };
         return;
       }
@@ -701,15 +755,17 @@
       } else if (tk && gm) {
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
-        items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
+        if (!t.d.pj) items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
         if (V.hooks.addInit) items.push(['Ajouter à l\'initiative', () => { V.hooks.addInit([...sel].map(i => { const x = S.tokens.get(i); return x && { tk: i, n: x.d.n || '', pj: x.d.pj || '' }; }).filter(Boolean)); }]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Aura...', () => popAura(id)]);
-        items.push(['Points de vie...', () => popHp(id)]);
+        if (!t.d.pj) items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
+      } else if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.cl) {
+        const cid = tk.dataset.id; items.push(['Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
@@ -1039,6 +1095,7 @@
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
       else if (t === 'undo') V.undo();
+      else if (t === 'd20') rollD20(b);
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
@@ -1068,7 +1125,7 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, nudgeTurn, resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, d20: p => playD20((p && p.v) | 0), resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
       destroy: () => { cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };

@@ -88,7 +88,8 @@
     poisoned: ['Poisonned', 'Empoisonné : désavantage aux jets d\'attaque et aux tests de caractéristique.'],
     burning: ['Burning', 'En feu : subit des dégâts de feu au début de son tour, action pour éteindre.'],
     unsettled: ['Unsettled', 'Déstabilisé : effet décidé par le MJ.'],
-    hex: ['Hex', 'Hexé : dégâts supplémentaires de la cible du Maléfice.']
+    hex: ['Hex', 'Hexé : dégâts supplémentaires de la cible du Maléfice.'],
+    grappled: ['Grappled', 'Agrippé : vitesse à 0 tant que l\'agrippeur te tient. Tu t\'échappes avec une action (Athlétisme ou Acrobaties contre son DD).']
   };
   const BLOCKED_BY = { paralyzed: ['cast', 'bjet', 'bonce', 'jetsp', 'ituse', 'itjet', 'use', 'pwuse', 'rollx', 'rhit', 'rdmg', 'rsk', 'rpw', 'libdrink', 'actf', 'wsf', 'elixpick'] };
   const isBlocked = (st, act) => (st.status || []).some(k => (BLOCKED_BY[k] || []).includes(act));
@@ -428,6 +429,7 @@
     const c = cfgOf(id), st = S(id), r = resOf(c, key), u = st.res[key] || 0;
     st.res[key] = Math.max(0, Math.min(r.max, u + d));
     if (st.res[key] === u) return;
+    if (key === 'double' && d > 0) { try { const VV = window.__vtt || (window.parent !== window && window.parent.__vtt); if (VV && VV.shadowClone) VV.shadowClone(id); } catch (e) { /* ignore */ } }
     return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})`, 'res');
   }
   function hpAct(id, type, amt, pre) {
@@ -935,6 +937,12 @@
     if(a.phase==='choose')return "Choisis l'arme à invoquer.";
     return st&&!st.eq.includes(a.name)?`${esc(a.name||'')} a été invoquée, puis rangée.`:`${esc(a.name||'')} est invoquée. Durée : une heure.`;
   }
+  /* toutes les cartes de l'arsenal, faces visibles, en galerie sous le tirage */
+  function arsGallery(c){
+    const list=arsPool(c).concat(arsFixed(c)?[arsFixed(c)]:[]);
+    if(!list.length)return '';
+    return `<div class="ars-gal"><h3>Toutes tes cartes</h3><div class="ars-gal-grid">${list.map(w=>`<div class="lp-acard flip ars-gc" title="${esc(w.n)}"><span class="ars-float"><span class="ars-flipper">${arsBack()}${arsFace(w,ARS_META[arsKey(w.arc)])}</span></span></div>`).join('')}</div></div>`;
+  }
   function arsenalPanel(c,st){
     const pool=arsPool(c);
     let a=st.ars=st.ars||{phase:'idle',deck:[],rev:[],pick:null};
@@ -943,7 +951,7 @@
     const pile=Array.from({length:pool.length},(_,i)=>`<i class="ars-pc" style="--pi:${i}">${arsBack()}</i>`).join('');
     return `<section class="lp-ars" data-phase="${a.phase}" data-revealed="${a.rev.length}"><header class="lp-ars-head"><span class="ars-kicker">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2><p class="lp-ars-note" role="status" aria-live="polite">${arsNote(a,st)}</p><span class="ars-progress">${a.rev.length} / 2 arcanes révélés</span></header>
       <div class="lp-ars-table"><div class="ars-ritual" aria-hidden="true">${arsRing()}<img class="ars-ritual-veve" src="img/ui/veve-gran-brijit.webp" alt=""></div><div class="lp-acards">${cards}</div><button type="button" class="lp-pile" data-act="ars-draw" aria-label="Mélanger et distribuer">${pile}<span class="ars-cta">Mélanger et tirer</span></button></div>
-      <footer class="lp-ars-foot">${a.phase==='idle'?'':'<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</footer></section>`;
+      <footer class="lp-ars-foot">${a.phase==='idle'?'':'<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</footer>${arsGallery(c)}</section>`;
   }
   function arsSync(){
     const st=S(view.char),a=st.ars,el=root.querySelector('.lp-ars');if(!el)return;
@@ -1414,7 +1422,8 @@
     view.mini = /[?&]mini=1/.test(sub || '');
     sub = (sub || '').split('?')[0];
     const keepDM = view._dmOpen; view._dmOpen = false;
-    view.fromDM = !!keepDM && sub !== 'dm' && sub !== '';
+    view.solo = /[?&]solo=1/.test(location.hash);
+    view.fromDM = (!!keepDM && sub !== 'dm' && sub !== '') || view.solo;
     view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null;
     view.cast = null; view.heal = null; view.confirm = null; view.open = null; view.q = ''; view.act = 'all';
     if (sub === 'dm') view.mode = 'dm';
@@ -1427,7 +1436,7 @@
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.act, c = view.char;
-    if (a === 'opench') { view._dmOpen = true; return; }
+    if (a === 'opench') { if (window.parent !== window && /[?&]embed=1/.test(location.hash)) { e.preventDefault(); try { window.parent.postMessage({ lpOpen: b.dataset.char }, location.origin); } catch (x) { /* ignore */ } return; } view._dmOpen = true; return; }
     if (a.indexOf('ars-') === 0) return arsClick(a, b);
     if (a === 'kw') { view.pop = b.dataset.id; return render(); }
     if (a === 'libopen') { view.libopen = true; view.libq = ''; render(); const i = root.querySelector('#lp-libq'); if (i) i.focus(); return; }
