@@ -6433,6 +6433,13 @@
       "On l'atteint depuis Uruzal en remontant le fleuve Nahur.",
       "D'après Ankou Urameï, il faut y ouvrir le temple du Visage de l'Aigle pour trouver le passage discret vers Minauros."
     ],
+    "cartes": [
+      {
+        "id": "temple-jaguar",
+        "img": "img/cartes/tzakar-temple-jaguar.webp",
+        "legende": "Tzakar, le temple du Jaguar de Balam"
+      }
+    ],
     "pos": {
       "x": 0.325,
       "y": 0.292
