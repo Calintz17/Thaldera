@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v293 : effets de sorts. Animation de lancement par-dessus le token en vue du dessus (soin vert avec etincelles et croix, vue par toute la table) et zones posees automatiquement au centre de la map (forme, taille et element selon le sort), que le joueur deplace ensuite. Tables dans assets/spellfx.js, test dans tests/e2e/spellfx.py.
 - v292 : course mount/unmount de Liveplay corrigee (garde d annulation, client Supabase reutilise, 0 canal orphelin), banc d essai navigateur versionne dans tests/e2e, README mis a jour.
 - v289 a v291 : auras Magie, Foudre, Terre, Poison en 640 px, config Supabase legere (data/live-light.json, a regenerer avec tools/build_live_light.py apres toute modification de data/liveplay.json), iframes Liveplay sans chargement de la base du Codex, zones tactiles invisibles.
 - v287 et v288 : nettoyage (fonctions et CSS morts, variantes d image legeres, correctif largeur Liveplay mobile).

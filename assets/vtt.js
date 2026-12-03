@@ -87,6 +87,7 @@
       .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { if (view) view.ping(m.payload); })
       .on('broadcast', { event: 'd20' }, m => { if (view && view.d20) view.d20(m.payload); })
+      .on('broadcast', { event: 'sfx' }, m => { if (view && view.sfx) view.sfx(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
       .subscribe();
     loadChars();
@@ -361,9 +362,42 @@
     }
     const SHIELD_E = { philippa: 'Necro', harfang: 'Rose', jane: 'Tenebres' };
     const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Magie', 10] };
+    /* animation de lancement par-dessus le token du lanceur (vue du dessus), vue par toute la table */
+    function sfxPos(el, box) {
+      if (!el._sfx || !box) return;
+      const D = (+box.w || cell()) * 2.8 * cam.k;
+      el._sfx.forEach(b => { b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px'; });
+    }
+    function sfx(o) {
+      const t = o && o.pj && onMap(o.pj), el = t && els.get(t.id); if (!el || !window.SpellFX) return false;
+      const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; tks.appendChild(b);
+      (el._sfx = el._sfx || []).push(b); sfxPos(el, tokenBoxes.get(el));
+      SpellFX.play(b.firstChild, { k: o.k, e: o.e }, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
+      return true;
+    }
+    /* zone d'un sort : posee au centre de la map (ou sur le lanceur), deplacable par son proprietaire */
+    function zonePut(pj, en, z) {
+      const src = onMap(pj); if (z.self && !src) return false;
+      const c = cell(), fr = z.s === 'm' ? .92 : .76, nm = z.s === 'c' ? 'Cercle' : z.s === 'q' ? 'Carre' : 'Mur';
+      [...S.tokens.values()].filter(t => t.d.fx && t.d.ow === pj && t.d.sp === en).forEach(t => delTok(t.id));
+      const r = rect(), ctr = z.self ? { x: src.d.x, y: src.d.y } : (W && H ? { x: W / 2, y: H / 2 } : toWorld(r.left + r.width / 2, r.top + r.height / 2));
+      const w = c * (z.s === 'm' ? z.l : z.d) / 5 / fr, id = rid();
+      const d = { fx: 1, src: new URL('img/fx/' + encodeURIComponent(z.el + ' - ' + nm + '.webp'), location.href).href + '?v=' + ASV, n: '', x: 0, y: 0, w, pj: '', ow: pj, sp: en, gm: false, rot: 0, fr, shp: z.s === 'c' ? 'c' : z.s === 'm' ? 'm' : 's', z: Date.now() % 100000000 };
+      if (z.s === 'm') { d.mur = 1; d.h = c * (z.t || 5) / 5 / .76; }
+      if (z.cc) d.cc = en; else d.exp = Date.now() + 5 * 60000;
+      const q = snapD(d, ctr.x, ctr.y); d.x = q.x; d.y = q.y;
+      S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id);
+      const sx = cam.x + d.x * cam.k, sy = cam.y + d.y * cam.k; if (sx < 0 || sy < 0 || sx > r.width || sy > r.height) centerOn(d.x, d.y);
+      toast('Zone posée : déplace-la où tu veux');
+      return true;
+    }
     function castFx(o) {
       if (!o || !o.pj || !onMap(o.pj)) return false;
       const pj = o.pj, en = o.en, until = V.initOn ? { rd: V.round } : { rd: -1, exp: Date.now() + 30000 };
+      if (window.SpellFX) {
+        const fk = SpellFX.kindOf(o); if (fk) { sfx({ pj, k: fk.k, e: fk.e }); send('sfx', { pj, k: fk.k, e: fk.e }); }
+        const zn = SpellFX.zoneOf(en); if (zn && zonePut(pj, en, zn)) return true;
+      }
       if (en === 'Shield') { return fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); }
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
       if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
@@ -376,6 +410,7 @@
     }
     /* etat de la fiche -> bulles qui dependent des PV temporaires ou de la concentration */
     function syncFx(o) {
+      if (o && o.pj) [...S.tokens.values()].filter(z => z.d.fx && z.d.ow === o.pj && z.d.cc && o.concEn !== z.d.cc).forEach(z => delTok(z.id));
       const t = o && onMap(o.pj); if (!t || !t.d.bub) return false;
       const b = t.d.bub; let drop = Object.keys(b).filter(k => (b[k].tp && !(o.tmp > 0)) || (b[k].cc && o.concEn !== b[k].cc));
       if (!drop.length) return false;
@@ -383,7 +418,7 @@
       paint(t.id); saveTok(t.id); return true;
     }
     function roundEnd(r) { if (gm) fxPrune(e => e && e.rd >= 0 && r > e.rd); }
-    const fxTm = setInterval(() => { if (gm) fxPrune(e => e && e.exp && e.exp < Date.now()); }, 2000);
+    const fxTm = setInterval(() => { if (gm) { fxPrune(e => e && e.exp && e.exp < Date.now()); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); } }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
     const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Magie', 'Foudre', 'Terre', 'Poison'];
@@ -436,6 +471,7 @@
       el.style.width = size + 'px';
       el.style.height = hs + 'px';
       if (el._aus) auraPos(el, box);
+      if (el._sfx) sfxPos(el, box);
     }
     const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
@@ -714,7 +750,7 @@
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
-      el.classList.toggle('fx', !!d.fx);
+      el.classList.toggle('fx', !!d.fx); el.classList.toggle('fxo', !!d.fx && !!d.ow);
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
@@ -780,15 +816,16 @@
       if (tool === 'calib') { gesture = { type: 'calib', a: w }; return; }
       const tk = ev.target.closest('.vtt-tk');
       if (tk) {
-        const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm)) return;
-        if (!gm && !t.d.pj && !t.d.cl) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
+        const id = tk.dataset.id, t = S.tokens.get(id); if (!t || (t.d.fx && !gm && !t.d.ow)) return;
+        if (t.d.fx && !gm && (ev.target.classList.contains('vtt-cn') || ev.target.classList.contains('vtt-rz'))) return;
+        if (!gm && !t.d.pj && !t.d.cl && !t.d.ow) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
         if ((t.d.fx || t.d.ff) && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
-        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj) || ((S.tokens.get(i) || { d: {} }).d.cl)); t.d.z = Date.now() % 100000000;
+        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj) || ((S.tokens.get(i) || { d: {} }).d.cl) || ((S.tokens.get(i) || { d: {} }).d.ow)); t.d.z = Date.now() % 100000000;
         gesture = { type: 'drag', ids, start: w, orig: ids.map(i => ({ id: i, x: S.tokens.get(i).d.x, y: S.tokens.get(i).d.y })), sx: ev.clientX, sy: ev.clientY, moved: false };
         return;
       }
@@ -1295,7 +1332,7 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, syncFx, roundEnd, d20: p => playD20((p && p.v) | 0, p && p.t), resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, sfx, syncFx, roundEnd, d20: p => playD20((p && p.v) | 0, p && p.t), resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
       destroy: () => { clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
