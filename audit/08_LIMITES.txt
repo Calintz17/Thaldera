@@ -1,0 +1,9 @@
+THALDERA CODEX | AUDIT EXTERNE | 03/12/2026 | v285
+SHA audité : 23f6c159c62d3036ceda6a295cc5a7e63ab49f3a
+[M] fait mesuré statiquement ou SQL; [L] fait lu; [H] hypothèse. Objectifs de gain non mesurés. Audit partiel : pas de navigateur.
+
+1. Clone local impossible : git ls-remote https://github.com/Calintz17/Thaldera.git HEAD -> Could not resolve host: github.com. Chromium/Playwright installés, mais pas de clone/réseau. Connecteur GitHub lit arbre et fichiers texte, pas exécution directe du site. Aucun scénario S1-S11 chronométré; aucune capture, FPS, TTI, LCP, heap, requête HTTP réelle, Coverage, Lighthouse, validation tactile, long task. Pas de dossier captures vide créé (Git ne suit pas les dossiers vides). Aucun chiffre inventé.
+2. Supabase : lecture effective catalogues, fonctions, politiques, publication, tailles/counts. Aucune mutation, pas de test bypass, pas d'appel RPC, aucun projet de test créé. Détails sensibles d'autorisations non publiés dans dépôt public; à transmettre au propriétaire en privé. Aucun secret reproduit.
+3. Git : arbre complet au SHA, historique 300 entrées, modules principaux, 10 CSS/tests lus. Pas de clone, git status ni git diff local, CI/tests non exécutés. Vérification du diff par compare GitHub. Historique gros blobs, AST exhaustif, dépendances exactes migration, scan intégral secrets, couverture runtime et références orphelines non terminés.
+4. Écart au cahier : neuf livrables textuels renseignés, définition de terminé NON SATISFAITE, mesures/captures absentes, non-régression non validée. Seuils et objectifs de réduction proposés. Ne pas appliquer recommandations automatiquement.
+5. Main est passée à v286 pendant audit (e6fabdbe7b9105183d99598f4265a4af05618887 : app.js, index.html et vtt.css modifiés par autre auteur). Rapports restent au SHA v285 demandé. Ajout audit/ sur branche actualisée uniquement, ne pas rétablir les fichiers antérieurs. Aucun code/lore/DB modifié par auditeur.

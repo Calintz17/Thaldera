@@ -1,0 +1,20 @@
+THALDERA CODEX | AUDIT EXTERNE | 03/12/2026 | v285
+SHA audité : 23f6c159c62d3036ceda6a295cc5a7e63ab49f3a
+[M] fait mesuré statiquement ou SQL; [L] fait lu; [H] hypothèse. Objectifs de gain non mesurés. Audit partiel : pas de navigateur.
+
+1. REPO-01 [M] 2 168 blobs suivis, 2 248 entrées arbre dossiers compris, 2 070 img, 427 281 320 octets. GitHub size 674 495 Ko (métadonnée API; ne mesure pas .git local). 7 AUDIT_*.md et SUIVI_MEDIAS_V94.md, pas 6. Racine inclut cahier, dump (25 008), pn.png (1 304 365), .gitignore.
+2. REPO-02 [M] 3 .pyc : tools/__pycache__/{build_presentation,landmask,tag_items}.cpython-313.pyc. .gitignore lu : commentaire sur polices, aucune règle active visible. Proposer __pycache__/, *.py[cod], .venv/, .DS_Store, rapports locaux non publiés, chemins précis polices commerciales. Ne pas ignorer audit/. Retrait index après accord, aucun rewrite.
+3. REPO-03 [H] dump/pn.png : usage non retrouvé dans principaux modules; conserver avant revue de contenu/références privée.
+4. ARBORESCENCE CIBLE (aucun déplacement)
+assets/codex/{app.js,codex.css,documents.css,patch.css}; assets/liveplay/{liveplay.js,liveplay.css,liveplay-icons.css}; assets/scene/{scene.js,scene.css}; assets/vtt/{vtt.js,vtt.css}; assets/shop/shop.js; assets/theme/{arcane-theme.css,porcelain-ui.css,porcelain-ui.js,ios-mobile.css}.
+Racine index, README, CHANGELOG, .github, .gitignore; data/img/crests/factions/resumes inchangés au premier lot. docs/architecture.txt, releases.txt, archive/ pour audits anciens; audit/ distinct. tools/checks/, generation/, migrations/ en dernier, tests inchangé.
+5. CORRESPONDANCES (ancien assets/<nom> -> domaine ci-dessus)
+CSS : index.html:17-26; recalculer CSS url() relatives (../img devient ../../img si chemin confirmé); vérifier pages historiques, scripts de génération.
+porcelain-ui.js -> theme : index:15; app.js -> codex : index:81, tests/navigation:12, workflow:14, README; liveplay.js -> liveplay : app:1653; vtt.js -> vtt : index:82 et vtt:51 (sélecteur script[src*=vtt.js]); scene.js -> scene : index:83; shop.js -> shop : index:84.
+AUDIT_*.md/SUIVI_MEDIAS -> docs/archive : README:34,43 et références autres audits à chercher.
+tools/check_data.py, audit_assets.py, audit_visual_assets.py, audit_repetitions.py -> checks : workflow, README:12,23; scripts ROOT/parents à recalculer. 
+tools/build_presentation.py, build_wildshape.py, optimize_images.py, tag_items.py -> generation : README:15, chemins ROOT, tag_items.py:23 data/item-tags.json.
+tools/activer_balamor.py, landmask.py, snap_regions.py -> migrations/cartographie selon usage; vérifier dépendances balamor/regions. Aucun script déclaré obsolète définitivement.
+Liste exacte globale NON vérifiée : git grep -n -F pour chaque ancien chemin, basename et variantes URL encodées; parser JSON/CSS url(), vérifier chemins dynamiques, Storage et scripts. 
+Étapes réversibles : 1 docs; 2 archive + pyc; 3 module isolé avec compatibilité, version/cache et tests; 4 autres domaines par lot; 5 tools. Revert par lot. Ne pas renommer images/IDs en même temps.
+6. REPO-04 [M/H] 5 plus gros blobs courants : aura Eau 5 901 842, Glace 3 581 870, Necro 3 406 946, Radiant 3 223 514, Tenebres - Mur 3 134 422 octets. Historique non mesuré; git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' | sort -k3nr | head -50. Compression progressive FX; Git LFS peut compliquer Pages et servir pointeurs, test isolé. Rewrite déconseillé sans sauvegarde/accord, aucun gain poids réseau courant. Convention nouveaux noms ascii minuscules tirets, IDs stables; pas de renommage massif, gérer URL encodées/casse.
