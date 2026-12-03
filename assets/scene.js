@@ -201,7 +201,7 @@
       return;
     }
     const base = location.pathname.replace(/[^/]*$/, '') + 'index.html';
-    const src = `${base}#/live/${encodeURIComponent(id)}${full ? '' : '?mini=1'}`;
+    const src = `${base}#/live/${encodeURIComponent(id)}${full ? '?solo=1' : '?mini=1'}`;
     let fr = $('iframe', side);
     const head = `<div class="sc-sh"><span>Ma fiche</span><button type="button" data-sc="full" title="${full ? 'Réduire' : 'Déplier la fiche'}">${full ? 'Réduire' : 'Déplier'}</button><button type="button" class="ch" data-sc="who" data-id="" title="Changer de personnage">Changer</button>${full ? '<button type="button" class="cl" data-sc="close">Fermer la scène</button>' : ''}</div>`;
     if (!fr || fr.dataset.id !== id) {

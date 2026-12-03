@@ -20,7 +20,7 @@
     Radiant: ['#fffbe0', '#ffe27a', '#d19a1a', '#ffffff'],
     Rose: ['#fff0f6', '#ff8fc0', '#c02a73', '#ffd0e6'],
     Tenebres: ['#e8dcff', '#7a4fd0', '#1b0f33', '#b58cff'],
-    Terre: ['#f3ecd6', '#c2a060', '#6a4a1c', '#a8e06a'],
+    Terre: ['#f4f0d8', '#a3b556', '#4d5a1e', '#d8c479'],
     Eau: ['#eafcff', '#5cc8ff', '#1a5fb0', '#b8f0ff'],
     Vent: ['#ffffff', '#c8f2f0', '#5aa8b0', '#e8fffb']
   };
@@ -35,6 +35,8 @@
      cc : 1 si le sort demande de la concentration (la zone disparait avec elle), sinon elle expire seule apres m minutes (5 par defaut).
      r : duree en rounds (prioritaire sur m quand le combat est lance, m sert sinon). */
   var ZONES = {
+    /* magie : lumieres */
+    'Dancing Lights': { s: 'q', d: 20, el: 'Magie', cc: 1 },
     /* feu */
     'Mandate of the Blazing Dunes': { s: 'c', d: 20, el: 'Feu', r: 10, m: 10 },
     'Flaming Sphere': { s: 'c', d: 5, el: 'Feu', cc: 1 },
@@ -217,7 +219,7 @@
     ['Acide', ['Acid Splash', "Melf's Acid Arrow"]],
     ['Poison', ['Poison Spray', 'Ray of Sickness', 'Contagion', 'Insect Plague', 'Giant Insect']],
     ['Necro', ['Toll the Dead', 'Hex', 'Bestow Curse', 'Vampiric Touch', 'Blight', 'Chill Touch', 'Gentle Repose', 'Feign Death', 'False Life', 'Couronnement du Repos Noir', 'Procession de la Tombe', 'Orbite Brisée', 'Gravité Funèbre', 'Effondrement du Monde', 'Memory of the Flesh', 'Veil Shield, Quiet Passing', 'Déni par la Garde', 'Acceptance', "Threshold's Mercy", 'Weight of Eternity', 'Forced Balance']],
-    ['Radiant', ['Light', 'Dancing Lights', 'Starry Wisp', 'Branding Smite', 'Moonbeam', 'Sunbeam', 'Daylight', 'Fount of Moonlight', 'Protection from Evil and Good']],
+    ['Radiant', ['Branding Smite', 'Moonbeam', 'Sunbeam', 'Daylight', 'Fount of Moonlight', 'Protection from Evil and Good']],
     ['Rose', ['Vicious Mockery', 'Mind Sliver', 'Dissonant Whispers', 'Mind Spike', 'Phantasmal Force', 'Phantasmal Killer', 'Staggering Smite', 'Detect Thoughts', 'Charm Person', 'Charm Monster', 'Suggestion', 'Enthrall', 'Command', 'Dominate Beast', 'Geas', "Tasha's Hideous Laughter", 'Animal Friendship', 'Calm Emotions', 'Fear', 'Hypnotic Pattern', 'Confusion', 'Heroism', 'Bane', 'Sleep', 'Hold Person']],
     ['Terre', ['Earth Tremor', 'Mold Earth', 'Grease', "Maximilian's Earthen Grasp", 'Entangle', 'Spike Growth', 'Meld into Stone', 'Plant Growth', 'Stone Shape', 'Move Earth', 'Wall of Thorns', 'Shillelagh', 'Transmute Rock', 'Bones of the Earth', 'Investiture of Stone', 'Wall of Stone', 'Dust Devil', 'Erupting Earth', 'Earthbind', 'Magic Stone', 'Stoneskin', 'Barkskin', 'Druidcraft', 'Speak with Plants', 'Transport via Plants', 'Tree Stride', 'Grasping Vine', 'Awaken', 'Beast Bond', 'Commune with Nature', 'Conjure Animals', 'Conjure Woodland Beings', 'Summon Fey', 'Summon Beast', 'Animal Messenger', 'Speak with Animals', 'Locate Animals or Plants', 'Pass without Trace', 'Reincarnate', 'Conjure Fey', 'Beast Sense', 'Flesh to Stone']],
     ['Vent', ['Gust', 'Gust of Wind', 'Fog Cloud', 'Wind Wall', 'Control Winds', 'Freedom of the Winds', 'Investiture of Wind', 'Warding Wind', 'Wind Walk', 'Gaseous Form', 'Fly', 'Feather Fall', 'Levitate']],
@@ -233,13 +235,13 @@
     Feu: { sym: ['flame'], fx: 'embers' },
     Foudre: { sym: ['bolt'], fx: 'arcs' },
     Tonnerre: { sym: ['wave'], fx: 'shock' },
-    Glace: { sym: ['flake'], fx: 'frost' },
+    Glace: { sym: ['flake', 'flake', 'icicle'], fx: 'frost' },
     Eau: { sym: ['drop'], fx: 'ripples' },
     Vent: { sym: ['swirl'], fx: 'streaks' },
-    Terre: { sym: ['leaf', 'rock'], fx: 'dust' },
-    Poison: { sym: ['fly', 'cloud'], fx: 'mist' },
+    Terre: { sym: ['leaf', 'frag'], fx: 'dust' },
+    Poison: { sym: ['fly'], fx: 'mist', buzz: 1 },
     Acide: { sym: ['bubble', 'drop'], fx: 'mist' },
-    Necro: { sym: ['skull'], fx: 'smoke' },
+    Necro: { sym: ['wisp', 'shard'], fx: 'smoke' },
     Tenebres: { sym: ['moon'], fx: 'smoke' },
     Magie: { sym: ['star', 'rune'], fx: 'orbit' },
     Rose: { sym: ['diamond', 'petal'], fx: 'orbit' }
@@ -247,6 +249,7 @@
 
   /* le canvas couvre le token plus CAST_SPAN fois l'ecart de depart de l'anneau (14 px a l'ecran) */
   var CAST_SPAN = 6;
+  var curT = 0; /* temps courant de l'animation (battements d'ailes) */
   function withT(c, x, y, rot, fn) { c.save(); c.translate(x, y); c.rotate(rot); fn(); c.restore(); }
   function poly(c, pts, k) { c.beginPath(); for (var i = 0; i < pts.length; i++) { var x = pts[i][0] * k, y = pts[i][1] * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }
   function drop(c, s, k) { c.beginPath(); c.moveTo(0, -s * k); c.bezierCurveTo(s * 0.25 * k, -s * 0.4 * k, s * 0.62 * k, s * 0.02 * k, s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(-s * 0.62 * k, s * 0.02 * k, -s * 0.25 * k, -s * 0.4 * k, 0, -s * k); c.closePath(); }
@@ -311,35 +314,34 @@
       });
     },
     leaf: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.2, P[3], a * 0.25);
       withT(c, x, y, rot, function () {
-        c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * 0.85, -s * 0.4, s * 0.8, s * 0.55, 0, s); c.bezierCurveTo(-s * 0.8, s * 0.55, -s * 0.85, -s * 0.4, 0, -s); c.closePath();
-        c.fillStyle = rgba(P[3], a); c.fill(); c.lineWidth = s * 0.1; c.strokeStyle = rgba(P[2], a); c.stroke();
-        c.beginPath(); c.moveTo(0, -s * 0.8); c.lineTo(0, s * 0.85); c.strokeStyle = rgba(P[2], a); c.lineWidth = s * 0.1; c.stroke();
+        c.shadowColor = rgba(P[1], a * 0.9); c.shadowBlur = s * 0.9;
+        var g = c.createLinearGradient(0, -s, 0, s); g.addColorStop(0, rgba(P[3], a * 0.8)); g.addColorStop(1, rgba(P[1], a * 0.55));
+        c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * 0.8, -s * 0.4, s * 0.75, s * 0.55, 0, s); c.bezierCurveTo(-s * 0.75, s * 0.55, -s * 0.8, -s * 0.4, 0, -s); c.closePath();
+        c.fillStyle = g; c.fill(); c.shadowBlur = 0;
+        c.beginPath(); c.moveTo(0, -s * 0.75); c.lineTo(0, s * 0.8); c.strokeStyle = rgba(P[0], a * 0.45); c.lineWidth = s * 0.06; c.stroke();
       });
     },
-    rock: function (c, x, y, s, rot, P, a) {
+    frag: function (c, x, y, s, rot, P, a) {
       withT(c, x, y, rot, function () {
-        var pts = [[-0.8, 0.3], [-0.5, -0.55], [0.1, -0.8], [0.75, -0.2], [0.6, 0.6], [-0.2, 0.75]];
-        poly(c, pts, s); c.fillStyle = rgba(P[1], a); c.fill(); c.lineWidth = s * 0.12; c.lineJoin = 'round'; c.strokeStyle = rgba(P[2], a); c.stroke();
-        poly(c, [[-0.5, -0.55], [0.1, -0.8], [0.15, -0.1], [-0.3, 0]], s * 0.9); c.fillStyle = rgba(P[0], a * 0.55); c.fill();
+        c.shadowColor = rgba(P[2], a); c.shadowBlur = s * 0.7;
+        var pts = [[-0.8, 0.25], [-0.45, -0.6], [0.15, -0.8], [0.8, -0.15], [0.55, 0.65], [-0.25, 0.7]];
+        poly(c, pts, s); c.fillStyle = rgba(P[1], a * 0.62); c.fill(); c.shadowBlur = 0;
+        poly(c, [[-0.45, -0.6], [0.15, -0.8], [0.2, -0.05], [-0.35, 0.05]], s * 0.9); c.fillStyle = rgba(P[0], a * 0.3); c.fill();
       });
     },
     fly: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.2, P[1], a * 0.25);
+      glow(c, x, y, s * 1.6, P[1], a * 0.22);
+      var fl = Math.sin(curT * 70 + x * 0.37) * 0.5;
       withT(c, x, y, rot, function () {
-        c.fillStyle = rgba(P[0], a * 0.65); c.strokeStyle = rgba(P[1], a); c.lineWidth = s * 0.06;
-        [-1, 1].forEach(function (sg) { c.save(); c.rotate(sg * 0.6); c.beginPath(); c.ellipse(sg * s * 0.55, -s * 0.15, s * 0.55, s * 0.25, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); });
-        c.fillStyle = rgba(P[2], a); c.strokeStyle = rgba(P[3], a); c.lineWidth = s * 0.08; c.beginPath(); c.ellipse(0, s * 0.15, s * 0.28, s * 0.55, 0, 0, TAU); c.fill(); c.stroke();
-        c.beginPath(); c.arc(0, -s * 0.5, s * 0.22, 0, TAU); c.fill(); c.stroke();
-        c.fillStyle = rgba('#ff4a3c', a); c.beginPath(); c.arc(-s * 0.1, -s * 0.55, s * 0.07, 0, TAU); c.arc(s * 0.1, -s * 0.55, s * 0.07, 0, TAU); c.fill();
-      });
-    },
-    cloud: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.3, P[1], a * 0.3);
-      withT(c, x, y, 0, function () {
-        var blob = function (k) { c.beginPath(); c.arc(-s * 0.5 * k, s * 0.12, s * 0.42 * k, 0, TAU); c.arc(0, -s * 0.15, s * 0.58 * k, 0, TAU); c.arc(s * 0.5 * k, s * 0.14, s * 0.4 * k, 0, TAU); c.rect(-s * 0.5 * k, s * 0.1, s * k, s * 0.44 * k); c.fill(); };
-        c.fillStyle = rgba(P[2], a); blob(1.12); c.fillStyle = rgba(P[1], a); blob(1); c.fillStyle = rgba(P[0], a * 0.5); c.beginPath(); c.arc(-s * 0.1, -s * 0.25, s * 0.25, 0, TAU); c.fill();
+        c.shadowColor = rgba(P[3], a * 0.8); c.shadowBlur = s * 0.5;
+        c.fillStyle = rgba(P[0], a * 0.5);
+        [-1, 1].forEach(function (sg) { c.save(); c.rotate(sg * (0.75 + fl * 0.5)); c.beginPath(); c.ellipse(sg * s * 0.18, -s * 0.55, s * 0.2, s * 0.62, 0, 0, TAU); c.fill(); c.restore(); });
+        c.shadowBlur = 0;
+        c.fillStyle = rgba('#10140a', a); c.beginPath(); c.ellipse(0, s * 0.18, s * 0.27, s * 0.5, 0, 0, TAU); c.fill();
+        c.fillStyle = rgba(P[2], a); c.beginPath(); c.ellipse(0, -s * 0.2, s * 0.24, s * 0.26, 0, 0, TAU); c.fill();
+        c.fillStyle = rgba('#10140a', a); c.beginPath(); c.arc(0, -s * 0.5, s * 0.2, 0, TAU); c.fill();
+        c.fillStyle = rgba('#ff5a3a', a * 0.9); c.beginPath(); c.arc(-s * 0.11, -s * 0.54, s * 0.07, 0, TAU); c.arc(s * 0.11, -s * 0.54, s * 0.07, 0, TAU); c.fill();
       });
     },
     bubble: function (c, x, y, s, rot, P, a) {
@@ -348,14 +350,28 @@
       c.strokeStyle = rgba(P[3], a); c.lineWidth = s * 0.16; c.beginPath(); c.arc(x, y, s * 0.8, 0, TAU); c.stroke();
       c.strokeStyle = rgba(P[0], a); c.lineWidth = s * 0.12; c.lineCap = 'round'; c.beginPath(); c.arc(x, y, s * 0.5, 3.6, 4.5); c.stroke();
     },
-    skull: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.4, P[1], a * 0.35);
+    wisp: function (c, x, y, s, rot, P, a) {
+      glow(c, x, y, s * 1.8, P[1], a * 0.35);
       withT(c, x, y, rot, function () {
-        c.fillStyle = rgba(P[0], a); c.beginPath(); c.arc(0, -s * 0.1, s * 0.72, 0, TAU); c.fill(); c.fillRect(-s * 0.36, s * 0.4, s * 0.72, s * 0.5);
-        c.lineWidth = s * 0.08; c.strokeStyle = rgba(P[2], a); c.stroke();
-        c.fillStyle = rgba(P[2], a); c.beginPath(); c.arc(-s * 0.28, -s * 0.12, s * 0.2, 0, TAU); c.arc(s * 0.28, -s * 0.12, s * 0.2, 0, TAU); c.fill();
-        poly(c, [[0, 0.1], [-0.1, 0.32], [0.1, 0.32]], s); c.fill();
-        c.fillRect(-s * 0.2, s * 0.58, s * 0.05, s * 0.32); c.fillRect(s * 0.15, s * 0.58, s * 0.05, s * 0.32);
+        c.shadowColor = rgba(P[1], a); c.shadowBlur = s * 0.9;
+        var f = function (k) { c.beginPath(); c.moveTo(0, s * 0.85 * k); c.bezierCurveTo(-s * 0.7 * k, s * 0.35 * k, -s * 0.35 * k, -s * 0.35 * k, s * 0.12 * k, -s * k); c.bezierCurveTo(s * 0.0, -s * 0.4 * k, s * 0.6 * k, -s * 0.1 * k, s * 0.42 * k, s * 0.4 * k); c.bezierCurveTo(s * 0.32 * k, s * 0.7 * k, s * 0.1 * k, s * 0.85 * k, 0, s * 0.85 * k); c.closePath(); c.fill(); };
+        c.fillStyle = rgba(P[1], a * 0.6); f(1); c.shadowBlur = 0; c.fillStyle = rgba(P[0], a * 0.75); c.save(); c.translate(0, s * 0.1); f(0.5); c.restore();
+      });
+    },
+    shard: function (c, x, y, s, rot, P, a) {
+      glow(c, x, y, s * 1.5, P[3], a * 0.3);
+      withT(c, x, y, rot, function () {
+        c.shadowColor = rgba(P[3], a * 0.8); c.shadowBlur = s * 0.6;
+        poly(c, [[0, -1.35], [0.3, -0.1], [0, 1.1], [-0.3, -0.1]], s); c.fillStyle = rgba(P[0], a * 0.78); c.fill(); c.shadowBlur = 0;
+        poly(c, [[0, -1.2], [0.1, -0.1], [0, 0.9], [-0.1, -0.1]], s); c.fillStyle = rgba(P[3], a * 0.5); c.fill();
+      });
+    },
+    icicle: function (c, x, y, s, rot, P, a) {
+      glow(c, x, y, s * 1.6, P[1], a * 0.35);
+      withT(c, x, y, rot, function () {
+        c.shadowColor = rgba(P[1], a); c.shadowBlur = s * 0.7;
+        poly(c, [[0, -1.4], [0.36, -0.3], [0.25, 0.9], [0, 1.25], [-0.25, 0.9], [-0.36, -0.3]], s); c.fillStyle = rgba(P[0], a * 0.75); c.fill(); c.shadowBlur = 0;
+        poly(c, [[0, -1.3], [0.34, -0.3], [0.05, 0.1], [0, 1.1]], s); c.fillStyle = rgba(P[1], a * 0.45); c.fill();
       });
     },
     moon: function (c, x, y, s, rot, P, a) {
@@ -401,40 +417,55 @@
     });
   }
 
+  /* polygone irregulier flou (translucide), brique de base des debris, cristaux et poussieres */
+  function softPoly(c, x, y, s, rot, col, a, blur, sd) {
+    if (a <= 0.004) return;
+    var g = rng(sd), m = 6, k, pts = [];
+    for (k = 0; k < m; k++) { var an = k / m * TAU; pts.push([Math.cos(an) * s * (0.55 + 0.45 * g()), Math.sin(an) * s * (0.55 + 0.45 * g())]); }
+    c.save(); c.translate(x, y); c.rotate(rot); c.shadowColor = rgba(col, a); c.shadowBlur = blur;
+    c.beginPath(); for (k = 0; k < m; k++) { if (k) c.lineTo(pts[k][0], pts[k][1]); else c.moveTo(pts[k][0], pts[k][1]); } c.closePath();
+    c.fillStyle = rgba(col, a * 0.6); c.fill(); c.restore();
+  }
+
   /* anneau de lancement vue du dessus : l'anneau (bord exterieur a la distance de l'anneau d'initiative) se resserre
-     en luttant, claque sur le bord du token, s'ecarte jusqu'a trois fois cette distance (explosion contenue) et se desintegre.
-     o.rtf et o.gf : rayon du token et ecart de depart, en fractions de la demi-largeur du canvas. */
+     comme une corde d'arc qu'on tend (il resiste, vibre, est force), claque sur le bord du token, s'ecarte brievement
+     (explosion contenue) et se desintegre vite. o.rtf et o.gf : rayon du token et ecart de depart, en fractions de la
+     demi-largeur du canvas. */
   function castScene(pal, N, seed, o) {
     var R = N / 2, r = rng(seed), cfg = CFG[o.el] || CFG.Magie, fx = cfg.fx;
     var rt = R * (o.rtf || 0.3), gap = R * (o.gf || 0.12), lw0 = Math.max(N * 0.012, rt * 0.13), lw1 = lw0 * 0.38;
-    /* ecart final : 3 fois l'ecart de depart, sans depasser environ 0,6 rayon de token (petits tokens : explosion plus sage) */
+    /* ecart final : 3 fois l'ecart de depart, sans depasser environ 0,6 rayon de token */
     var ext = Math.min(3 * gap, Math.max(1.6 * gap, 0.6 * rt));
     var rS = rt + gap - lw0 / 2, rC = rt + lw0 / 2, rE = rt + ext - lw1 / 2;
-    var TH = 1.7, T = 3.1, EXP = 0.5, i;
+    var TH = 1.25, T = 2.1, EXP = 0.2, i;
     var core = pal[0], mid = pal[1], deep = pal[2], acc = pal[3];
     var ps = [], sy = [], cut = [], NS = 16, NSEG = 72;
-    for (i = 0; i < 72; i++) ps.push({ a: r() * TAU, tb: TH - 0.9 + r() * 1.3, life: 0.6 + r() * 0.7, v: (0.3 + 1.7 * r()) * gap, sz: rt * (0.05 + 0.1 * r()), ph: r() * TAU, sg: r() < 0.5 ? -1 : 1 });
-    for (i = 0; i < NS; i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.2, k: i % cfg.sym.length, tb: TH - 0.25 + (i % 4) * 0.05, life: 1.35, ph: r() * TAU, sz: rt * (0.15 + 0.2 * r()), ro: (r() - 0.35) * 1.5, sp: (r() - 0.5) * 1.6 });
+    for (i = 0; i < 72; i++) ps.push({ a: r() * TAU, tb: TH - 0.65 + r() * 0.85, life: 0.4 + r() * 0.5, v: (0.3 + 1.5 * r()) * gap, sz: rt * (0.05 + 0.1 * r()), ph: r() * TAU, sg: r() < 0.5 ? -1 : 1 });
+    for (i = 0; i < NS; i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.2, k: i % cfg.sym.length, tb: TH - 0.18 + (i % 4) * 0.03, life: 0.85, ph: r() * TAU, sz: rt * ((cfg.buzz ? 0.12 : 0.15) + (cfg.buzz ? 0.06 : 0.2) * r()), ro: (r() - 0.35) * 1.5, sp: (r() - 0.5) * 1.6 });
     for (i = 0; i < NSEG; i++) cut.push(r());
 
-    function lwAt(t) { return t < TH ? lw0 * (0.9 + 0.2 * t / TH) : lw0 + (lw1 - lw0) * clamp((t - TH) / 0.9, 0, 1); }
+    function lwAt(t) { return t < TH ? lw0 * (0.95 + 0.15 * t / TH) : lw0 + (lw1 - lw0) * clamp((t - TH) / 0.3, 0, 1); }
+    /* tension : 0 au depart, 1 quand l'anneau est comprime contre le token */
+    function tens(t) { return Math.pow(clamp(t / TH, 0, 1), 1.4); }
     function ringR(t) {
-      if (t >= TH) return rC + (rE - rC) * easeOut((t - TH) / EXP);
-      var P = t / TH, base = rS - (rS - rC) * Math.pow(P, 1.25);
-      /* a-coups : l'anneau recule un peu a chaque effort */
-      var push = (rS - rC) * 0.18 * Math.max(0, Math.sin(t * 11 + Math.sin(t * 4) * 1.4)) * (1 - P);
-      return Math.max(rC, base + push);
+      if (t >= TH) { var u = clamp((t - TH) / EXP, 0, 1); return rC + (rE - rC) * (1 - Math.pow(1 - u, 4)); }
+      var P = t / TH, prog = Math.min(1, Math.pow(P, 1.4) * 1.18), tn = tens(t), span = rS - rC;
+      /* il lutte : a-coups vers l'exterieur, puis vibration rapide qui monte avec la tension */
+      var fight = Math.max(0, Math.sin(t * 13 + Math.sin(t * 5) * 1.2)) * Math.min(1, t / 0.25);
+      var push = span * 0.24 * fight * (1 - prog * 0.75);
+      var vib = span * (0.09 * Math.sin(t * 240) + 0.06 * Math.sin(t * 173 + 1)) * tn;
+      return Math.max(rC * 0.985, rS - span * prog + push + vib);
     }
-    function ringPath(c, rad, amp, ph) {
+    function ringPath(c, rad, amp, ph, jx, jy) {
       var n = 96, k, ang, rr;
       c.beginPath();
-      for (k = 0; k <= n; k++) { ang = k / n * TAU; rr = rad * (1 + amp * Math.sin(3 * ang + ph) + amp * 0.5 * Math.sin(5 * ang - ph * 1.3)); if (k) c.lineTo(R + Math.cos(ang) * rr, R + Math.sin(ang) * rr); else c.moveTo(R + Math.cos(ang) * rr, R + Math.sin(ang) * rr); }
+      for (k = 0; k <= n; k++) { ang = k / n * TAU; rr = rad * (1 + amp * Math.sin(3 * ang + ph) + amp * 0.6 * Math.sin(5 * ang - ph * 1.3) + amp * 0.35 * Math.sin(7 * ang + ph * 2.1)); if (k) c.lineTo(R + jx + Math.cos(ang) * rr, R + jy + Math.sin(ang) * rr); else c.moveTo(R + jx + Math.cos(ang) * rr, R + jy + Math.sin(ang) * rr); }
     }
     var LAY = [[3.4, deep, 0.16], [2, mid, 0.3], [1, mid, 1], [0.34, core, 0.85]];
-    function ringStroke(c, rad, amp, ph, lw, al, a0, a1) {
+    function ringStroke(c, rad, amp, ph, lw, al, a0, a1, jx, jy) {
       LAY.forEach(function (l) {
         c.strokeStyle = rgba(l[1], al * l[2]); c.lineWidth = lw * l[0]; c.lineCap = 'round';
-        if (a0 == null) { ringPath(c, rad, amp, ph); c.closePath(); c.stroke(); } else { c.beginPath(); c.arc(R, R, rad, a0, a1); c.stroke(); }
+        if (a0 == null) { ringPath(c, rad, amp, ph, jx || 0, jy || 0); c.closePath(); c.stroke(); } else { c.beginPath(); c.arc(R, R, rad, a0, a1); c.stroke(); }
       });
     }
     function pp(p, t) {
@@ -446,75 +477,82 @@
     return {
       T: T,
       draw: function (c, t) {
-        var P = clamp(t / TH, 0, 1), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), lw = lwAt(t), k, p, q, u, e;
+        curT = t;
+        var P = clamp(t / TH, 0, 1), tn = tens(t), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), lw = lwAt(t), k, p, q, u, e;
         c.clearRect(0, 0, N, N);
         /* fond : fumees sombres (necro, tenebres) */
         c.globalCompositeOperation = 'source-over';
         if (fx === 'smoke') for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; glow(c, q.x, q.y, ps[k].sz * (3 + 5 * q.u), deep, q.al * 0.42); }
         c.globalCompositeOperation = 'lighter';
-        /* energie qui monte dans le token, flash au contact */
-        glow(c, R, R, rt * 1.2, mid, 0.45 * P * P * (hit ? env(th / 0.4, 0, 1) : 1));
-        if (hit && th < 0.4) {
-          glow(c, R, R, rt * (1.15 + 0.9 * easeOut(th / 0.4)), core, 0.8 * (1 - th / 0.4));
-          c.strokeStyle = rgba(core, 0.9 * (1 - th / 0.3)); c.lineWidth = lw * 0.9; if (th < 0.3) { c.beginPath(); c.arc(R, R, rC + (rE - rC) * easeOut(th / 0.3) * 0.9, 0, TAU); c.stroke(); }
+        /* energie comprimee dans le token, flash au contact */
+        glow(c, R, R, rt * 1.2, mid, 0.5 * tn * (hit ? env(th / 0.25, 0, 1) : 1));
+        if (hit && th < 0.25) {
+          glow(c, R, R, rt * (1.15 + 0.9 * easeOut(th / 0.25)), core, 0.85 * (1 - th / 0.25));
+          c.strokeStyle = rgba(core, 0.9 * (1 - th / 0.18)); c.lineWidth = lw * 0.9; if (th < 0.18) { c.beginPath(); c.arc(R, R, rC + (rE - rC) * easeOut(th / 0.18) * 0.9, 0, TAU); c.stroke(); }
         }
-        /* anneau */
-        var ain = clamp(t / 0.2, 0, 1), amp = hit ? 0.025 * Math.max(0, 1 - th / 0.15) : 0.028 * P * (0.6 + 0.4 * Math.sin(t * 22)), ph = t * 5;
-        var al = ain * (hit ? 1 : 0.7 + 0.3 * P), dd = (t - (TH + 0.35)) / 1.0;
-        if (dd <= 0) ringStroke(c, rad, amp, ph, lw, al);
-        else if (dd < 1.25) {
+        /* anneau : tremblement croissant (forme qui se deforme, centre qui bouge, epaisseur qui pulse) */
+        var ain = clamp(t / 0.15, 0, 1), fr = Math.floor(t * 60), rg2 = rng(seed + fr * 13);
+        var amp = hit ? 0.03 * Math.max(0, 1 - th / 0.1) : 0.012 + 0.055 * tn * (0.6 + 0.4 * Math.sin(t * 61)), ph = t * 37;
+        var jx = hit ? 0 : (rg2() - 0.5) * rt * 0.05 * tn, jy = hit ? 0 : (rg2() - 0.5) * rt * 0.05 * tn;
+        var lwv = hit ? lw : lw * (1 + 0.22 * tn * Math.sin(t * 53)), al = ain * (hit ? 1 : (0.7 + 0.3 * tn) * (1 - 0.12 * tn * rg2()));
+        var dd = (t - (TH + 0.06)) / 0.5, fade = hit ? 1 - clamp((t - TH) / 0.5, 0, 1) * 0.6 : 1;
+        if (dd <= 0) ringStroke(c, rad, amp, ph, lwv, al, null, null, jx, jy);
+        else if (dd < 1.4) {
           var seg = TAU / NSEG;
           for (k = 0; k < NSEG; k++) {
-            var sa = clamp(1 - (dd * 1.6 - cut[k]) * 4, 0, 1); if (sa <= 0.01) continue;
-            var a0 = k * seg, rr2 = rad + dd * cut[k] * gap * 0.9;
-            ringStroke(c, rr2, 0, 0, lw * (0.6 + 0.4 * sa), al * sa, a0, a0 + seg * 1.05);
-            if (sa < 0.9) glow(c, R + Math.cos(a0 + seg / 2) * (rr2 + dd * gap * 0.6), R + Math.sin(a0 + seg / 2) * (rr2 + dd * gap * 0.6), rt * 0.1, mid, (1 - sa) * 0.7);
+            var sa = clamp(1 - (dd * 1.9 - cut[k]) * 5, 0, 1); if (sa <= 0.01) continue;
+            var a0 = k * seg, rr2 = rad + dd * cut[k] * gap * 0.7;
+            ringStroke(c, rr2, 0, 0, lw * (0.6 + 0.4 * sa), al * sa * fade, a0, a0 + seg * 1.05);
+            if (sa < 0.9) glow(c, R + Math.cos(a0 + seg / 2) * (rr2 + dd * gap * 0.5), R + Math.sin(a0 + seg / 2) * (rr2 + dd * gap * 0.5), rt * 0.09, mid, (1 - sa) * 0.7);
           }
         }
         /* effet d'accompagnement */
-        var ch = clamp((t - 0.7) / (TH - 0.7), 0, 1) * (hit ? 0 : 1);
+        var ch = tn * (hit ? 0 : 1);
         if (fx === 'embers') {
           for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; var fl = 0.7 + 0.3 * Math.sin(t * 25 + ps[k].ph); glow(c, q.x, q.y, ps[k].sz * (1.8 - 1.1 * q.u), colAt(q.u), q.al * 0.95 * fl); glow(c, q.x, q.y, ps[k].sz * 0.5, core, q.al * 0.8 * fl); }
-          if (hit) glow(c, R, R, rad * 0.95, deep, 0.2 * env(th / 1.2, 0.1, 0.9));
+          if (hit) glow(c, R, R, rad * 0.95, deep, 0.2 * env(th / 0.8, 0.1, 0.9));
         } else if (fx === 'orbit') {
           for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var a2 = p.a + p.sg * q.u * 1.3; star(c, R + Math.cos(a2) * q.d, R + Math.sin(a2) * q.d, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t * 1.5, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 12 + p.ph))); }
         } else if (fx === 'rays') {
-          if (hit && th < 1.1) {
-            for (k = 0; k < 20; k++) { var ra = k / 20 * TAU + 0.1, d1 = rad + lw * 0.6, d2 = d1 + gap * (0.5 + 0.9 * ((k * 7) % 5) / 5) * easeOut(th / 0.5); c.strokeStyle = rgba(k % 2 ? acc : core, 0.75 * env(th / 1.1, 0.05, 0.9)); c.lineWidth = Math.max(1, rt * 0.045); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(ra) * d1, R + Math.sin(ra) * d1); c.lineTo(R + Math.cos(ra) * d2, R + Math.sin(ra) * d2); c.stroke(); }
+          if (hit && th < 0.7) {
+            for (k = 0; k < 20; k++) { var ra = k / 20 * TAU + 0.1, d1 = rad + lw * 0.6, d2 = d1 + gap * (0.5 + 0.9 * ((k * 7) % 5) / 5) * easeOut(th / 0.3); c.strokeStyle = rgba(k % 2 ? acc : core, 0.75 * env(th / 0.7, 0.05, 0.9)); c.lineWidth = Math.max(1, rt * 0.045); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(ra) * d1, R + Math.sin(ra) * d1); c.lineTo(R + Math.cos(ra) * d2, R + Math.sin(ra) * d2); c.stroke(); }
           }
           for (k = 0; k < ps.length; k += 2) { p = ps[k]; q = pp(p, t); if (!q) continue; star(c, q.x, q.y, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 14 + p.ph))); }
         } else if (fx === 'arcs') {
-          var frame = Math.floor(t * 22), nb = hit ? (th < 1.0 ? 8 : 0) : Math.round(2 + 4 * ch);
+          var frame = Math.floor(t * 22), nb = hit ? (th < 0.6 ? 8 : 0) : Math.round(2 + 5 * ch);
           for (k = 0; k < nb; k++) {
-            var rg = rng(seed + frame * 31 + k * 977), on = hit || rg() < 0.55 * ch + 0.15; if (!on) continue;
-            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 1.1 : 0.55) * gap + rg() * 0.6 * gap, dir = rg() < 0.5 ? 1 : -1, al3 = hit ? env(th / 1.0, 0.05, 0.7) : 0.9;
+            var rg = rng(seed + frame * 31 + k * 977), on = hit || rg() < 0.6 * ch + 0.15; if (!on) continue;
+            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 1.1 : 0.55) * gap + rg() * 0.6 * gap, dir = rg() < 0.5 ? 1 : -1, al3 = hit ? env(th / 0.6, 0.05, 0.7) : 0.9;
             if (rg() < 0.5) zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A) * (rad + L), R + Math.sin(A) * (rad + L), rg, Math.max(1, rt * 0.04), mid, core, al3);
             else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, Math.max(1, rt * 0.04), mid, core, al3);
           }
         } else if (fx === 'shock') {
-          for (k = 0; k < 4; k++) { u = (t - 0.3 - k * 0.32) / 0.6; if (hit || u < 0 || u > 1) continue; c.strokeStyle = rgba(mid, 0.4 * (1 - u) * ain); c.lineWidth = Math.max(1, lw * 0.35); c.beginPath(); c.arc(R, R, rad + gap * 1.3 * easeOut(u), 0, TAU); c.stroke(); }
-          for (k = 0; k < 4; k++) { u = (th - k * 0.09) / 0.75; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.7 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
-          if (!hit) for (k = 0; k < 16; k++) { var sa2 = k / 16 * TAU + t * 0.3, sd = rad * (1 + 0.04 * Math.sin(t * 40 + k)); c.strokeStyle = rgba(mid, 0.5 * ch); c.lineWidth = Math.max(1, lw * 0.25); c.beginPath(); c.arc(R, R, sd, sa2, sa2 + 0.12); c.stroke(); }
+          for (k = 0; k < 5; k++) { u = (t - 0.2 - k * 0.2) / 0.4; if (hit || u < 0 || u > 1) continue; c.strokeStyle = rgba(mid, 0.4 * (1 - u) * ain * (0.4 + 0.6 * tn)); c.lineWidth = Math.max(1, lw * 0.35); c.beginPath(); c.arc(R, R, rad + gap * 1.3 * easeOut(u), 0, TAU); c.stroke(); }
+          for (k = 0; k < 4; k++) { u = (th - k * 0.06) / 0.4; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.7 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
         } else if (fx === 'ripples') {
-          [0.15, 0.3].forEach(function (lag, n) { var tt = t - lag; if (tt < 0) return; var rr3 = ringR(tt) + (n + 1) * gap * 0.12 * (tt >= TH ? 1 : 0.4); c.strokeStyle = rgba(n ? acc : mid, 0.45 * (hit ? env(th / 1.2, 0.05, 0.9) : 0.6)); c.lineWidth = Math.max(1, lw * 0.3); c.beginPath(); c.arc(R, R, rr3, 0, TAU); c.stroke(); });
+          [0.1, 0.2].forEach(function (lag, n) { var tt = t - lag; if (tt < 0) return; var rr3 = ringR(tt) + (n + 1) * gap * 0.12 * (tt >= TH ? 1 : 0.4); c.strokeStyle = rgba(n ? acc : mid, 0.45 * (hit ? env(th / 0.55, 0.05, 0.9) : 0.6)); c.lineWidth = Math.max(1, lw * 0.3); c.beginPath(); c.arc(R, R, rr3, 0, TAU); c.stroke(); });
           for (k = 0; k < ps.length; k += 2) { q = pp(ps[k], t); if (!q) continue; c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = Math.max(1, rt * 0.025); c.beginPath(); c.arc(q.x, q.y, ps[k].sz * (0.5 + 1.4 * q.u), 0, TAU); c.stroke(); glow(c, q.x, q.y, ps[k].sz * 0.6, core, q.al * 0.7); }
         } else if (fx === 'streaks') {
           for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var sl = 0.2 + 0.35 * (1 - q.u); c.strokeStyle = rgba(k % 3 ? core : acc, q.al * 0.7); c.lineWidth = Math.max(1, p.sz * 0.3); c.lineCap = 'round'; c.beginPath(); c.arc(R, R, q.d, p.a, p.a + p.sg * sl); c.stroke(); }
         } else if (fx === 'mist') {
           for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; glow(c, q.x, q.y, p.sz * (3 + 5 * q.u), k % 3 ? mid : deep, q.al * 0.3); if (o.el === 'Acide' && k % 4 === 0) { c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = Math.max(1, rt * 0.03); c.beginPath(); c.arc(q.x, q.y, p.sz * (0.5 + 0.9 * q.u), 0, TAU); c.stroke(); } }
+        } else if (fx === 'frost') {
+          /* givre : brume froide et cristaux flous qui scintillent */
+          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; glow(c, q.x, q.y, p.sz * (2.5 + 4 * q.u), mid, q.al * 0.22); if (k % 3 === 0) star(c, q.x, q.y, p.sz * 0.9 * (0.6 + 0.6 * Math.sin(q.u * Math.PI)), p.ph, core, core, q.al * (0.5 + 0.5 * Math.sin(t * 16 + p.ph))); }
         }
-        /* dessus : debris et eclats (opaques) */
+        /* dessus : debris flous et translucides */
         c.globalCompositeOperation = 'source-over';
         if (fx === 'dust') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; c.save(); c.translate(q.x, q.y); c.rotate(p.ph + q.u * 3 * p.sg); c.fillStyle = rgba(k % 3 ? mid : deep, q.al); var sz = p.sz * (1 - 0.35 * q.u); c.fillRect(-sz, -sz * 0.7, sz * 2, sz * 1.4); c.restore(); }
+          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; glow(c, q.x, q.y, p.sz * (2.5 + 3 * q.u), k % 2 ? mid : deep, q.al * 0.2); if (k % 2 === 0) softPoly(c, q.x, q.y, p.sz * (1 - 0.3 * q.u), p.ph + q.u * 2.5 * p.sg, k % 4 ? mid : acc, q.al * 0.75, p.sz * 0.9, k + 7); else { c.fillStyle = rgba(deep, q.al * 0.7); c.beginPath(); c.arc(q.x, q.y, Math.max(0.8, p.sz * 0.16), 0, TAU); c.fill(); } }
         } else if (fx === 'frost') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; c.save(); c.translate(q.x, q.y); c.rotate(p.a); var sz2 = p.sz * 1.6 * (1 - 0.3 * q.u); poly(c, [[1.8, 0], [0, 0.55], [-0.6, 0], [0, -0.55]], sz2); c.fillStyle = rgba(core, q.al * 0.95); c.fill(); c.lineWidth = 1.2; c.strokeStyle = rgba(mid, q.al); c.stroke(); c.restore(); }
+          for (k = 0; k < ps.length; k += 2) { p = ps[k]; q = pp(p, t); if (!q) continue; softPoly(c, q.x, q.y, p.sz * 0.9 * (1 - 0.3 * q.u), p.ph + q.u * 1.5 * p.sg, k % 4 ? core : mid, q.al * 0.7, p.sz * 1.1, k + 3); }
         }
         /* symboles : flottent tout autour de l'anneau, grossissent en s'ecartant avec lui */
         for (k = 0; k < sy.length; k++) {
           p = sy[k]; u = (t - p.tb) / p.life; if (u < 0 || u > 1) continue;
-          var rs = ringR(Math.max(0, t - 0.08)) + p.ro * gap * easeOut(u) + gap * 0.25 * Math.sin(p.ph + t * 3), an = p.a + 0.25 * Math.sin(t * 1.3 + p.ph) + p.sp * 0.15 * (t - p.tb);
-          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * (0.45 + 0.55 * easeOut(u * 2.2)), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb)), pal, env(u, 0.18, 0.45));
+          var rs = ringR(Math.max(0, t - 0.06)) + p.ro * gap * easeOut(u) + gap * 0.25 * Math.sin(p.ph + t * 3), an = p.a + 0.25 * Math.sin(t * 1.3 + p.ph) + p.sp * 0.15 * (t - p.tb);
+          if (cfg.buzz) { rs += gap * 0.5 * Math.sin(t * 23 + p.ph * 2) + gap * 0.2 * Math.sin(t * 61 + p.ph); an += 0.12 * Math.sin(t * 17 + p.ph) + 0.05 * Math.sin(t * 47 + p.ph * 3); }
+          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * (0.45 + 0.55 * easeOut(u * 2.4)), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb) + (cfg.buzz ? 0.5 * Math.sin(t * 19 + p.ph) : 0)), pal, env(u, 0.18, 0.4));
         }
       }
     };

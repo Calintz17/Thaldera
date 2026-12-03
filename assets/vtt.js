@@ -367,6 +367,7 @@
     const SHIELD_E = { philippa: 'Necro', harfang: 'Rose', jane: 'Tenebres' };
     const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Vent', 10] };
     /* animation de lancement par-dessus le token du lanceur (vue du dessus), vue par toute la table */
+    const TEXEL = new Set(['Feu', 'Foudre', 'Glace', 'Magie', 'Necro', 'Poison', 'Radiant', 'Rose', 'Tenebres', 'Terre', 'Eau', 'Vent']);
     function sfxPos(el, box) {
       if (!el._sfx || !box) return;
       const sz = (+box.w || cell()) * cam.k;
@@ -382,7 +383,12 @@
       (el._sfx = el._sfx || []).push(b); const bx = tokenBoxes.get(el); sfxPos(el, bx);
       const po = { k: o.k, e: o.e };
       if (b._cast) { const sz = (+(bx || {}).w || cell()) * cam.k, half = sz / 2 + SpellFX.CAST_SPAN * 14; po.N = Math.max(256, Math.min(640, Math.round(2 * half * Math.min(2, window.devicePixelRatio || 1) / 2))); po.rtf = (sz / 2) / half; po.gf = 14 / half; }
-      SpellFX.play(b.firstChild, po, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
+      if (b._cast && TEXEL.has(o.e)) {
+        const sz = (+(bx || {}).w || cell()) * cam.k, ext = Math.min(42, Math.max(22.4, .6 * sz / 2)), img = new Image(), half = sz / 2 + SpellFX.CAST_SPAN * 14;
+        img.className = 'vtt-spfx-tex'; img.alt = ''; img.src = new URL('img/fx/' + encodeURIComponent(o.e + ' - Cercle.webp'), location.href).href + '?v=' + ASV;
+        img.style.width = img.style.height = (100 * 2 * (sz / 2 + ext) / .76 / (2 * half)) + '%'; b.insertBefore(img, b.firstChild);
+      }
+      SpellFX.play(b.lastChild, po, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
       return true;
     }
     /* zone d'un sort : posee au centre de la map (ou sur le lanceur), deplacable par son proprietaire */

@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v299 : anneau de lancement plus nerveux : animation raccourcie d une seconde (2,1 s), contraction a la corde d arc (resistance, vibration et tremblement croissants, claquage), explosion rapide et desintegration plus vite ; texture animee existante en surimpression au claquage ; Lumiere dansante pose une zone carree de 20 ft en Magie (Lumiere et Feu follet stellaire passent en Magie) ; necrotique : esprit et eclat au lieu du crane ; Terre en debris flous aux teintes du reste ; Poison en mouches realistes ; Glace en flocons et quelques glacons sans piques ; correction de la fiche pleine d une carte qui rechargeait tout le Codex dans l overlay.
 - v298 : le joueur peut supprimer la zone qu il a posee (bouton, touche Suppr, menu contextuel) en plus de la deplacer ; Tonnerre en violet avec ondes de choc ; petales Rose affines (petale fin et losange) ; pouvoirs d armes a charges : Ruin en tonnerre, Omen en foudre, Fukuro Kaen en feu, avec l anneau de lancement a l utilisation des charges de Ruin.
 - v297 : anneau de lancement recale sur la planche de reference : explosion contenue (ecart final 3 fois l ecart de depart, plafonne a 0,6 rayon de token, au lieu de 3 fois le rayon), anneau plus epais, symboles qui grossissent en s ecartant.
 - v296 : Mandat des Dunes Ardentes corrige : cylindre de 20 ft de diametre (fiche, glossaire et zone de 20 ft).

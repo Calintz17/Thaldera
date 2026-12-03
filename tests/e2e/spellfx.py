@@ -26,6 +26,7 @@ with sync_playwright() as p:
     el = page.evaluate("Object.fromEntries([['Fireball'],['Healing Word'],['Acid Splash'],['Poison Spray'],['Thunderwave'],['Cone of Cold'],['Fog Cloud'],['Dust Devil'],['Couronnement du Repos Noir'],['Mage Hand']].map(([n])=>[n,SpellFX.elemOf({en:n,n:n})]))")
     check('elements des sorts', el == {'Fireball': 'Feu', 'Healing Word': 'Soin', 'Acid Splash': 'Acide', 'Poison Spray': 'Poison', 'Thunderwave': 'Tonnerre', 'Cone of Cold': 'Glace', 'Fog Cloud': 'Vent', 'Dust Devil': 'Terre', 'Couronnement du Repos Noir': 'Necro', 'Mage Hand': 'Magie'}, str(el))
     check('couleurs distinctes poison et acide', page.evaluate("SpellFX.PAL.Poison[1]!==SpellFX.PAL.Acide[1] && !!SpellFX.PAL.Tonnerre"))
+    check('Light, Dancing Lights, Starry Wisp en Magie', page.evaluate("['Light','Dancing Lights','Starry Wisp'].map(n=>SpellFX.elemOf({en:n}))") == ['Magie']*3)
     wp = page.evaluate("['Ichi No Kata, Raimei Senkoku : Sentence','Ni No Kata, Raimei Kirameki : Fallen Star','Omen, Forme 2 : ligne','Fire Bolt','Burning Hands'].map(n=>SpellFX.elemOf({en:n}))")
     check('armes : Ruin tonnerre, Omen foudre, Fukuro feu', wp == ['Tonnerre', 'Tonnerre', 'Foudre', 'Feu', 'Feu'], str(wp))
     check('tonnerre violet, ondes de choc', page.evaluate("SpellFX.PAL.Tonnerre[1]==='#8f6bff' && SpellFX.CFG.Tonnerre.fx==='shock'"))
@@ -34,7 +35,7 @@ with sync_playwright() as p:
     check('token PJ visible', box is not None and box['width'] > 10, str(box))
     n_on = []; first = None; prev = 0
     zi = None
-    for ms in [150, 600, 1200, 1800, 2000, 2400, 3000]:
+    for ms in [150, 500, 900, 1300, 1500, 1800, 2000]:
         page.wait_for_timeout(ms - prev); prev = ms
         if zi is None: zi = page.evaluate("(()=>{const a=document.querySelector('.vtt-spfx');const t=[...document.querySelectorAll('.vtt-tk')].reduce((m,e)=>Math.max(m,+getComputedStyle(e).zIndex||0),0);return a?[+getComputedStyle(a).zIndex,t]:null})()")
         n_on.append(page.evaluate("document.querySelectorAll('.vtt-spfx').length"))
@@ -63,11 +64,14 @@ with sync_playwright() as p:
     check('PV temporaires : pas de soin', page.evaluate("document.querySelectorAll('.vtt-spfx').length") == 0)
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Healing Word',heal:true})"); page.wait_for_timeout(400)
     check('sort de soin : anneau de lancement seulement', page.evaluate("document.querySelectorAll('.vtt-spfx').length") == 1)
-    page.wait_for_timeout(3400)
+    page.wait_for_timeout(2500)
+
+    # fiche pleine en overlay : l'iframe doit etre en mode solo (sans en-tete du Codex)
+    check('fiche pleine : iframe en mode solo', 'solo=1' in open('assets/scene.js', encoding='utf8').read().split('const src = ')[1].split(';')[0])
 
     # 2. zones
     def zones(): return page.evaluate("__vtt.fxList()")
-    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Grease', 'Terre - Carre', 10, 'q'), ('Entangle', 'Terre - Carre', 20, 'q'), ('Fog Cloud', 'Vent - Cercle', 40, 'c'), ('Wind Wall', 'Vent - Mur', 50, 'm'), ('Wall of Fire', 'Feu - Mur', 60, 'm')]
+    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Grease', 'Terre - Carre', 10, 'q'), ('Entangle', 'Terre - Carre', 20, 'q'), ('Fog Cloud', 'Vent - Cercle', 40, 'c'), ('Wind Wall', 'Vent - Mur', 50, 'm'), ('Wall of Fire', 'Feu - Mur', 60, 'm'), ('Dancing Lights', 'Magie - Carre', 20, 'q')]
     for en, srcpart, ft, shape in cases:
         page.evaluate(f"__vtt.castFx({{pj:'harfang',en:{json.dumps(en)}}})"); page.wait_for_timeout(300)
         z = [t for t in zones() if t.get('sp') == en]
@@ -87,7 +91,7 @@ with sync_playwright() as p:
     # fin de concentration
     page.evaluate("__vtt.syncFx({pj:'harfang',concEn:'Dust Devil',tmp:0})"); page.wait_for_timeout(300)
     sp = {t.get('sp') for t in zones()}
-    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
+    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Dancing Lights' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
     page.screenshot(path=f'{OUT}/zones.png')
     # sorts instantanes sans residu : aucune zone
     nn = page.evaluate("(()=>{const n0=__vtt.fxList().length;['Fireball','Thunderwave','Gust of Wind','Shatter','Acid Splash','Earth Tremor','Flame Strike'].forEach(en=>__vtt.castFx({pj:'harfang',en}));return [n0,__vtt.fxList().length]})()")

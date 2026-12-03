@@ -186,7 +186,9 @@ video.vtt-img { object-fit: fill; }
 /* animation de lancement : canvas au-dessus des tokens, suit le token et la camera */
 .vtt-xz { position: absolute; right: calc(-6px / var(--k)); top: calc(-6px / var(--k)); z-index: 3; width: calc(20px / var(--k)); height: calc(20px / var(--k)); border-radius: 50%; background: rgba(40,16,24,.9); color: #ffd7dc; border: calc(1.5px / var(--k)) solid #ff7a8a; font: 700 calc(11px / var(--k))/calc(17px / var(--k)) system-ui, sans-serif; text-align: center; cursor: pointer; pointer-events: auto; touch-action: none; transform: rotate(0); }
 .vtt-spfx { position: absolute; z-index: 300000; pointer-events: none; }
-.vtt-spfx canvas { width: 100%; height: 100%; display: block; }
+.vtt-spfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vtt-spfx-tex { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle closest-side, #000 0, #000 52%, transparent 72%); mask-image: radial-gradient(circle closest-side, #000 0, #000 52%, transparent 72%); animation: spfxtex 2.1s linear forwards; }
+@keyframes spfxtex { 0%, 55% { opacity: 0 } 62% { opacity: .75 } 85% { opacity: .35 } 100% { opacity: 0 } }
 .wxl { display: flex; flex-direction: column; gap: 4px; }
 .wxl button { text-align: left; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: inherit; font: inherit; cursor: pointer; }
 .wxl button.on { border-color: #7fd0ff; background: rgba(127,208,255,.16); }
