@@ -1,0 +1,7 @@
+THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
+Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
+[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
+
+[I] README v291 documente Codex, Liveplay, scène, VTT, shop, Porcelain, routes hash, Supabase, release et archives. CHANGELOG créé et à jour v291. Reste : README mentionne encore fichier parties.json vide, alors que 28 résumés inchangés; lien /factions en double, bloc Atlas Nocturne v57 historique. Ajouter une ligne de génération live-light (déjà dans CHANGELOG et CI), documenter tests et mode mock. Correction documentaire faible priorité, pas d'édition par auditeur.
+Pas de documentation complète du contrat des modules ni de protocole de benchmark versionné. Proposition légère : un doc ARCHITECTURE et un fichier de recette dans audit/ ou tests/ lors d'un futur lot validé.
+Préserver notes privées et règles anti-spoiler. Vérifier les fiches locked si confidentielles. Aucun scan exhaustif de secrets dans cet audit.

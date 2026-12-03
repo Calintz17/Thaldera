@@ -1,0 +1,8 @@
+THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
+Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
+[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
+
+Le conteneur ne résout pas github.com (git ls-remote échoue). Pas de clone ou accès direct navigateur à la prod. Mesures Claude relues et recoupées, aucune nouvelle mesure LCP/FPS/heap/tactile. Ses scripts et captures sont dans /tmp non versionné selon rapport, pas disponibles pour reproduction. Aucun test de mutation DB.
+Contrôles indépendants : arbres SHA à chaque version, CI et étapes jobs, 582 assertions réexécutées via V8 + adaptateur FS/paths/assert, 6 compilations syntaxiques, 11 URLs accueil, 20 variantes, 4 auras/références, 12 cas PV et routage extrait, race mount/unmount v286/v291 reproduite en stub. Ne pas confondre tests isolés et E2E.
+CI Pages HEAD succès; v288 déploiement initial annulé car commits suivants, version finale déployée. Le commit d'hygiène seul sans run retourné, vérifié par arbre SHA. 
+Cahier des charges strict : mesures S2-S11 et captures responsive exhaustives non satisfaites. Verdict performance chargement favorable, recette fonctionnelle finale conditionnelle. Aucun nouveau rapport ne certifie non-régression totale. Arbitrage : sécurité/polices volontairement écartées, statut GitHub public confirmé; risque résiduel. Toutes écritures limitées à audit/reaudit-v291/; anciennes pièces préservées.

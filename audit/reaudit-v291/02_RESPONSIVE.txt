@@ -1,0 +1,8 @@
+THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
+Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
+[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
+
+[M] v287 correction scrollWidth mobile : 449 -> 375 à viewport 375 après navigation vers Liveplay. Claude rapporte 118 captures bureau/mobile et 36 pleine page, pas de différence hors images rééchantillonnées. Les captures ne sont pas dans le dépôt et non vérifiables par Astra.
+[I] v291 ios-mobile.css:262-269 ajoute pseudo-éléments de hitbox, aucun sélecteur ::after identique retrouvé dans les dix CSS hors ce fichier. Cela ne prouve ni hitbox effective ni absence de collisions. Certaines cibles restent 34-40px selon Claude. Respecter l'arbitrage esthétique : pas de grossissement massif.
+Matrice 320,375,414,768,1024,1280,1440,1920,2560/3440 en portrait/paysage, thèmes clair/nuit : seuls résultats rapportés 375/390 et bureau 1440 et ancienne grille de Claude; pas de nouvelle matrice complète. Ne pas extrapoler.
+Test de clôture : iPhone Safari / iPad portrait et paysage, passer PNJ -> Liveplay, toucher Dégâts/Soins/Temp, gemmes et filtres sur les bords, liens voisins, fermer popup, faire défiler; vérifier elementFromPoint aux bords, aucun clic sur voisin. Mesurer scrollWidth, boundingClientRect, safe-area; seuils 859/860/861/899/900/901 si utile. N/M, aucune capture inventée. RISQUE FEATURE uniquement si modifier disposition.

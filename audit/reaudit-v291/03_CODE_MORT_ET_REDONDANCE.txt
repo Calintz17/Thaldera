@@ -1,0 +1,12 @@
+THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
+Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
+[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
+
+CSS-01 [I] 487213 -> 432249 octets (-11,28 %). Comptage v291 : codex 7, arcane 72, ios 11, documents 55, patch 10, liveplay 349, liveplay-icons 0, scene 405, vtt 2, porcelain 1; total 912 !important vs 947 (-35). Scene+Liveplay 754/912 (82,7 %). 611 règles mortes supprimées d'après Claude; aucune vérification exhaustive Coverage. Gain suffisant; arrêter suppression massive. 
+CSS-03 [I] .vtt-shd vtt.js:726 et vtt.css conservés.
+JS-03 [I] 12 noms retirés vérifiés sans appel résiduel parmi 6 JS : frameOf, relBullets, detailBlock, goUp, spellGlyph, canJet, headerBardic, resRows, equippedStrip, costBadge, grimPanel, restBlock. Syntaxe des 6 JS compilée en V8 avec new Function (contrôle syntaxique, pas exécution DOM). Escape doublon retiré selon diff.
+JS-01/02/04 : esc/chargeurs distincts et gros modules subsistent; refonte de découpage écartée, faible bénéfice mesurable et risque de régression.
+DATA-01/02/03 : archive audit sorts à SHA identique; doublons et 44 orphelins selon Claude conservés volontairement (assets potentiels). Aucun gain utilisateur à purger des fichiers non chargés.
+TEST-01 [I] v291 : code exact des tests navigation et documents exécuté avec require FS/path/assert minimal, FS lu via GitHub et arbre complet pour existsSync/readdirSync. 126 + 456 = 582 assertions, toutes réussies. Pas un test navigateur. 843 fiches, 45 collections/58 pages, relations et parcours. CI jobs confirmés success à v287 (47125300773), v288 (47126538497), v289 (47127554064), v290 (47130181179), v291 (47131336360), HEAD (47131799466). Tous les steps applicables verts. Le commit d'hygiène isolé n'a pas de run retourné; vérifié par SHA.
+TEST-02 [I] 12 cas PV via extrait hpOf de vtt.js:18-25, 3 personnages x 4 états (normal, temporaires/perte max, 0, transformation), full vs light, résultats identiques. Test structurel config exacte : KEEP id,nom,court,classe,portrait,chibi,tok,hp; pas de valeur sensible publiée. 
+Test futur : versionner harness Playwright, stub, scénarios, assertions de non-régression, screenshots de référence ou artefacts CI; ajouter test cancellation Liveplay et transaction achat sur clone.
