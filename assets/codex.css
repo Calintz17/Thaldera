@@ -142,15 +142,8 @@ a.wcrest:hover .wn { color: var(--gold-hi); }
 .wgroup a { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-soft); padding: 2px 4px; border-radius: 99px; transition: color .2s; }
 .wgroup a:hover { color: var(--gold-hi); }
 @media (max-width: 1180px) { .wgrid { grid-template-columns: repeat(3, minmax(0, 190px)); row-gap: 30px; } }
-@media (max-width: 860px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 150px)); } }
+@media (max-width: 860px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 150px)); } }/* ===== Carte persistante ===== */
 
-/* ===== Carte persistante ===== */
-.mprev { position: absolute; left: 16px; top: 16px; z-index: 12; display: flex; gap: 12px; align-items: center; max-width: min(340px, calc(100% - 32px)); background: var(--tdc-38); border: 1px solid var(--tdc-39); border-radius: 4px; padding: 10px 14px; pointer-events: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
-.mprev[hidden] { display: none; }
-.mprev img { width: 46px; height: 46px; object-fit: contain; flex: none; }
-.mprev b { display: block; font-family: 'Lora', serif; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); }
-.mprev i { display: block; font-size: 13.5px; color: var(--text-soft); }
-.mprev p { margin: 4px 0 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
 .reg.act .glow2 { stroke-opacity: .5; }
 .reg.act .line { stroke-width: 4; }
 /* niveaux de zoom : 0 aucun point, 1 points, 2 points + noms */
@@ -245,11 +238,6 @@ a.wcrest:hover .wn { color: var(--gold-hi); }
 .mapcap .tab { font-family: 'Lora', serif; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; padding: 6px 13px; border-radius: 99px; background: var(--tdc-36); border: 1px solid var(--tdc-26); color: var(--text-soft); }
 .mapcap .tab.on { background: var(--gold); color: var(--tdc-41); border-color: var(--gold); }
 .mapcap .tab:hover:not(.on) { border-color: var(--gold); color: var(--gold-hi); }
-.stage .upbtn {
-  position: absolute; left: 16px; top: 16px; z-index: 12; font-family: 'Lora', serif; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
-  background: var(--tdc-50); border: 1px solid var(--tdc-39); color: var(--gold); padding: 8px 14px; border-radius: 3px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: background .2s, color .2s;
-}
-.stage .upbtn:hover { background: var(--gold); color: var(--tdc-41); }
 
 /* cartes empilees (ville a plusieurs plans) */
 .stackl { background: radial-gradient(ellipse at 50% 30%, var(--tdc-51) 0%, var(--tdc-1) 80%); }
@@ -383,7 +371,6 @@ a.wcrest:hover .wn { color: var(--gold-hi); }
 .npcbox { margin-top: 14px; border: 1px solid var(--tdc-91); background: var(--tdc-92); border-radius: 6px; padding: 14px 16px 6px; animation: panelin .35s ease both; }
 .npcbox h4 { font-family: 'Lora', serif; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--tdc-56); }
 .npcbox .nt { font-style: italic; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
-.npcbox .more { display: inline-block; margin: 4px 0 10px; font-family: 'Lora', serif; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--tdc-39); }
 .npcbox .sec { margin-top: 12px; }
 .rels { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--tdc-93); background: var(--tdc-53); font-size: 15.5px; transition: border-color .2s, background .2s; }
@@ -426,7 +413,6 @@ a.wcrest:hover .wn { color: var(--gold-hi); }
   .mapcap .cap { font-size: 12.5px; padding: 4px 10px; }
   .rlab .fl { font-size: 10px; letter-spacing: .16em; }
   .stage { height: 48vh; height: 48dvh; }
-  .stage .upbtn { transform: scale(.85); transform-origin: left top; }
   .gal .gcap .gt { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -503,7 +489,6 @@ li.key { border-left: 2px solid var(--gold); padding-left: 10px; margin-left: -1
 .qitem { display: flex; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--tdc-123); }
 .qitem:last-child { border-bottom: 0; }
 .qitem:hover { background: var(--tdc-124); }
-.qdia { flex: 0 0 9px; height: 9px; margin-top: 7px; background: var(--gold); transform: rotate(45deg); opacity: .85; }
 .qitem b { font-family: 'Lora', serif; font-weight: 600; font-size: 13px; letter-spacing: .1em; color: var(--gold-hi); }
 .qitem p { margin-top: 4px; font-family: 'EB Garamond', serif; font-size: 16.5px; line-height: 1.45; color: var(--tdc-125); }
 .qitem p a { color: var(--gold-hi); text-decoration: underline; text-decoration-color: rgba(230,200,114,.4); }

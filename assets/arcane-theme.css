@@ -160,9 +160,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 .gal .gcap .gt { font:italic 17px/1.35 var(--body); color:#f4e4c7; }
 .gal .gnav button { border-radius:4px; background:rgba(13,16,25,.9); width:39px; height:39px; }
 .gal .gdots { background:rgba(11,13,21,.55); padding:9px 10px; border-radius:4px; }
-.mprev { top:18px; left:18px; border-color:var(--tdc-230); background:var(--tdc-145); border-radius:4px; }
-.mprev b { color:var(--tdc-231); font:700 12px var(--ui); letter-spacing:.1em; }
-.mprev p { color:var(--tdc-232); font:16px/1.3 var(--body); }
 .mapcap { left:17px; bottom:17px; }
 .mapcap .cap,.mapcap .tab { border-radius:4px; background:var(--tdc-233); border:1px solid var(--tdc-234); color:var(--tdc-235); }
 .mapcap .tab { font:700 10px var(--ui); letter-spacing:.08em; padding:10px 13px; }
@@ -201,7 +198,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 .whead h1 { font:600 clamp(29px,4.1vw,59px)/1.2 var(--display); color:var(--tdc-254); letter-spacing:.14em;
   padding-left:.14em; text-shadow:0 4px 18px var(--tdc-218); }
 .whead h1 span { color:var(--tdc-255); font-weight:400; letter-spacing:.14em; }
-.wintro { margin:12px 0 0; font:italic clamp(17px,1.8vw,23px)/1.4 var(--body); color:var(--tdc-180); }
 .wgrid { position:relative; z-index:1; grid-template-columns:repeat(4,minmax(0,200px));
   gap:22px; max-width:1020px; }
 .wcrest { position:relative; min-height:230px; padding:13px 11px 21px; gap:7px; justify-content:center;
@@ -302,7 +298,6 @@ a.wcrest:hover { transform:translateY(-6px); border-color:var(--tdc-261); backgr
  .map-labels .rlab .fs { font-size:12px; }
  .map-labels .pin .pl { font-size:11px; max-width:125px; min-width:60px; }
  .maptools { top:9px; right:9px; }
- .mprev { top:9px; left:9px; max-width:65%; }
  .mapcap { left:9px; bottom:9px; }
  .etools { gap:6px 10px; }
 }
@@ -363,17 +358,8 @@ a.wcrest:hover { transform:translateY(-6px); border-color:var(--tdc-261); backgr
 }
 .map-labels.notrans .pin,.map-labels.notrans .rlab { transition:none !important; }
 .map-labels .pin:focus-visible .pl { display:block !important; background:#edcd8e; color:#151a21; }
-.map-labels .pin:focus-visible .pd { outline:2px solid #f8dc9e; outline-offset:5px; }
-/* Fixed region marker: never goes missing when the geographic label is offscreen. */
-.mapcap .current-territory {
-  display:flex; flex-direction:column; align-items:flex-start; gap:1px;
-  padding:9px 15px 10px; border-radius:5px; background:var(--tdc-282);
-  border:1px solid var(--tdc-283); border-left:3px solid var(--tdc-284);
-  box-shadow:0 9px 25px var(--tdc-195),inset 0 1px var(--tdc-285);
-}
-.current-territory .territory-kicker { color:var(--tdc-190); font:700 9px/1.4 var(--ui);
-  text-transform:uppercase; letter-spacing:.17em; }
-.current-territory strong { color:var(--tdc-97); font:600 14px/1.35 var(--display); letter-spacing:.035em; }
+.map-labels .pin:focus-visible .pd { outline:2px solid #f8dc9e; outline-offset:5px; }/* Fixed region marker: never goes missing when the geographic label is offscreen. */
+
 /* Tighter content surfaces, more restrained fantasy trim. */
 .panel .head { padding-top:17px; }
 .panel .sec { padding-bottom:3px; }
@@ -389,14 +375,11 @@ a.wcrest:hover { transform:translateY(-6px); border-color:var(--tdc-261); backgr
   .top { height:auto; min-height:0; flex:0 0 auto; align-content:center; }
   .map-labels .rlab .fl { font-size:12px; padding:4px 7px; }
   .map-labels .rlab.act .fl { font-size:12px; }
-  .mapcap .current-territory { padding:6px 10px 7px; }
-  .current-territory strong { font-size:11px; }
   .maptools button { min-width:39px; min-height:39px; }
 }
 @media(max-width:420px) {
   .map-labels .rlab .fl { font-size:11px; padding:3px 5px; letter-spacing:.025em; }
   .map-labels .rlab.act .fl { font-size:11px; }
-  .current-territory .territory-kicker { font-size:8px; }
 }
 
 /* v61: finish typography and responsive map controls */
@@ -411,8 +394,6 @@ a.wcrest:hover { transform:translateY(-6px); border-color:var(--tdc-261); backgr
   .wgrid { max-width:350px; }
   .pin-pad .head h1 { overflow-wrap:break-word; }
   .ewin { width:100%; }
-  .mapcap .current-territory { max-width:min(48vw,220px); }
-  .mapcap .current-territory strong { overflow-wrap:anywhere; }
 }
 @media(prefers-reduced-motion:reduce) {
   .map-labels .rlab,.map-labels .pin { transition:none !important; }
@@ -494,7 +475,6 @@ letter-spacing:.075em;color:var(--tdc-130);text-shadow:0 1px 3px var(--tdc-46),0
 .map-labels .rlab.hot .fl,.map-labels .rlab:hover .fl,.map-labels .rlab:focus-visible .fl{
 border:0;background:none;box-shadow:none;color:var(--tdc-321);text-shadow:0 1px 3px var(--tdc-46),0 2px 8px var(--tdc-46)}
 .map-labels .rlab .fs{display:none!important}
-.mprev{display:none!important}
 /* Pins must remain at exact authored map coordinates, inside .cam. */
 .cam .ovl .pin{pointer-events:auto;z-index:7}
 .cam .ovl .pin .in{width:30px;height:30px;

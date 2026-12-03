@@ -209,7 +209,6 @@ video.vtt-img { object-fit: fill; }
 .vtt-hp b em { white-space: nowrap; }
 
 .vtt > .vtt-tks .vtt-tk.fx img { object-fit: fill; }
-.vtt > .vtt-tks .vtt-tk.fx.circ img { object-fit: contain; }
 
 .vtt > .vtt-tks .vtt-tk.fx.sel { outline: 1.5px solid #5b7bff; outline-offset: 0; }
 .vtt-tk.fx .vtt-rz { display: none !important; }
@@ -247,7 +246,6 @@ video.vtt-img { object-fit: fill; }
 .vtt-aura img { width: 100%; height: 100%; display: block; animation: vtt-aurot 60s linear infinite; }
 .vtt-aura.fogged { display: none; }
 @keyframes vtt-aurot { to { transform: rotate(360deg); } }
-.vtt-pop .auv { min-width: 34px; text-align: center; }
 
 /* palette des status (v276) */
 .vtt-st .s-bane { --sc: #b58cff; } .vtt-st .s-cursed { --sc: #7a3fd6; } .vtt-st .s-hex { --sc: #d046e8; } .vtt-st .s-burning { --sc: #ff3b30; } .vtt-st .s-paralyzed { --sc: #ffffff; } .vtt-st .s-charmed { --sc: #ff82b8; } .vtt-st .s-blinded { --sc: #3b82ff; } .vtt-st .s-poisoned { --sc: #4ddb4d; } .vtt-st .s-unsettled { --sc: #3fd0c0; } .vtt-st .s-grappled { --sc: #ff9f43; }

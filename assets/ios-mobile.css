@@ -77,10 +77,6 @@ body { overscroll-behavior-y: auto; }
 .kcard,.eitem { min-height:54px; }
 .chip { min-height:40px; }
 .bub .av { touch-action:manipulation; }
-.stage .upbtn {
-  transform:none !important; min-height:44px; padding:10px 12px;
-  top:9px; left:9px; font-size:10px;
-}
 .maptools { top:9px; right:9px; }
 .maptools button { width:44px; height:44px; min-width:44px; min-height:44px; }
 .mapcap { left:8px; bottom:8px; right:8px; max-width:calc(100% - 16px); gap:5px; }
