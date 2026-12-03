@@ -1417,7 +1417,7 @@
     if (a === 'rhit') return jetWeapon(c, b.dataset.key, 'hit');
     if (a === 'rdmg') return jetWeapon(c, b.dataset.key, 'dmg');
     if (a === 'rpw') return jetPw(c, b.dataset.key, +b.dataset.i);
-    if (a === 'pwuse') { const cf = cfgOf(c), w = cf.weapons.find(x => x.n === b.dataset.key), o = w.pw[+b.dataset.i], st = S(c); if (left(cf, st, o.res) < o.cost) return toast('Plus de charges'); st.res[o.res] = (st.res[o.res] || 0) + o.cost; return say(c, `Utilise ${w.n} : ${o.n} (${o.cost} charge${o.cost > 1 ? 's' : ''}, reste ${left(cf, st, o.res)})`, 'res'); }
+    if (a === 'pwuse') { const cf = cfgOf(c), w = cf.weapons.find(x => x.n === b.dataset.key), o = w.pw[+b.dataset.i], st = S(c); if (left(cf, st, o.res) < o.cost) return toast('Plus de charges'); st.res[o.res] = (st.res[o.res] || 0) + o.cost; try { const V = vttOf(); if (V && V.castFx) V.castFx({ pj: c, en: o.n }); } catch (e) { /* ignore */ } return say(c, `Utilise ${w.n} : ${o.n} (${o.cost} charge${o.cost > 1 ? 's' : ''}, reste ${left(cf, st, o.res)})`, 'res'); }
     if (a === 'itjet') return jetItem(c, b.dataset.id);
     if (a === 'ituse') return itemAct(c, 'use', { id: b.dataset.id });
     if (a === 'restoremax') { const st = S(c), g = st.hpLoss || 0; if (!g) return; st.hpLoss = 0; return say(c, `Restauration supérieure : ${g} PV perdus rendus (max ${cfgOf(c).hp})`, 'hp'); }

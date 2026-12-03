@@ -184,6 +184,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-host:not(.vtt-gm) .vtt-tk.fx:not(.fxo) { pointer-events: none; }
 .vtt-host:not(.vtt-gm) .vtt-tk.fx .vtt-cn { display: none !important; }
 /* animation de lancement : canvas au-dessus des tokens, suit le token et la camera */
+.vtt-xz { position: absolute; right: calc(-6px / var(--k)); top: calc(-6px / var(--k)); z-index: 3; width: calc(20px / var(--k)); height: calc(20px / var(--k)); border-radius: 50%; background: rgba(40,16,24,.9); color: #ffd7dc; border: calc(1.5px / var(--k)) solid #ff7a8a; font: 700 calc(11px / var(--k))/calc(17px / var(--k)) system-ui, sans-serif; text-align: center; cursor: pointer; pointer-events: auto; touch-action: none; transform: rotate(0); }
 .vtt-spfx { position: absolute; z-index: 300000; pointer-events: none; }
 .vtt-spfx canvas { width: 100%; height: 100%; display: block; }
 .wxl { display: flex; flex-direction: column; gap: 4px; }

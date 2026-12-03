@@ -16,7 +16,7 @@
     Necro: ['#f1ffe6', '#8fd05d', '#3a1f66', '#c58cff'],
     Poison: ['#eaf5c0', '#8fb52a', '#3a5210', '#cde86a'],
     Acide: ['#f6ffd6', '#a8ff1a', '#2d8a00', '#e6ff4d'],
-    Tonnerre: ['#f4f6f8', '#aab4bf', '#4c5663', '#dfe7ee'],
+    Tonnerre: ['#f2edff', '#8f6bff', '#33198f', '#d2c4ff'],
     Radiant: ['#fffbe0', '#ffe27a', '#d19a1a', '#ffffff'],
     Rose: ['#fff0f6', '#ff8fc0', '#c02a73', '#ffd0e6'],
     Tenebres: ['#e8dcff', '#7a4fd0', '#1b0f33', '#b58cff'],
@@ -213,7 +213,7 @@
     ['Feu', ['Hellish Rebuke', 'Heat Metal', 'Pyrotechnics', 'Control Flames', 'Fire Bolt', 'Burning Hands', "Aganazzar's Scorcher", 'Continual Flame', "Dragon's Breath", 'Flaming Sphere', 'Scorching Ray', 'Flame Blade', 'Fireball', 'Fire Shield', 'Wall of Fire', 'Flame Strike', 'Produce Flame', 'Flame Arrows', 'Investiture of Flame', 'Create Bonfire', 'Mandate of the Blazing Dunes', 'Conjure Minor Elementals', 'Summon Elemental', 'Conjure Elemental']],
     ['Glace', ['Armor of Agathys', 'Frostbite', 'Ray of Frost', 'Ice Knife', "Snilloc's Snowball Swarm", 'Ice Storm', 'Cone of Cold', 'Sleet Storm', 'Investiture of Ice']],
     ['Foudre', ['Shocking Grasp', 'Call Lightning', 'Lightning Bolt', 'Omen, Forme 1 : ruée', 'Omen, Forme 2 : ligne', 'Omen, Forme 3 : combo']],
-    ['Tonnerre', ['Thunderwave', 'Shatter', 'Thunderclap', 'Booming Blade']],
+    ['Tonnerre', ['Thunderwave', 'Shatter', 'Thunderclap', 'Booming Blade', 'Ichi No Kata, Raimei Senkoku : Sentence', 'Ni No Kata, Raimei Kirameki : Fallen Star', 'San No Kata, Arashi Soten Ryodan Tachi : Splitting Heaven']],
     ['Acide', ['Acid Splash', "Melf's Acid Arrow"]],
     ['Poison', ['Poison Spray', 'Ray of Sickness', 'Contagion', 'Insect Plague', 'Giant Insect']],
     ['Necro', ['Toll the Dead', 'Hex', 'Bestow Curse', 'Vampiric Touch', 'Blight', 'Chill Touch', 'Gentle Repose', 'Feign Death', 'False Life', 'Couronnement du Repos Noir', 'Procession de la Tombe', 'Orbite Brisée', 'Gravité Funèbre', 'Effondrement du Monde', 'Memory of the Flesh', 'Veil Shield, Quiet Passing', 'Déni par la Garde', 'Acceptance', "Threshold's Mercy", 'Weight of Eternity', 'Forced Balance']],
@@ -242,7 +242,7 @@
     Necro: { sym: ['skull'], fx: 'smoke' },
     Tenebres: { sym: ['moon'], fx: 'smoke' },
     Magie: { sym: ['star', 'rune'], fx: 'orbit' },
-    Rose: { sym: ['petal'], fx: 'orbit' }
+    Rose: { sym: ['diamond', 'petal'], fx: 'orbit' }
   };
 
   /* le canvas couvre le token plus CAST_SPAN fois l'ecart de depart de l'anneau (14 px a l'ecran) */
@@ -367,11 +367,19 @@
       });
     },
     petal: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.2, P[1], a * 0.3);
+      s *= 0.62;
+      glow(c, x, y, s * 1.5, P[1], a * 0.28);
       withT(c, x, y, rot, function () {
-        c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * 0.8, -s * 0.5, s * 0.55, s * 0.65, 0, s); c.bezierCurveTo(-s * 0.55, s * 0.65, -s * 0.8, -s * 0.5, 0, -s); c.closePath();
-        c.fillStyle = rgba(P[1], a); c.fill(); c.lineWidth = s * 0.1; c.strokeStyle = rgba(P[2], a); c.stroke();
-        c.beginPath(); c.moveTo(0, -s * 0.6); c.quadraticCurveTo(s * 0.12, 0, 0, s * 0.7); c.strokeStyle = rgba(P[0], a); c.lineWidth = s * 0.1; c.stroke();
+        c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * 0.42, -s * 0.45, s * 0.32, s * 0.55, 0, s); c.bezierCurveTo(-s * 0.32, s * 0.55, -s * 0.42, -s * 0.45, 0, -s); c.closePath();
+        c.fillStyle = rgba(P[1], a * 0.85); c.fill(); c.lineWidth = s * 0.07; c.strokeStyle = rgba(P[0], a * 0.9); c.stroke();
+      });
+    },
+    diamond: function (c, x, y, s, rot, P, a) {
+      s *= 0.7;
+      glow(c, x, y, s * 1.8, P[1], a * 0.4);
+      withT(c, x, y, rot, function () {
+        poly(c, [[0, -1.25], [0.5, 0], [0, 1.25], [-0.5, 0]], s); c.fillStyle = rgba(P[1], a); c.fill();
+        poly(c, [[0, -0.7], [0.22, 0], [0, 0.7], [-0.22, 0]], s); c.fillStyle = rgba(P[0], a); c.fill();
       });
     },
     rune: function (c, x, y, s, rot, P, a) {
@@ -484,7 +492,8 @@
             else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, Math.max(1, rt * 0.04), mid, core, al3);
           }
         } else if (fx === 'shock') {
-          for (k = 0; k < 3; k++) { u = (th - k * 0.1) / 0.7; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.5 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
+          for (k = 0; k < 4; k++) { u = (t - 0.3 - k * 0.32) / 0.6; if (hit || u < 0 || u > 1) continue; c.strokeStyle = rgba(mid, 0.4 * (1 - u) * ain); c.lineWidth = Math.max(1, lw * 0.35); c.beginPath(); c.arc(R, R, rad + gap * 1.3 * easeOut(u), 0, TAU); c.stroke(); }
+          for (k = 0; k < 4; k++) { u = (th - k * 0.09) / 0.75; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.7 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
           if (!hit) for (k = 0; k < 16; k++) { var sa2 = k / 16 * TAU + t * 0.3, sd = rad * (1 + 0.04 * Math.sin(t * 40 + k)); c.strokeStyle = rgba(mid, 0.5 * ch); c.lineWidth = Math.max(1, lw * 0.25); c.beginPath(); c.arc(R, R, sd, sa2, sa2 + 0.12); c.stroke(); }
         } else if (fx === 'ripples') {
           [0.15, 0.3].forEach(function (lag, n) { var tt = t - lag; if (tt < 0) return; var rr3 = ringR(tt) + (n + 1) * gap * 0.12 * (tt >= TH ? 1 : 0.4); c.strokeStyle = rgba(n ? acc : mid, 0.45 * (hit ? env(th / 1.2, 0.05, 0.9) : 0.6)); c.lineWidth = Math.max(1, lw * 0.3); c.beginPath(); c.arc(R, R, rr3, 0, TAU); c.stroke(); });

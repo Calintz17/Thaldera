@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v298 : le joueur peut supprimer la zone qu il a posee (bouton, touche Suppr, menu contextuel) en plus de la deplacer ; Tonnerre en violet avec ondes de choc ; petales Rose affines (petale fin et losange) ; pouvoirs d armes a charges : Ruin en tonnerre, Omen en foudre, Fukuro Kaen en feu, avec l anneau de lancement a l utilisation des charges de Ruin.
 - v297 : anneau de lancement recale sur la planche de reference : explosion contenue (ecart final 3 fois l ecart de depart, plafonne a 0,6 rayon de token, au lieu de 3 fois le rayon), anneau plus epais, symboles qui grossissent en s ecartant.
 - v296 : Mandat des Dunes Ardentes corrige : cylindre de 20 ft de diametre (fiche, glossaire et zone de 20 ft).
 - v295 : animation de lancement refaite pour tous les sorts : anneau de la taille de l anneau d initiative, couleur de l element (15 elements dont Acide et Tonnerre), qui se contracte en luttant, claque sur le token, explose a 3 fois son rayon et se desintegre, avec symboles flottants et effet propres a chaque element (table sort vers element dans assets/spellfx.js). L animation de soin se declenche desormais sur tout token dont les PV reels augmentent (sort, repos, saisie manuelle, invocation, allie), pas sur le lanceur. Les zones s empilent par ordre d apparition. Mandat des Dunes Ardentes : zone de feu 40 ft pendant 10 rounds ; Tempete de glace 2 rounds.

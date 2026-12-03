@@ -767,6 +767,7 @@
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fx', !!d.fx); el.classList.toggle('fxo', !!d.fx && !!d.ow);
+      { let xz = $('.vtt-xz', el); if (d.fx && d.ow) { if (!xz) { xz = document.createElement('i'); xz.className = 'vtt-xz'; xz.title = 'Supprimer la zone'; xz.textContent = '✕'; el.appendChild(xz); } } else if (xz) xz.remove(); }
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
@@ -836,6 +837,7 @@
         if (t.d.fx && !gm && (ev.target.classList.contains('vtt-cn') || ev.target.classList.contains('vtt-rz'))) return;
         if (!gm && !t.d.pj && !t.d.cl && !t.d.ow) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
+        if (t.d.fx && t.d.ow && ev.target.classList.contains('vtt-xz')) { delTok(id); sel.delete(id); paintSel(); return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
         if ((t.d.fx || t.d.ff) && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
@@ -953,6 +955,7 @@
         if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); }
         else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
         items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
+      if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.ow) { const zid = tk.dataset.id; items.push(['Supprimer la zone', () => { delTok(zid); sel.delete(zid); paintSel(); }, 'danger']); }
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
@@ -1336,6 +1339,7 @@
     });
     const onKey = ev => {
       if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
+      if (!gm && !/input|textarea|select/i.test((ev.target.tagName || '')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { const mine = [...sel].filter(i => { const x = S.tokens.get(i); return x && x.d.fx && x.d.ow; }); if (mine.length) { mine.forEach(delTok); sel = new Set(); paintSel(); return; } }
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
       if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); V.undo(); return; }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }
