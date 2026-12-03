@@ -27,6 +27,8 @@
     o.innerHTML = '<iframe title="Fiche du personnage" src="' + esc(base + '#/live/' + encodeURIComponent(id) + '?solo=1') + '"></iframe><button type="button" class="mj-fback">Revenir sur la scène</button>';
     document.body.appendChild(o);
     $('.mj-fback', o).addEventListener('click', closeFiche);
+    const fr = $('iframe', o); fr.style.visibility = 'hidden'; let n = 0;
+    const tm = setInterval(() => { n++; let ok = false; try { ok = !!fr.contentDocument.querySelector('.lp-top'); } catch (e) { ok = n > 2; } if (ok || n > 80) { clearInterval(tm); fr.style.visibility = ''; } }, 60);
   }
   window.addEventListener('message', ev => { const d = ev.data; if (d && d.lpOpen && ev.origin === location.origin) openFiche(String(d.lpOpen)); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeFiche(); });
@@ -445,11 +447,12 @@
   }
   function placeTimer() {
     if (!tEl) return;
-    let right = 14, top = 78;
-    const side = (ovEl && $('.sc-side', ovEl)) || (boardEl && !boardEl.classList.contains('side-off') && $('.mj-side', boardEl));
-    if (side && side.offsetWidth && !(ovEl && ovEl.classList.contains('full'))) right = Math.max(14, innerWidth - side.getBoundingClientRect().left + 14);
-    if (ovEl) top = 14; else if (boardEl) { const v = $('.mj-stage', boardEl); top = v ? v.getBoundingClientRect().top + 56 : 78; }
-    tEl.style.right = right + 'px'; tEl.style.top = top + 'px';
+    /* ancre : coin haut droit, a l'interieur de la zone d'affichage (map ou asset), cote MJ comme cote joueur */
+    const sel = ovEl ? ['.sc-vtt', '.sc-frame'] : boardEl ? ['.mj-vtt', '.mj-prev .mj-frame'] : [], root = ovEl || boardEl;
+    let r = null;
+    for (const q of sel) { const e = root && $(q, root); if (e && e.offsetWidth > 40 && e.offsetHeight > 40) { r = e.getBoundingClientRect(); break; } }
+    if (!r) { tEl.style.right = '14px'; tEl.style.top = '78px'; return; }
+    tEl.style.right = Math.max(8, innerWidth - r.right + 12) + 'px'; tEl.style.top = Math.max(8, r.top + 12) + 'px';
   }
   function tickTimer() { if (!tEl) return; tEl.textContent = tFmt(tElapsed()); placeTimer(); }
   function paintTimer() {

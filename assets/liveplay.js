@@ -331,7 +331,7 @@
 
   async function save(id, ev, noHist) {
     const st = S(id);
-    vttSync(id);
+    setTimeout(() => vttSync(id), 0);
     if (!noHist && !(ev && (ev.kind === 'roll' || ev.kind === 'undo'))) {
       const cur = JSON.stringify(st);
       if (PREV[id] != null && PREV[id] !== cur) { (HIST[id] = HIST[id] || []).push({ snap: PREV[id], label: ev ? ev.label : 'Modification' }); if (HIST[id].length > 40) HIST[id].shift(); }
@@ -547,7 +547,7 @@
       let tot = h.b; for (let i = 0; i < n; i++) tot += 1 + Math.floor(Math.random() * h.d);
       view.heal = { char: id, amt: tot, name: sp.n }; extra += `, soin de ${tot} PV`;
     }
-    try { const V = vttOf(); if (V && V.castFx && sp.en) V.castFx({ pj: id, en: sp.en, lv: lvl }); } catch (e) { /* ignore */ }
+    setTimeout(() => { try { const V = vttOf(); if (V && V.castFx && sp.en) V.castFx({ pj: id, en: sp.en, lv: lvl }); } catch (e) { /* ignore */ } }, 0);
     return say(id, `Lance ${sp.n}${cost ? ' (' + cost + ')' : ''}${extra}${sp.c ? ', concentration' : ''}`, 'spell');
   }
   function toggleEq(id, name) {
@@ -1443,7 +1443,7 @@
   }
   /* confirmation visuelle d'un lancer : anneau dore qui s'etend depuis le bouton (survit au re-rendu) */
   function flashBtn(b) {
-    try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'lp-flash'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; f.innerHTML = '<i>&#10003;</i>'; document.body.appendChild(f); setTimeout(() => f.remove(), 750); } catch (e) { /* ignore */ }
+    try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'lp-flash'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.appendChild(f); setTimeout(() => f.remove(), 750); } catch (e) { /* ignore */ }
   }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;

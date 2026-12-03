@@ -876,3 +876,4 @@ html[data-ui-theme] .mj-stage .mj-stbar button.stop.back:not(:disabled), html[da
 html[data-ui-theme] .mj-stage .mj-stbar button.stop.back:hover:not(:disabled), html[data-ui-theme] .mj-stbar button.stop.back:hover:not(:disabled) { background: rgba(214,182,118,.34); border-color: #e3c273; color: #fff3cf; }
 html.lp-embed .lp-dmcard .lp-dmh { padding-right: clamp(118px, 11vw, 160px); }
 html.lp-embed .lp-dmcard .lp-dmh .lp-cbadge { max-width: 100%; }
+

@@ -701,7 +701,7 @@
       el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d)); el.classList.toggle('turn', isTurn(t)); auraSync(el, d);
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
-        $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj ? '/' + hv.max : '');
+        $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj || d.sm ? '/' + hv.max : '');
         el.classList.toggle('unset', !!hv.unset);
         el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = hv.tmp * 100 + '%'; $('.tp em', el).textContent = hv.hasTmp ? hv.tc + '/' + hv.tm : '';
       }
