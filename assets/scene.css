@@ -877,3 +877,20 @@ html[data-ui-theme] .mj-stage .mj-stbar button.stop.back:hover:not(:disabled), h
 html.lp-embed .lp-dmcard .lp-dmh { padding-right: clamp(118px, 11vw, 160px); }
 html.lp-embed .lp-dmcard .lp-dmh .lp-cbadge { max-width: 100%; }
 
+
+/* v285 tableau MJ : texte reduit de 30 pour cent, icones inchangees, concentration entre PV temp et po */
+html.lp-embed .lp-dmh { padding-right: clamp(90px, 9vw, 130px); }
+html.lp-embed .lp-dmh h3 { font-size: clamp(12px, 1.9vh, 18px) !important; }
+html.lp-embed .lp-hp.sm { align-items: center !important; }
+html.lp-embed .lp-hp.sm .n { font-size: clamp(20px, 3.1vh, 31px) !important; }
+html.lp-embed .lp-hp.sm > span:not(.tmpv):not(.gold) { font-size: clamp(10px, 1.4vh, 14px); }
+html.lp-embed .lp-hp.sm .tmpv { font-size: clamp(9px, 1.4vh, 13px); margin-left: 8px; }
+html.lp-embed .lp-hp.sm .tmpv b { font-size: clamp(11px, 1.8vh, 17px); }
+html.lp-embed .lp-hp.sm .gold { font-size: clamp(9px, 1.4vh, 13px); margin-left: auto; line-height: 1; white-space: nowrap; }
+html.lp-embed .lp-hp.sm .lp-cbadge { margin: 0 auto; flex: 0 1 auto; min-width: 0; max-width: 50%; align-self: center; font-size: clamp(8px, 1.1vh, 10px); padding: 2px 7px; max-height: none; line-height: 1.2; }
+html.lp-embed .lp-hp.sm .lp-cbadge + .gold { margin-left: 0; }
+html.lp-embed .lp-dmcard .lp-open { font-size: clamp(9px, 1.2vh, 11px) !important; height: clamp(19px, 2.6vh, 24px) !important; padding: 0 10px !important; }
+html.lp-embed .lp-eqline > span { font-size: clamp(7px, 1vh, 9px); }
+html.lp-embed .lp-eqlink { font-size: clamp(9px, 1.25vh, 11px) !important; }
+html.lp-embed .lp-dmslots .lp-slotlevel { font-size: clamp(9px, 1.25vh, 11px) !important; }
+html.lp-embed .lp-dmslots .lp-chargepip svg, html.lp-embed .lp-dmslots .lp-chargepip img { transform: scale(1.45); transform-origin: center; }
