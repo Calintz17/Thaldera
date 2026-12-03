@@ -1,0 +1,13 @@
+# Journal des versions
+
+Resume par tranche de versions (les commits du depot portent le detail).
+
+- v280 a v286 : tokens fournis, alignement vert/orange/rouge, menu token en volets, auras mesurees depuis le bord du token (640 px), anneau du tour a distance constante a l'ecran, tableau de controle MJ compact (concentration entre PV temp et po), audits externe et interne.
+- v260 a v279 : mobile MJ, marchands, D20 3D, pont sorts vers map, auras, tokens ronds.
+- v240 a v259 : meteo, effets, persistance MJ.
+- v220 a v239 : poste MJ, diffusion, VTT, theme, effets.
+- v180 a v219 : objets, tarot, mobile, formes.
+- v160 a v179 : fiches et audit des sorts.
+- v140 a v159 : Liveplay, HUD, ressources, formes.
+- v118 a v139 : Codex, resumes de parties, notes de patch joueur.
+- Avant v118 : voir l'historique git et `docs/archive/`.

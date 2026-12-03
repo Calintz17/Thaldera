@@ -1,1 +1,7 @@
-# Polices commerciales (Monotype, Laura Worthington) : usage local pour fabriquer les images, ne pas publier.
+# Polices commerciales (Monotype, Laura Worthington) : usage prive du projet, conservees dans le depot.
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+node_modules/

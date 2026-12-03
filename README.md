@@ -1,6 +1,25 @@
 # Thaldera
 
-- `/` : Codex des joueurs (application sans build, données dans `data/`).
+Codex de la campagne Thalderra (D&D 5e) : site statique sans build, hebergé sur GitHub Pages.
+
+## Vue d'ensemble
+1. `/` : Codex des joueurs (`assets/app.js`, donnees dans `data/`). Routes par hash : `#/<id>` fiche, `#/live/<id>` Liveplay, `#/mj` poste MJ.
+2. Liveplay (`assets/liveplay.js`, `liveplay.css`) : fiches de jeu des personnages (PV, ressources, sorts, objets, formes).
+3. Poste MJ (`assets/scene.js`, `scene.css`) : diffusion de scene, musique, minuteur, initiative, tableau de controle.
+4. VTT maison (`assets/vtt.js`, `vtt.css`) : cartes, tokens, murs, auras, effets, synchronises en temps reel.
+5. Marchands (`assets/shop.js`) : stock et achats relies a Liveplay.
+6. Theme Porcelain (`assets/porcelain-ui.js`), regles mobiles dans `assets/ios-mobile.css` (largeur max 860 px).
+7. `/factions/` : page historique des factions et blasons (conservee telle quelle).
+
+## Lancer en local
+`python3 -m http.server 8000` a la racine, puis ouvrir `http://localhost:8000/`. Aucune etape de build.
+
+## Temps reel
+Supabase (7 tables, 12 fonctions RPC, canaux `lp-live`, `lp-scene`, `lp-vtt`, `shop-live`, interrogation de secours toutes les 20 s). Aucun secret MJ dans le depot : le verrou MJ est un hachage compare cote navigateur.
+
+## Versions et cache
+A chaque livraison : incrementer `const VER` dans `assets/app.js` et les `?v=NNN` de `index.html`, lancer les tests, pousser sur `main`. Historique dans `CHANGELOG.md`. Anciens rapports dans `docs/archive/`, audits courants dans `audit/`.
+
 - `/factions/` : page historique des factions et blasons (conservée telle quelle).
 
 ## Données
@@ -31,7 +50,7 @@ Les retouches géographiques précises nécessitent une comparaison visuelle ave
 
 ## Contrôles continus
 Le workflow GitHub Actions `Codex integrity` exécute les contrôles à chaque push.
-Diagnostic et limites dans `AUDIT_UX_TECHNIQUE.md`.
+Diagnostic et limites dans `docs/archive/AUDIT_UX_TECHNIQUE.md`.
 
 ## Atlas Nocturne v57
 L'interface de jeu est définie dans `assets/arcane-theme.css`.
@@ -40,7 +59,7 @@ de l'agrandissement de la carte, pour éviter les textes flous.
 Les villes des factions sont de nouveau affichées sur la carte du continent,
 y compris Port Doëlan. Test de régression : `node tests/navigation.test.cjs`.
 
-Rapport de relecture sans modification de lore : `AUDIT_REPETITIONS.md`.
+Rapport de relecture sans modification de lore : `docs/archive/AUDIT_REPETITIONS.md`.
 
 
 ## Résumés de parties

@@ -11,7 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate JavaScript
-        run: node --check assets/app.js
+        run: |
+          for f in assets/*.js; do node --check "$f"; done
       - name: Test navigation and map inventory
         run: node tests/navigation.test.cjs
       - name: Validate player document inventory and spoiler-safe metadata
