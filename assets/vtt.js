@@ -208,7 +208,7 @@
     const rnd20 = () => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / 20) * 20; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % 20 + 1; };
     function rollD20(btn) {
       const now = Date.now(); if (now < d20Cool) return;
-      d20Cool = now + 6500; if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 6500); }
+      d20Cool = now + 3000; if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 3000); }
       const v = rnd20(); send('d20', { v, t: now }); playD20(v, now);
     }
     const D20G = (() => {
@@ -250,7 +250,7 @@
       const host = root.querySelector('.vtt') || root, hr = host.getBoundingClientRect(), W0 = Math.max(240, hr.width), H0 = Math.max(200, hr.height), dpr = Math.min(2, window.devicePixelRatio || 1);
       const box = document.createElement('div'); box.className = 'vtt-d20';
       const cv = document.createElement('canvas'); cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); box.appendChild(cv);
-      const R = Math.max(62, Math.min(140, Math.min(W0, H0) * .19)), fin = 1.2, nb = document.createElement('b'); nb.className = 'd20-n'; nb.textContent = v; nb.style.fontSize = (R * .42 * fin) + 'px'; if (v === 6 || v === 9) nb.style.textDecoration = 'underline';
+      const R = Math.max(31, Math.min(70, Math.min(W0, H0) * .095)), fin = 1.2, nb = document.createElement('b'); nb.className = 'd20-n'; nb.textContent = v; nb.style.fontSize = (R * .42 * fin) + 'px'; if (v === 6 || v === 9) nb.style.textDecoration = 'underline';
       box.appendChild(nb); host.appendChild(box); d20Box = box;
       const g = cv.getContext('2d'), rand = rng(seed || Date.now()), tf = D20G.faces.find(f => f.num === v);
       /* orientation finale : la face tiree face a la camera, son chiffre droit */
@@ -362,14 +362,14 @@
     function castFx(o) {
       if (!o || !o.pj || !onMap(o.pj)) return false;
       const pj = o.pj, en = o.en, until = V.initOn ? { rd: V.round } : { rd: -1, exp: Date.now() + 30000 };
-      if (en === 'Shield') { fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); fxPut(pj, 'ov', 'shield', Object.assign({ v: 1 }, until)); return true; }
+      if (en === 'Shield') { return fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); }
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
       if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
       if (AURAS[en]) return fxPut(pj, 'bub', 'sp', Object.assign({ e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en }, AURAS[en][1] >= 30 ? { op: .5 } : {}));
-      if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage.webp', n: 'Main du mage', w: .7, ff: 1, nh: 1 });
-      if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/liveplay/shapeshift/chouette.webp', n: 'Chouette', w: .7, ff: 1, nh: 1 });
-      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/liveplay/shapeshift/chouette-geante.webp', n: 'Chouette géante', w: 2, ff: 1, nh: 1 });
-      if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-de-l-ombre.webp', n: 'Rejeton de l\'ombre', w: 1, ff: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
+      if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage.webp', n: 'Main du mage', w: .7, nh: 1 });
+      if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/tokens/chouette.webp', n: 'Chouette', w: .7, nh: 1 });
+      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/tokens/chouette-geante.webp', n: 'Chouette géante', w: 2, nh: 1 });
+      if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-de-l-ombre.webp', n: 'Rejeton de l\'ombre', w: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
       return false;
     }
     /* etat de la fiche -> bulles qui dependent des PV temporaires ou de la concentration */

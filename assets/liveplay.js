@@ -537,6 +537,7 @@
     else if (pool === 'ritual') cost = 'rituel, sans emplacement';
     else if (pool !== 'cantrip') { st.slots[pool] = used(st, pool) + 1; lvl = +pool; cost = `emplacement niveau ${pool}`; }
     if (sp.lim) st.used[sp.n] = 1;
+    if (/^free:double$/.test(pool) || [].concat(sp.res || []).includes('double')) { try { const V = vttOf(); if (V && V.shadowClone) V.shadowClone(id); } catch (e) { /* ignore */ } }
     let extra = '';
     if(sp.defense){st.defenseEffects=(st.defenseEffects||[]).filter(e=>e.spell!==sp.n);st.defenseEffects.push({...sp.defense,source:sp.src,spell:sp.n});extra+=', '+DEF_LABEL[sp.defense.k]+' '+sp.defense.n;}
     if (sp.c) { if (st.conc && st.conc !== sp.n) extra = `, abandonne ${st.conc}`; st.conc = sp.n; }
@@ -1440,9 +1441,14 @@
     render();
     const page = root && root.closest('.livepage'); if (page) page.scrollTop = 0;
   }
+  /* confirmation visuelle d'un lancer : anneau dore qui s'etend depuis le bouton (survit au re-rendu) */
+  function flashBtn(b) {
+    try { const r = b.getBoundingClientRect(), f = document.createElement('div'); f.className = 'lp-flash'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; f.innerHTML = '<i>&#10003;</i>'; document.body.appendChild(f); setTimeout(() => f.remove(), 750); } catch (e) { /* ignore */ }
+  }
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.act, c = view.char;
+    if (a === 'cast' && !b.disabled) flashBtn(b);
     if (a === 'opench') { if (window.parent !== window && /[?&]embed=1/.test(location.hash)) { e.preventDefault(); try { window.parent.postMessage({ lpOpen: b.dataset.char }, location.origin); } catch (x) { /* ignore */ } return; } view._dmOpen = true; return; }
     if (a.indexOf('ars-') === 0) return arsClick(a, b);
     if (a === 'kw') { view.pop = b.dataset.id; return render(); }
