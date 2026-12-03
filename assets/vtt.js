@@ -365,9 +365,9 @@
       if (en === 'Shield') { fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); fxPut(pj, 'ov', 'shield', Object.assign({ v: 1 }, until)); return true; }
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
       if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
-      if (AURAS[en]) return fxPut(pj, 'bub', 'sp', { e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en });
+      if (AURAS[en]) return fxPut(pj, 'bub', 'sp', Object.assign({ e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en }, AURAS[en][1] >= 30 ? { op: .5 } : {}));
       if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage.webp', n: 'Main du mage', w: .7, ff: 1, nh: 1 });
-      if (en === 'Find Familiar') return summon(pj, { kind: 'fam', src: 'img/liveplay/shapeshift/chouette.webp', n: 'Chouette', w: .7, ff: 1, nh: 1 });
+      if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/liveplay/shapeshift/chouette.webp', n: 'Chouette', w: .7, ff: 1, nh: 1 });
       if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/liveplay/shapeshift/chouette-geante.webp', n: 'Chouette géante', w: 2, ff: 1, nh: 1 });
       if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-de-l-ombre.webp', n: 'Rejeton de l\'ombre', w: 1, ff: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
       return false;
@@ -399,7 +399,7 @@
       if (!d.fx && a && a.on && AUE.includes(a.e)) l.push({ k: 'm', e: a.e, r: Math.max(5, Math.min(120, +a.r || 20)) });
       if (!d.fx && d.bub) Object.keys(d.bub).forEach(k => {
         const b = d.bub[k]; if (!b || !AUE.includes(b.e)) return;
-        l.push({ k: 'b' + k, e: b.e, bub: 1, r: b.abs ? Math.max(5, +b.r || 10) : ((+d.w || cell()) / cell() * 2.5 + (+b.r || 1)) });
+        l.push({ k: 'b' + k, e: b.e, bub: 1, op: +b.op || 0, r: b.abs ? Math.max(5, +b.r || 10) : ((+d.w || cell()) / cell() * 2.5 + (+b.r || 1)) });
       });
       return l;
     }
@@ -412,7 +412,7 @@
         if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._aus[x.k] = au; }
         const own = AUO.includes(x.e), src = own ? 'img/fx/aura/' + x.e + '.webp?v=' + ASV : 'img/fx/' + x.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild; au.classList.toggle('own', own); au.classList.toggle('bub', !!x.bub);
         if (im.getAttribute('src') !== src) im.src = src;
-        au._r = x.r; au.classList.toggle('fogged', el.classList.contains('fogged'));
+        au._r = x.r; au.style.opacity = x.op ? String(x.op) : ''; au.classList.toggle('fogged', el.classList.contains('fogged'));
       });
       auraPos(el, tokenBoxes.get(el));
     }
