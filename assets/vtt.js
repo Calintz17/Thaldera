@@ -1286,7 +1286,6 @@
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
       if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); V.undo(); return; }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }
-      if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
       if (ev.key === 'Escape') { if (tool === 'pen' && pen) { pen = null; paintPen(); return; } sel = new Set(); paintSel(); setTool('sel'); }
     };
     window.addEventListener('keydown', onKey);

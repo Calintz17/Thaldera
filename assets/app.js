@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '286';
+const VER = '287';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -389,9 +389,6 @@ function fallbackLand(e) {
   // unrelated places or NPCs: Corvalis used to show the same race everywhere.
   for (const x of chainUp) if (x.type === 'lieu' && x.galerie && x.galerie.length) return x.galerie;
   return null;
-}
-function frameOf(k, solo) {
-  return { id: k.id, poly: k.poly, polyx: k.polyx, color: k.couleur || k.accent || '#d9402f', lab: k.lab, label: k.nom, sub: k.titre, solo: !!solo };
 }
 function cachedCollection(kind, e, make) {
   const key = kind + ':' + e.id;
@@ -917,7 +914,7 @@ window.addEventListener('resize', () => {
 function buildWorld() {
   const cont = DB.filter(e => e.type === 'continent').sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
   worldEl.innerHTML = `<div class="whead"><h1><span>Thaldera</span><strong>Codex</strong></h1><div class="wrule"><i></i></div></div><div class="wgrid">` + cont.map(c => {
-    const inner = `<span class="wcr"><img loading="lazy" decoding="async" src="${esc(c.blason || 'img/blasons/vide.svg')}" alt=""></span><span class="wn">${esc(c.nom)}</span><span class="ws">${esc(c.sousTitre || '')}</span>`;
+    const inner = `<span class="wcr"><img loading="lazy" decoding="async" src="${esc(c.blason ? c.blason.replace('img/blasons/', 'img/blasons/s/') : 'img/blasons/vide.svg')}" alt=""></span><span class="wn">${esc(c.nom)}</span><span class="ws">${esc(c.sousTitre || '')}</span>`;
     return c.locked
       ? `<div class="wcrest locked" id="world-${c.id}" aria-disabled="true">${inner}</div>`
       : `<a class="wcrest" id="world-${c.id}" href="#/${c.id}" data-id="${c.id}"${c.accent ? ` style="--accent:${c.accent}"` : ''}>${inner}</a>`;
@@ -927,7 +924,7 @@ function buildWorld() {
 function worldBar() {
   const pj = DB.filter(e => e.type === 'pj');
   let h = '';
-  if (pj.length) h += `<div class="wgroup"><b>Le groupe</b>${pj.map(p => `<a href="#/${p.id}">${p.img ? `<span class="bub" style="width:auto"><span class="av" style="width:34px;height:34px;font-size:13px"><img src="${p.img}" alt=""></span></span>` : ''}${esc(p.nom.split(' ')[0])}</a>`).join('')}</div>`;
+  if (pj.length) h += `<div class="wgroup"><b>Le groupe</b>${pj.map(p => `<a href="#/${p.id}">${p.img ? `<span class="bub" style="width:auto"><span class="av" style="width:34px;height:34px;font-size:13px"><img src="${p.img.replace('img/groupe/', 'img/groupe/s/')}" alt=""></span></span>` : ''}${esc(p.nom.split(' ')[0])}</a>`).join('')}</div>`;
   return h;
 }
 function showWorld() {
@@ -1049,16 +1046,6 @@ function relations(e) {
   return '<div class="rels">' + rows.map(r => `<a class="chip${cls(r.ton)}" href="#/${r.id}" title="${esc(r.note || '')}"><b>${esc(r.type)}</b>${esc(BY[r.id].nom)}</a>`).join('') + '</div>';
 }
 
-function relBullets(e) {
-  const rows = [], seen = new Set();
-  (e.relations || []).forEach(r => { if (BY[r.cible] && !seen.has(r.cible)) { seen.add(r.cible); rows.push([r.type, r.cible, r.note]); } });
-  (REVERSE_REL[e.id] || []).forEach(({ source: o, relation: r }) => {
-    if (o.id !== e.id && !seen.has(o.id) && o.type !== 'sujet') {
-      seen.add(o.id); rows.push([r.inverse || r.type, o.id, r.note]);
-    }
-  });
-  return rows.map(([t, id, n]) => `${t ? t.charAt(0).toUpperCase() + t.slice(1) + ' : ' : ''}${BY[id].nom}${n ? ', ' + n : ''}`);
-}
 function savoirItems(e) {
   const out = [];
   const isP = e.type === 'pnj' || e.type === 'pj';
@@ -1076,18 +1063,6 @@ function savoirItems(e) {
   return out;
 }
 const savoirHtml = e => { const it = savoirItems(e); return it.length ? '<ul>' + it.map(t => `<li>${t}</li>`).join('') + '</ul>' : ''; };
-function detailBlock(e) {
-  return `<h4>${esc(e.nom)}</h4><div class="nt">${esc(e.titre || '')}${pills(e)}</div>` +
-    (e.resume ? `<p class="resume" style="text-align:left;font-size:17px;margin:6px 0">${L(e.resume, e.id)}</p>` : '') +
-    sec('Ce que le groupe sait', savoirHtml(e)) +
-    ((e.type === 'lieu' || e.type === 'ville') && (DOC_LINKS[e.id] || []).length
-      ? sec('Documents récupérés ici', '<ul>' + DOC_LINKS[e.id].map(link => '<li>' + esc(link.texte) +
-        ' <a href="#/documents/' + encodeURIComponent(link.doc.id) + '" aria-label="Lire le document : ' + esc(link.doc.titre) + '">' + esc(link.doc.titre) + '</a></li>').join('') + '</ul>')
-      : '') +
-    (e.type === 'pj' ? sec('Enjeux et quête en cours', ul(e.histoire, e.id), 'past') : '') +
-    (e.question ? sec('En suspens', `<p class="qs">${L(e.question, e.id)}</p>`) : '') +
-    `<a class="more" href="#/${e.id}">Fiche complète ›</a>`;
-}
 
 function renderPanel(e, q) {
   const acc = e.accent ? ` style="--accent:${e.accent}"` : '';
@@ -1178,7 +1153,6 @@ function renderPanel(e, q) {
 
 /* ---------- routage ---------- */
 let TOKEN = 0;
-function goUp(e) { const u = upOf(e); location.hash = u ? '#/' + tgt(u).id : '#/'; }
 
 async function route() {
   const my = ++TOKEN;
@@ -1686,7 +1660,7 @@ function lpMark(sub) {
 function initLive() {
   const btn = $('#lpbtn'), menu = $('#lpmenu');
   if (!btn || !menu) return;
-  menu.innerHTML = LP_WHO.map(w => `<a role="menuitem" data-who="${w.id}" href="#/live/${w.id}">${w.ico ? `<img src="${w.ico}" alt="" width="26" height="26">` : '<span class="lp-mj" aria-hidden="true"></span>'}<span>${w.nom}</span></a>`).join('');
+  menu.innerHTML = LP_WHO.map(w => `<a role="menuitem" data-who="${w.id}" href="#/live/${w.id}">${w.ico ? `<img loading="lazy" decoding="async" src="${w.ico}" alt="" width="26" height="26">` : '<span class="lp-mj" aria-hidden="true"></span>'}<span>${w.nom}</span></a>`).join('');
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   const open = () => {
     menu.hidden = false;

@@ -50,16 +50,6 @@
   function damagePreview(t) {
     return [...String(t || '').matchAll(damageRx())].slice(0,2).map(m => damageText(m[0])).join(' <span class="lp-sep">/</span> ');
   }
-  function spellGlyph(sp) {
-    if (sp.heal) return 'heal';
-    const e = nrm0((sp.en || '') + ' ' + sp.n);
-    if (/misty step|dimension door|teleport|longstrider|jump|pas brumeux/.test(e)) return 'move';
-    if (/shield|armor|armour|protection|ward|armure|bouclier/.test(e)) return 'shield';
-    const m = damageRx().exec(sp.d || ''); if (m) return damageKind(m[3]) || 'magic';
-    if (/heal|cure wounds|soin|healing/.test(e)) return 'heal';
-    if (/plant|thorn|entangle|animal|nature|barkskin|growth|vine/.test(e)) return 'nature';
-    return 'magic';
-  }
   const tileIcon = k => `<span class="lp-tileico dmg-${k}">${hud(k)}</span>`;
   const cmdIcon = {Lancer:'magic',Utiliser:'use',Jet:'die',Toucher:'target',Dégâts:'slashing'};
   function iconCommand(html) {
@@ -211,7 +201,6 @@
   const signed = n => (n >= 0 ? '+' : '') + n;
   function showRoll(id, title, lines, label, big) { view.roll = { char: id, title, lines, big: big == null ? '' : big }; return say(id, label || `${title} : ${lines.join(', ')}`, 'roll'); }
   function atkLine(mod) { const r = rd(20); return { txt: `Toucher ${r + mod} (d20 ${r}${signed(mod)})`, nat: r, tot: r + mod }; }
-  function canJet(c, sp) { return !sp.thp && !!(sp.atk || /attaque de sort/i.test(sp.d || '') || spellDice(c, sp, sp.lv)); }
   function jetSpell(id, sp) {
     const c = cfgOf(id), st = S(id), pk = pickPool(c, st, sp), lvl = poolLvl(c, sp, pk.cur), L = []; let big = null;
     if (sp.atk || /attaque de sort/i.test(sp.d)) { const a = atkLine(c.atk); L.push(a.txt + (a.nat === 20 ? ' (critique)' : '')); big = a.tot; }
@@ -676,7 +665,6 @@
     const n=total(c,l)||0,u=used(st,l),p=c.pact&&c.pact.lvl>=l?Math.max(0,c.pact.n-st.pact):0;
     return `<span class="lp-headerpips" aria-label="Emplacements disponibles">${Array.from({length:Math.max(0,n-u)},()=>`<span class="lp-headpip" title="Emplacement niveau ${l}">${bg3('slot')}</span>`).join('')}${Array.from({length:p},()=>`<span class="lp-headpip" title="Pacte niveau ${c.pact.lvl}">${bg3('pact')}</span>`).join('')}</span>`;
   }
-  function headerBardic(c,st){const r=resOf(c,'bardic');return r?`<span class="lp-headerpips">${Array.from({length:Math.max(0,left(c,st,r.id))},()=>`<span class="lp-headpip" title="Inspiration bardique">${bg3('bardic')}</span>`).join('')}</span>`:'';}
   function combatResourceRow(label,n,u,icons,reset='',tip='',cl=''){
     return `<div class="lp-sg lp-combatrow ${cl}" title="${esc(tip||label)}"><span class="lp-slotlevel">${esc(label)}</span><span class="lp-slotgems">${icons}</span><small class="lp-resourcecount">${Math.max(0,n-u)}/${n}</small><span class="lp-recharge">${esc(reset)}</span></div>`;
   }
@@ -702,13 +690,6 @@
   }
   function equippedLinks(c,st,ro){
     return eqNames(c,st).map(n=>{const spec=(ro?'dm|'+c.id+'|':'')+'w|'+n;return `<button type="button" class="lp-eqlink" data-act="detail" data-spec="${esc(spec)}" data-tip="${esc(spec)}">${esc(n)}</button>`;}).join('')||'<span>Aucun objet</span>';
-  }
-  function resRows(c, st, ro, list) {
-    return (list || visRes(c, st)).filter(r=>r.id!=='bardic'&&r.id!=='ws'&&!(resourceIsCharge(r)&&[...c.weapons,...(c.gear||[])].some(o=>o.n===r.src))).map(r => {
-      const u = st.res[r.id] || 0, l = r.max - u;
-      const ctl = r.id==='ws' ? gpips(c, r, u, ro) : ro ? `<b class="lp-cnt">${l}/${r.max}</b>` : `<button type="button" class="lp-stp" data-act="resd" data-key="${esc(r.id)}" data-d="1" aria-label="Dépenser">−</button><b class="lp-cnt">${l}/${r.max}</b><button type="button" class="lp-stp" data-act="resd" data-key="${esc(r.id)}" data-d="-1" aria-label="Récupérer">+</button>`;
-      return `<div class="lp-row res ${l <= 0 ? 'spent' : ''}"><span class="lp-nm" title="${esc(resourceTitle(c,r))}" ${ro ? '' : `data-tip="r|${esc(r.id)}" data-act="detail" data-spec="r|${esc(r.id)}" role="button" tabindex="0"`}><b>${esc(r.nom)}</b><small class="lp-resourceorigin">${esc(resourceSource(c,r))} / ${r.max} par ${esc(REST_LABEL[r.reset]||r.reset||'recharge')}</small></span><span class="lp-pips">${ctl}</span></div>`;
-    }).join('');
   }
   // Défenses dérivées des règles, jamais éditables directement.
   const DEF_LABEL={immune:'Immunité',resist:'Résistance',vulnerable:'Vulnérabilité'};
@@ -744,46 +725,7 @@
     return `<section class="lp-block lp-resb lp-combatsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Ressources de combat</h3><div class="lp-slots">${slotRows(c,st,false)}</div></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences</h3><div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c,st,false)}</div>${defensePanel(c,st)}</div></section>`;
   }
   /* bandeau des objets equipes : une ligne par objet, bonus en texte, pouvoirs en pastilles */
-  function equippedStrip(c, st) {
-    const f = c.acfx || {}, sp = c.spd || {};
-    const viaSp = c.spells.filter(q => q.res).reduce((a, q) => a.concat(q.res), []), viaCost = c.spells.filter(q => q.cost).map(q => q.cost.res);
-    const chip = (tip, ico_, name, tag, attrs, off) => `<button type="button" class="lp-ic ${off ? 'off' : ''}" ${attrs} data-tip="${esc(tip)}" title="${esc(name)}" aria-label="${esc(name)}" ${off ? 'disabled' : ''}>${ico_}<span>${esc(name)}</span>${tag ? `<small>${esc(tag)}</small>` : ''}</button>`;
-    const rows = eqNames(c, st).map(n => {
-      const b = [];
-      (f.add || []).filter(x => x[0] === n).forEach(x => b.push(`+${x[1]} CA`));
-      (f.bloody || []).filter(x => x[0] === n).forEach(x => b.push(`+${x[1]} CA sous la moitié des PV`));
-      (sp.add || []).filter(x => x[0] === n).forEach(x => b.push(`+${x[1]} ft de vitesse`));
-      ((c.eqbon || {})[n] || []).forEach(t => b.push(t));
-      const ch = [], pre = n.split(',')[0] + ', ', short = t => t.startsWith(pre) ? t.slice(pre.length) : t;
-      const gi = g => '';
-      c.resources.filter(r => r.src === n && !viaSp.includes(r.id) && !(r.max === 1 && viaCost.includes(r.id))).forEach(r => {
-        const u = st.res[r.id] || 0, l = r.max - u;
-        if (r.max > 1) ch.push(`<span class="lp-ires" data-tip="r|${esc(r.id)}"><span>${esc(/charges/i.test(r.nom) || r.nom === n || r.nom.startsWith(pre.trim()) && /Charges/i.test(r.sub || '') ? 'Charges' : r.nom.replace(n + ' : ', ''))}</span>${gpips(c, r, u, false)}</span>`);
-        else ch.push(chip('r|' + r.id, `<i class="lp-gp g-${glyphOf(c, r)} ${l <= 0 ? 'used' : ''}">${GLY[glyphOf(c, r)]}</i>`, (r.nom === n ? (r.sub || 'Utiliser').split(',')[0] : r.nom.replace(n + ' : ', '')), '', `data-act="resd" data-key="${esc(r.id)}" data-d="1"`, l <= 0));
-      });
-      c.spells.filter(q => q.src === n).forEach(q => {
-        const pk = pickPool(c, st, q), spent = pk.ps.length === 0;
-        ch.push(chip('s|' + q.n, '', short(q.n), q.cost ? q.cost.n + (q.cost.n > 1 ? ' ch.' : ' ch.') : (q.res ? '1/j' : (q.lv ? 'Niv. ' + q.lv : '')), `data-act="cast" data-key="${esc(q.n)}"`, spent));
-      });
-      const w = c.weapons.find(x => x.n === n);
-      (w && w.pw || []).forEach((o, i) => {
-        if (typeof o === 'string' || o.sp) return;
-        const ps = pwState(c, st, o), spent = ps && ps.spent;
-        const act = ps && ps.kind === 'res' ? `data-act="pwuse" data-key="${esc(n)}" data-i="${i}"` : `data-act="pwx" data-key="${esc(n)}" data-i="${i}"`;
-        ch.push(chip(`p|${n}|${i}`, gi('bolt'), short(o.n), ps && ps.kind === 'res' ? ps.txt : '', act, spent));
-      });
-      if (!b.length && !ch.length) return '';
-      return `<div class="lp-eqrow"><div class="lp-eqh"><b>${esc(n)}</b>${b.length ? `<span>${b.map(damageText).join(' <span class="lp-sep">/</span> ')}</span>` : ''}</div>${ch.length ? `<div class="lp-ics">${ch.join('')}</div>` : ''}</div>`;
-    }).join('');
-    return rows;
-  }
 
-  function costBadge(c, sp) {
-    if (sp.cost) return ['stones','echo'].includes(sp.cost.res)?'<span class="lp-cb">1/day</span>':`<span class="lp-cb ch">${sp.cost.n} charge${sp.cost.n > 1 ? 's' : ''}</span>`;
-    if (sp.lv === 0 && !sp.res) return '<span class="lp-cb">Gratuit</span>';
-    if (sp.lv === 0) return '<span class="lp-cb free">1 / jour</span>';
-    return `<span class="lp-cb">Niv. ${sp.lv}</span>`;
-  }
   function cardTags(t,ritual,conc,active,castTime){
     return `<span class="lp-cardtype" aria-label="${esc(t)}"><span class="lp-tagconc" title="${active?'Concentration active':'Concentration requise'}">${conc?bg3('concentration'):''}</span><span class="lp-tagrit" title="Rituel">${ritual?bg3('ritual'):''}</span><span class="lp-tagact" title="${esc(t)}">${castTime?`<span class="lp-casttime">${esc(castTime)}</span>`:ico(t)}</span></span>`;
   }
@@ -844,22 +786,6 @@
       const ls=list.filter(s=>s.lv===lv).sort((a,b)=>Number(available(b))-Number(available(a))||a.n.localeCompare(b.n,'fr'));
       return `<h4 class="lp-lvh">${lv===0?'Cantrips':'Niveau '+lv}</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${ls.map(s=>spellCard(c,st,s,false)).join('')}</div>`;
     }).join('')||'<p class="lp-empty">Aucun résultat.</p>'}`;
-  }
-  function grimPanel(c, st) {
-    const nrm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = nrm(view.q.trim());
-    const on = n => (st.prep || []).includes(n);
-    const out = (c.lists || []).map(L => {
-      const all = c.spells.filter(s => s.lst === L.id);
-      const nC = all.filter(s => s.lv === 0 && on(s.n)).length, nL = all.filter(s => s.lv > 0 && on(s.n)).length;
-      const cnt = (a, m) => `<b class="${m && a > m ? 'over' : a === m ? 'full' : ''}">${a}${m ? ' / ' + m : ''}</b>`;
-      const lvls = []; all.forEach(s => { if (!lvls.includes(s.lv)) lvls.push(s.lv); }); lvls.sort((a, b) => a - b);
-      const body = lvls.map(lv => {
-        const ls = all.filter(s => s.lv === lv && (!nq || nrm(s.n + ' ' + (s.en || '')).includes(nq)));
-        return ls.length ? `<h5 class="lp-gl">${lv === 0 ? 'Cantrips' : 'Niveau ' + lv}<small>${ls.filter(s => on(s.n)).length} / ${ls.length}</small></h5><div class="lp-glist">${ls.map(s => `<div class="lp-grow ${on(s.n) ? 'on' : ''}"><button type="button" class="lp-gt" data-act="prep" data-key="${esc(s.n)}" aria-pressed="${on(s.n)}" aria-label="${on(s.n) ? 'Retirer' : 'Ajouter'} ${esc(s.n)}">${on(s.n) ? '★' : '☆'}</button><button type="button" class="lp-gn" data-act="gopen" data-key="${esc(s.n)}" data-tip="s|${esc(s.n)}"><b>${esc(s.n)}</b>${s.en ? `<small class="lp-en">${esc(s.en)}</small>` : ''}</button></div>`).join('')}</div>` : '';
-      }).join('');
-      return `<section class="lp-block lp-gsec"><div class="lp-bar"><h3>${esc(L.nom)}</h3><div class="lp-caps"><span>Mineurs ${cnt(nC, L.cant)}</span><span>${L.mode === 'known' ? 'Connus' : 'Préparés'} ${cnt(nL, L.max)}</span></div></div>${body || '<p class="lp-empty">Aucun résultat.</p>'}</section>`;
-    }).join('');
-    return `<div class="lp-tools"><input type="search" id="lp-q" value="${esc(view.q)}" placeholder="Chercher dans le grimoire" aria-label="Chercher"><p class="lp-note">Clique sur l'étoile pour préparer un sort, sur son nom pour lire le texte. Seuls les sorts cochés apparaissent dans Sorts et pouvoirs.</p></div>${out || '<p class="lp-empty">Pas de liste de sorts.</p>'}`;
   }
   function featsPanel(c,st) {
     const fs=c.feats||[],q=nrm0(view.q.trim()),gs=[...new Set(fs.map(f=>f.grp))];
@@ -1296,11 +1222,6 @@
     const selected=Object.keys(cols).filter(k=>filter==='all'||filter===k);
     const content=selected.filter(k=>cols[k].length).map(k=>`<section class="lp-actionband"><h3 class="lp-actionheading">${ico(k)}${esc(k)} <small>${cols[k].length}</small></h3>${groups(cols[k])}</section>`).join('');
     return `${actionFilters(view.q,view.act,true)}${content||'<p class="lp-empty">Aucune action disponible.</p>'}`;
-  }
-  function restBlock() {
-    const cf = view.confirm;
-    if (cf) return `<section class="lp-block rests"><p class="lp-cfq">${cf === 'long' ? 'Repos long : PV, emplacements et ressources restaurés, charges d\'aube relancées.' : 'Repos court : pacte, ressources de repos court et 1 Forme sauvage.'}</p><div class="lp-cfb"><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer le repos ${cf === 'long' ? 'long' : 'court'}</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></section>`;
-    return '<section class="lp-block rests"><button type="button" data-act="rest" data-type="court">Repos court</button><button type="button" data-act="rest" data-type="long">Repos long</button></section>';
   }
 
   function hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) {
