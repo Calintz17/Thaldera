@@ -76,7 +76,7 @@
     /* poison */
     'Insect Plague': { s: 'c', d: 40, el: 'Poison', cc: 1 },
     /* magie, controle et illusions */
-    'Silence': { s: 'c', d: 40, el: 'Magie', cc: 1 },
+    'Silence': { s: 'c', d: 40, el: 'Vent', cc: 1 },
     'Calm Emotions': { s: 'c', d: 40, el: 'Magie', cc: 1 },
     'Zone of Truth': { s: 'c', d: 30, el: 'Magie', m: 10 },
     'Confusion': { s: 'c', d: 20, el: 'Magie', cc: 1 },
@@ -222,7 +222,7 @@
     ['Radiant', ['Branding Smite', 'Moonbeam', 'Sunbeam', 'Daylight', 'Fount of Moonlight', 'Protection from Evil and Good']],
     ['Rose', ['Vicious Mockery', 'Mind Sliver', 'Dissonant Whispers', 'Mind Spike', 'Phantasmal Force', 'Phantasmal Killer', 'Staggering Smite', 'Detect Thoughts', 'Charm Person', 'Charm Monster', 'Suggestion', 'Enthrall', 'Command', 'Dominate Beast', 'Geas', "Tasha's Hideous Laughter", 'Animal Friendship', 'Calm Emotions', 'Fear', 'Hypnotic Pattern', 'Confusion', 'Heroism', 'Bane', 'Sleep', 'Hold Person']],
     ['Terre', ['Earth Tremor', 'Mold Earth', 'Grease', "Maximilian's Earthen Grasp", 'Entangle', 'Spike Growth', 'Meld into Stone', 'Plant Growth', 'Stone Shape', 'Move Earth', 'Wall of Thorns', 'Shillelagh', 'Transmute Rock', 'Bones of the Earth', 'Investiture of Stone', 'Wall of Stone', 'Dust Devil', 'Erupting Earth', 'Earthbind', 'Magic Stone', 'Stoneskin', 'Barkskin', 'Druidcraft', 'Speak with Plants', 'Transport via Plants', 'Tree Stride', 'Grasping Vine', 'Awaken', 'Beast Bond', 'Commune with Nature', 'Conjure Animals', 'Conjure Woodland Beings', 'Summon Fey', 'Summon Beast', 'Animal Messenger', 'Speak with Animals', 'Locate Animals or Plants', 'Pass without Trace', 'Reincarnate', 'Conjure Fey', 'Beast Sense', 'Flesh to Stone']],
-    ['Vent', ['Gust', 'Gust of Wind', 'Fog Cloud', 'Wind Wall', 'Control Winds', 'Freedom of the Winds', 'Investiture of Wind', 'Warding Wind', 'Wind Walk', 'Gaseous Form', 'Fly', 'Feather Fall', 'Levitate']],
+    ['Vent', ['Silence', 'Gust', 'Gust of Wind', 'Fog Cloud', 'Wind Wall', 'Control Winds', 'Freedom of the Winds', 'Investiture of Wind', 'Warding Wind', 'Wind Walk', 'Gaseous Form', 'Fly', 'Feather Fall', 'Levitate']],
     ['Eau', ['Create or Destroy Water', 'Shape Water', 'Tidal Wave', 'Wall of Water', 'Water Breathing', 'Water Walk', 'Control Water', 'Watery Sphere', 'Maelstrom']],
     ['Tenebres', ['Darkness', 'Summon Shadowspawn', 'Shadow Double', 'Shadow of Moil', 'Blindness/Deafness', 'Darkvision']]
   ].forEach(function (g) { g[1].forEach(function (n) { EL[n] = g[0]; }); });

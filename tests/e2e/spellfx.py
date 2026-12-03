@@ -73,7 +73,7 @@ with sync_playwright() as p:
 
     # 2. zones
     def zones(): return page.evaluate("__vtt.fxList()")
-    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Grease', 'Terre - Carre', 10, 'q'), ('Entangle', 'Terre - Carre', 20, 'q'), ('Fog Cloud', 'Vent - Cercle', 40, 'c'), ('Wind Wall', 'Vent - Mur', 50, 'm'), ('Wall of Fire', 'Feu - Mur', 60, 'm'), ('Dancing Lights', 'Magie - Carre', 20, 'q')]
+    cases = [('Call Lightning', 'Foudre - Cercle', 10, 'c'), ('Dust Devil', 'Terre - Cercle', 5, 'c'), ('Grease', 'Terre - Carre', 10, 'q'), ('Entangle', 'Terre - Carre', 20, 'q'), ('Fog Cloud', 'Vent - Cercle', 40, 'c'), ('Wind Wall', 'Vent - Mur', 50, 'm'), ('Wall of Fire', 'Feu - Mur', 60, 'm'), ('Dancing Lights', 'Magie - Carre', 20, 'q'), ('Silence', 'Vent - Cercle', 40, 'c')]
     for en, srcpart, ft, shape in cases:
         page.evaluate(f"__vtt.castFx({{pj:'harfang',en:{json.dumps(en)}}})"); page.wait_for_timeout(300)
         z = [t for t in zones() if t.get('sp') == en]
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     # fin de concentration
     page.evaluate("__vtt.syncFx({pj:'harfang',concEn:'Dust Devil',tmp:0})"); page.wait_for_timeout(300)
     sp = {t.get('sp') for t in zones()}
-    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Dancing Lights' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
+    check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Dancing Lights' not in sp and 'Silence' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
     page.screenshot(path=f'{OUT}/zones.png')
     # sorts instantanes sans residu : aucune zone
     nn = page.evaluate("(()=>{const n0=__vtt.fxList().length;['Fireball','Thunderwave','Gust of Wind','Shatter','Acid Splash','Earth Tremor','Flame Strike'].forEach(en=>__vtt.castFx({pj:'harfang',en}));return [n0,__vtt.fxList().length]})()")
@@ -136,12 +136,15 @@ with sync_playwright() as p:
     page.mouse.click(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2, button='right'); page.wait_for_timeout(300)
     mi = page.query_selector('.vtt-menu button, .vtt-menu .vtt-mi, .vtt-menu div')
     check('joueur : menu contextuel Supprimer la zone', 'Supprimer la zone' in (page.inner_text('.vtt-menu') if page.query_selector('.vtt-menu') else ''))
-    # invocation : le joueur peut la supprimer (bouton et touche Suppr)
+    # invocation : pas de croix, suppression par clic droit
     page.keyboard.press('Escape'); page.evaluate("__vtt.castFx({pj:'harfang',en:'Mage Hand'})"); page.wait_for_timeout(500)
     nm = lambda: [t['n'] for t in page.evaluate("__vtt.tokenList()")].count('Main du mage')
-    check('joueur : invocation presente avec bouton de suppression', nm() == 1 and page.query_selector('.vtt-tk:not(.fx) .vtt-xz') is not None)
-    page.click('.vtt-tk:not(.fx) .vtt-xz'); page.wait_for_timeout(300)
-    check('joueur : supprime son invocation au bouton', nm() == 0)
+    check('joueur : invocation sans croix de suppression', nm() == 1 and page.query_selector('.vtt-tk:not(.fx) .vtt-xz') is None)
+    hb = page.evaluate("(()=>{const e=[...document.querySelectorAll('.vtt-tk:not(.fx):not(.pj)')][0];const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()")
+    page.mouse.click(hb[0], hb[1], button='right'); page.wait_for_timeout(300)
+    check('joueur : menu Supprimer sur l invocation', 'Supprimer' in (page.inner_text('.vtt-menu') if page.query_selector('.vtt-menu') else ''))
+    page.click('.vtt-menu >> text=Supprimer'); page.wait_for_timeout(300)
+    check('joueur : supprime son invocation au clic droit', nm() == 0)
     check('joueur : aucune erreur JS', not errs, str(errs[:3]))
     b.close()
 
