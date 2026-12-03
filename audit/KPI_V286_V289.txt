@@ -1,0 +1,28 @@
+THALDERA CODEX | KPI AVANT / APRES | v286 vers v289
+
+Methode : meme poste, meme serveur local (gzip, cache 600 s), Chrome 1440x900 ou mobile 390x844, Supabase simule, mediane de 3 mesures. "3G" = 150 ms de latence, 4,8 Mbit/s. Les temps en local ne dependent presque pas du reseau, le poids transfere est donc le KPI le plus fiable.
+
+KPI                                   avant    apres    evolution
+Accueil, requetes                       43       40       -7 %
+Accueil, poids transfere              1676 Ko   793 Ko    -53 %
+  dont images                         1118 Ko   244 Ko    -78 %
+  dont CSS                             105 Ko    97 Ko     -8 %
+  dont JS                               93 Ko    92 Ko     -1 %
+  dont JSON                            358 Ko   358 Ko      0
+Accueil, LCP en 3G                    2768 ms  2164 ms    -22 %
+Accueil, LCP bureau (local)            532 ms   460 ms    -14 % (dans le bruit)
+Accueil, FCP / DCL / load             inchange (bruit de mesure)
+Liveplay Jane, requetes                 51       48       -6 %
+Liveplay Jane, poids transfere        1960 Ko  1074 Ko    -45 %
+Rechargement avec cache                 0 requete des deux cotes
+CLS                                      0        0
+Memoire JS (accueil)                  6,3 Mo   6,3 Mo      0
+Noeuds DOM (accueil / Liveplay)    379/2963  379/2963      0
+Largeur de page Liveplay mobile 375    449      375       corrige
+Regles CSS mortes                      611        0
+Fonctions JS mortes                     12        0
+Taille CSS brute                      487 Ko   431 Ko    -11 %
+
+Lecture : le gain est sur le poids des images et le CSS. L'execution (JS, memoire, DOM, blocages) n'a pas bouge, elle etait deja bonne (60 fps VTT, pas de fuite).
+
+Restent comme chargements non necessaires : les 358 Ko de JSON charges en entier a l'accueil, liveplay.json (124 Ko) charge a l'ouverture d'une fiche de jeu, le board MJ qui relance toute l'application dans ses iframes, les polices Google chargees meme hors ligne de jeu.
