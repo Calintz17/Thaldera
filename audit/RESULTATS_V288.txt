@@ -20,7 +20,7 @@ CONTROLE ANTI-REGRESSION
 
 MESURES
 1. Accueil a froid : 43 requetes avant, 40 apres. Images de l'accueil : -1 Mo brut sur les blasons et avatars.
-2. CSS : 508 Ko avant (hors compression), 440 Ko apres sur assets/*.css.
+2. CSS : 487 Ko avant (hors compression), 431 Ko apres sur assets/*.css.
 3. Version : 288.
 
 NON TRAITE (volontaire)
