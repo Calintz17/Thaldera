@@ -7,7 +7,7 @@ A. PERF-03 corrige (assets/liveplay.js). Un compteur de montage annule tout mont
    apres : 0 exception, 2 clients, 3 canaux actifs (identique a l'etat stable, aucun canal orphelin)
 B. Banc d'essai versionne dans tests/e2e (common, regression, diff, race_liveplay, stress_vtt, kpi, sbstub, README). Workflow manuel .github/workflows/e2e.yml.
    Session VTT de 570 s (40 tokens, 20 murs, 8 auras, pluie, D20, glisser-deposer, zoom) : 34195 images, 59,9 FPS en p50 et en p5, image p95 16,7 ms, tas JS 6,1 vers 7,3 Mo (+1,2 Mo), noeuds DOM 1211 vers 1214, 0 erreur. Seuils proposes respectes (p5 >= 30 FPS, tas < +20 Mo).
-   Captures versionnees : 118 captures du banc versionne a 0 pixel d'ecart avec celles de v291, 24 ecarts seulement par rapport a v286 (accueil, blasons rééchantillonnes). 36 captures pleine page Liveplay : 0 ecart.
+   Captures versionnees : 118 captures du banc versionne a 0 pixel d'ecart avec celles de v291, 24 ecarts seulement par rapport a v286 (accueil, blasons reechantillonnes). 36 captures pleine page Liveplay : 0 ecart.
 E. README : 28 resumes, doublon factions retire, section live-light et tests.
 
 NON FAIT, ET POURQUOI
