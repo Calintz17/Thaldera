@@ -136,13 +136,14 @@
   function sizeFrame() {
     if (ovEl) { const h = $('header.top'); ovEl.style.setProperty('--sc-top', (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px'); }
     const m = ovEl && $('.sc-main', ovEl); if (!m) return;
-    const w = Math.max(1, Math.floor(Math.min(m.clientWidth * .95, (m.clientHeight - 70) * 4 / 3)));
+    const w = Math.max(1, Math.floor(Math.min(m.clientWidth * .95, (m.clientHeight - 70) * (ovEl.classList.contains('doc') ? 3 / 4 : 4 / 3))));
     ovEl.style.setProperty('--sc-w', w + 'px');
   }
   const isMap = () => scene.k === 'map' && slides().length > 0;
   function mapIn(host) { const V = window.__vtt; if (!V) return; V.setMap({ id: String(scene.id), src: slides()[0].i, title: scene.t }); V.mount(host); }
   function paint() {
     ovEl.classList.toggle('map', isMap());
+    { const dc = scene.k === 'doc'; if (ovEl.classList.contains('doc') !== dc) { ovEl.classList.toggle('doc', dc); sizeFrame(); } }
     if (isMap()) { mapIn($('.sc-vtt', ovEl)); paintPlayerInit(); if (gmEl) paintGMState(); return; }
     if (window.__vtt && window.__vtt.host() === $('.sc-vtt', ovEl)) window.__vtt.unmount();
     const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
@@ -584,13 +585,13 @@
     const regs = s.c ? kidsOf(s.c, ['region']) : [];
     const parent = s.r || s.c;
     const places = parent ? kidsOf(parent, ['ville', 'evenement', 'lieu', 'organisation', 'clan']) : [];
-    const tab = ['pnj', 'land', 'map', 'tok', 'fx'].includes(s.tab) ? s.tab : 'pnj';
+    const tab = ['pnj', 'land', 'doc', 'map', 'tok', 'fx'].includes(s.tab) ? s.tab : 'pnj';
     const csel = (lvl, list, v, ph) => { const cur = list.find(e => e.id === v); return `<div class="cs" data-lvl="${lvl}"><button type="button" class="cs-b${cur ? ' set' : ''}" data-g="cs" aria-haspopup="listbox" aria-label="${ph}"><span>${esc(cur ? cur.nom : ph)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cs-m" role="listbox" hidden><button type="button" data-g="csopt" data-lvl="${lvl}" data-v="" class="${v ? '' : 'on'}">${ph}</button>${list.map(e => `<button type="button" data-g="csopt" data-lvl="${lvl}" data-v="${esc(e.id)}" class="${e.id === v ? 'on' : ''}">${esc(e.nom)}</button>`).join('')}</div></div>`; };
     const nodeSel = cx.BY[s.l || s.r || s.c];
     const up = (tab === 'map' || tab === 'tok' || tab === 'fx') ? `<div class="sc-up"><input id="sc-upf" type="text" placeholder="Lieu des fichiers" title="Préfixe du nom des fichiers importés" value="${esc(nodeSel ? nodeSel.nom : '')}" autocomplete="off"><label class="sc-drop" title="Glisser des images ici, ou cliquer pour importer"><span>Importer</span><input id="sc-file" type="file" multiple accept="image/*,video/webm,video/mp4" hidden></label><div class="sc-upst"></div></div>` : '';
     const tb = (v, n) => `<button type="button" data-g="tab" data-v="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`;
     b.innerHTML = `<div class="sc-sel">${csel('c', conts, s.c, 'Continent')}${regs.length ? csel('r', regs, s.r, 'Région') : ''}${places.length ? csel('l', places, s.l, 'Ville ou lieu') : ''}</div>
-      <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('map', 'Map')}${tb('tok', 'Token')}${tb('fx', 'Effet')}</div>
+      <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('doc', 'Doc')}${tb('map', 'Map')}${tb('tok', 'Token')}${tb('fx', 'Effet')}</div>
       <input id="sc-q" type="search" placeholder="Filtrer" value="${esc(s.q || '')}" autocomplete="off">${up}
       <div class="sc-list"></div>`;
     paintList(); paintGMState();
@@ -604,6 +605,14 @@
     const list = $('.sc-list', gmEl); if (!list) return;
     const s = sel(), cx = CX(), node = cx.BY[s.l || s.r || s.c];
     if (s.tab === 'map' || s.tab === 'tok' || s.tab === 'fx') { paintAssets(list, s, node); return; }
+    if (s.tab === 'doc') {
+      const q2 = nrm(s.q || ''), docs = (cx.DOCS || []).filter(d => {
+        if (q2 && !nrm(d.titre + ' ' + d.type + ' ' + d.region).includes(q2)) return false;
+        if (!node) return true; const e = entOfCity(d.region); return !!e && ancIds(e).has(node.id);
+      }), g = {}; docs.forEach(d => (g[d.region] = g[d.region] || []).push(d));
+      list.innerHTML = Object.keys(g).map(r => `<section><h4>${esc(r)}</h4>${g[r].map(d => `<button type="button" class="sc-pnj sc-doc${scene.k === 'doc' && scene.id === d.id ? ' live' : ''}" data-g="doc" data-id="${esc(d.id)}"><img loading="lazy" decoding="async" src="${esc(d.pages[0])}" alt=""><span class="t"><b>${esc(d.titre)}</b><small>, ${esc(d.type)}${d.pages.length > 1 ? ' (' + d.pages.length + ' pages)' : ''}</small></span></button>`).join('')}</section>`).join('') || '<p class="sc-empty">Aucun document ici.</p>';
+      return;
+    }
     if (!node) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville.</p>'; return; }
     const q = (s.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
@@ -681,6 +690,7 @@
       if (!sl.some(x => x.o)) return toast('Pas de paquet pour ' + e.nom);
       return push({ k: 'pnj', id: e.id, t: e.nom + (e.titre ? ', ' + e.titre : ''), s: sl, n: 0 });
     }
+    if (a === 'doc') { const d = (cx.DOCS || []).find(x => x.id === b.dataset.id); if (!d) return; return push({ k: 'doc', id: d.id, t: d.titre, s: d.pages.map((u, i) => ({ i: u, o: '', c: d.titre + (d.pages.length > 1 ? ' (' + (i + 1) + '/' + d.pages.length + ')' : '') })), n: 0 }); }
     if (a === 'land') {
       const e = cx.BY[b.dataset.id], sl = (e.galerie || []).map(g => ({ i: g.img, o: '', c: g.legende || e.nom }));
       return push({ k: 'land', id: e.id, t: e.nom, s: sl, n: +b.dataset.i || 0 });

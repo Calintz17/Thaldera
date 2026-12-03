@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '273';
+const VER = '274';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,7 +24,7 @@ const ACCENTS = { dominion: '#c44510', altera: '#4a8fd9', consortium: '#c9a84c',
 
 let DB = [], BY = {}, KIDS = {}, NPC_AT = {}, REVERSE_REL = {};
 // Acces en lecture pour le module de scene (assets/scene.js) : listes MJ et paquets PNJ.
-window.__codex = { get DB() { return DB; }, get BY() { return BY; }, get KIDS() { return KIDS; }, sceneOf: (e) => sceneOf(e, null, 0), pnjsAt: pl => pnjsAt(pl) };
+window.__codex = { get DB() { return DB; }, get BY() { return BY; }, get KIDS() { return KIDS; }, get DOCS() { return DOCS; }, sceneOf: (e) => sceneOf(e, null, 0), pnjsAt: pl => pnjsAt(pl) };
 /* Documents: catalogued props already found canonically by the party. */
 let DOCS = [], DOC_BY = {}, DOC_LINKS = {}, DOC_BACK = '', DOC_MOBILE_BROWSE = false;
 let DOC_CONTEXT = null; // Contextual reader preserves the original character/location panel.
