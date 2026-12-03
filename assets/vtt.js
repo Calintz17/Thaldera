@@ -373,7 +373,7 @@
       const sz = (+box.w || cell()) * cam.k;
       el._sfx.forEach(b => {
         const D = (b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8) * (b._bal ? .625 : 1);
-        b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px';
+        b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2 - (b._bal ? D * .25 : 0)) + 'px'; b.style.width = b.style.height = D + 'px';
       });
     }
     /* o = { tk | pj, k: 'heal' | 'cast', e: element } : joue l'animation sur le token (par-dessus tout) */

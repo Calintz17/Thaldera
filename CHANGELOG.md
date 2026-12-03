@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v305 : balance de Philippa remontee de 25 % de sa hauteur pour mieux la voir au-dessus du token.
 - v304 : balance de Philippa 25 % plus grande (5/8 de l emprise de l anneau).
 - v303 : balance de Philippa deux fois plus petite.
 - v302 : Silence en effets de vent ; plus de croix de suppression sur les invocations (clic droit, Supprimer) ; balance de Philippa nettement plus petite (dans l emprise de l anneau) et derriere le token.
