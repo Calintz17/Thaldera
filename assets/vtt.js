@@ -194,6 +194,24 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
+    /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
+    const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
+    function auraRm(el) { if (el && el._au) { el._au.remove(); el._au = null; } }
+    function auraPos(el, box) {
+      const au = el._au; if (!au || !box) return;
+      const D = (2 * (el._ar || 20) / 5 * cell() / .76) * cam.k;
+      au.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; au.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; au.style.width = au.style.height = D + 'px';
+    }
+    function auraSync(el, d) {
+      const a = d.aura, on = !d.fx && a && a.on && AUE.includes(a.e);
+      if (!on) return auraRm(el);
+      let au = el._au;
+      if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._au = au; }
+      const src = 'img/fx/' + a.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild;
+      if (im.getAttribute('src') !== src) im.src = src;
+      el._ar = Math.max(5, Math.min(120, +a.r || 20)); au.classList.toggle('fogged', el.classList.contains('fogged'));
+      auraPos(el, tokenBoxes.get(el));
+    }
     const fxRound = d => { let m = /- (Carre|Cercle|Mur)\.[a-z0-9]+$/i.exec(decodeURIComponent(String(d.src || '').split('?')[0])); return m ? /^cercle$/i.test(m[1]) : d.shp === 'c'; };
     const fxLabel = (d, rot) => {
       const c = cell(), fr = d.fr || 1, r1 = v => Math.round(v * 10) / 10;
@@ -211,6 +229,7 @@
       el.style.top = (cam.y + box.y * cam.k - hs / 2) + 'px';
       el.style.width = size + 'px';
       el.style.height = hs + 'px';
+      if (el._au) auraPos(el, box);
     }
     const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
@@ -464,7 +483,7 @@
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
     function paint(id) {
       const t = S.tokens.get(id); let el = els.get(id);
-      if (!t || !visible(t)) { if (el) { el.remove(); els.delete(id); sel.delete(id); } return; }
+      if (!t || !visible(t)) { if (el) { auraRm(el); el.remove(); els.delete(id); sel.delete(id); } return; }
       const d = t.d; if (d.mur && d.fr === .96) d.fr = .92;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
@@ -474,7 +493,7 @@
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
       $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
       const hv = hpView(d, gm);
-      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d)); el.classList.toggle('turn', isTurn(t));
+      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d)); el.classList.toggle('turn', isTurn(t)); auraSync(el, d);
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
         $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj ? '/' + hv.max : '');
@@ -497,8 +516,8 @@
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
     }
-    const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
-    const drop = id => { const el = els.get(id); if (el) el.remove(); els.delete(id); sel.delete(id); };
+    const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { auraRm(el); el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
+    const drop = id => { const el = els.get(id); if (el) { auraRm(el); el.remove(); } els.delete(id); sel.delete(id); };
     function ghost(p) {
       if (!p || !p.id || (gesture && gesture.ids && gesture.ids.includes(p.id))) return;
       const t = S.tokens.get(p.id), el = els.get(p.id); if (!t || !el) return;
@@ -687,6 +706,7 @@
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
+        items.push(['Aura...', () => popAura(id)]);
         items.push(['Points de vie...', () => popHp(id)]);
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
@@ -732,6 +752,31 @@
     });
     /* points de vie d'un token non PJ */
     let hpEd = '';
+    let auEd = '';
+    function popAura(id) {
+      const t = S.tokens.get(id); if (!t || !gm || t.d.fx) return;
+      auEd = id; hpEd = id; if (tool !== 'sel') setTool('sel');
+      pop.hidden = false;
+      { const el = els.get(id), r = rect(), b = el ? el.getBoundingClientRect() : null;
+        if (b) { pop.style.left = Math.max(8, Math.min(r.width - 290, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 300, b.top - r.top - 20)) + 'px'; } }
+      const a = t.d.aura || {}, e = a.e || 'Feu', rr = +a.r || 20;
+      pop.innerHTML = `<div class="pg"><b>Aura</b></div><label class="tg"><input type="checkbox" data-au="on" ${a.on ? 'checked' : ''}><span>Activée</span></label>`
+        + `<div class="pr pr2">${AUE.map(n => `<button type="button" data-au="e" data-v="${n}" class="${n === e ? 'on' : ''}">${n === 'Tenebres' ? 'Ténèbres' : n}</button>`).join('')}</div>`
+        + `<label>Distance (ft)<span class="st"><button type="button" data-au="rm" aria-label="Moins">-</button><b class="auv">${rr}</b><button type="button" data-au="rp" aria-label="Plus">+</button></span></label>`
+        + `<p class="ph">Cercle autour du token, par défaut 20 ft. Il suit le token et tourne lentement.</p>`;
+    }
+    function auSet(patch) {
+      const t = S.tokens.get(auEd); if (!t) return;
+      t.d.aura = Object.assign({ on: false, e: 'Feu', r: 20 }, t.d.aura || {}, patch); paint(auEd); saveTok(auEd);
+    }
+    pop.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-au]'); if (!b || !gm || !auEd) return; const k = b.dataset.au, t = S.tokens.get(auEd); if (!t) return;
+      const a = t.d.aura || {};
+      if (k === 'e') auSet({ e: b.dataset.v, on: true });
+      else if (k === 'rm' || k === 'rp') auSet({ r: Math.max(5, Math.min(120, (+a.r || 20) + (k === 'rp' ? 5 : -5))) });
+      popAura(auEd);
+    });
+    pop.addEventListener('change', ev => { const c = ev.target.closest('input[data-au="on"]'); if (!c || !gm || !auEd) return; auSet({ on: c.checked }); });
     function popHp(id) {
       const t = S.tokens.get(id); if (!t || t.d.pj || !gm) return;
       hpEd = id;
@@ -868,7 +913,7 @@
         im.onerror = () => { e.busy = false; }; im.src = o.u;
       } catch (x) { /* ignore */ }
     }
-    const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => el.classList.remove('fogged')); };
+    const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => { el.classList.remove('fogged'); if (el._au) el._au.classList.remove('fogged'); }); };
     function paintFog() {
       if (!W || !S.opt.vis || (gm && !prevFog)) return fogOff();
       const vs = viewers(); if (!vs.length) return fogOff();
@@ -892,7 +937,7 @@
       f.fillStyle = gm ? 'rgba(4,6,10,.7)' : '#04060a'; f.fillRect(0, 0, cw, ch);
       f.globalCompositeOperation = 'destination-out'; f.globalAlpha = gm ? .45 : .5; f.drawImage(S.expl.c, 0, 0); f.globalAlpha = 1; f.drawImage(maskC, 0, 0);
       fogC.style.display = 'block';
-      els.forEach((el, id) => { const t = S.tokens.get(id); if (!t || t.d.pj || gm) { el.classList.remove('fogged'); return; } el.classList.toggle('fogged', !(m.getImageData(Math.min(cw - 1, Math.max(0, Math.floor(t.d.x * sc))), Math.min(ch - 1, Math.max(0, Math.floor(t.d.y * sc))), 1, 1).data[3] > 24)); });
+      els.forEach((el, id) => { const t = S.tokens.get(id); if (!t || t.d.pj || gm) { el.classList.remove('fogged'); if (el._au) el._au.classList.remove('fogged'); return; } el.classList.toggle('fogged', !(m.getImageData(Math.min(cw - 1, Math.max(0, Math.floor(t.d.x * sc))), Math.min(ch - 1, Math.max(0, Math.floor(t.d.y * sc))), 1, 1).data[3] > 24)); });
     }
     function onWallClick(id) {
       const w = S.walls.get(id); if (!w) return; const d = w.d;
@@ -1024,7 +1069,7 @@
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, nudgeTurn, resize: () => { if (!fitted) fit(); },
-      reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
+      reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
       destroy: () => { cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();
