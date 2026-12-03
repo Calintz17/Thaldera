@@ -331,6 +331,7 @@
 
   async function save(id, ev, noHist) {
     const st = S(id);
+    vttSync(id);
     if (!noHist && !(ev && (ev.kind === 'roll' || ev.kind === 'undo'))) {
       const cur = JSON.stringify(st);
       if (PREV[id] != null && PREV[id] !== cur) { (HIST[id] = HIST[id] || []).push({ snap: PREV[id], label: ev ? ev.label : 'Modification' }); if (HIST[id].length > 40) HIST[id].shift(); }
@@ -346,6 +347,11 @@
       if (error) throw error;
       st.rev = data;
     } catch (e) { toast('Sauvegarde impossible : ' + (e.message || e)); }
+  }
+  /* pont vers la map (vtt.js) : uniquement si une map est affichee ici ; dans un iframe, c'est l'instance du parent qui est montee */
+  const vttOf = () => { for (const w of [window, window.parent, window.top]) { try { const v = w && w.__vtt; if (v && v.mounted && v.mounted()) return v; } catch (e) { /* ignore */ } } return null; };
+  function vttSync(id) {
+    try { const V = vttOf(); if (!V || !V.syncFx) return; const c = cfgOf(id), st = S(id), sp = st.conc && (c.spells || []).find(x => x.n === st.conc); V.syncFx({ pj: id, tmp: st.tmp || 0, concEn: sp ? sp.en || '' : '' }); } catch (e) { /* ignore */ }
   }
   const say = (id, label, kind) => save(id, { label, kind });
   async function saveQuiet(id) {
@@ -429,7 +435,7 @@
     const c = cfgOf(id), st = S(id), r = resOf(c, key), u = st.res[key] || 0;
     st.res[key] = Math.max(0, Math.min(r.max, u + d));
     if (st.res[key] === u) return;
-    if (key === 'double' && d > 0) { try { const VV = window.__vtt || (window.parent !== window && window.parent.__vtt); if (VV && VV.shadowClone) VV.shadowClone(id); } catch (e) { /* ignore */ } }
+    if (key === 'double' && d > 0) { try { const VV = vttOf(); if (VV && VV.shadowClone) VV.shadowClone(id); } catch (e) { /* ignore */ } }
     return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})`, 'res');
   }
   function hpAct(id, type, amt, pre) {
@@ -540,6 +546,7 @@
       let tot = h.b; for (let i = 0; i < n; i++) tot += 1 + Math.floor(Math.random() * h.d);
       view.heal = { char: id, amt: tot, name: sp.n }; extra += `, soin de ${tot} PV`;
     }
+    try { const V = vttOf(); if (V && V.castFx && sp.en) V.castFx({ pj: id, en: sp.en, lv: lvl }); } catch (e) { /* ignore */ }
     return say(id, `Lance ${sp.n}${cost ? ' (' + cost + ')' : ''}${extra}${sp.c ? ', concentration' : ''}`, 'spell');
   }
   function toggleEq(id, name) {

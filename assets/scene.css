@@ -861,8 +861,8 @@ html:not(.gm-ok) #gmsw, html:not(.gm-ok) #mjbtn, html:not(.gm-ok) #lpmenu a[data
 .mj-pick .sc-tabs button { padding: 0 8px; flex: 1 1 auto; }
 .mj-pick .sc-tabs { gap: 4px; } .mj-pick .sc-tabs button { padding: 0 4px; font-size: 12px; }
 
-.mj-stbar button.stop.back { background: var(--tdc-421); border-color: var(--tdc-720); color: var(--tdc-721); }
-.mj-stbar button.stop.back:hover:not(:disabled) { background: var(--tdc-726); color: var(--tdc-721); }
+.mj-stage .mj-stbar button.stop.back, .mj-stbar button.stop.back { background: rgba(214,182,118,.16); border-color: #c9a557; color: #f1dfae; }
+.mj-stage .mj-stbar button.stop.back:hover:not(:disabled), .mj-stbar button.stop.back:hover:not(:disabled) { background: rgba(214,182,118,.34); border-color: #e3c273; color: #fff3cf; }
 
 html.lp-solo .topbar, html.lp-solo header.top, html.lp-solo nav, html.lp-solo .pn-back, html.lp-solo .lp-back, html.lp-solo #lpbtn, html.lp-solo .sc-reopen { display: none !important; }
 html.lp-solo .livepage, html.lp-solo body { padding-top: 0 !important; }

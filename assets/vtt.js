@@ -37,6 +37,11 @@
   V.initOn = false;
   S.turn = null;
   V.shadowClone = pj => (view && view.cloneOf ? view.cloneOf(pj) : false);
+  V.round = 0;
+  V.setRound = r => { const o = V.round; V.round = Math.max(0, +r || 0); if (view && view.roundEnd && o > 0 && V.round > o) view.roundEnd(V.round); };
+  /* sorts -> map : n'agit que si la map est affichee et que le token du PJ y est present */
+  V.castFx = o => (view && view.castFx ? view.castFx(o) : false);
+  V.syncFx = o => (view && view.syncFx ? view.syncFx(o) : false);
   V.setTurn = (tk, pj) => { const n = tk || pj ? { tk: tk || '', pj: pj || '' } : null, o = S.turn; if (JSON.stringify(o) === JSON.stringify(n)) return; S.turn = n; if (view) { view.paintAll(); if (n && view.nudgeTurn) view.nudgeTurn(); } };
   const isTurn = t => !!S.turn && !t.d.fx && (S.turn.tk ? S.turn.tk === t.id : !!S.turn.pj && t.d.pj === S.turn.pj);
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
@@ -197,72 +202,218 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
-    /* D20 public : tirage uniforme 1-20 (rejet sur crypto), diffuse a tous, meme animation de 4 s partout */
+    /* D20 public : tirage uniforme 1-20 (rejet sur crypto), diffuse a tous. Le de est un vrai icosaedre 3D (canvas),
+       lance sur la zone d'asset : il rebondit, tourne, cogne les bords du cadre puis s'arrete sur la face tiree. */
     let d20Cool = 0, d20Box = null, d20Raf = 0, d20Tm = [];
     const rnd20 = () => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / 20) * 20; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % 20 + 1; };
     function rollD20(btn) {
       const now = Date.now(); if (now < d20Cool) return;
       d20Cool = now + 6500; if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 6500); }
-      const v = rnd20(); send('d20', { v, t: now }); playD20(v);
+      const v = rnd20(); send('d20', { v, t: now }); playD20(v, now);
     }
-    function playD20(v) {
+    const D20G = (() => {
+      const ph = (1 + Math.sqrt(5)) / 2, raw = [[0, 1, ph], [0, -1, ph], [0, 1, -ph], [0, -1, -ph], [1, ph, 0], [-1, ph, 0], [1, -ph, 0], [-1, -ph, 0], [ph, 0, 1], [-ph, 0, 1], [ph, 0, -1], [-ph, 0, -1]];
+      const V = raw.map(v => { const l = Math.hypot(...v); return v.map(x => x / l); }), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      let e = 9; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) e = Math.min(e, dist(V[i], V[j]));
+      const F = [];
+      for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) if (dist(V[a], V[b]) < e * 1.01 && dist(V[b], V[c]) < e * 1.01 && dist(V[a], V[c]) < e * 1.01) F.push([a, b, c]);
+      const nrm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const faces = F.map(f => {
+        const cen = [0, 1, 2].map(k => (V[f[0]][k] + V[f[1]][k] + V[f[2]][k]) / 3), n = nrm(cen), e1 = nrm([0, 1, 2].map(k => V[f[0]][k] - cen[k]));
+        return { v: f, c: cen, n, up: e1, right: cr(e1, n), num: 0 };
+      });
+      const pairs = [1, 3, 5, 7, 9, 2, 4, 6, 8, 10]; let pi = 0;
+      faces.forEach((f, i) => { if (f.num) return; const j = faces.findIndex((g, k) => k !== i && g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < -.99), n = pairs[pi++]; f.num = n; faces[j].num = 21 - n; });
+      return { V, faces };
+    })();
+    /* quaternions [w,x,y,z] */
+    const qMul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+    const qNorm = q => { const l = Math.hypot(...q) || 1; return q.map(x => x / l); };
+    const qMat = q => { const [w, x, y, z] = q; return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]; };
+    const matQ = m => {
+      const t = m[0][0] + m[1][1] + m[2][2]; let q;
+      if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s]; }
+      else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s]; }
+      else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s]; }
+      else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
+      return qNorm(q);
+    };
+    const qSlerp = (a, b, t) => {
+      let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(x => -x); d = -d; }
+      if (d > .9995) return qNorm(a.map((x, i) => x + (b[i] - x) * t));
+      const th = Math.acos(d), s = Math.sin(th), w1 = Math.sin((1 - t) * th) / s, w2 = Math.sin(t * th) / s; return a.map((x, i) => x * w1 + b[i] * w2);
+    };
+    const rng = seed => { let a = (seed >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+    function playD20(v, seed) {
       cancelAnimationFrame(d20Raf); d20Tm.forEach(clearTimeout); d20Tm = []; if (d20Box) d20Box.remove();
       v = Math.max(1, Math.min(20, v | 0));
+      const host = root.querySelector('.vtt') || root, hr = host.getBoundingClientRect(), W0 = Math.max(240, hr.width), H0 = Math.max(200, hr.height), dpr = Math.min(2, window.devicePixelRatio || 1);
       const box = document.createElement('div'); box.className = 'vtt-d20';
-      box.innerHTML = '<div class="d20-in"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="d20g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a66"/><stop offset="1" stop-color="#0f1730"/></linearGradient></defs><path class="d20-b" d="M100 8 182 54v92L100 192 18 146V54z" fill="url(#d20g)"/><path class="d20-f" d="M100 8 54 128h92zM18 54l36 74-36 18M182 54l-36 74 36 18M54 128l46 64 46-64"/></svg><b class="d20-n">20</b></div>';
-      (root.querySelector('.vtt') || root).appendChild(box); d20Box = box;
-      const num = $('.d20-n', box), inn = $('.d20-in', box), T = 4000, t0 = performance.now();
-      let shown = 0, nextAt = 0;
+      const cv = document.createElement('canvas'); cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); box.appendChild(cv);
+      const R = Math.max(62, Math.min(140, Math.min(W0, H0) * .19)), fin = 1.2, nb = document.createElement('b'); nb.className = 'd20-n'; nb.textContent = v; nb.style.fontSize = (R * .42 * fin) + 'px'; if (v === 6 || v === 9) nb.style.textDecoration = 'underline';
+      box.appendChild(nb); host.appendChild(box); d20Box = box;
+      const g = cv.getContext('2d'), rand = rng(seed || Date.now()), tf = D20G.faces.find(f => f.num === v);
+      /* orientation finale : la face tiree face a la camera, son chiffre droit */
+      const qT = matQ([tf.right, tf.up, tf.n]);
+      const mg = R * 1.05, side = rand() < .5 ? -1 : 1, st = { x: side < 0 ? mg : W0 - mg, y: mg + rand() * (H0 - 2 * mg), h: 240 + rand() * 60, vh: 0 };
+      const ang = Math.atan2(H0 / 2 + (rand() - .5) * H0 * .5 - st.y, W0 / 2 - st.x + (rand() - .5) * W0 * .3), sp = (880 + rand() * 260) * Math.max(.7, Math.min(W0, 900) / 900);
+      st.vx = Math.cos(ang) * sp; st.vy = Math.sin(ang) * sp;
+      let q = qNorm([rand() - .5, rand() - .5, rand() - .5, rand() - .5]), om = [0, 1, 2].map(() => (rand() - .5) * 2), ol = Math.hypot(...om) || 1; om = om.map(x => x / ol * (13 + rand() * 4));
+      const T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now(); let last = 0, simT = 0;
+      const kick = (a, k) => { om[0] += (rand() - .5) * 2 * a; om[1] += (rand() - .5) * 2 * a; om[2] += (rand() - .5) * 2 * a; st.vx *= k; st.vy *= k; };
+      const stepPhys = dt => {
+        simT += dt;
+        st.vh -= GR * dt; st.h += st.vh * dt;
+        if (st.h <= 0) { st.h = 0; if (st.vh < -80) { st.vh = -st.vh * .52; kick(6.5, .84); } else st.vh = 0; }
+        const fr = Math.exp(-(st.h > 0 ? .55 : 1.5) * dt); st.vx *= fr; st.vy *= fr;
+        st.x += st.vx * dt; st.y += st.vy * dt;
+        if (st.x < mg) { st.x = mg; st.vx = Math.abs(st.vx) * .8; kick(5, .95); } else if (st.x > W0 - mg) { st.x = W0 - mg; st.vx = -Math.abs(st.vx) * .8; kick(5, .95); }
+        if (st.y < mg) { st.y = mg; st.vy = Math.abs(st.vy) * .8; kick(5, .95); } else if (st.y > H0 - mg) { st.y = H0 - mg; st.vy = -Math.abs(st.vy) * .8; kick(5, .95); }
+        const dm = Math.exp(-(simT > 1.2 ? 1.5 : .45) * dt); om = om.map(x => x * dm);
+        const dq = qMul([0, om[0] * dt * .5, om[1] * dt * .5, om[2] * dt * .5], q); q = qNorm(q.map((x, i) => x + dq[i]));
+      };
+      const sm = x => x * x * (3 - 2 * x);
+      const draw = (b, done) => {
+        const qq = b > 0 ? qSlerp(q, qT, sm(b)) : q, M = qMat(qq), cx = W0 / 2, cy = H0 / 2;
+        const px = st.x + (cx - st.x) * sm(b), py = st.y + (cy - st.y) * sm(b), h = st.h * (1 - sm(b)), sc = (1 + h / 700) * (1 + (fin - 1) * sm(b)), Rr = R * sc;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W0, H0);
+        /* ombre portee sur la table */
+        { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
+        const P = D20G.V.map(p => { const x = M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2], y = M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2], z = M[2][0] * p[0] + M[2][1] * p[1] + M[2][2] * p[2]; return [px + x * Rr, py - y * Rr, z]; });
+        const L = [-.45, .62, .64], ll = Math.hypot(...L);
+        g.lineJoin = 'round';
+        D20G.faces.forEach(f => {
+          const n = [0, 1, 2].map(i => M[i][0] * f.n[0] + M[i][1] * f.n[1] + M[i][2] * f.n[2]); if (n[2] <= .02) return;
+          const lam = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), pa = P[f.v[0]], pb = P[f.v[1]], pc = P[f.v[2]];
+          const k = Math.pow(lam, 1.15), c0 = [16, 27, 66], c1 = [72, 104, 196], col = c0.map((x, i) => Math.round(x + (c1[i] - x) * k));
+          g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.lineTo(pc[0], pc[1]); g.closePath();
+          g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fill();
+          if (lam > .72) { g.fillStyle = 'rgba(255,248,220,' + ((lam - .72) * .55) + ')'; g.fill(); }
+          g.strokeStyle = '#d6b676'; g.lineWidth = Math.max(1.6, Rr * .028); g.stroke();
+          if (done && f === tf) return;
+          const cxp = (pa[0] + pb[0] + pc[0]) / 3, cyp = (pa[1] + pb[1] + pc[1]) / 3;
+          const ur = [0, 1, 2].map(i => M[i][0] * f.up[0] + M[i][1] * f.up[1] + M[i][2] * f.up[2]), rr = [0, 1, 2].map(i => M[i][0] * f.right[0] + M[i][1] * f.right[1] + M[i][2] * f.right[2]), kf = Rr * .0042;
+          g.save(); g.transform(rr[0] * kf, -rr[1] * kf, -ur[0] * kf, ur[1] * kf, cxp, cyp);
+          g.font = "800 100px 'Lora', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+          const s = String(f.num); g.lineWidth = 9; g.strokeStyle = 'rgba(8,14,36,.85)'; g.strokeText(s, 0, 4); g.fillStyle = 'rgba(244,228,176,' + (.55 + .45 * n[2]) + ')'; g.fillText(s, 0, 4);
+          if (f.num === 6 || f.num === 9) { g.fillRect(-34, 52, 68, 7); }
+          g.restore();
+        });
+        /* arete exterieure doree + reflet */
+        g.strokeStyle = 'rgba(255,226,150,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(px, py, Rr * .98, 0, 7); g.stroke();
+      };
       const step = now => {
-        const p = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - p, 3), wob = (1 - p) * (1 - p);
-        inn.style.transform = `perspective(700px) rotateX(${Math.sin(p * 14) * 38 * wob}deg) rotateY(${Math.cos(p * 11) * 38 * wob}deg) rotateZ(${e * 1080}deg) scale(${.82 + .18 * Math.min(1, p * 4)})`;
-        num.style.transform = `rotate(${-e * 1080}deg)`;
-        if (now >= nextAt && p < 1) { let r; do { r = 1 + Math.floor(Math.random() * 20); } while (r === shown); shown = r; num.textContent = r; nextAt = now + 55 + 380 * p * p; }
-        if (p < 1) d20Raf = requestAnimationFrame(step);
-        else { inn.style.transform = 'none'; num.style.transform = 'none'; num.textContent = v; box.classList.add('done'); if (v === 20) box.classList.add('crit'); if (v === 1) box.classList.add('fail'); d20Tm.push(setTimeout(() => box.classList.add('out'), 4200), setTimeout(() => { box.remove(); if (d20Box === box) d20Box = null; }, 4900)); }
+        const el = (now - t0) / 1000; let dt = Math.min(.05, Math.max(0, el - last)); last = el;
+        const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n; i++) stepPhys(dt / n);
+        const b = Math.max(0, Math.min(1, (el - TB) / (T - TB)));
+        if (el < T) { draw(b, false); d20Raf = requestAnimationFrame(step); }
+        else { draw(1, true); box.classList.add('done'); if (v === 20) box.classList.add('crit'); if (v === 1) box.classList.add('fail'); d20Tm.push(setTimeout(() => box.classList.add('out'), 4200), setTimeout(() => { box.remove(); if (d20Box === box) d20Box = null; }, 4900)); }
       };
       d20Raf = requestAnimationFrame(step);
     }
     /* Shadow-Cat Armor : le double d'ombre est une copie du token a 40 %, posee sur la case libre la plus proche */
-    function cloneOf(pj) {
-      const src = [...S.tokens.values()].find(t => t.d.pj === pj && !t.d.fx); if (!src) { toast('Le token n\'est pas sur la map'); return false; }
-      [...S.tokens.values()].filter(t => t.d.cl === pj).forEach(t => delTok(t.id));
-      const c = cell(), w = +src.d.w || c, cand = [];
-      for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++) if (dx || dy) cand.push([dx, dy]);
+    function onMap(pj) { return [...S.tokens.values()].find(t => t.d.pj === pj && !t.d.fx); }
+    function freeSpot(src, w) {
+      const c = cell(), cand = [], R = Math.max(4, Math.ceil(w / c) + 3);
+      for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) if (dx || dy) cand.push([dx, dy]);
       cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]) || Math.abs(b[0]) - Math.abs(a[0]));
-      const others = [...S.tokens.values()].filter(t => !t.d.fx && t.id !== src.id);
-      let pos = null;
+      const others = [...S.tokens.values()].filter(t => !t.d.fx && t.id !== src.id), gap = Math.max(c * .8, (w + (+src.d.w || c)) / 2 * .9);
       for (const [dx, dy] of cand) {
         const q = snap(src.d.x + dx * c, src.d.y + dy * c, w);
         if (W && (q.x < 0 || q.y < 0 || q.x > W || q.y > H)) continue;
-        if (others.some(t => Math.hypot(t.d.x - q.x, t.d.y - q.y) < c * .8)) continue;
-        if (Math.hypot(src.d.x - q.x, src.d.y - q.y) < c * .8) continue;
+        if (others.some(t => Math.hypot(t.d.x - q.x, t.d.y - q.y) < Math.max(c * .8, ((+t.d.w || c) + w) / 2 * .9))) continue;
+        if (Math.hypot(src.d.x - q.x, src.d.y - q.y) < gap) continue;
         try { if (blockedMove(src.d.x, src.d.y, q.x, q.y)) continue; } catch (e) { /* ignore */ }
-        pos = q; break;
+        return q;
       }
-      if (!pos) pos = snap(src.d.x + c, src.d.y, w);
-      const id = rid();
+      return snap(src.d.x + c, src.d.y, w);
+    }
+    function cloneOf(pj) {
+      const src = onMap(pj); if (!src) { toast('Le token n\'est pas sur la map'); return false; }
+      [...S.tokens.values()].filter(t => t.d.cl === pj && !t.d.sm).forEach(t => delTok(t.id));
+      const c = cell(), w = +src.d.w || c, pos = freeSpot(src, w), id = rid();
       S.tokens.set(id, { id, rev: 0, d: { src: src.d.src, n: '', x: pos.x, y: pos.y, w, pj: '', cl: pj, gm: false, z: Date.now() % 100000000 } });
       paint(id); saveTok(id); toast('Double d\'ombre invoqué');
       return true;
     }
+    /* invocations : jeton pose a cote du lanceur, deplacable par son joueur (d.cl = proprietaire, d.sm = nature) */
+    function summon(pj, o) {
+      const src = onMap(pj); if (!src) return false;
+      [...S.tokens.values()].filter(t => t.d.cl === pj && t.d.sm === o.kind).forEach(t => delTok(t.id));
+      const c = cell(), w = Math.round(c * (o.w || 1)), pos = freeSpot(src, w), id = rid();
+      const d = { src: o.src, n: o.n || '', x: pos.x, y: pos.y, w, pj: '', cl: pj, sm: o.kind, gm: false, z: Date.now() % 100000000 };
+      if (o.ff) d.ff = 1; if (o.nh) d.nh = 1; if (o.hp) { d.hc = o.hp; d.hm = o.hp; }
+      S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id); toast((o.n || 'Invocation') + ' apparaît');
+      return true;
+    }
+    /* bulles automatiques (d.bub) et bouclier (d.ov) poses par les sorts */
+    function fxPut(pj, bag, key, val) {
+      const t = onMap(pj); if (!t) return false;
+      const b = Object.assign({}, t.d[bag] || {});
+      if (val) b[key] = val; else if (key in b) delete b[key]; else return false;
+      if (Object.keys(b).length) t.d[bag] = b; else delete t.d[bag];
+      paint(t.id); saveTok(t.id); return true;
+    }
+    function fxPrune(pred) {
+      S.tokens.forEach(t => { let ch = false; ['bub', 'ov'].forEach(bag => { if (!t.d[bag]) return; const b = Object.assign({}, t.d[bag]); Object.keys(b).forEach(k => { if (pred(b[k], k, t)) { delete b[k]; ch = true; } }); if (ch) { if (Object.keys(b).length) t.d[bag] = b; else delete t.d[bag]; } }); if (ch) { paint(t.id); saveTok(t.id); } });
+    }
+    const SHIELD_E = { philippa: 'Necro', harfang: 'Rose', jane: 'Tenebres' };
+    const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Magie', 10] };
+    function castFx(o) {
+      if (!o || !o.pj || !onMap(o.pj)) return false;
+      const pj = o.pj, en = o.en, until = V.initOn ? { rd: V.round } : { rd: -1, exp: Date.now() + 30000 };
+      if (en === 'Shield') { fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); fxPut(pj, 'ov', 'shield', Object.assign({ v: 1 }, until)); return true; }
+      if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
+      if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
+      if (AURAS[en]) return fxPut(pj, 'bub', 'sp', { e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en });
+      if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage.webp', n: 'Main du mage', w: .7, ff: 1, nh: 1 });
+      if (en === 'Find Familiar') return summon(pj, { kind: 'fam', src: 'img/liveplay/shapeshift/chouette.webp', n: 'Chouette', w: .7, ff: 1, nh: 1 });
+      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/liveplay/shapeshift/chouette-geante.webp', n: 'Chouette géante', w: 2, ff: 1, nh: 1 });
+      if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-de-l-ombre.webp', n: 'Rejeton de l\'ombre', w: 1, ff: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
+      return false;
+    }
+    /* etat de la fiche -> bulles qui dependent des PV temporaires ou de la concentration */
+    function syncFx(o) {
+      const t = o && onMap(o.pj); if (!t || !t.d.bub) return false;
+      const b = t.d.bub; let drop = Object.keys(b).filter(k => (b[k].tp && !(o.tmp > 0)) || (b[k].cc && o.concEn !== b[k].cc));
+      if (!drop.length) return false;
+      const n = Object.assign({}, b); drop.forEach(k => delete n[k]); if (Object.keys(n).length) t.d.bub = n; else delete t.d.bub;
+      paint(t.id); saveTok(t.id); return true;
+    }
+    function roundEnd(r) { if (gm) fxPrune(e => e && e.rd >= 0 && r > e.rd); }
+    const fxTm = setInterval(() => { if (gm) fxPrune(e => e && e.exp && e.exp < Date.now()); }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
     const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant'];
-    function auraRm(el) { if (el && el._au) { el._au.remove(); el._au = null; } }
+    function auraRm(el) { if (el && el._aus) { Object.keys(el._aus).forEach(k => el._aus[k].remove()); el._aus = null; } }
     function auraPos(el, box) {
-      const au = el._au; if (!au || !box) return;
-      const D = (2 * (el._ar || 20) / 5 * cell() / .76) * cam.k;
-      au.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; au.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; au.style.width = au.style.height = D + 'px';
+      if (!el._aus || !box) return;
+      Object.keys(el._aus).forEach(k => {
+        const au = el._aus[k], D = (2 * (au._r || 20) / 5 * cell() / .76) * cam.k;
+        au.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; au.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; au.style.width = au.style.height = D + 'px';
+      });
+    }
+    /* liste des auras d'un token : l'aura manuelle (d.aura) + les bulles automatiques des sorts (d.bub) */
+    function auraList(d) {
+      const l = [], a = d.aura;
+      if (!d.fx && a && a.on && AUE.includes(a.e)) l.push({ k: 'm', e: a.e, r: Math.max(5, Math.min(120, +a.r || 20)) });
+      if (!d.fx && d.bub) Object.keys(d.bub).forEach(k => {
+        const b = d.bub[k]; if (!b || !AUE.includes(b.e)) return;
+        l.push({ k: 'b' + k, e: b.e, bub: 1, r: b.abs ? Math.max(5, +b.r || 10) : ((+d.w || cell()) / cell() * 2.5 + (+b.r || 1)) });
+      });
+      return l;
     }
     function auraSync(el, d) {
-      const a = d.aura, on = !d.fx && a && a.on && AUE.includes(a.e);
-      if (!on) return auraRm(el);
-      let au = el._au;
-      if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._au = au; }
-      const own = AUO.includes(a.e), src = own ? 'img/fx/aura/' + a.e + '.webp?v=' + ASV : 'img/fx/' + a.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild; au.classList.toggle('own', own);
-      if (im.getAttribute('src') !== src) im.src = src;
-      el._ar = Math.max(5, Math.min(120, +a.r || 20)); au.classList.toggle('fogged', el.classList.contains('fogged'));
+      const list = auraList(d); if (!list.length) return auraRm(el);
+      if (!el._aus) el._aus = {};
+      Object.keys(el._aus).forEach(k => { if (!list.some(x => x.k === k)) { el._aus[k].remove(); delete el._aus[k]; } });
+      list.forEach(x => {
+        let au = el._aus[x.k];
+        if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._aus[x.k] = au; }
+        const own = AUO.includes(x.e), src = own ? 'img/fx/aura/' + x.e + '.webp?v=' + ASV : 'img/fx/' + x.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild; au.classList.toggle('own', own); au.classList.toggle('bub', !!x.bub);
+        if (im.getAttribute('src') !== src) im.src = src;
+        au._r = x.r; au.classList.toggle('fogged', el.classList.contains('fogged'));
+      });
       auraPos(el, tokenBoxes.get(el));
     }
     const fxRound = d => { let m = /- (Carre|Cercle|Mur)\.[a-z0-9]+$/i.exec(decodeURIComponent(String(d.src || '').split('?')[0])); return m ? /^cercle$/i.test(m[1]) : d.shp === 'c'; };
@@ -282,7 +433,7 @@
       el.style.top = (cam.y + box.y * cam.k - hs / 2) + 'px';
       el.style.width = size + 'px';
       el.style.height = hs + 'px';
-      if (el._au) auraPos(el, box);
+      if (el._aus) auraPos(el, box);
     }
     const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
@@ -533,6 +684,7 @@
       if (r % 90 !== 0) return { x: Math.round((x - ox) / c) * c + ox, y: Math.round((y - oy) / c) * c + oy };
       return { x: Math.round((x - wi / 2 - ox) / c) * c + ox + wi / 2, y: Math.round((y - hi / 2 - oy) / c) * c + oy + hi / 2 };
     }
+    const SHD = '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".55" stop-color="#5f8fe0"/><stop offset="1" stop-color="#22397a"/></linearGradient></defs><path d="M32 3 58 12v22c0 17-11 30-26 39C17 64 6 51 6 34V12z" fill="url(#shg)" stroke="#e3c273" stroke-width="3" stroke-linejoin="round"/><path d="M32 12 50 18v16c0 12-8 22-18 29-10-7-18-17-18-29V18z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><path d="M32 20v38M20 32h24" stroke="rgba(255,243,207,.75)" stroke-width="2.4" stroke-linecap="round"/></svg>';
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
     function paint(id) {
       const t = S.tokens.get(id); let el = els.get(id);
@@ -566,7 +718,8 @@
         if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : d.mur ? '2.2% / 7.9%' : '7.9%'; } else if (fb) fb.remove(); }
       el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
-      el.classList.toggle('cl', !!d.cl); el.style.opacity = d.cl ? '.4' : '';
+      el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';
+      { const so = !d.fx && d.ov && d.ov.shield; let sh = $('.vtt-shd', el); if (so && !sh) { sh = document.createElement('i'); sh.className = 'vtt-shd'; sh.innerHTML = SHD; el.appendChild(sh); } else if (!so && sh) sh.remove(); }
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
     }
@@ -765,7 +918,7 @@
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
       } else if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.cl) {
-        const cid = tk.dataset.id; items.push(['Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
+        const cid = tk.dataset.id; items.push([(S.tokens.get(cid) || { d: {} }).d.sm ? 'Supprimer' : 'Supprimer le clone', () => { delTok(cid); sel.delete(cid); }, 'danger']);
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
@@ -818,7 +971,7 @@
       const a = t.d.aura || {}, e = a.e || 'Feu', rr = +a.r || 20;
       pop.innerHTML = `<div class="pg"><b>Aura</b></div><label class="tg"><input type="checkbox" data-au="on" ${a.on ? 'checked' : ''}><span>Activée</span></label>`
         + `<div class="pr pr2">${AUE.map(n => `<button type="button" data-au="e" data-v="${n}" class="${n === e ? 'on' : ''}">${n === 'Tenebres' ? 'Ténèbres' : n}</button>`).join('')}</div>`
-        + `<label>Distance (ft)<span class="st"><button type="button" data-au="rm" aria-label="Moins">-</button><b class="auv">${rr}</b><button type="button" data-au="rp" aria-label="Plus">+</button></span></label>`
+        + `<div class="aur"><span>Distance</span><div class="aui"><input type="number" inputmode="numeric" min="5" max="120" step="5" data-au="r" value="${rr}" aria-label="Distance de l'aura en ft"><em>ft</em></div></div>`
         + `<p class="ph">Cercle autour du token, par défaut 20 ft. Il suit le token et tourne lentement.</p>`;
     }
     function auSet(patch) {
@@ -829,10 +982,12 @@
       const b = ev.target.closest('button[data-au]'); if (!b || !gm || !auEd) return; const k = b.dataset.au, t = S.tokens.get(auEd); if (!t) return;
       const a = t.d.aura || {};
       if (k === 'e') auSet({ e: b.dataset.v, on: true });
-      else if (k === 'rm' || k === 'rp') auSet({ r: Math.max(5, Math.min(120, (+a.r || 20) + (k === 'rp' ? 5 : -5))) });
       popAura(auEd);
     });
-    pop.addEventListener('change', ev => { const c = ev.target.closest('input[data-au="on"]'); if (!c || !gm || !auEd) return; auSet({ on: c.checked }); });
+    pop.addEventListener('change', ev => {
+      const r = ev.target.closest('input[data-au="r"]'); if (r && gm && auEd) { const v = Math.max(5, Math.min(120, Math.round(+r.value) || 20)); auSet({ r: v }); r.value = v; return; }
+      const c = ev.target.closest('input[data-au="on"]'); if (!c || !gm || !auEd) return; auSet({ on: c.checked });
+    });
     function popHp(id) {
       const t = S.tokens.get(id); if (!t || t.d.pj || !gm) return;
       hpEd = id;
@@ -969,7 +1124,7 @@
         im.onerror = () => { e.busy = false; }; im.src = o.u;
       } catch (x) { /* ignore */ }
     }
-    const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => { el.classList.remove('fogged'); if (el._au) el._au.classList.remove('fogged'); }); };
+    const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => { el.classList.remove('fogged'); if (el._aus) Object.keys(el._aus).forEach(k => el._aus[k].classList.remove('fogged')); }); };
     function paintFog() {
       if (!W || !S.opt.vis || (gm && !prevFog)) return fogOff();
       const vs = viewers(); if (!vs.length) return fogOff();
@@ -993,7 +1148,7 @@
       f.fillStyle = gm ? 'rgba(4,6,10,.7)' : '#04060a'; f.fillRect(0, 0, cw, ch);
       f.globalCompositeOperation = 'destination-out'; f.globalAlpha = gm ? .45 : .5; f.drawImage(S.expl.c, 0, 0); f.globalAlpha = 1; f.drawImage(maskC, 0, 0);
       fogC.style.display = 'block';
-      els.forEach((el, id) => { const t = S.tokens.get(id); if (!t || t.d.pj || gm) { el.classList.remove('fogged'); if (el._au) el._au.classList.remove('fogged'); return; } el.classList.toggle('fogged', !(m.getImageData(Math.min(cw - 1, Math.max(0, Math.floor(t.d.x * sc))), Math.min(ch - 1, Math.max(0, Math.floor(t.d.y * sc))), 1, 1).data[3] > 24)); });
+      els.forEach((el, id) => { const t = S.tokens.get(id); if (!t || t.d.pj || gm) { el.classList.remove('fogged'); if (el._aus) Object.keys(el._aus).forEach(k => el._aus[k].classList.remove('fogged')); return; } el.classList.toggle('fogged', !(m.getImageData(Math.min(cw - 1, Math.max(0, Math.floor(t.d.x * sc))), Math.min(ch - 1, Math.max(0, Math.floor(t.d.y * sc))), 1, 1).data[3] > 24)); if (el._aus) Object.keys(el._aus).forEach(k => el._aus[k].classList.toggle('fogged', el.classList.contains('fogged'))); });
     }
     function onWallClick(id) {
       const w = S.walls.get(id); if (!w) return; const d = w.d;
@@ -1125,9 +1280,9 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, d20: p => playD20((p && p.v) | 0), resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, syncFx, roundEnd, d20: p => playD20((p && p.v) | 0, p && p.t), resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
-      destroy: () => { cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
+      destroy: () => { clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();
     return inst;
