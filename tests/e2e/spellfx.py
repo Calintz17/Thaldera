@@ -41,8 +41,8 @@ with sync_playwright() as p:
     check('animation au-dessus des tokens', zi is not None and zi[0] > zi[1], str(zi))
     check('animation visible pendant le lancement', n_on[:6] == [1] * 6, str(n_on))
     check('anneau centre sur le token', first is not None and abs((first['x'] + first['width'] / 2) - (box['x'] + box['width'] / 2)) < 2 and abs((first['y'] + first['height'] / 2) - (box['y'] + box['height'] / 2)) < 2, str(first))
-    # diametre = 2 x 3,6 x (rayon du token + 14 px de l'anneau d'initiative)
-    exp_d = 2 * 3.6 * (box['width'] / 2 + 14)
+    # diametre = token + 2 x 6 x 14 px (6 fois l'ecart de l'anneau d'initiative de chaque cote)
+    exp_d = box['width'] + 2 * 6 * 14
     check('anneau a la taille de l anneau d initiative', first is not None and abs(first['width'] - exp_d) < 2, f"{first['width']:.0f} px pour {exp_d:.0f}")
     page.wait_for_timeout(800)
     check('animation retiree a la fin', page.evaluate("document.querySelectorAll('.vtt-spfx').length") == 0)

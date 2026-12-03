@@ -371,7 +371,7 @@
       if (!el._sfx || !box) return;
       const sz = (+box.w || cell()) * cam.k;
       el._sfx.forEach(b => {
-        const D = b._cast ? 2 * SpellFX.CAST_K * (sz / 2 + 14) : sz * 2.8;
+        const D = b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8;
         b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px';
       });
     }
@@ -381,7 +381,7 @@
       const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; tks.appendChild(b);
       (el._sfx = el._sfx || []).push(b); const bx = tokenBoxes.get(el); sfxPos(el, bx);
       const po = { k: o.k, e: o.e };
-      if (b._cast) { const sz = (+(bx || {}).w || cell()) * cam.k, D = 2 * SpellFX.CAST_K * (sz / 2 + 14); po.N = Math.max(256, Math.min(640, Math.round(D * Math.min(2, window.devicePixelRatio || 1) / 2))); po.rr = (sz / 2) / (sz / 2 + 14); }
+      if (b._cast) { const sz = (+(bx || {}).w || cell()) * cam.k, half = sz / 2 + SpellFX.CAST_SPAN * 14; po.N = Math.max(256, Math.min(640, Math.round(2 * half * Math.min(2, window.devicePixelRatio || 1) / 2))); po.rtf = (sz / 2) / half; po.gf = 14 / half; }
       SpellFX.play(b.firstChild, po, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
       return true;
     }

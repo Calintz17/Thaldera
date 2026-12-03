@@ -245,8 +245,8 @@
     Rose: { sym: ['petal'], fx: 'orbit' }
   };
 
-  /* le canvas couvre CAST_K fois le rayon de depart de l'anneau (l'anneau va jusqu'a 3 fois ce rayon) */
-  var CAST_K = 3.6;
+  /* le canvas couvre le token plus CAST_SPAN fois l'ecart de depart de l'anneau (14 px a l'ecran) */
+  var CAST_SPAN = 6;
   function withT(c, x, y, rot, fn) { c.save(); c.translate(x, y); c.rotate(rot); fn(); c.restore(); }
   function poly(c, pts, k) { c.beginPath(); for (var i = 0; i < pts.length; i++) { var x = pts[i][0] * k, y = pts[i][1] * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }
   function drop(c, s, k) { c.beginPath(); c.moveTo(0, -s * k); c.bezierCurveTo(s * 0.25 * k, -s * 0.4 * k, s * 0.62 * k, s * 0.02 * k, s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.78 * k, -s * 0.62 * k, s * 0.34 * k); c.bezierCurveTo(-s * 0.62 * k, s * 0.02 * k, -s * 0.25 * k, -s * 0.4 * k, 0, -s * k); c.closePath(); }
@@ -393,30 +393,36 @@
     });
   }
 
-  /* anneau de lancement vue du dessus : l'anneau (de la taille de l'anneau d'initiative) se resserre en luttant,
-     claque sur le bord du token, explose jusqu'a trois fois son rayon de depart et se desintegre */
+  /* anneau de lancement vue du dessus : l'anneau (bord exterieur a la distance de l'anneau d'initiative) se resserre
+     en luttant, claque sur le bord du token, s'ecarte jusqu'a trois fois cette distance (explosion contenue) et se desintegre.
+     o.rtf et o.gf : rayon du token et ecart de depart, en fractions de la demi-largeur du canvas. */
   function castScene(pal, N, seed, o) {
     var R = N / 2, r = rng(seed), cfg = CFG[o.el] || CFG.Magie, fx = cfg.fx;
-    var r0 = R / CAST_K, rt = r0 * (o.rr || 0.7), TH = 1.9, T = 3.4, EXP = 0.7, i;
+    var rt = R * (o.rtf || 0.3), gap = R * (o.gf || 0.12), lw0 = Math.max(N * 0.012, rt * 0.13), lw1 = lw0 * 0.38;
+    /* ecart final : 3 fois l'ecart de depart, sans depasser environ 0,6 rayon de token (petits tokens : explosion plus sage) */
+    var ext = Math.min(3 * gap, Math.max(1.6 * gap, 0.6 * rt));
+    var rS = rt + gap - lw0 / 2, rC = rt + lw0 / 2, rE = rt + ext - lw1 / 2;
+    var TH = 1.7, T = 3.1, EXP = 0.5, i;
     var core = pal[0], mid = pal[1], deep = pal[2], acc = pal[3];
     var ps = [], sy = [], cut = [], NS = 16, NSEG = 72;
-    for (i = 0; i < 72; i++) ps.push({ a: r() * TAU, tb: TH - 1.0 + r() * 1.5, life: 0.7 + r() * 0.8, v: (0.25 + r() * 1.1) * r0, sz: (0.011 + r() * 0.026) * N, ph: r() * TAU, sg: r() < 0.5 ? -1 : 1 });
-    for (i = 0; i < NS; i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.18, k: i % cfg.sym.length, tb: TH - 0.8 + (i % 4) * 0.07, life: 2.0, ph: r() * TAU, sz: (0.040 + r() * 0.012) * N, sp: (r() - 0.5) * 1.6 });
+    for (i = 0; i < 72; i++) ps.push({ a: r() * TAU, tb: TH - 0.9 + r() * 1.3, life: 0.6 + r() * 0.7, v: (0.3 + 1.7 * r()) * gap, sz: rt * (0.05 + 0.1 * r()), ph: r() * TAU, sg: r() < 0.5 ? -1 : 1 });
+    for (i = 0; i < NS; i++) sy.push({ a: i / NS * TAU + (r() - 0.5) * 0.2, k: i % cfg.sym.length, tb: TH - 0.25 + (i % 4) * 0.05, life: 1.35, ph: r() * TAU, sz: rt * (0.15 + 0.2 * r()), ro: (r() - 0.35) * 1.5, sp: (r() - 0.5) * 1.6 });
     for (i = 0; i < NSEG; i++) cut.push(r());
 
+    function lwAt(t) { return t < TH ? lw0 * (0.9 + 0.2 * t / TH) : lw0 + (lw1 - lw0) * clamp((t - TH) / 0.9, 0, 1); }
     function ringR(t) {
-      if (t >= TH) return rt + (3 * r0 - rt) * easeOut((t - TH) / EXP);
-      var P = t / TH, base = r0 - (r0 - rt) * Math.pow(P, 1.25);
+      if (t >= TH) return rC + (rE - rC) * easeOut((t - TH) / EXP);
+      var P = t / TH, base = rS - (rS - rC) * Math.pow(P, 1.25);
       /* a-coups : l'anneau recule un peu a chaque effort */
-      var push = (r0 - rt) * 0.16 * Math.max(0, Math.sin(t * 11 + Math.sin(t * 4) * 1.4)) * (1 - P);
-      return Math.max(rt, base + push);
+      var push = (rS - rC) * 0.18 * Math.max(0, Math.sin(t * 11 + Math.sin(t * 4) * 1.4)) * (1 - P);
+      return Math.max(rC, base + push);
     }
     function ringPath(c, rad, amp, ph) {
       var n = 96, k, ang, rr;
       c.beginPath();
       for (k = 0; k <= n; k++) { ang = k / n * TAU; rr = rad * (1 + amp * Math.sin(3 * ang + ph) + amp * 0.5 * Math.sin(5 * ang - ph * 1.3)); if (k) c.lineTo(R + Math.cos(ang) * rr, R + Math.sin(ang) * rr); else c.moveTo(R + Math.cos(ang) * rr, R + Math.sin(ang) * rr); }
     }
-    var LAY = [[5, deep, 0.12], [3, mid, 0.2], [1.8, mid, 0.5], [1, core, 1]];
+    var LAY = [[3.4, deep, 0.16], [2, mid, 0.3], [1, mid, 1], [0.34, core, 0.85]];
     function ringStroke(c, rad, amp, ph, lw, al, a0, a1) {
       LAY.forEach(function (l) {
         c.strokeStyle = rgba(l[1], al * l[2]); c.lineWidth = lw * l[0]; c.lineCap = 'round';
@@ -432,30 +438,29 @@
     return {
       T: T,
       draw: function (c, t) {
-        var P = clamp(t / TH, 0, 1), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), k, p, q, u, x, y, e;
+        var P = clamp(t / TH, 0, 1), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), lw = lwAt(t), k, p, q, u, e;
         c.clearRect(0, 0, N, N);
         /* fond : fumees sombres (necro, tenebres) */
         c.globalCompositeOperation = 'source-over';
         if (fx === 'smoke') for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; glow(c, q.x, q.y, ps[k].sz * (3 + 5 * q.u), deep, q.al * 0.42); }
         c.globalCompositeOperation = 'lighter';
         /* energie qui monte dans le token, flash au contact */
-        glow(c, R, R, rt * 1.25, mid, 0.5 * P * P * (hit ? env(th / 0.5, 0, 1) : 1));
-        if (hit && th < 0.5) {
-          glow(c, R, R, rt * (1.2 + 3 * easeOut(th / 0.5)), core, 0.9 * (1 - th / 0.5));
-          c.strokeStyle = rgba(core, 0.9 * (1 - th / 0.35)); c.lineWidth = N * 0.02 * (1 - th / 0.5); if (th < 0.35) { c.beginPath(); c.arc(R, R, rt * (1 + 1.2 * easeOut(th / 0.35)), 0, TAU); c.stroke(); }
+        glow(c, R, R, rt * 1.2, mid, 0.45 * P * P * (hit ? env(th / 0.4, 0, 1) : 1));
+        if (hit && th < 0.4) {
+          glow(c, R, R, rt * (1.15 + 0.9 * easeOut(th / 0.4)), core, 0.8 * (1 - th / 0.4));
+          c.strokeStyle = rgba(core, 0.9 * (1 - th / 0.3)); c.lineWidth = lw * 0.9; if (th < 0.3) { c.beginPath(); c.arc(R, R, rC + (rE - rC) * easeOut(th / 0.3) * 0.9, 0, TAU); c.stroke(); }
         }
         /* anneau */
-        var ain = clamp(t / 0.2, 0, 1), amp = hit ? 0.03 * Math.max(0, 1 - th / 0.2) : 0.03 * P * (0.6 + 0.4 * Math.sin(t * 22)), ph = t * 5;
-        var lw = N * (hit ? 0.03 * (1 - clamp(th / 1.3, 0, 1) * 0.75) : 0.012 + 0.018 * P), al = ain * (hit ? 1 : 0.55 + 0.45 * P);
-        var dd = (t - (TH + 0.2)) / 1.0;
+        var ain = clamp(t / 0.2, 0, 1), amp = hit ? 0.025 * Math.max(0, 1 - th / 0.15) : 0.028 * P * (0.6 + 0.4 * Math.sin(t * 22)), ph = t * 5;
+        var al = ain * (hit ? 1 : 0.7 + 0.3 * P), dd = (t - (TH + 0.35)) / 1.0;
         if (dd <= 0) ringStroke(c, rad, amp, ph, lw, al);
         else if (dd < 1.25) {
           var seg = TAU / NSEG;
           for (k = 0; k < NSEG; k++) {
             var sa = clamp(1 - (dd * 1.6 - cut[k]) * 4, 0, 1); if (sa <= 0.01) continue;
-            var a0 = k * seg, rr2 = rad + dd * cut[k] * R * 0.08;
+            var a0 = k * seg, rr2 = rad + dd * cut[k] * gap * 0.9;
             ringStroke(c, rr2, 0, 0, lw * (0.6 + 0.4 * sa), al * sa, a0, a0 + seg * 1.05);
-            if (sa < 0.9) glow(c, R + Math.cos(a0 + seg / 2) * (rr2 + dd * R * 0.06), R + Math.sin(a0 + seg / 2) * (rr2 + dd * R * 0.06), N * 0.012, mid, (1 - sa) * 0.7);
+            if (sa < 0.9) glow(c, R + Math.cos(a0 + seg / 2) * (rr2 + dd * gap * 0.6), R + Math.sin(a0 + seg / 2) * (rr2 + dd * gap * 0.6), rt * 0.1, mid, (1 - sa) * 0.7);
           }
         }
         /* effet d'accompagnement */
@@ -464,30 +469,30 @@
           for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; var fl = 0.7 + 0.3 * Math.sin(t * 25 + ps[k].ph); glow(c, q.x, q.y, ps[k].sz * (1.8 - 1.1 * q.u), colAt(q.u), q.al * 0.95 * fl); glow(c, q.x, q.y, ps[k].sz * 0.5, core, q.al * 0.8 * fl); }
           if (hit) glow(c, R, R, rad * 0.95, deep, 0.2 * env(th / 1.2, 0.1, 0.9));
         } else if (fx === 'orbit') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var a2 = p.a + p.sg * q.u * 1.3; star(c, R + Math.cos(a2) * q.d, R + Math.sin(a2) * q.d, p.sz * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t * 1.5, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 12 + p.ph))); }
+          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var a2 = p.a + p.sg * q.u * 1.3; star(c, R + Math.cos(a2) * q.d, R + Math.sin(a2) * q.d, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t * 1.5, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 12 + p.ph))); }
         } else if (fx === 'rays') {
           if (hit && th < 1.1) {
-            for (k = 0; k < 20; k++) { var ra = k / 20 * TAU + 0.1, d1 = rad + N * 0.01, d2 = d1 + R * (0.12 + 0.18 * ((k * 7) % 5) / 5) * easeOut(th / 0.5); c.strokeStyle = rgba(k % 2 ? acc : core, 0.75 * env(th / 1.1, 0.05, 0.9)); c.lineWidth = N * 0.006; c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(ra) * d1, R + Math.sin(ra) * d1); c.lineTo(R + Math.cos(ra) * d2, R + Math.sin(ra) * d2); c.stroke(); }
+            for (k = 0; k < 20; k++) { var ra = k / 20 * TAU + 0.1, d1 = rad + lw * 0.6, d2 = d1 + gap * (0.5 + 0.9 * ((k * 7) % 5) / 5) * easeOut(th / 0.5); c.strokeStyle = rgba(k % 2 ? acc : core, 0.75 * env(th / 1.1, 0.05, 0.9)); c.lineWidth = Math.max(1, rt * 0.045); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(ra) * d1, R + Math.sin(ra) * d1); c.lineTo(R + Math.cos(ra) * d2, R + Math.sin(ra) * d2); c.stroke(); }
           }
-          for (k = 0; k < ps.length; k += 2) { p = ps[k]; q = pp(p, t); if (!q) continue; star(c, q.x, q.y, p.sz * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 14 + p.ph))); }
+          for (k = 0; k < ps.length; k += 2) { p = ps[k]; q = pp(p, t); if (!q) continue; star(c, q.x, q.y, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 14 + p.ph))); }
         } else if (fx === 'arcs') {
           var frame = Math.floor(t * 22), nb = hit ? (th < 1.0 ? 8 : 0) : Math.round(2 + 4 * ch);
           for (k = 0; k < nb; k++) {
             var rg = rng(seed + frame * 31 + k * 977), on = hit || rg() < 0.55 * ch + 0.15; if (!on) continue;
-            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 0.28 : 0.14) * r0 + rg() * 0.14 * r0, dir = rg() < 0.5 ? 1 : -1;
-            if (rg() < 0.5) zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A) * (rad + L), R + Math.sin(A) * (rad + L), rg, N * 0.004, mid, core, hit ? env(th / 1.0, 0.05, 0.7) : 0.9);
-            else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, N * 0.004, mid, core, hit ? env(th / 1.0, 0.05, 0.7) : 0.9);
+            var A = (k / Math.max(1, nb) + rg() * 0.1) * TAU, L = (hit ? 1.1 : 0.55) * gap + rg() * 0.6 * gap, dir = rg() < 0.5 ? 1 : -1, al3 = hit ? env(th / 1.0, 0.05, 0.7) : 0.9;
+            if (rg() < 0.5) zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A) * (rad + L), R + Math.sin(A) * (rad + L), rg, Math.max(1, rt * 0.04), mid, core, al3);
+            else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, Math.max(1, rt * 0.04), mid, core, al3);
           }
         } else if (fx === 'shock') {
-          for (k = 0; k < 3; k++) { u = (th - k * 0.13) / 0.8; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = N * 0.014 * (1 - u) + N * 0.003; c.beginPath(); c.arc(R, R, rt + (3.1 * r0 - rt) * e, 0, TAU); c.stroke(); }
-          if (!hit) for (k = 0; k < 16; k++) { var sa2 = k / 16 * TAU + t * 0.3, sd = rad * (1 + 0.05 * Math.sin(t * 40 + k)); c.strokeStyle = rgba(mid, 0.5 * ch); c.lineWidth = N * 0.003; c.beginPath(); c.arc(R, R, sd, sa2, sa2 + 0.12); c.stroke(); }
+          for (k = 0; k < 3; k++) { u = (th - k * 0.1) / 0.7; if (!hit || u < 0 || u > 1) continue; e = easeOut(u); c.strokeStyle = rgba(k ? mid : core, 0.8 * (1 - u)); c.lineWidth = lw * 0.5 * (1 - u) + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.2 - rC) * e, 0, TAU); c.stroke(); }
+          if (!hit) for (k = 0; k < 16; k++) { var sa2 = k / 16 * TAU + t * 0.3, sd = rad * (1 + 0.04 * Math.sin(t * 40 + k)); c.strokeStyle = rgba(mid, 0.5 * ch); c.lineWidth = Math.max(1, lw * 0.25); c.beginPath(); c.arc(R, R, sd, sa2, sa2 + 0.12); c.stroke(); }
         } else if (fx === 'ripples') {
-          [0.18, 0.36].forEach(function (lag, n) { var tt = t - lag; if (tt < 0) return; var rr3 = tt >= TH ? ringR(tt) : ringR(tt) * (1 + 0.03 * n); c.strokeStyle = rgba(n ? acc : mid, 0.45 * (hit ? env(th / 1.2, 0.05, 0.9) : 0.6)); c.lineWidth = N * 0.004; c.beginPath(); c.arc(R, R, rr3, 0, TAU); c.stroke(); });
-          for (k = 0; k < ps.length; k += 2) { q = pp(ps[k], t); if (!q) continue; c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = N * 0.003; c.beginPath(); c.arc(q.x, q.y, ps[k].sz * (0.5 + 1.4 * q.u), 0, TAU); c.stroke(); glow(c, q.x, q.y, ps[k].sz * 0.6, core, q.al * 0.7); }
+          [0.15, 0.3].forEach(function (lag, n) { var tt = t - lag; if (tt < 0) return; var rr3 = ringR(tt) + (n + 1) * gap * 0.12 * (tt >= TH ? 1 : 0.4); c.strokeStyle = rgba(n ? acc : mid, 0.45 * (hit ? env(th / 1.2, 0.05, 0.9) : 0.6)); c.lineWidth = Math.max(1, lw * 0.3); c.beginPath(); c.arc(R, R, rr3, 0, TAU); c.stroke(); });
+          for (k = 0; k < ps.length; k += 2) { q = pp(ps[k], t); if (!q) continue; c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = Math.max(1, rt * 0.025); c.beginPath(); c.arc(q.x, q.y, ps[k].sz * (0.5 + 1.4 * q.u), 0, TAU); c.stroke(); glow(c, q.x, q.y, ps[k].sz * 0.6, core, q.al * 0.7); }
         } else if (fx === 'streaks') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var sl = 0.2 + 0.35 * (1 - q.u); c.strokeStyle = rgba(k % 3 ? core : acc, q.al * 0.7); c.lineWidth = p.sz * 0.28; c.lineCap = 'round'; c.beginPath(); c.arc(R, R, q.d, p.a, p.a + p.sg * sl); c.stroke(); }
+          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var sl = 0.2 + 0.35 * (1 - q.u); c.strokeStyle = rgba(k % 3 ? core : acc, q.al * 0.7); c.lineWidth = Math.max(1, p.sz * 0.3); c.lineCap = 'round'; c.beginPath(); c.arc(R, R, q.d, p.a, p.a + p.sg * sl); c.stroke(); }
         } else if (fx === 'mist') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; glow(c, q.x, q.y, p.sz * (3 + 5 * q.u), k % 3 ? mid : deep, q.al * 0.3); if (o.el === 'Acide' && k % 4 === 0) { c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = N * 0.0035; c.beginPath(); c.arc(q.x, q.y, p.sz * (0.5 + 0.9 * q.u), 0, TAU); c.stroke(); } }
+          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; glow(c, q.x, q.y, p.sz * (3 + 5 * q.u), k % 3 ? mid : deep, q.al * 0.3); if (o.el === 'Acide' && k % 4 === 0) { c.strokeStyle = rgba(acc, q.al * 0.8); c.lineWidth = Math.max(1, rt * 0.03); c.beginPath(); c.arc(q.x, q.y, p.sz * (0.5 + 0.9 * q.u), 0, TAU); c.stroke(); } }
         }
         /* dessus : debris et eclats (opaques) */
         c.globalCompositeOperation = 'source-over';
@@ -496,11 +501,11 @@
         } else if (fx === 'frost') {
           for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; c.save(); c.translate(q.x, q.y); c.rotate(p.a); var sz2 = p.sz * 1.6 * (1 - 0.3 * q.u); poly(c, [[1.8, 0], [0, 0.55], [-0.6, 0], [0, -0.55]], sz2); c.fillStyle = rgba(core, q.al * 0.95); c.fill(); c.lineWidth = 1.2; c.strokeStyle = rgba(mid, q.al); c.stroke(); c.restore(); }
         }
-        /* symboles : flottent sur tout le tour de l'anneau et le suivent avec du retard */
+        /* symboles : flottent tout autour de l'anneau, grossissent en s'ecartant avec lui */
         for (k = 0; k < sy.length; k++) {
           p = sy[k]; u = (t - p.tb) / p.life; if (u < 0 || u > 1) continue;
-          var lag = Math.max(0, t - 0.1), rs = ringR(lag) * (1 + 0.035 * Math.sin(p.ph + t * 3)) + (hit ? th * 0.05 * R : 0), an = p.a + 0.3 * Math.sin(t * 1.3 + p.ph) + p.sp * 0.2 * (t - p.tb);
-          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * clamp(rs / (r0 * 1.5), 0.4, 1.2) * (0.85 + 0.25 * Math.sin(u * Math.PI)), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb)), pal, env(u, 0.2, 0.45));
+          var rs = ringR(Math.max(0, t - 0.08)) + p.ro * gap * easeOut(u) + gap * 0.25 * Math.sin(p.ph + t * 3), an = p.a + 0.25 * Math.sin(t * 1.3 + p.ph) + p.sp * 0.15 * (t - p.tb);
+          SYM[cfg.sym[p.k]](c, R + Math.cos(an) * rs, R + Math.sin(an) * rs, p.sz * (0.45 + 0.55 * easeOut(u * 2.2)), (cfg.sym[p.k] === 'plus' ? 0 : an + Math.PI / 2 + p.sp * 0.2 * (t - p.tb)), pal, env(u, 0.18, 0.45));
         }
       }
     };
@@ -525,13 +530,13 @@
     cv.width = cv.height = Math.round(N * dpr);
     var cx = cv.getContext('2d'); cx.scale(dpr, dpr);
     var seed = (Date.now() & 0xffff) + (++live);
-    var sc = o.k === 'cast' ? castScene(pal, N, seed, { el: o.e, rr: o.rr }) : healScene(pal, N, seed);
+    var sc = o.k === 'cast' ? castScene(pal, N, seed, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed);
     jobs.push({ cv: cv, cx: cx, sc: sc, done: done, t0: null });
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
   /* scene(o, N, seed) : scene brute (T et draw(ctx, t)) pour l'apercu et les tests */
-  function scene(o, N, seed) { var pal = PAL[o.e] || PAL.Magie; return o.k === 'cast' ? castScene(pal, N, seed || 1, { el: o.e, rr: o.rr }) : healScene(pal, N, seed || 1); }
+  function scene(o, N, seed) { var pal = PAL[o.e] || PAL.Magie; return o.k === 'cast' ? castScene(pal, N, seed || 1, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed || 1); }
 
-  window.SpellFX = { play: play, scene: scene, kindOf: kindOf, elemOf: elemOf, zoneOf: zoneOf, PAL: PAL, ZONES: ZONES, HEAL: HEAL, EL: EL, CFG: CFG, CAST_K: CAST_K };
+  window.SpellFX = { play: play, scene: scene, kindOf: kindOf, elemOf: elemOf, zoneOf: zoneOf, PAL: PAL, ZONES: ZONES, HEAL: HEAL, EL: EL, CFG: CFG, CAST_SPAN: CAST_SPAN };
 })();
