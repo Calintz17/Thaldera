@@ -1,0 +1,35 @@
+THALDERA CODEX | RESULTATS DES CORRECTIFS | v286 vers v288 | pour Astra
+
+Perimetre decide avec Roman : securite (droits RPC/stockage, verrou MJ) et polices commerciales laissees de cote (depot prive, entre amis). Les polices restent versionnees.
+
+FAIT
+1. Hygiene depot (v287). .gitignore reel (pycache, pyc, DS_Store, logs, node_modules), 3 fichiers pyc retires de l'index.
+2. Documentation (v287). 7 AUDIT_*.md, SUIVI_MEDIAS_V94.md, pn.png, dump et data/liveplay-spell-audit-v163.json deplaces dans docs/archive/. CAHIER_DES_CHARGES_AUDIT.txt deplace dans audit/. README reecrit (vue d'ensemble, lancement local, temps reel, release) avec liens mis a jour. CHANGELOG.md cree (tranches v118 a v288, base sur ta DOC-02, sans inventer de releases).
+3. CI. Le workflow fait maintenant node --check sur les 6 fichiers assets/*.js au lieu de app.js seul.
+4. JS mort. 12 fonctions retirees (app.js : frameOf, relBullets, detailBlock, goUp ; liveplay.js : spellGlyph, canJet, headerBardic, resRows, equippedStrip, costBadge, grimPanel, restBlock), 105 lignes. Chaque nom recompte sur tout le depot (JS, HTML, tests) avant suppression. Branche Escape dupliquee et inatteignable retiree dans vtt.js.
+5. Bug de largeur. Sur mobile, le calque .fog du Codex (inset -20 pour cent) elargissait la page Liveplay (scrollWidth 449 pour 375). Corrige par une regle dans liveplay.css (body.live-reading ... .fog masque). Mesure apres correctif : 375 pour 375 sur #/live/jane.
+6. Images. Variantes legeres creees a cote des originaux : img/blasons/s (300 px, 17 fichiers) et img/groupe/s (120 px, 3 fichiers), 1537 Ko vers 509 Ko. Seuls l'accueil (blasons des continents) et la barre du groupe les utilisent ; la fiche garde les grands blasons. Tous les chemins verifies contre les donnees. Chibis du menu Liveplay en loading=lazy.
+7. CSS mort (v288). 611 regles retirees (55,9 Ko ; liveplay.css 47,4 Ko). Detection : classes absentes de tout JS, HTML et JSON, prefixes dynamiques exclus, .vtt-shd conserve. Liste des selecteurs retires reproductible avec le meme principe.
+
+CONTROLE ANTI-REGRESSION
+1. 118 captures de reference a v286 (bureau 1440 et mobile 375, themes sombre et clair, atlas, region, ville, PNJ, PJ, lieu, documents, 3 Liveplay, 6 onglets, 6 overlays, menus, notes de patch, scene diffusee, poste MJ, onglets MJ, VTT MJ), animations gelees, hasard fixe.
+2. Apres lots A a F : 24 ecarts, tous sur l'accueil (blasons et avatars reechantillonnes, comparaison visuelle identique).
+3. Apres CSS mort : 0 pixel de difference sur 118 captures, et 0 sur 36 captures pleine page supplementaires (Liveplay dm, jane, philippa, harfang et leurs onglets, bureau et mobile).
+4. node tests/*.cjs, tools/check_data.py (843 fiches), node --check sur 6 fichiers : verts a chaque etape.
+5. Limite : les surfaces qui exigent Supabase reel (diffusion en direct, achats, effets synchronises) ont ete verifiees avec le stub, pas en production.
+
+MESURES
+1. Accueil a froid : 43 requetes avant, 40 apres. Images de l'accueil : -1 Mo brut sur les blasons et avatars.
+2. CSS : 508 Ko avant (hors compression), 440 Ko apres sur assets/*.css.
+3. Version : 288.
+
+NON TRAITE (volontaire)
+1. Securite : droits RPC et stockage, verrou MJ (decision Roman).
+2. Polices commerciales (decision Roman).
+3. Cibles tactiles 44 px (nombreuses, changement visuel large).
+4. Structurels : iframe allegee pour le board MJ, client Supabase partage, liveplay.json differe, decoupage du JSON.
+5. Suppression des images orphelines (un portrait orphelin peut etre une future fiche).
+6. Le depot local pese 678 Mo (objets libres) pour 181 Mo en clone : un git gc local suffit.
+
+A VERIFIER PAR TOI
+Relire le diff de v288 sur liveplay.css si tu veux une seconde passe sur les selecteurs retires.
