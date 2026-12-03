@@ -513,7 +513,7 @@
   }
   function paintInit() {
     paintPlayerInit();
-    { const V = window.__vtt; if (V && V.setInitOn) V.setInitOn(init.on); if (iniEl) iniEl.classList.toggle('closed', !init.on); }
+    { const V = window.__vtt; if (V && V.setTurn) { const cu = init.on && init.l.find(x => x.id === init.cur); V.setTurn(cu ? cu.tk : '', cu && !cu.tk ? cu.pj : ''); } if (V && V.setInitOn) V.setInitOn(init.on); if (iniEl) iniEl.classList.toggle('closed', !init.on); }
     const b = boardEl && iniEl && $('.mj-qb', iniEl); if (!b) return;
     const l = iSorted(), keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i === 'nm' ? document.activeElement.value : null;
     b.innerHTML = `<div class="in-h"><span class="in-r">Round ${init.r}</span><div class="in-nav"><button type="button" class="ib" data-g="iprev" aria-label="Précédent" title="Précédent">${IC.prev}</button><button type="button" class="ib act" data-g="inext" aria-label="Suivant" title="Suivant">${IC.next}</button></div></div>

@@ -35,6 +35,9 @@
   const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && d.hc !== '' && (+d.hc || 0) <= 0);
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
   V.initOn = false;
+  S.turn = null;
+  V.setTurn = (tk, pj) => { const n = tk || pj ? { tk: tk || '', pj: pj || '' } : null, o = S.turn; if (JSON.stringify(o) === JSON.stringify(n)) return; S.turn = n; if (view) { view.paintAll(); if (n && view.nudgeTurn) view.nudgeTurn(); } };
+  const isTurn = t => !!S.turn && !t.d.fx && (S.turn.tk ? S.turn.tk === t.id : !!S.turn.pj && t.d.pj === S.turn.pj);
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
   let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
@@ -58,7 +61,7 @@
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.tokens.delete(id) && view) view.drop(id); return; }
         const r = p.new; if (!r || r.map !== S.id) return;
         const cur = S.tokens.get(r.id); if (cur && (cur.rev >= r.rev || cur.dirty)) return; saved.add(r.id);
-        S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); if (view) view.paint(r.id);
+        S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); if (view) view.paint(r.id);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_wall' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.walls.delete(id) && view) view.paintWalls(); return; }
@@ -100,7 +103,7 @@
       if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (row.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); } }
       if (t.data) {
         const ids = new Set(t.data.map(r => r.id));
-        t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); });
+        t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) { S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); } });
         [...S.tokens.keys()].forEach(id => { const c = S.tokens.get(id); if (!ids.has(id) && saved.has(id) && !(c && c.dirty)) { S.tokens.delete(id); saved.delete(id); } });
         if (view) view.paintAll();
       }
@@ -112,10 +115,28 @@
   V.call = call;
   const saved = new Set();
   const saveMap = () => { S.pend = 1; S.localT = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { S.pend = 0; S.localT = Date.now(); if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); }, 250); };
-  const saveTok = id => { const t = S.tokens.get(id); if (!t) return; t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
+  /* annuler : journal des etats avant chaque sauvegarde de token (par lot de 350 ms) */
+  const shadow = new Map(), hist = []; let histT = 0, undoing = false;
+  const hSnap = id => { const t = S.tokens.get(id); if (t) shadow.set(id, JSON.stringify(t.d)); };
+  const hPush = e => { const now = Date.now(); if (hist.length && now - histT < 350) hist[hist.length - 1].push(e); else { hist.push([e]); if (hist.length > 80) hist.shift(); } histT = now; hUi(); };
+  const hUi = () => { const b = document.querySelector('.vtt-tools [data-t="undo"]'); if (b) b.disabled = !hist.length; };
+  V.canUndo = () => hist.length > 0;
+  V.undo = () => {
+    const batch = hist.pop(); if (!batch) { toast('Rien à annuler'); return; }
+    undoing = true;
+    try {
+      batch.slice().reverse().forEach(e => {
+        if (e.del) { S.tokens.set(e.id, { id: e.id, rev: 0, d: JSON.parse(e.prev) }); saveTok(e.id); }
+        else if (e.prev === null) { delTok(e.id); }
+        else { const t = S.tokens.get(e.id); if (t) { t.d = JSON.parse(e.prev); saveTok(e.id); } }
+      });
+    } finally { undoing = false; }
+    if (view) view.paintAll(); hUi();
+  };
+  const saveTok = id => { const t = S.tokens.get(id); if (!t) return; if (!undoing) { const cur = JSON.stringify(t.d), prev = shadow.has(id) ? shadow.get(id) : null; if (prev !== cur) hPush({ id, prev }); } hSnap(id); t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
   const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.id, p_data: w.d }, 'mur'); };
   const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
-  const delTok = id => { S.tokens.delete(id); saved.delete(id); if (view) view.drop(id); call('vtt_token_del', { p_id: id }, 'token'); };
+  const delTok = id => { const t0 = S.tokens.get(id); if (!undoing && t0) hPush({ id, del: 1, prev: shadow.get(id) || JSON.stringify(t0.d) }); shadow.delete(id); S.tokens.delete(id); saved.delete(id); if (view) view.drop(id); call('vtt_token_del', { p_id: id }, 'token'); };
 
   V.setMap = m => {
     if (!m || !m.id) return;
@@ -136,6 +157,7 @@
 
   /* ---------- icones ---------- */
   const I = {
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     sel: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10.5 19z" fill="currentColor"/></svg>',
     ping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.7 4.7a10.4 10.4 0 0 0 0 14.6M19.3 4.7a10.4 10.4 0 0 1 0 14.6"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2" stroke-linecap="round"/></svg>',
@@ -161,7 +183,7 @@
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button>
-        ${gm ? `<hr><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -452,7 +474,7 @@
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
       $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
       const hv = hpView(d, gm);
-      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d));
+      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d)); el.classList.toggle('turn', isTurn(t));
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
         $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj ? '/' + hv.max : '');
@@ -625,6 +647,17 @@
       fx.appendChild(e); setTimeout(() => e.remove(), 2200);
     }
     function focusTo(p) { centerOn(p.x, p.y); }
+    /* recentrage leger : si le token du tour sort du carre central (60 %), on le ramene au bord de ce carre */
+    function nudgeTurn() {
+      if (!S.turn) return; const t = [...S.tokens.values()].find(isTurn); if (!t) return;
+      const r = rect(), sx = cam.x + t.d.x * cam.k, sy = cam.y + t.d.y * cam.k, mx = r.width * .2, my = r.height * .2;
+      let dx = 0, dy = 0;
+      if (sx < mx) dx = mx - sx; else if (sx > r.width - mx) dx = r.width - mx - sx;
+      if (sy < my) dy = my - sy; else if (sy > r.height - my) dy = r.height - my - sy;
+      if (!dx && !dy) return;
+      host.classList.add('vtt-glide'); cam.x += dx; cam.y += dy; apply(); clearTimeout(nudgeT); nudgeT = setTimeout(() => host.classList.remove('vtt-glide'), 520);
+    }
+    let nudgeT = 0;
 
     /* menus */
     function closeMenu() { menu.hidden = true; }
@@ -775,7 +808,7 @@
         + (penKind === 'door' || penKind === 'win' ? ck('lock', 'Verrouillée', penOpts.lock) + ck('sec', 'Secrète (icône cachée aux joueurs)', penOpts.sec) : '')
         + (penKind === 'light' ? `<label>Rayon de la lampe (ft)${st('lr', penOpts.lr, 'lrm', 'lrp')}</label>` : '')
         + `<p class="ph">${penKind === 'erase' ? 'Clique un segment ou une lampe pour le supprimer.' : penKind === 'light' ? 'Clique pour poser une lampe. Clic sur une lampe : allumer ou éteindre.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre.'}</p>
-        <div class="pg sep"><b>Brouillard</b></div>${ck('vis', 'Vision dynamique des joueurs', S.opt.vis)}<label>Vision des PJ (ft)${st('vr', S.opt.vr, 'vrm', 'vrp')}</label>${ck('prev', 'Aperçu joueur (moi seul)', prevFog)}`;
+        <div class="pg sep"><b>Brouillard</b></div>${ck('vis', 'Vision dynamique des joueurs', S.opt.vis)}<label>Vision des PJ (ft)${st('vr', S.opt.vr, 'vrm', 'vrp')}</label>${ck('prev', 'Aperçu joueur (moi seul)', prevFog)}<button type="button" data-k="xreset">Réinitialiser l'exploration</button>`;
     }
     /* ---- geometrie : visibilite ---- */
     const segsSight = () => { const o = []; S.walls.forEach(w => { const d = w.d; if (d.k === 'wall' || (d.k === 'door' && !d.open)) o.push([d.x1, d.y1, d.x2, d.y2]); }); return o; };
@@ -815,6 +848,26 @@
       const mine = all.filter(t => t.d.pj === myId());
       return mine.length ? mine : all;
     }
+    /* memoire d'exploration : sauvegardee par map dans le navigateur (reduite, canal alpha) et rechargee au retour */
+    const explKey = () => 'vtt-expl-' + S.id + (gm ? '-gm' : '');
+    let explT = 0;
+    function explSave() {
+      clearTimeout(explT);
+      explT = setTimeout(() => {
+        try {
+          const e = S.expl; if (!e || e.id !== S.id || e.busy) return; const k = Math.min(1, 480 / e.c.width), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(e.c.width * k)); c.height = Math.max(1, Math.round(e.c.height * k));
+          c.getContext('2d').drawImage(e.c, 0, 0, c.width, c.height); localStorage.setItem(explKey(), JSON.stringify({ w: e.c.width, h: e.c.height, u: c.toDataURL('image/png') }));
+        } catch (x) { /* quota ou stockage indisponible */ }
+      }, 2500);
+    }
+    function explLoad(e) {
+      try {
+        const raw = localStorage.getItem(explKey()); if (!raw) return; const o = JSON.parse(raw); if (!o || !o.u || o.w !== e.c.width || o.h !== e.c.height) return;
+        const im = new Image(); e.busy = true;
+        im.onload = () => { e.busy = false; if (S.expl !== e) return; const x = e.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(im, 0, 0, e.c.width, e.c.height); x.globalCompositeOperation = 'source-over'; fogQ(); };
+        im.onerror = () => { e.busy = false; }; im.src = o.u;
+      } catch (x) { /* ignore */ }
+    }
     const fogOff = () => { fogC.style.display = 'none'; els.forEach(el => el.classList.remove('fogged')); };
     function paintFog() {
       if (!W || !S.opt.vis || (gm && !prevFog)) return fogOff();
@@ -833,8 +886,8 @@
         lamps.forEach(l => { if (l.poly.length < 3) return; m.save(); path(l.poly); m.clip(); { const g = m.createRadialGradient(l.x, l.y, l.r * .5, l.x, l.y, l.r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); m.fillStyle = g; } m.beginPath(); m.arc(l.x, l.y, l.r, 0, Math.PI * 2); m.fill(); m.fillStyle = '#fff'; m.restore(); });
         m.restore();
       });
-      if (!S.expl || S.expl.id !== S.id || S.expl.c.width !== cw) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; S.expl = { id: S.id, c }; }
-      const ex = S.expl.c.getContext('2d'); ex.setTransform(1, 0, 0, 1, 0, 0); ex.drawImage(maskC, 0, 0);
+      if (!S.expl || S.expl.id !== S.id || S.expl.c.width !== cw) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; S.expl = { id: S.id, c }; explLoad(S.expl); }
+      const ex = S.expl.c.getContext('2d'); ex.setTransform(1, 0, 0, 1, 0, 0); ex.drawImage(maskC, 0, 0); explSave();
       const f = fogC.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-over'; f.globalAlpha = 1; f.clearRect(0, 0, cw, ch);
       f.fillStyle = gm ? 'rgba(4,6,10,.7)' : '#04060a'; f.fillRect(0, 0, cw, ch);
       f.globalCompositeOperation = 'destination-out'; f.globalAlpha = gm ? .45 : .5; f.drawImage(S.expl.c, 0, 0); f.globalAlpha = 1; f.drawImage(maskC, 0, 0);
@@ -925,6 +978,7 @@
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
+      if (b.dataset.k === 'xreset') { try { localStorage.removeItem('vtt-expl-' + S.id); localStorage.removeItem('vtt-expl-' + S.id + '-gm'); } catch (x) { /* ignore */ } S.expl = null; paintFog(); toast('Exploration réinitialisée (cet appareil)'); return; }
       if (b.dataset.k === 'mk') { measKind = b.dataset.v; if (meas) { meas = null; renderMeas(); send('meas', { k: null }); } popMeas(); return; }
       if (b.dataset.k === 'mw') { measW = +b.dataset.v; popMeas(); return; }
       if (['tgo', 'tpause', 'tstop'].includes(b.dataset.k)) { V.hooks.timer.act(b.dataset.k === 'tgo' ? 'start' : b.dataset.k === 'tpause' ? 'pause' : 'stop'); setTimeout(popTimer, 120); return; }
@@ -939,6 +993,7 @@
       if (t === 'zin') { const r = rect(); zoomAt(1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
+      else if (t === 'undo') V.undo();
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
@@ -956,6 +1011,7 @@
     const onKey = ev => {
       if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
       if (!gm || /input|textarea|select/i.test((ev.target.tagName || ''))) return;
+      if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); V.undo(); return; }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.size) { [...sel].forEach(delTok); sel = new Set(); }
       if (ev.key === 'Escape' && meas) { meas = null; renderMeas(); send('meas', { k: null }); return; }
       if (ev.key === 'Escape') { if (tool === 'pen' && pen) { pen = null; paintPen(); return; } sel = new Set(); paintSel(); setTool('sel'); }
@@ -967,7 +1023,7 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => e.remove()); els.clear(); paintGrid(); },
       destroy: () => { cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };

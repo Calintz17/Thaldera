@@ -851,3 +851,4 @@ html:not(.gm-ok) #gmsw, html:not(.gm-ok) #mjbtn, html:not(.gm-ok) #lpmenu a[data
   .mj-board .mj-seam { display: none; }
   .mj-board .mj-side { width: 100%; }
 }
+.vtt-tools button:disabled { opacity: .35; pointer-events: none; }
