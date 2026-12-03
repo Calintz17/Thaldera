@@ -372,7 +372,7 @@
       if (!el._sfx || !box) return;
       const sz = (+box.w || cell()) * cam.k;
       el._sfx.forEach(b => {
-        const D = (b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8) * (b._bal ? .5 : 1);
+        const D = (b._cast ? sz + 2 * SpellFX.CAST_SPAN * 14 : sz * 2.8) * (b._bal ? .625 : 1);
         b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px';
       });
     }
@@ -383,7 +383,7 @@
         /* balance de Philippa derriere l'anneau : plateaux desequilibres qui se remettent d'aplomb au claquage */
         const b2 = document.createElement('div'); b2.className = 'vtt-spfx'; b2.innerHTML = '<canvas></canvas>'; b2._cast = true; b2._bal = true; b2.style.zIndex = 900; tks.appendChild(b2);
         (el._sfx = el._sfx || []).push(b2); sfxPos(el, tokenBoxes.get(el));
-        const D2 = ((+(tokenBoxes.get(el) || {}).w || cell()) * cam.k + 2 * SpellFX.CAST_SPAN * 14) * .5;
+        const D2 = ((+(tokenBoxes.get(el) || {}).w || cell()) * cam.k + 2 * SpellFX.CAST_SPAN * 14) * .625;
         SpellFX.play(b2.firstChild, { k: 'bal', N: Math.max(256, Math.min(640, Math.round(D2 * Math.min(2, window.devicePixelRatio || 1) * 0.6))) }, () => { b2.remove(); el._sfx = (el._sfx || []).filter(x => x !== b2); if (!el._sfx.length) el._sfx = null; });
       }
       const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; tks.appendChild(b);

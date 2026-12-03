@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v304 : balance de Philippa 25 % plus grande (5/8 de l emprise de l anneau).
 - v303 : balance de Philippa deux fois plus petite.
 - v302 : Silence en effets de vent ; plus de croix de suppression sur les invocations (clic droit, Supprimer) ; balance de Philippa nettement plus petite (dans l emprise de l anneau) et derriere le token.
 - v301 : balance de Philippa derriere l anneau des sorts necrotiques (plateaux desequilibres qui reviennent d aplomb au claquage, polygones tres floues, vert de reference) ; Riposte infernale (Hellish Rebuke) passe en necrotique ; le joueur peut supprimer ses invocations, clones et personnages secondaires (bouton, Suppr, menu) ; mode clair et reglages supprimes (le Codex reste en mode sombre), l interrupteur Joueur / MJ est a droite du champ de recherche ; Ahalkun la Preneuse ajoutee a la galerie du Balam Kaal avec une image plus nette.
