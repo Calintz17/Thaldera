@@ -8,7 +8,7 @@ Prerequis : `pip install playwright pillow`, Chrome installe (variable `CHROME`,
 | `diff.py <avant> <apres> [seuil]` | Compare deux dossiers de captures pixel a pixel | 0 ecart hors changement voulu |
 | `race_liveplay.py [delai_ms]` | 20 allers-retours Liveplay et Codex avec latence sur les JSON | 0 exception, 2 clients, 3 canaux actifs |
 | `stress_vtt.py [duree_s]` | 40 tokens, 20 murs, 8 auras, pluie, D20, glisser-deposer, zoom ; FPS, tas JS, noeuds DOM | p5 FPS >= 30, croissance du tas < 20 Mo |
-| `spellfx.py [dossier]` | Animation de soin (jouee puis retiree), zones de sorts (forme, taille, element, centre de la map, remplacement, fin de concentration), droits du joueur sur sa zone | tout OK |
+| `spellfx.py [dossier]` | Anneau de lancement (element, taille, au-dessus du token), soin declenche par les PV, zones de sorts (forme, taille, element, centre, remplacement, concentration, rounds, empilement), droits du joueur sur sa zone | tout OK |
 | `kpi.py <etiquette> <url>` | Requetes, poids transfere par type, LCP, tas, noeuds (accueil, Liveplay, mobile 3G) | comparer deux versions |
 
 Seuils de `stress_vtt.py` proposes, pas contractuels. Limites : Chrome headless local, pas de test iOS, pas de multi-clients reels (voir `audit/`).

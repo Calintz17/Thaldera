@@ -19,9 +19,9 @@
     const c = ((CFG && CFG.chars) || []).find(x => x.id === pj), st = S.chars[pj]; if (!c || !st) return null;
     const f = st.form;
     const tc = Math.max(0, Math.floor(+st.tmp || 0)), tm = Math.max(tc, Math.floor(+st.tmpMax || 0)), tp = tm ? clamp01(tc / tm) : 0;
-    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: tp, tc, tm, cur: Math.max(0, Math.floor(+f.hp || 0)), max: f.max, hasTmp: tc > 0 };
+    if (f && f.max) return { pct: clamp01(f.hp / f.max), lost: 0, tmp: tp, tc, tm, cur: Math.max(0, Math.floor(+f.hp || 0)), max: f.max, hasTmp: tc > 0, fk: 'f' + (f.id || '') };
     const cur = Math.max(0, Math.floor(+st.hp || 0)), max = Math.max(1, c.hp - (+st.hpLoss || 0));
-    return { pct: clamp01(cur / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: tp, tc, tm, cur, max, hasTmp: tc > 0 };
+    return { pct: clamp01(cur / c.hp), lost: clamp01((+st.hpLoss || 0) / c.hp), tmp: tp, tc, tm, cur, max, hasTmp: tc > 0, fk: '' };
   }
   /* PV d'un token : PJ = fiche Liveplay ; autre = valeurs posees a la main (1/1 par defaut), visibles du MJ seul */
   function hpView(d, gm) {
@@ -32,6 +32,8 @@
     const cur = Math.max(0, Math.floor(+d.hc) || 0), max = Math.max(1, cur, Math.floor(+d.hm) || 1);
     return { pct: cur / max, lost: 0, tmp: 0, cur, max, hasTmp: false };
   }
+  /* PV reels d'un token (hors PV temporaires), quel que soit le droit de les voir : sert a detecter un soin. fk change quand la forme change. */
+  const hpRaw = d => { if (d.fx) return null; if (d.pj) { const h = hpOf(d.pj); return h ? { cur: h.cur, fk: 'p' + h.fk } : null; } if (d.hc == null || d.hc === '') return null; return { cur: Math.max(0, Math.floor(+d.hc) || 0), fk: 'h' }; };
   const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && d.hc !== '' && (+d.hc || 0) <= 0);
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
   V.initOn = false;
@@ -47,6 +49,8 @@
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
   let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
+  /* etat d'un personnage recu d'ailleurs (realtime) : repeint, un soin declenche l'animation */
+  V.setChar = (id, st) => { S.chars[id] = st || {}; if (view) view.paintAll(); };
   V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/' + encodeURIComponent(c.tok) : (c && c.chibi) || '';
   const ASV = ((document.querySelector('script[src*="vtt.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   const bust = u => ASV && /\/img\/fx\//.test(u || '') ? u.split('?')[0] + '?v=' + ASV : u;
@@ -365,14 +369,20 @@
     /* animation de lancement par-dessus le token du lanceur (vue du dessus), vue par toute la table */
     function sfxPos(el, box) {
       if (!el._sfx || !box) return;
-      const D = (+box.w || cell()) * 2.8 * cam.k;
-      el._sfx.forEach(b => { b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px'; });
+      const sz = (+box.w || cell()) * cam.k;
+      el._sfx.forEach(b => {
+        const D = b._cast ? 2 * SpellFX.CAST_K * (sz / 2 + 14) : sz * 2.8;
+        b.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; b.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; b.style.width = b.style.height = D + 'px';
+      });
     }
+    /* o = { tk | pj, k: 'heal' | 'cast', e: element } : joue l'animation sur le token (par-dessus tout) */
     function sfx(o) {
-      const t = o && o.pj && onMap(o.pj), el = t && els.get(t.id); if (!el || !window.SpellFX) return false;
-      const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; tks.appendChild(b);
-      (el._sfx = el._sfx || []).push(b); sfxPos(el, tokenBoxes.get(el));
-      SpellFX.play(b.firstChild, { k: o.k, e: o.e }, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
+      const t = o && (o.tk ? S.tokens.get(o.tk) : o.pj && onMap(o.pj)), el = t && els.get(t.id); if (!el || !window.SpellFX) return false;
+      const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; tks.appendChild(b);
+      (el._sfx = el._sfx || []).push(b); const bx = tokenBoxes.get(el); sfxPos(el, bx);
+      const po = { k: o.k, e: o.e };
+      if (b._cast) { const sz = (+(bx || {}).w || cell()) * cam.k, D = 2 * SpellFX.CAST_K * (sz / 2 + 14); po.N = Math.max(256, Math.min(640, Math.round(D * Math.min(2, window.devicePixelRatio || 1) / 2))); po.rr = (sz / 2) / (sz / 2 + 14); }
+      SpellFX.play(b.firstChild, po, () => { b.remove(); el._sfx = (el._sfx || []).filter(x => x !== b); if (!el._sfx.length) el._sfx = null; });
       return true;
     }
     /* zone d'un sort : posee au centre de la map (ou sur le lanceur), deplacable par son proprietaire */
@@ -384,7 +394,7 @@
       const w = c * (z.s === 'm' ? z.l : z.d) / 5 / fr, id = rid();
       const d = { fx: 1, src: new URL('img/fx/' + encodeURIComponent(z.el + ' - ' + nm + '.webp'), location.href).href + '?v=' + ASV, n: '', x: 0, y: 0, w, pj: '', ow: pj, sp: en, gm: false, rot: 0, fr, shp: z.s === 'c' ? 'c' : z.s === 'm' ? 'm' : 's', z: Date.now() % 100000000 };
       if (z.s === 'm') { d.mur = 1; d.h = c * (z.t || 5) / 5 / .76; }
-      if (z.cc) d.cc = en; else d.exp = Date.now() + (z.m || 5) * 60000;
+      if (z.cc) d.cc = en; else if (z.r && V.initOn) d.rd = V.round + z.r - 1; else d.exp = Date.now() + (z.m || 5) * 60000;
       const q = snapD(d, ctr.x, ctr.y); d.x = q.x; d.y = q.y;
       S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id);
       const sx = cam.x + d.x * cam.k, sy = cam.y + d.y * cam.k; if (sx < 0 || sy < 0 || sx > r.width || sy > r.height) centerOn(d.x, d.y);
@@ -417,7 +427,7 @@
       const n = Object.assign({}, b); drop.forEach(k => delete n[k]); if (Object.keys(n).length) t.d.bub = n; else delete t.d.bub;
       paint(t.id); saveTok(t.id); return true;
     }
-    function roundEnd(r) { if (gm) fxPrune(e => e && e.rd >= 0 && r > e.rd); }
+    function roundEnd(r) { if (gm) { fxPrune(e => e && e.rd >= 0 && r > e.rd); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.rd != null && r > t.d.rd) delTok(t.id); }); } }
     const fxTm = setInterval(() => { if (gm) { fxPrune(e => e && e.exp && e.exp < Date.now()); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); } }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Vent'];
@@ -726,6 +736,11 @@
     const setAl = k => { [...sel].forEach(i => { const t = S.tokens.get(i); if (t && !t.d.fx) { t.d.al = k; paint(i); saveTok(i); } }); };
     const alOf = d => d.al || (d.pj || d.cl ? 'a' : 'e');
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
+    /* les zones s'empilent par ordre d'apparition (la plus recente dessus), toujours sous les tokens */
+    function fxStack() {
+      const l = [...S.tokens.values()].filter(t => t.d.fx).sort((a, b) => (a.d.z || 0) - (b.d.z || 0) || (a.id < b.id ? -1 : 1));
+      l.forEach((t, i) => { const e = els.get(t.id); if (e) e.style.zIndex = 5 + Math.min(i, 900); });
+    }
     function paint(id) {
       const t = S.tokens.get(id); let el = els.get(id);
       if (!t || !visible(t)) { if (el) { auraRm(el); el.remove(); els.delete(id); sel.delete(id); } return; }
@@ -738,6 +753,7 @@
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
       $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
       const hv = hpView(d, gm);
+      { const hr = hpRaw(d); if (hr) { if (el._hk === hr.fk && el._hv != null && hr.cur > el._hv) sfx({ tk: id, k: 'heal', e: 'Soin' }); el._hk = hr.fk; el._hv = hr.cur; } else { el._hk = null; el._hv = null; } }
       el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d)); el.classList.toggle('turn', isTurn(t)); auraSync(el, d);
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
@@ -756,7 +772,7 @@
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
       { const fbOn = !!d.fx && /Feu - (Carre|Cercle|Mur)/i.test(decodeURIComponent(String(d.src || ''))); let fb = $('.vtt-fb', el);
         if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : d.mur ? '2.2% / 7.9%' : '7.9%'; } else if (fb) fb.remove(); }
-      el.style.zIndex = d.fx ? 5 : 10 + ((d.z || 0) % 100000);
+      if (d.fx) fxStack(); else el.style.zIndex = 1000 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';
       { const so = !d.fx && d.ov && d.ov.shield; let sh = $('.vtt-shd', el); if (so && !sh) { sh = document.createElement('i'); sh.className = 'vtt-shd'; sh.innerHTML = SHD; el.appendChild(sh); } else if (!so && sh) sh.remove(); }
@@ -825,7 +841,7 @@
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }
         if (!sel.has(id)) { if (!ev.shiftKey) sel = new Set(); sel.add(id); } else if (ev.shiftKey) { sel.delete(id); paintSel(); return; }
         paintSel();
-        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj) || ((S.tokens.get(i) || { d: {} }).d.cl) || ((S.tokens.get(i) || { d: {} }).d.ow)); t.d.z = Date.now() % 100000000;
+        const ids = [...sel].filter(i => gm || ((S.tokens.get(i) || { d: {} }).d.pj) || ((S.tokens.get(i) || { d: {} }).d.cl) || ((S.tokens.get(i) || { d: {} }).d.ow)); if (!t.d.fx) t.d.z = Date.now() % 100000000;
         gesture = { type: 'drag', ids, start: w, orig: ids.map(i => ({ id: i, x: S.tokens.get(i).d.x, y: S.tokens.get(i).d.y })), sx: ev.clientX, sy: ev.clientY, moved: false };
         return;
       }
