@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v303 : balance de Philippa deux fois plus petite.
 - v302 : Silence en effets de vent ; plus de croix de suppression sur les invocations (clic droit, Supprimer) ; balance de Philippa nettement plus petite (dans l emprise de l anneau) et derriere le token.
 - v301 : balance de Philippa derriere l anneau des sorts necrotiques (plateaux desequilibres qui reviennent d aplomb au claquage, polygones tres floues, vert de reference) ; Riposte infernale (Hellish Rebuke) passe en necrotique ; le joueur peut supprimer ses invocations, clones et personnages secondaires (bouton, Suppr, menu) ; mode clair et reglages supprimes (le Codex reste en mode sombre), l interrupteur Joueur / MJ est a droite du champ de recherche ; Ahalkun la Preneuse ajoutee a la galerie du Balam Kaal avec une image plus nette.
 - v300 : symboles elementaires qui disparaissent plus vite ; Vent en bandes d air translucides floutees (comme les zones de vent) ; Eau en bulles translucides sans gouttes ; Foudre : de vrais eclairs qui partent de l anneau, sans icones ; Tonnerre en souffle explosif (onde pleine, pointes de choc, etincelles) ; zones de vent environ 30 % plus transparentes.
