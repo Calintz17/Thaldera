@@ -1,0 +1,127 @@
+THALDERA CODEX | AUDIT CLAUDE | 03/12/2026 | v286 (HEAD 1733d14)
+Aucun fichier du site n'a été modifié. Ce fichier et COMPARAISON.txt sont les seuls ajouts.
+Légende : [M] mesuré en navigateur ou en SQL, [S] analyse statique du dépôt, [L] lu dans le code, [H] hypothèse.
+
+MÉTHODE ET LIMITES (à lire d'abord)
+1. Mesures faites avec Chrome piloté par Playwright, sur le dépôt servi en local (gzip, Cache-Control 600 s comme GitHub Pages). Supabase est simulé (compteurs de clients, canaux, lectures, RPC) : aucune écriture en production. Les polices Google et le SDK jsdelivr sont remplacés (hors ligne).
+2. Pas de limitation réseau (pas de 4G simulée), Chrome sans GPU (rendu logiciel), pas d'iPhone ni d'iPad réels, pas de Safari. Les temps absolus sont donc optimistes. Les comparaisons (nombre de requêtes, octets, fuites, doublons) restent valables.
+3. Le pilote Playwright, la simulation Supabase et les scripts de mesure sont dans /tmp (non versionnés). Reproductible sur demande.
+
+======================================================================
+A. CE QUI VA BIEN (mesuré, à ne pas casser)
+======================================================================
+A1 [M] Pas de fuite détectée sur 10 boucles de 12 routes (atlas, ville, lieu, PNJ) : tas JS +114 Ko au total, nœuds DOM constants (551), écouteurs constants (84).
+A2 [M] Overlays Explorer, Quêtes, Relations, Documents, Résumés, Runes ouverts et fermés 10 fois : nœuds (6294), écouteurs (1188) et tas identiques dès le premier cycle jusqu'au dixième.
+A3 [M] Scène diffusée + Savoir du Codex par dessus + retour, 10 allers retours : aucun nouveau client Supabase, aucun canal, aucune iframe, une seule requête au premier passage (quetes.json), tas +0,9 Ko par cycle.
+A4 [M] Liveplay monté et démonté 10 fois puis 20 bascules rapides : aucun canal orphelin (canaux vivants constants), nœuds DOM revenus à 358 (valeur de base), aucune erreur de page.
+A5 [M] VTT avec 40 tokens, 100 murs et 5 auras : médiane 16,7 ms par image (60 i/s), p95 16,8 ms, pendant repos, déplacement de caméra à la souris et zoom molette (Chrome sans GPU).
+A6 [M] Activité au repos : accueil joueur 29 ms de CPU en 45 s, fiche Liveplay 8 ms, poste MJ 74 ms. Zéro recalcul de style ni de mise en page notable. Le sondage périodique ne coûte presque rien en CPU.
+A7 [M] 96 mesures de largeur (8 largeurs, thèmes clair et nuit, 6 vues) : aucun débordement horizontal du document à partir d'un chargement direct. Les bandeaux de navigation et d'onglets qui dépassent sont des conteneurs défilants voulus.
+A8 [L] CSS-03 d'Astra confirmé : .vtt-shd est utilisé (vtt.js:726). Ne pas supprimer.
+
+======================================================================
+B. CONSTATS PRIORITAIRES
+======================================================================
+
+B1 | SÉCURITÉ | P0 | [M]
+Les 12 fonctions RPC (scene_set, vtt_token_set, vtt_token_del, shop_set, lp_save, etc.) sont SECURITY DEFINER et exécutables par le rôle anonyme. Le linter Supabase le signale 24 fois (12 pour anon, 12 pour authenticated). Les 7 tables ont une politique de lecture ouverte (true). Les buckets tokens, maps, effets acceptent l'envoi de fichiers par n'importe qui (politique INSERT ouverte) et music et ces 3 buckets sont listables. Comme la clé publique est dans le code public, n'importe quel visiteur peut agir comme MJ ou comme un joueur sur la base. Confirme SEC-01 et SEC-04 d'Astra avec une preuve indépendante.
+Le détail d'exploitation n'est volontairement pas écrit ici (dépôt public). Message séparé au propriétaire, y compris sur la nature du verrou MJ côté navigateur.
+Action : matrice de droits et migration sur un projet cloné. Ne pas toucher à la production sans test des 4 flux (joueur, MJ, marchands, diffusion).
+
+B2 | PERF | P1 | [M] Démarrage trop lourd pour un joueur qui ne fait rien
+Chargement à froid de l'accueil : 43 requêtes, 1,72 Mo transférés (gzip). Répartition : images 1,14 Mo (14 fichiers, 66 %), JSON 366 Ko (9 fichiers), JS 95 Ko, CSS 108 Ko.
+Dont chargé sans que le joueur ait ouvert quoi que ce soit : liveplay.json (78 Ko gzip, 402 Ko brut), un client Supabase, 2 canaux temps réel, 2 lectures, 1 liste de stockage musique, items-library (30 Ko gzip, 179 Ko brut) lu 3 fois par le poste MJ.
+Le temps d'affichage local est bon (DOMContentLoaded 267 ms, LCP 1,3 s en bureau, 0,48 s mobile émulé, une tâche longue de 482 ms au premier chargement à froid). Sur 4G réelle le coût est proportionnel aux 1,72 Mo.
+
+B3 | PERF | P1 | [M] Images démesurées chargées dès l'accueil
+1. Les 3 avatars du groupe (img/groupe/*.webp) font 600 px et sont affichés à 32 px : ratio 18,8. Poids 333 Ko, soit 19 % du premier chargement, pour 3 pastilles. Des versions de 96 px pèseraient environ 4 Ko chacune.
+2. 8 blasons de 420 à 640 px affichés à 154 px (100 px sur mobile) : 0,87 Mo. Ratio 2,7 à 6,4. À 2 fois la taille affichée, il y aurait environ 60 % d'économie.
+3. 3 chibis du menu Patch note (54 Ko) sont téléchargés alors que le menu est fermé (largeur affichée 0).
+Gain visé : environ 1 Mo sur 1,72 Mo, sans changer d'interface. Risque faible (même rendu à taille d'affichage).
+
+B4 | PERF | P1 | [M] Chaque cadre rebootte l'application entière
+Ouvrir le poste MJ crée une iframe (#/live/dm?embed=1) qui recharge et réanalyse tout le Codex : 21 requêtes, 533 Ko annoncés, index.json, monde.json, thaldera.json, keras-tauroc.json, roshen-buru.json, documents.json, patchnotes.json, liveplay.js, liveplay.json, glossary, wildshape, elixirs, items-library (3 fois). Tas JS 3,7 puis 8,8 Mo, nœuds 357 puis 1475, écouteurs 80 puis 184. « Ouvrir la fiche » ajoute une troisième iframe qui refait la même chose.
+Chaque cadre crée son propre client Supabase : mesuré 3 clients, 4 canaux, 3 sondages de 20 s en parallèle. Les 3 cadres lisent les mêmes tables.
+Pas de fuite (réouverture ×10 stable), mais un coût de 4 à 5 Mo de tas et de 3 réseaux par poste MJ.
+Action : mode « cadre léger » qui ne charge ni atlas ni index lourd quand embed=1 ou solo=1, et client Supabase partagé avec le parent (window.parent) quand c'est le même domaine. Risque élevé (pont Liveplay/VTT, achats par postMessage).
+
+B5 | RESPONSIVE | P1 | [M] Nouveau, absent de l'audit d'Astra : la fiche Liveplay hérite des calques de carte
+Reproductible : ouvrir une fiche (par exemple #/eryndel) puis passer à #/live/harfang sans recharger. Le document s'élargit à cause des calques de la carte précédente (.cam, .fog, .ovl dans #stage restent dans le flux).
+Mesures : 768 px de large, scrollWidth 1153 (+50 %). 375 px mobile, largeur de mise en page 562 (le navigateur élargit la fenêtre virtuelle : sur iPhone la page risque de s'afficher dézoomée), depuis une ville 449. Depuis l'accueil, aucun défaut. 1024 px et plus : un seul calque (.fog) dépasse mais sans élargir le document.
+Impact visuel sur un appareil réel non confirmé (pas d'iPhone). La cause est certaine. Correction a priori de 2 à 4 lignes de CSS (le stage doit être masqué ou clippé hors route atlas). Risque faible.
+
+B6 | RESPONSIVE | P2 | [M] Cibles tactiles sous 44 px
+À 375 px : Liveplay 50 contrôles sous 44 px de haut (boutons Dégâts, Soins, Temp et zone de montant à 38 px, 34 px sur le bouton large), filtres de l'Explorateur à 38 px, logo à 33 px, liens de fiche à 32 px, liens internes de texte à 24 px. Le VTT et le poste MJ respectent 44 px. Confirme RESP-01 d'Astra avec les valeurs réelles, et l'étend à Liveplay et à l'Explorateur.
+
+B7 | CODE | P2 | [S] CSS mort : 553 règles, 50,5 Ko, soit 10,4 % des 487 Ko
+Méthode : règle supprimable si un de ses sélecteurs de classe n'apparaît nulle part dans les JS, le HTML et les JSON, avec exclusion des préfixes construits dynamiquement (t-, st-, etc.). Liste complète : /tmp non versionné, redonnable.
+liveplay.css 475 règles, 42,3 Ko (23,3 % du fichier). scene.css 40 règles, 4,2 Ko (anciens panneaux .sc-gm, .mj-q, .mj-chars, .mj-add). documents.css 11 règles, 1,1 Ko (.docreader-head). codex.css 10, arcane-theme.css 14, ios-mobile.css 1, vtt.css 2, patch.css, porcelain-ui.css et liveplay-icons.css : 0.
+Certitude : élevée mais à confirmer par Coverage (classe construite par concaténation inhabituelle). Ordre de grandeur honnête : 40 à 50 Ko de CSS retirables sans effet visuel.
+Astra comptait 947 !important (confirmé exact : 947). Le gain de « 24 à 49 Ko consolidés » d'Astra est cohérent avec ce chiffre : le CSS mort en est l'essentiel, la consolidation des surcharges en est un supplément.
+
+B8 | CODE | P2 | [S] JS mort : 17 fonctions jamais appelées, 116 lignes, 10,7 Ko
+liveplay.js : canJet, costBadge, equippedStrip (34 lignes), grimPanel (16), headerBardic, hudLegacy, hudLegend, resRows (8), restBlock, rpips, spellGlyph (10), tileIcon. app.js : detailBlock (13), frameOf, goUp, relBullets (10), wait. Variables jamais relues : ARS_HALO, SV, cmdIcon, eqLeft, tabIcons, tg (liveplay.js), ACCENTS, PH_SIL, isP, vil (app.js), MK, cnt (vtt.js).
+Aucune fonction morte dans scene.js, vtt.js, shop.js, porcelain-ui.js. Le gros du poids du dépôt n'est donc pas du JS mort : la dette est dans le CSS et dans les données.
+
+B9 | DONNÉES | P2 | [S/M]
+1. 42 % des 787 Ko de JSON de fiches sont les blocs « connu » (le texte joueur), 9 % « chapeau », 8 % « galerie ». Aucun de ces blocs n'est nécessaire pour dessiner l'atlas et la recherche (titre, résumé, relations, position le sont). Lecture à la demande à l'ouverture d'une fiche : gain potentiel de 400 Ko brut sur 1,14 Mo brut de JSON initial. Même constat qu'Astra (PERF-01), avec le chiffre par champ. Risque moyen (recherche plein texte, liens croisés).
+2. 31 fiches « locked » (31 Ko) sont livrées à tous les navigateurs. L'interface les cache mais le texte est visible dans l'onglet Réseau et dans le dépôt public. Ce n'est un problème que si ces fiches contiennent un spoiler que les joueurs ne doivent pas lire (Balamor, Uruzal). À arbitrer.
+3. 4 champs jamais lus par le JS : vignette, accueil, publication, trajet (moins de 250 octets au total).
+
+B10 | IMAGES | P2 | [S/M]
+1. 2070 fichiers, 427 Mo. Seulement 44 fichiers (6,2 Mo, 1,5 %) n'ont aucune référence (chemin, nom ou identifiant) : orphelins avérés surtout dans img/pnj (19 fichiers, 3,2 Mo), img/paysages (18, 1,5 Mo), img/ui (2), img/cartes (1, 585 Ko), img/azuren-kai (1, 332 Ko). Répond à DATA-03 d'Astra : le dépôt n'a pas de grosse réserve d'images mortes.
+2. Poids réel par dossier : presentations 169 Mo (852 fichiers, tous en 1600 px de large, 40 % du poids total), pnj 71 Mo, fx 66 Mo (39 fichiers animés), paysages 60 Mo, cartes 26 Mo. 61 fichiers dépassent 400 Ko hors effets (41,9 Mo).
+3. À la racine, pn.png (1,3 Mo) n'est référencé par rien. Le fichier « dump » (25 Ko, tableau de textes Codex « Ce que tu sais / Ce qui a changé ») n'est pas du site mais du contenu de travail.
+4. Les animations d'effets sont lourdes parce qu'elles sont des WebP animés de 40 à 60 images (Eau 5,9 Mo, aura Glace 3,6 Mo...). Mêmes constats qu'Astra (PERF-04).
+
+B11 | RÉPERTOIRE GIT | P2 | [M]
+1. Le .git local pèse 678 Mo parce que 495 Mo sont des objets non empaquetés (aucun git gc). Le paquet réel est de 181 Mo : c'est le coût réel d'un clone. Je corrige mon propre cahier des charges, qui reprenait 678 Mo.
+2. L'historique contient 3650 blobs, 752 Mo bruts. img/fx représente 198 Mo d'historique pour 39 fichiers actuels (66 Mo) : 224 versions, dont Feu - Carre en 7 versions de 3 Mo. img/presentations : 1411 versions pour 852 fichiers (282 Mo d'historique). 39 chemins n'existent plus dans HEAD.
+3. Règle pratique : faire les prochains essais d'effets hors du dépôt et ne committer que la version retenue. Pas de réécriture d'historique recommandée.
+4. 3 fichiers .pyc suivis, .gitignore sans aucune règle active (un seul commentaire). Confirme REPO-02.
+
+B12 | LICENCE | P1 | [M] Nouveau, absent de l'audit d'Astra
+tools/presentation/fonts contient deux polices commerciales : AmasisMTPro-BlackItalic.ttf (Monotype) et FairwaterScript-Regular.ttf (Laura Worthington). Le commentaire du .gitignore dit « ne pas publier » mais aucune règle ne les exclut, et le dépôt est public (GitHub Pages sert aussi ces fichiers à l'URL du site). Risque de licence pour le propriétaire. Retirer du dépôt et de l'historique n'est pas souhaitable sans accord, mais il faut au moins les ajouter à .gitignore et les sortir de l'index.
+
+B13 | CODE | P3 | [L]
+1. esc() défini 5 fois (app.js, liveplay.js, scene.js, vtt.js, shop.js). Celui d'app.js n'échappe pas l'apostrophe. Aucun attribut entre apostrophes n'utilise esc dans app.js (0 occurrence du motif), donc pas d'injection exploitable constatée : à unifier par hygiène (JS-01 d'Astra confirmé).
+2. vtt.js:1289 : la seconde branche Escape avec meas est inatteignable (la première, ligne 1285, retourne avant). JS-03 d'Astra confirmé, à retirer.
+3. Une seule balise script supabase dans la page principale (la garde fonctionne), mais chaque iframe injecte la sienne. La « double injection » de PERF-03 n'est donc pas reproduite dans le cadre principal.
+
+B14 | DOC | P2 | [M]
+README décrit la v57. parties.json contient 28 résumés (README dit vide). 7 AUDIT_*.md + SUIVI_MEDIAS_V94.md à la racine (Astra a raison, je disais 6). Aucun CHANGELOG. Confirme DOC-01/02.
+
+B15 | PERF | P3 | [M] Coûts d'ouverture des overlays (DOM créé une fois puis conservé)
+Résumés : +3256 nœuds, +904 écouteurs (écouteur par ligne au lieu d'une délégation). Quêtes : +2,2 Mo de tas. Explorateur : +719 nœuds. Documents : +708. Relations : +294. Runes : +126. Non bloquant (pas de fuite) mais à surveiller sur iPhone ancien.
+
+======================================================================
+C. PLAN D'ACTION PROPOSÉ (même ordre de priorité que celui d'Astra, avec mes chiffres)
+======================================================================
+VAGUE 0 : sans risque pour l'interface
+ 0.1 .gitignore (pyc, polices commerciales, .DS_Store, rapports) + retrait de l'index des 3 .pyc et des 2 polices commerciales. Gain : licence, 3 fichiers.
+ 0.2 Déplacer les 8 anciens rapports vers docs/archive, réécrire README, créer CHANGELOG. Aucun code.
+ 0.3 Brancher les tests existants et ajouter node --check sur les 6 JS dans la CI.
+ 0.4 Retirer les 17 fonctions mortes (116 lignes) et la branche Escape en double, après relecture ligne à ligne.
+ 0.5 Corriger B5 (calques de carte qui élargissent le document) : 2 à 4 lignes de CSS.
+VAGUE 1 : gains forts, risque faible à moyen
+ 1.1 Redimensionner les 3 avatars du groupe (96 px) et les 8 blasons (320 px) : environ 1 Mo sur 1,72 Mo au démarrage.
+ 1.2 Ne plus télécharger les chibis du menu Patch note avant ouverture du menu (54 Ko).
+ 1.3 Ne pas charger scene.js, liveplay.json et Supabase tant que ni Scène ni Liveplay n'est ouverte, sauf si une diffusion doit être reçue : à arbitrer avec la règle « le joueur reçoit les diffusions sur le Codex » (donc garder le canal, différer le gros JSON).
+ 1.4 Retirer le CSS mort (50 Ko), par lots de 50 règles, comparaison de captures avant/après.
+ 1.5 Cibles tactiles 44 px par zone de clic transparente, sans changer le visuel.
+VAGUE 2 : structurant, risque élevé
+ 2.1 Cadre léger pour l'iframe (embed et solo) et client Supabase partagé : divise par 3 les clients et les sondages dans le poste MJ.
+ 2.2 Découper le JSON des fiches (index léger, texte à la demande).
+ 2.3 Droits serveur (B1) sur un projet cloné, puis bascule.
+Chaque lot : baseline avant, mesure après, revert indépendant.
+
+======================================================================
+D. CE QUI N'A PAS ÉTÉ MESURÉ
+======================================================================
+1. Réseau lent (4G), iPhone et iPad réels, Safari, GPU réel : non faits. Les chiffres de temps sont optimistes.
+2. Session VTT de 10 minutes avec météo, D20, auras animées et plusieurs clients : seule une mesure de 15 s sans météo a été faite (60 i/s).
+3. Concurrence réelle entre deux clients (perte de mise à jour) : lue dans le code, non reproduite (aucune écriture en production, et la simulation n'a pas de serveur).
+4. Le comportement de l'iframe en échec réseau, SDK bloqué, JSON 404 : non testé.
+5. Couverture CSS réelle par Coverage sur tous les états : non faite. Le chiffre de 50 Ko est une analyse statique.
+
+FIN

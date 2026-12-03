@@ -1,0 +1,65 @@
+COMPARAISON : AUDIT D'ASTRA (v285, lecture seule sans navigateur) ET AUDIT CLAUDE (v286, mesures navigateur)
+03/12/2026
+Verdicts : CONFIRMÉ (mesuré ou relu par moi), NUANCÉ (vrai mais l'impact est différent), NON REPRODUIT (je n'ai pas pu le déclencher), NOUVEAU (absent de l'audit d'Astra).
+
+1. VERDICT PAR CONSTAT D'ASTRA
+SEC-01 droits serveur trop larges : CONFIRMÉ, avec preuve indépendante (linter Supabase : 12 RPC SECURITY DEFINER exécutables par anon, lecture ouverte sur 7 tables). Priorité P0 d'accord.
+SEC-04 buckets publics et envoi ouvert : CONFIRMÉ. 4 buckets, envoi anonyme autorisé sur tokens, maps, effets.
+SEC-02 écriture d'état complet sans révision : CONFIRMÉ par lecture (lp_save et vtt_*_set remplacent l'objet entier). Non reproduit en navigateur (pas de serveur réel).
+SEC-03 achat en deux opérations : CONFIRMÉ par lecture (liveplay.js 1553 à 1560 : le stock est décrémenté avant la sauvegarde du personnage). Divergence possible si le réseau coupe entre les deux. Non reproduit.
+SEC-05 gestion d'erreur réseau : non testé par moi. Lu : plusieurs catch silencieux.
+PERF-01 1,14 Mo de JSON initial : CONFIRMÉ, mesure par champ : 42 % sont les blocs « connu ». Chemin critique réel mesuré : 9 JSON, 366 Ko gzip.
+PERF-02 Scène/VTT initialisés partout : CONFIRMÉ et CHIFFRÉ : sur l'accueil joueur, avant toute ouverture : 1 client, 2 canaux, 2 lectures, 1 liste de stockage, liveplay.json (78 Ko gzip). NUANCE importante : le coût CPU du sondage est négligeable (29 ms en 45 s, 5 lectures par minute au repos). Le vrai coût est le téléchargement de départ et le multiplicateur d'iframes (3 clients et 3 sondages dans le poste MJ), pas la fréquence des lectures. « Cible moins 50 % de lectures » est une priorité plus basse que le chargement différé et le cadre léger.
+PERF-03 recréation du client Supabase et course asynchrone : CONFIRMÉ pour la recréation (11 clients après 10 montages de Liveplay). NON REPRODUIT pour la course : aucun canal orphelin après 20 bascules rapides (avec une simulation instantanée ; avec une vraie latence réseau, à retester). La « double injection du SDK » n'existe pas dans le cadre principal (1 balise), seulement une par iframe.
+PERF-04 effets lourds : CONFIRMÉ (Eau 5,9 Mo, 39 WebP animés, 66 Mo). Mon ajout : l'historique git a 198 Mo de versions de ces effets.
+PERF-05 5 JSON de Liveplay chargés en série : CONFIRMÉ par lecture, 669 Ko brut. Mesuré : ils se chargent dès l'accueil via scene.js, donc avant tout besoin.
+PERF-06 iframe recréée : CONFIRMÉ et CHIFFRÉ : 21 requêtes, 533 Ko annoncés, tas de 3,7 à 8,8 Mo, 3 cadres, 3 clients (mesuré). Plus gros gain de fluidité du poste MJ.
+PERF-07 rendu complet de Liveplay à chaque mise à jour : non mesuré par moi (simulation sans flux d'événements). Plausible, non chiffré.
+PERF-08 deux liens Google Fonts : CONFIRMÉ par lecture, non chiffré hors ligne.
+PERF-09 invalidation globale par ?v= : NUANCÉ. Astra précise elle-même que ce n'est pas 100 % de img/. Mesure : à chaque version, tous les CSS, JS, JSON repassent par le réseau (soit environ 570 Ko gzip), les images non.
+PERF-10 fuites VTT : NON REPRODUIT : réouverture du poste MJ ×10 stable, VTT à 60 i/s, pas d'intervalle qui s'accumule. Reste à tester sur 10 minutes avec météo.
+RESP-01 cibles tactiles 22-38 px : CONFIRMÉ et ÉTENDU : 50 contrôles de Liveplay à 375 px sous 44 px, filtres de l'Explorateur à 38 px.
+RESP-02 seuils 860 et 900 divergents : CONFIRMÉ par lecture (ios-mobile.css à 860, liveplay, scene et documents à 900). Pas de défaut visible mesuré à 859 à 901 car mes largeurs étaient 768 et 1024 : à tester.
+RESP-03 tableau MJ compact : aucun défaut mesuré à 1440. Non testé en paysage iPad.
+CSS-01 947 !important, 487 Ko : CONFIRMÉ (947 exact). Je chiffre en plus le CSS mort : 553 règles, 50,5 Ko, dont 42,3 Ko dans liveplay.css.
+CSS-02 doublon gmsw : non vérifié ligne à ligne, gain négligeable.
+CSS-03 .vtt-shd à ne pas supprimer : CONFIRMÉ.
+JS-01 esc dupliqué 5 fois : CONFIRMÉ, et celui d'app.js n'échappe pas l'apostrophe (aucune exploitation trouvée).
+JS-02 chargeurs Supabase dupliqués : CONFIRMÉ.
+JS-03 Escape en double : CONFIRMÉ, inatteignable (vtt.js:1289).
+JS-04 découpage des gros fichiers : d'accord sur le principe. Mon constat : le code mort JS est petit (116 lignes) donc le découpage ne réduit pas la taille, seulement la lisibilité.
+DATA-01 liveplay-spell-audit-v163.json inutilisé : CONFIRMÉ (aucune référence dans le JS). 108 Ko, candidat archive.
+DATA-02 3 doublons binaires d'images : non revérifié. Gain minime (369 Ko).
+DATA-03 orphelins non chiffrés : CHIFFRÉ : 44 fichiers, 6,2 Mo (1,5 %). Le dépôt n'a pas de réserve d'images mortes.
+REPO-01 2168 blobs, 427 Mo : CONFIRMÉ. NUANCE : le .git local de 678 Mo est dû à 495 Mo d'objets non empaquetés. Le coût réel d'un clone est un paquet de 181 Mo.
+REPO-02 3 .pyc suivis, .gitignore vide : CONFIRMÉ.
+REPO-03 dump et pn.png : CONFIRMÉ non référencés. dump est un tableau de textes Codex (25 Ko), pn.png 1,3 Mo.
+REPO-04 gros blobs et historique : CONFIRMÉ et CHIFFRÉ (img/fx 198 Mo d'historique, presentations 282 Mo).
+DOC-01/02/03 : CONFIRMÉ (README v57, 28 résumés alors que le README dit vide, aucun CHANGELOG).
+TEST-01 CI limitée : CONFIRMÉ.
+DB-01 volumes minuscules : CONFIRMÉ (440 lignes). Pas d'optimisation SQL à faire.
+
+2. CE QUE J'AI TROUVÉ ET QU'ASTRA N'A PAS
+N1 [M] Bug de mise en page : après une fiche (ou une ville), passer à Liveplay sans recharger élargit le document (768 px : 1153 ; 375 px : 562). Les calques de carte restent dans le flux. Cause certaine, impact visuel sur iPhone à confirmer sur appareil.
+N2 [M] 3 avatars de 600 px affichés à 32 px (333 Ko), blasons 4 à 6 fois trop grands, chibis téléchargés alors qu'ils sont cachés : plus de 1 Mo récupérable sur 1,72 Mo au premier chargement. C'est le gain le plus facile et le plus visible.
+N3 [M] Deux polices commerciales (Monotype, Laura Worthington) sont dans le dépôt public et servies par GitHub Pages.
+N4 [S] 17 fonctions JS mortes et 553 règles CSS mortes (50,5 Ko), chiffrées par fichier.
+N5 [S] 31 fiches « locked » livrées à tous les navigateurs (31 Ko).
+N6 [M] Résumés : 904 écouteurs créés à l'ouverture (délégation d'événements possible).
+N7 [M] Le verrou MJ est un contrôle côté navigateur. Détail transmis au propriétaire en privé, pas dans ce dépôt.
+
+3. CE QU'ASTRA A TROUVÉ ET QUE JE N'AI PAS
+A1 SEC-02 et SEC-03 : conditions de concurrence et achat en deux temps, que je n'ai pu que relire.
+A2 PERF-07 : coût de rendu complet de Liveplay et du VTT, que je n'ai pas pu mesurer sans flux réel.
+A3 RESP-02 : cohérence des seuils 860 et 900.
+A4 La grille de correspondance du réaménagement du repo (04) et le squelette de CHANGELOG (05) sont plus détaillés que ce que j'ai produit : je les reprendrais tels quels.
+
+4. DÉSACCORDS ET ARBITRAGES
+D1 Priorité de PERF-02 : Astra met la réduction du sondage en vague 2 avec risque élevé. Je baisse son rang : le sondage ne coûte que 5 lectures par minute et presque aucun CPU. Je monte à la place le chargement différé de liveplay.json et le cadre léger (B2, B4).
+D2 Ordre des actions : Astra place les tests et la documentation en vague 0 et les gains de poids en vague 1. Je place le redimensionnement de 11 images en vague 0 parce qu'il gagne 1 Mo en une heure, sans toucher au code et sans risque de fonction.
+D3 Astra recommande de ne pas supprimer de CSS avant mesure. Je suis d'accord pour la méthode (par lots, captures avant et après, Coverage), mais 50 Ko de règles mortes sont déjà identifiées statiquement.
+D4 Astra n'a pu auditer ni en navigateur ni sur le dépôt local. Ses constats statiques sont fiables. Ses cibles chiffrées (moins 50 %, 24 à 49 Ko) sont des objectifs, elle le dit elle-même.
+
+5. VERDICT GLOBAL
+Le site est sain là où on craignait le plus : pas de fuite mémoire, 60 i/s sur le VTT, CPU au repos quasi nul, aucun débordement après chargement direct. Les vrais problèmes sont, dans l'ordre : 1) droits serveur (P0), 2) poids du premier chargement (images et JSON inutiles pour un joueur qui n'a encore rien ouvert), 3) triple chargement de l'application dans le poste MJ, 4) un bug de largeur après navigation fiche vers Liveplay, 5) dette de CSS (10 % mort) et de dépôt (licence des polices, historique des effets, README).
+Rien dans ce que j'ai vu n'impose de refactorer le code en profondeur.
