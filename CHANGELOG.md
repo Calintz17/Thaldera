@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v307 : plus de bouton rouge a croix sur les zones posees par un joueur ; suppression par clic droit (ou touche Suppr).
 - v306 : balance de Philippa 20 % plus grande.
 - v305 : balance de Philippa remontee de 25 % de sa hauteur pour mieux la voir au-dessus du token.
 - v304 : balance de Philippa 25 % plus grande (5/8 de l emprise de l anneau).

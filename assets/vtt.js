@@ -747,7 +747,7 @@
     }
     const SHD = '<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".55" stop-color="#5f8fe0"/><stop offset="1" stop-color="#22397a"/></linearGradient></defs><path d="M32 3 58 12v22c0 17-11 30-26 39C17 64 6 51 6 34V12z" fill="url(#shg)" stroke="#e3c273" stroke-width="3" stroke-linejoin="round"/><path d="M32 12 50 18v16c0 12-8 22-18 29-10-7-18-17-18-29V18z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><path d="M32 20v38M20 32h24" stroke="rgba(255,243,207,.75)" stroke-width="2.4" stroke-linecap="round"/></svg>';
     const setAl = k => { [...sel].forEach(i => { const t = S.tokens.get(i); if (t && !t.d.fx) { t.d.al = k; paint(i); saveTok(i); } }); };
-    /* bouton ✕ et touche Suppr : zones du joueur ; invocations, clones et secondaires : clic droit, Supprimer */
+    /* zones du joueur : clic droit Supprimer ou touche Suppr ; invocations, clones et secondaires : clic droit */
     const pDel = d => !!d && !!d.fx && !!d.ow;
     const alOf = d => d.al || (d.pj || d.cl ? 'a' : 'e');
     function visible(t) { return !t.d.gm || (gm && S.gmShow); }
@@ -783,7 +783,7 @@
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
       el.classList.toggle('fxvent', !!d.fx && /Vent - /.test(decodeURIComponent(String(d.src || ''))));
       el.classList.toggle('fx', !!d.fx); el.classList.toggle('fxo', !!d.fx && !!d.ow);
-      { let xz = $('.vtt-xz', el); if (pDel(d)) { if (!xz) { xz = document.createElement('i'); xz.className = 'vtt-xz'; xz.title = d.fx ? 'Supprimer la zone' : 'Supprimer'; xz.textContent = '✕'; el.appendChild(xz); } } else if (xz) xz.remove(); }
+      { const xz = $('.vtt-xz', el); if (xz) xz.remove(); }
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
@@ -853,7 +853,6 @@
         if (t.d.fx && !gm && (ev.target.classList.contains('vtt-cn') || ev.target.classList.contains('vtt-rz'))) return;
         if (!gm && !t.d.pj && !t.d.cl && !t.d.ow) { gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; return; }
         if (gm && !t.d.pj && ev.target.closest('.vtt-hp')) { gesture = { type: 'hpc', id, sx: ev.clientX, sy: ev.clientY }; return; }
-        if (t.d.fx && t.d.ow && ev.target.classList.contains('vtt-xz')) { delTok(id); sel.delete(id); paintSel(); return; }
         if (t.d.fx && ev.target.classList.contains('vtt-cn')) { gesture = { type: 'rz2', id }; return; }
         if ((t.d.fx || t.d.ff) && ev.target.classList.contains('vtt-ro')) { gesture = { type: 'ro', id, a0: Math.atan2(w.y - t.d.y, w.x - t.d.x), r0: +t.d.rot || 0 }; return; }
         if (ev.target.classList.contains('vtt-rz')) { gesture = { type: 'rz', id, ox: t.d.x, oy: t.d.y, w0: +t.d.w || cell(), sx: w.x, sy: w.y }; return; }

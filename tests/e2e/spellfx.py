@@ -123,9 +123,7 @@ with sync_playwright() as p:
         page.click('.vtt-tk.fx', position={'x': 5, 'y': 5}); page.wait_for_timeout(200)
         check('joueur : poignees de taille masquees', page.evaluate("getComputedStyle(document.querySelector('.vtt-tk.fx .vtt-cn')).display") == 'none')
     # le joueur supprime sa zone : bouton, puis touche Suppr
-    check('joueur : bouton de suppression present', page.query_selector('.vtt-tk.fx .vtt-xz') is not None)
-    page.click('.vtt-tk.fx .vtt-xz'); page.wait_for_timeout(300)
-    check('joueur : supprime sa zone au bouton', len(page.evaluate("__vtt.fxList()")) == 0)
+    check('joueur : plus de bouton de suppression sur la zone', page.query_selector('.vtt-tk.fx .vtt-xz') is None)
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Dust Devil'})"); page.wait_for_timeout(400)
     z = page.query_selector('.vtt-tk.fx'); bb = z.bounding_box()
     page.mouse.click(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); page.wait_for_timeout(200)
