@@ -565,6 +565,7 @@
   const tokOf = el => {
     if (el.dataset.fx) { const it = ASSETS.fx[+el.dataset.i]; if (!it) return null; const mm = / - (Cercle|Carre|Mur)\.[a-z0-9]+$/i.exec(it.n), k = mm ? mm[1].toLowerCase() : ''; return Object.assign({ src: it.url, n: '', fx: 1 }, k === 'mur' ? { mur: 1 } : {}, it.th && k ? { fr: k === 'mur' ? .92 : .76, shp: k === 'cercle' ? 'c' : k[0] === 'm' ? 'm' : 's' } : {}); }
     if (el.dataset.pj) return { src: el.dataset.src, n: el.dataset.n, pj: el.dataset.pj };
+    if (el.dataset.xn) return { src: el.dataset.src, n: el.dataset.xn };
     const it = ASSETS.tok[+el.dataset.i]; return it ? Object.assign({ src: it.url, n: it.label.replace(/\s*\(\d+\)\s*$/, '') }, /tentacule|\(libre\)|forme libre/i.test(it.n) ? { ff: 1 } : {}) : null;
   };
   async function doUpload(files) {
@@ -633,8 +634,10 @@
       return;
     }
     const chars = (CFG && CFG.chars) || [];
+    /* personnages joues par le MJ, sans fiche Liveplay : token libre, deplace par le MJ */
+    const XPJ = [['Ink', 'Player Ink token.png'], ['Olyssane', 'Player Olyssane Token.png']];
     const row = (attrs, img, name) => `<button type="button" class="sc-pnj sc-tk" draggable="true" data-g="tok" ${attrs}><img src="${esc(img)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="t"><b>${esc(name)}</b></span></button>`;
-    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, (window.__vtt && window.__vtt.tokUrl(c)) || c.chibi, c.court)).join('')}</section>` : '';
+    let h = chars.length && !q ? `<section><h4>Joueurs</h4>${chars.map(c => row(`data-pj="${esc(c.id)}" data-src="${esc((window.__vtt && window.__vtt.tokUrl(c)) || c.chibi)}" data-n="${esc(c.court)}"`, (window.__vtt && window.__vtt.tokUrl(c)) || c.chibi, c.court)).join('')}${XPJ.map(([n, f]) => { const u = (window.__vtt && window.__vtt.tokUrl({ tok: f })) || ''; return row(`data-xn="${esc(n)}" data-src="${esc(u)}"`, u, n); }).join('')}</section>` : '';
     const groups = {}; items.forEach(it => (groups[it.city] = groups[it.city] || []).push(it));
     Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(c => {
       h += `<section><h4>${esc(c)}</h4>${groups[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => row(`data-i="${idx(it)}"`, it.url, it.label)).join('')}</section>`;

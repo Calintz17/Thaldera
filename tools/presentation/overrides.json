@@ -2,5 +2,7 @@
   "le-passeur": {"paysage": "img/paysages/tzakar/balamor-balam-kaal.webp", "sous": "Route vers Balamor", "couleur": "#3B4D50", "cote": "gauche"},
   "aram-sharun": {"sous": "Gardien de la Clé d'Anachronie"},
   "golems-d-arcane": {"sous": "Gardiens du donjon d'Aram Sharûn"},
-  "les-golems-d-arcane": {"sous": "Gardiens du donjon d'Aram Sharûn"}
+  "les-golems-d-arcane": {"sous": "Gardiens du donjon d'Aram Sharûn"},
+  "sel-yaxal": {"sous": "Base de la vésine", "cote": "droite"},
+  "bois-fer-xalan": {"sous": "Bois de la jungle de Balamor", "cote": "droite"}
 }

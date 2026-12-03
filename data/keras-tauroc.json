@@ -10876,10 +10876,12 @@
     "teinte": "#754618",
     "galerie": [
       {
-        "img": "img/placeholder/paysage.svg",
-        "legende": ""
+        "img": "img/paysages/uruzal/rue.webp",
+        "legende": "",
+        "ovl": "img/presentations/ovl/sel-yaxal.webp"
       }
-    ]
+    ],
+    "pres": "img/presentations/sel-yaxal.webp"
   },
   {
     "id": "bois-fer-xalan",
@@ -10910,10 +10912,12 @@
     "teinte": "#754318",
     "galerie": [
       {
-        "img": "img/placeholder/paysage.svg",
-        "legende": ""
+        "img": "img/paysages/uruzal/rue.webp",
+        "legende": "",
+        "ovl": "img/presentations/ovl/bois-fer-xalan.webp"
       }
-    ]
+    ],
+    "pres": "img/presentations/bois-fer-xalan.webp"
   },
   {
     "id": "ajaw-tzobal",
