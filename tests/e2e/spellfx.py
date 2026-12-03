@@ -128,7 +128,7 @@ with sync_playwright() as p:
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Mandate of the Blazing Dunes'})"); page.wait_for_timeout(300)
     zz = {t.get('sp'): t for t in zones()}
     m = zz['Mandate of the Blazing Dunes']
-    check('Mandat : cercle de feu 40 ft', 'Feu%20-%20Cercle' in m['src'] and abs(m['w'] * m['fr'] / m['grid']['size'] * 5 - 40) < 0.6)
+    check('Mandat : cercle de feu 20 ft de diametre', 'Feu%20-%20Cercle' in m['src'] and abs(m['w'] * m['fr'] / m['grid']['size'] * 5 - 20) < 0.6)
     check('Mandat : 10 rounds (de 3 a 12), tempete de glace 2 rounds', m.get('rd') == 12 and zz['Ice Storm'].get('rd') == 4, f"{m.get('rd')} {zz['Ice Storm'].get('rd')}")
     zi2 = page.evaluate("(()=>{const f=[...document.querySelectorAll('.vtt-tk.fx')].map(e=>({s:decodeURIComponent(e.querySelector('img').src),z:+e.style.zIndex}));const tk=+document.querySelector('.vtt-tk.pj').style.zIndex;return {f,tk}})()")
     zi_ice = [x['z'] for x in zi2['f'] if 'Glace' in x['s']]; zi_man = [x['z'] for x in zi2['f'] if 'Feu - Cercle' in x['s']]

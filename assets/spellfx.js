@@ -36,7 +36,7 @@
      r : duree en rounds (prioritaire sur m quand le combat est lance, m sert sinon). */
   var ZONES = {
     /* feu */
-    'Mandate of the Blazing Dunes': { s: 'c', d: 40, el: 'Feu', r: 10, m: 10 },
+    'Mandate of the Blazing Dunes': { s: 'c', d: 20, el: 'Feu', r: 10, m: 10 },
     'Flaming Sphere': { s: 'c', d: 5, el: 'Feu', cc: 1 },
     'Create Bonfire': { s: 'q', d: 5, el: 'Feu', cc: 1 },
     'Wall of Fire': { s: 'm', l: 60, t: 5, el: 'Feu', cc: 1 },
