@@ -458,13 +458,25 @@
   }
   /* bourse : une carte par monnaie (icone, sigle, solde editable), la monnaie choisie sert aux operations */
   const coinIco = k => `<svg class="lp-cico" viewBox="0 0 24 24" aria-hidden="true">${k==='ist'?'<rect x="2" y="2" width="20" height="20" rx="3.2" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>':'<circle cx="12" cy="12" r="10.5" fill="var(--cc)" stroke="rgba(0,0,0,.45)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.3"/>'}<path d="${({pp:'M12 6.6l1.7 3.7 4 .5-3 2.7.9 4-3.6-2-3.6 2 .9-4-3-2.7 4-.5z',gp:'M8 15.5V9l2.6 3L12 8.4 13.4 12 16 9v6.5z',ist:'M12 6.5c3 2.4 4.2 4.4 4.2 6.2a4.2 4.2 0 0 1-8.4 0c0-1.8 1.2-3.8 4.2-6.2z',sp:'M12 7v10M8.5 10.5h7M8.5 13.5h7',cp:'M9 9.5h6M9 12h6M9 14.5h6'})[k]}" fill="${k==='sp'||k==='cp'?'none':'rgba(0,0,0,.38)'}" stroke="${k==='sp'||k==='cp'?'rgba(0,0,0,.45)':'none'}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="8.6" cy="7.4" rx="3.2" ry="1.6" fill="rgba(255,255,255,.32)" transform="rotate(-28 8.6 7.4)"/></svg>`;
-  function purse(st) {
+  function purse(st, me) {
+    const others = CFG.chars.filter(o => o.id !== me);
     const sel = coinsDef.some(x => x[0] === view.coinKey) ? view.coinKey : 'gp', cn = (coinsDef.find(x => x[0] === sel) || [])[1];
     return `<section class="lp-purse" aria-label="Monnaies"><h4 class="lp-lvh">Monnaies<small>${esc(cn)} sélectionnée</small></h4>
       <div class="lp-pcoins">${coinsDef.map(([k, n, ab]) => `<div class="lp-pcoin ${k === sel ? 'on' : ''}" data-k="${k}" data-act="coinsel" data-key="${k}" role="button" tabindex="0" aria-pressed="${k === sel}" title="${esc(n)}">${coinIco(k)}<span class="lp-pab">${ab}</span><input type="number" min="0" inputmode="numeric" id="lp-c-${k}" data-coin="${k}" value="${(st.coins || {})[k] || 0}" aria-label="${esc(n)}"></div>`).join('')}</div>
-      <div class="lp-pact" data-k="${sel}"><div class="lp-psel" role="radiogroup" aria-label="Monnaie à modifier">${coinsDef.map(([k, n, ab]) => `<button type="button" class="lp-pchip ${k === sel ? 'on' : ''}" data-k="${k}" data-act="coinsel" data-key="${k}" role="radio" aria-checked="${k === sel}" title="${esc(n)}">${coinIco(k)}<span>${ab}</span></button>`).join('')}</div><input id="lp-debit-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant en ${esc(cn.toLowerCase())}" aria-label="Montant"><button type="button" class="lp-pspend" data-act="coindebit">Dépenser</button><button type="button" class="lp-padd" data-act="coinadd">Ajouter</button></div></section>`;
+      <div class="lp-pact" data-k="${sel}"><span class="lp-pcur" title="${esc(cn)}">${coinIco(sel)}<b>${esc((coinsDef.find(x => x[0] === sel) || [])[2] || '')}</b></span><input id="lp-debit-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant" aria-label="Montant"><span class="lp-pgrp"><button type="button" class="lp-pspend" data-act="coindebit">Dépenser</button><button type="button" class="lp-padd" data-act="coinadd">Ajouter</button></span><span class="lp-psend"><select id="lp-send-to" aria-label="Envoyer à">${others.map(o => `<option value="${esc(o.id)}">${esc(o.court || o.id)}</option>`).join('')}</select><button type="button" class="lp-psnd" data-act="coinsend" title="Envoyer le montant à ce personnage">Envoyer</button></span></div></section>`;
   }
   function coinDebit(id,key,val){const st=S(id),amt=Number(val);if(!coinsDef.some(x=>x[0]===key)||!Number.isSafeInteger(amt)||amt<=0)return toast('Montant invalide');if(amt>(st.coins[key]||0))return toast('Solde insuffisant');return coinAct(id,key,st.coins[key]-amt);}
+  /* envoi de monnaie : debite l'envoyeur et credite le destinataire (journal des deux cotes) */
+  async function coinSend(id, key, val, to) {
+    const amt = Number(val), co = coinsDef.find(x => x[0] === key);
+    if (!co || !cfgOf(to) || to === id) return toast('Choisis un destinataire');
+    if (!Number.isSafeInteger(amt) || amt <= 0) return toast('Montant invalide');
+    const a = S(id), b = S(to); if (amt > (a.coins[key] || 0)) return toast('Solde insuffisant');
+    a.coins[key] = (a.coins[key] || 0) - amt; b.coins[key] = (b.coins[key] || 0) + amt;
+    await save(id, { label: `Envoie ${amt} ${co[2]} à ${cfgOf(to).court || to}`, kind: 'gold' }, true);
+    await save(to, { label: `Reçoit ${amt} ${co[2]} de ${cfgOf(id).court || id}`, kind: 'gold' }, true);
+    toast(`${amt} ${co[2]} envoyés à ${cfgOf(to).court || to}`);
+  }
   function coinAct(id, key, val) {
     const st = S(id), v = Math.max(0, Math.floor(+val || 0)), old = st.coins[key] || 0; if (v === old) return;
     st.coins[key] = v; const nm = (coinsDef.find(x => x[0] === key) || [0, key])[1];
@@ -1258,7 +1270,7 @@
     const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
       ${bubble('ab', 'Caractéristiques', `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`)}
-      ${bubble('gold', 'Monnaies', purse(S(c.id)))}
+      ${bubble('gold', 'Monnaies', purse(S(c.id), c.id))}
       ${bubble('sk', 'Compétences', `<div class="lp-sk6">${skills}</div>`)}
       ${bubble('res', 'Ressources', `<div class="lp-slots">${slotRows(c, st, false)}</div>`)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
@@ -1305,7 +1317,7 @@
 
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
-      ${purse(st)}
+      ${purse(st, c.id)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
@@ -1337,7 +1349,7 @@
     if (!root) return;
     const page = root.closest('.livepage'), top = page ? page.scrollTop : 0;
     const ae = document.activeElement, keep = ae && root.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
-    const llist = root.querySelector('.lp-liblist'), lscroll = llist ? llist.scrollTop : 0, vals = {}; ['lp-hp-amt', 'lp-in-n', 'lp-in-q', 'lp-in-c', 'lp-debit-amt'].forEach(i => { const e = root.querySelector('#' + i); if (e) vals[i] = e.value; });
+    const llist = root.querySelector('.lp-liblist'), lscroll = llist ? llist.scrollTop : 0, vals = {}; ['lp-hp-amt', 'lp-in-n', 'lp-in-q', 'lp-in-c', 'lp-debit-amt', 'lp-send-to'].forEach(i => { const e = root.querySelector('#' + i); if (e) vals[i] = e.value; });
     const body = view.mode === 'dm' ? dmView() : view.mode === 'player' ? playerView() : pickView();
     root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}${elixPick()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
     Object.keys(vals).forEach(i => { const e = root.querySelector('#' + i); if (e) e.value = vals[i]; });
@@ -1397,6 +1409,7 @@
     if (a === 'pip') return togglePip(c, b.dataset.kind, b.dataset.key, +b.dataset.idx);
     if (a === 'resd') return resDelta(c, b.dataset.key, +b.dataset.d);
     if(a==='coindebit'||a==='coinadd'){const k={value:coinsDef.some(x=>x[0]===view.coinKey)?view.coinKey:'gp'},v=root.querySelector('#lp-debit-amt');if(v){const amt=v.value;v.value='';if(a==='coinadd'){const n=Number(amt);if(!Number.isSafeInteger(n)||n<=0)return toast('Montant invalide');return coinAct(c,k.value,(S(c).coins[k.value]||0)+n);}return coinDebit(c,k.value,amt);}return;}
+    if(a==='coinsend'){const v=root.querySelector('#lp-debit-amt'),t=root.querySelector('#lp-send-to');if(v&&t){const amt=v.value;v.value='';return coinSend(c,coinsDef.some(x=>x[0]===view.coinKey)?view.coinKey:'gp',amt,t.value);}return;}
     if(a==='coinsel'){if(view.coinKey===b.dataset.key)return;view.coinKey=b.dataset.key;return render();}
     if (a === 'hp') { const i = root.querySelector('#lp-hp-amt'); const v = i.value; i.value = ''; return hpAct(c, b.dataset.type, v); }
     if (a === 'rest') { view.confirm = b.dataset.type; return render(); }
