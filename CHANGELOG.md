@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v309 : meteo soleil : section Nuit au slider (Matin, Midi, Soir, Nuit) ; le soir se refroidit en lune, voile bleu nuit progressif, croissant tres flou qui monte puis reste en haut ; chaque lampe du dessin de la map perce le voile avec un fondu doux et un halo chaud qui ondule lentement.
 - v308 : carte de Tzakar (temple du Jaguar de Balam) ajoutee a la fiche Tzakar et a la liste des cartes du VTT.
 - v307 : plus de bouton rouge a croix sur les zones posees par un joueur ; suppression par clic droit (ou touche Suppr).
 - v306 : balance de Philippa 20 % plus grande.

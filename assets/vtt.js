@@ -548,7 +548,7 @@
     const DX = Math.cos(.35), DY = Math.sin(.35);
     function wxSet(p) {
       const ok = p && WX[p.t];
-      const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(0, Math.min(100, Math.abs(+p.w) || 0)) } : null;
+      const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(0, Math.min(p.t === 'sun' ? 135 : 100, Math.abs(+p.w) || 0)) } : null;
       const chg = (np && wxP && np.t !== wxP.t) || (!!np !== !!wxP);
       wxP = np;
       if (chg) { wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxAcc = 0; wxSun = null; }
@@ -562,8 +562,52 @@
       const f = tm < .5 ? tm * 2 : (tm - .5) * 2, A = SUNC[tm < .5 ? 0 : 1], B = SUNC[tm < .5 ? 1 : 2], mix = (x, y) => x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',');
       return [mix(A[0], B[0]), mix(A[1], B[1])];
     }
-    function sunLayers(bw, bh, I, tm) {
-      const sx = bw * (-.1 + 1.2 * tm), sy = -bh * (.04 + .22 * Math.sin(Math.PI * tm)), cols = sunColors(tm), k = .5, w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k));
+    /* nuit : le soir (w = 100) se refroidit en lune jusqu'a w = 135 ; voile bleu nuit troue par les lampes */
+    const MOONC = [[176, 202, 255], [96, 128, 224]], NIGHT_MAX = 135;
+    const wxNight = w => Math.max(0, Math.min(1, (w - 100) / (NIGHT_MAX - 100)));
+    const mixc = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+    let wxNc = null, wxMoon = null;
+    /* croissant tres flou : dessine petit puis agrandi (flou garanti sans filtre canvas) */
+    function moonSprite(R) {
+      if (wxMoon && wxMoon.R === R) return wxMoon.cv;
+      const S2 = 64, c0 = document.createElement('canvas'); c0.width = c0.height = S2; const g = c0.getContext('2d');
+      g.translate(S2 / 2, S2 / 2); g.shadowColor = 'rgba(190,212,255,.9)'; g.shadowBlur = 10; g.fillStyle = 'rgba(226,236,255,1)';
+      g.beginPath(); g.arc(0, 0, 15, 0, 6.2832); g.arc(8.5, -5, 12, 0, 6.2832, true); g.fill('evenodd');
+      const D = Math.max(16, Math.round(R * 4)), cv = document.createElement('canvas'); cv.width = cv.height = D; const h = cv.getContext('2d');
+      h.imageSmoothingEnabled = true; h.imageSmoothingQuality = 'high'; h.drawImage(c0, 0, 0, D, D);
+      wxMoon = { R, cv }; return cv;
+    }
+    function nightPass(g, cw, ch, x0, y0, bw, bh, nn, I) {
+      /* 1. voile bleu nuit, 2. trous doux autour des lampes, 3. halo chaud qui ondule */
+      if (!wxNc) wxNc = document.createElement('canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (wxNc.width !== Math.round(cw * dpr) || wxNc.height !== Math.round(ch * dpr)) { wxNc.width = Math.round(cw * dpr); wxNc.height = Math.round(ch * dpr); }
+      const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
+      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.46 + .22 * I)})`; n.fillRect(x0, y0, bw, bh);
+      const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); });
+      const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
+      n.globalCompositeOperation = 'destination-out';
+      const pos = lamps.map((d, i) => {
+        const r = (+d.r || 40) / 5 * cell() * cam.k, ph = (d.x1 * .013 + d.y1 * .029 + i) % 6.28, bx = cam.x + d.x1 * cam.k, by = cam.y + d.y1 * cam.k;
+        return { r, ph, bx, by };
+      });
+      pos.forEach(q => { for (let m = 0; m < 3; m++) { const a = wxT * (.45 + m * .17) + q.ph + m * 2.1; blob(q.bx + Math.sin(a) * q.r * .07, q.by + Math.cos(a * 1.1) * q.r * .07, q.r * (1.02 + .05 * Math.sin(wxT * .8 + q.ph + m)) * (m ? .88 : 1.08), m ? .5 : .7); } });
+      n.globalCompositeOperation = 'source-over';
+      g.drawImage(wxNc, 0, 0, cw, ch);
+      g.globalCompositeOperation = 'lighter';
+      pos.forEach(q => {
+        const fl = .86 + .14 * Math.sin(wxT * 2.3 + q.ph) * Math.sin(wxT * 1.1 + q.ph * 2);
+        for (let m = 0; m < 3; m++) {
+          const a = wxT * (.4 + m * .21) + q.ph * 1.7 + m * 2.4, cx = q.bx + Math.sin(a) * q.r * .09, cy = q.by + Math.cos(a * 1.2) * q.r * .09, r = q.r * (.7 + .1 * m) * (1 + .04 * Math.sin(wxT * .9 + m + q.ph));
+          const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,176,72,${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(255,140,50,${.09 * nn * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
+          g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+        }
+      });
+      g.globalCompositeOperation = 'source-over';
+    }
+    function sunLayers(bw, bh, I, tm, cols0, src) {
+      let sx = bw * (-.1 + 1.2 * tm), sy = -bh * (.04 + .22 * Math.sin(Math.PI * tm)); if (src) { sx = src[0]; sy = src[1]; }
+      const cols = cols0 || sunColors(tm), k = .5, w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k));
       const mid = Math.atan2(bh * .55 - sy, bw * .5 - sx), mk = seed => {
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const g = cv.getContext('2d'), L = Math.hypot(w, h) * 1.2, ox = sx * k, oy = sy * k, n = 8 + Math.round(I * 5);
@@ -669,18 +713,26 @@
           });
         });
       } else if (t === 'sun') {
-        const tm = wxP.w / 100, key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10) + '|' + Math.round(tm * 24);
-        if (!wxSun || wxSun.key !== key) wxSun = Object.assign({ key }, sunLayers(bw, bh, I, tm));
-        const c = wxSun.c, sx = x0 + wxSun.sx, sy = y0 + wxSun.sy;
+        const nn = wxNight(wxP.w), tm = Math.min(wxP.w, 100) / 100, key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10) + '|' + Math.round(tm * 24) + '|' + Math.round(nn * 24);
+        const cols = nn ? [mixc(sunColors(1)[0].split(',').map(Number), MOONC[0], nn).join(','), mixc(sunColors(1)[1].split(',').map(Number), MOONC[1], nn).join(',')] : null;
+        if (!wxSun || wxSun.key !== key) wxSun = Object.assign({ key }, sunLayers(bw, bh, I, tm, cols, nn ? [bw * (1.1 + (.72 - 1.1) * nn), -bh * (.04 + .06 * nn)] : null));
+        if (nn) nightPass(g, cw, ch, x0, y0, bw, bh, nn, I);
+        const c = wxSun.c, sx = x0 + wxSun.sx, sy = y0 + wxSun.sy, fa = 1 - .35 * nn;
         g.globalCompositeOperation = 'lighter';
         const R2 = Math.max(bw, bh) * .9, gl = g.createRadialGradient(sx, sy, 0, sx, sy, R2);
-        gl.addColorStop(0, `rgba(${c[0]},1)`); gl.addColorStop(.35, `rgba(${c[0]},.4)`); gl.addColorStop(.7, `rgba(${c[1]},.14)`); gl.addColorStop(1, `rgba(${c[1]},0)`); g.globalAlpha = .045 + I * .085;
+        gl.addColorStop(0, `rgba(${c[0]},1)`); gl.addColorStop(.35, `rgba(${c[0]},.4)`); gl.addColorStop(.7, `rgba(${c[1]},.14)`); gl.addColorStop(1, `rgba(${c[1]},0)`); g.globalAlpha = (.045 + I * .085) * fa;
         g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .35)) * .25; g.drawImage(wxSun.a, x0, y0, bw, bh);
-        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .27 + 2)) * .25; g.drawImage(wxSun.b, x0, y0, bw, bh);
+        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .35)) * .25 * fa; g.drawImage(wxSun.a, x0, y0, bw, bh);
+        g.globalAlpha = (.6 + .4 * Math.sin(wxT * .27 + 2)) * .25 * fa; g.drawImage(wxSun.b, x0, y0, bw, bh);
+        if (nn > .08) {
+          /* croissant tres flou : monte du bas vers le haut puis reste en haut, a peine visible */
+          const e = Math.min(1, Math.max(0, (nn - .08) / .8)), mr = Math.max(26, Math.min(bw, bh) * .075), my = y0 + bh * (1.12 - e * e * (3 - 2 * e) * .98), mx = x0 + bw * (.68 + .04 * e);
+          g.globalAlpha = .34 * Math.min(1, nn * 2); const mh = g.createRadialGradient(mx, my, 0, mx, my, mr * 3.2); mh.addColorStop(0, 'rgba(170,196,255,.5)'); mh.addColorStop(1, 'rgba(170,196,255,0)'); g.fillStyle = mh; g.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
+          g.globalAlpha = .22 * Math.min(1, nn * 2); const D = mr * 4; g.drawImage(moonSprite(Math.round(mr)), mx - D / 2, my - D / 2, D, D);
+        }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = `rgba(${c[0]},${.01 + I * .018})`; g.fillRect(x0, y0, bw, bh);
+        g.fillStyle = `rgba(${c[0]},${(.01 + I * .018) * fa})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
         const N = Math.min(1800, Math.round((300 + I * 620) * area)); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         g.globalCompositeOperation = 'lighter';
@@ -697,13 +749,13 @@
     let wxList = null;
     const WXI = ['Légère', 'Modérée', 'Forte', 'Intense', 'Tempête'];
     const wxLab = i => WXI[Math.min(4, Math.floor((i - 1) / 20))];
-    const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort', wxDay = w => w < 34 ? 'Matin' : w < 67 ? 'Midi' : 'Soir', wxSec = (t, w) => t === 'sun' ? wxDay(w) : wxWind(w);
+    const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort', wxDay = w => w < 34 ? 'Matin' : w < 67 ? 'Midi' : w < 112 ? 'Soir' : 'Nuit', wxSec = (t, w) => t === 'sun' ? wxDay(w) : wxWind(w);
     async function popWx() {
       const wp = S.opt.wp, cur = S.opt.wx || '', keepSl = pop.querySelector('.wxs input:active');
       if (!wxList) { pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>'; wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n)); }
       const nm = f => f.n.replace(/\.[^.]+$/, '').replace(/^meteo[\s_-]*/i, '') || f.n;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg"><button type="button" data-wp="" class="${!wp && !cur ? 'on' : ''}">Aucune</button>${Object.keys(WX).map(k => `<button type="button" data-wp="${k}" class="${wp && wp.t === k ? 'on' : ''}">${esc(WX[k])}</button>`).join('')}</div>
-        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>${wp.t === 'sun' ? 'Moment de la journée' : 'Vent'} <b class="wxw">${wxSec(wp.t, wp.w)}</b></label><input type="range" min="0" max="100" value="${wp.w}" data-wk="w"${wp.t === 'sun' ? ' class="wxday"' : ''}></div>` : ''}
+        ${wp ? `<div class="wxs"><label>Intensité <b class="wxv">${esc(wxLab(wp.i))}</b></label><input type="range" min="1" max="100" value="${wp.i}" data-wk="i"><label>${wp.t === 'sun' ? 'Moment de la journée' : 'Vent'} <b class="wxw">${wxSec(wp.t, wp.w)}</b></label><input type="range" min="0" max="${wp.t === 'sun' ? 135 : 100}" value="${wp.w}" data-wk="w"${wp.t === 'sun' ? ' class="wxday"' : ''}></div>` : ''}
         ${wxList.length ? `<div class="pg sep"><b>Fichiers animés</b></div><div class="wxl">${wxList.map((f, i) => `<button type="button" data-wx="${i}" class="${cur === f.url ? 'on' : ''}">${esc(nm(f))}</button>`).join('')}</div>` : ''}`;
     }
     pop.addEventListener('click', ev => {
