@@ -143,7 +143,25 @@
   const left = (c, st, id) => resOf(c, id).max - (st.res[id] || 0);
   const equipables = c => (c.weapons || []).filter(w => !w.fixed).map(w => w.n).concat((c.gear || []).map(g => g.n));
   const permas = c => (c.weapons || []).filter(w => w.perma).map(w => w.n);
-  const isEq = (c, st, name) => !name || !equipables(c).includes(name) || permas(c).includes(name) || (st.eq || []).includes(name);
+  /* v311 attunement : un objet marque "harmonisation" n'a ses pouvoirs que s'il est attuned (3 max, la main de pacte compte et reste attuned) */
+  const ATT_MAX = 3;
+  const attObj = (c, name) => (c.weapons || []).find(w => w.n === name) || (c.gear || []).find(g => g.n === name) || (c.items || []).find(i => i.n === name);
+  const attReq = (c, name) => { if (!name) return false; const o = attObj(c, name), L = LIBN[nrm0(name)]; return !!((o && (o.tags || []).includes('harmonisation')) || (L && (L.tags || []).includes('harmonisation'))); };
+  const attPact = c => (c.weapons || []).find(w => w.perma && attReq(c, w.n));
+  const attFree = (c, name) => { const w = (c.weapons || []).find(x => x.n === name); return !!(w && w.arc && !w.perma && attPact(c)); };
+  const attFixed = (c, name) => !!(attPact(c) && attPact(c).n === name);
+  const attNeeds = (c, name) => attReq(c, name) && !attFree(c, name);
+  const attOn = (c, st, name) => !attNeeds(c, name) || attFixed(c, name) || (st.att || []).includes(name);
+  const attNames = (c, st) => (attPact(c) ? [attPact(c).n] : []).concat((st.att || []).filter(n => !attFixed(c, n)));
+  const attOwns = (c, st, n) => ownedGear(c, st, n) && ((c.weapons || []).concat(c.gear || []).some(x => x.n === n) || (st.items || []).some(it => it.n === n && it.qty > 0));
+  const isWorn = (c, st, name) => !name || !equipables(c).includes(name) || permas(c).includes(name) || (st.eq || []).includes(name);
+  const isEq = (c, st, name) => isWorn(c, st, name) && attOn(c, st, name);
+  /* arme non attunee : degats et toucher de base, aucun pouvoir */
+  function effW(c, st, w) {
+    if (!w || attOn(c, st, w.n)) return w;
+    const b = w.base || {};
+    return Object.assign({}, w, { hit: b.hit != null ? b.hit : w.hit, dmg: b.dmg != null ? b.dmg : w.dmg, pw: [], _na: 1, note: 'Non attuné : aucun pouvoir actif, ' + (b.note || 'statistiques de base.') });
+  }
   const visRes = (c, st) => c.resources.filter(r => isEq(c, st, r.src));
   const inventoryGear=(c,n)=>(c.gear||[]).find(g=>g.n===n&&g.inventory);
   const ownedGear=(c,st,n)=>!inventoryGear(c,n)||(st.items||[]).some(it=>it.n===n&&it.qty>0&&(!isConsumable(c,it)||!it.max||it.used<it.max));
@@ -209,7 +227,7 @@
     return showRoll(id, `${sp.n}${lvl ? ' niveau ' + lvl : ''}`, L, null, big);
   }
   function jetWeapon(id, name, kind) {
-    const c = cfgOf(id), w = c.weapons.find(x => x.n === name); if (!w) return;
+    const c = cfgOf(id), w = effW(c, S(id), c.weapons.find(x => x.n === name)); if (!w) return;
     if (kind === 'hit') { const mod = parseInt(w.hit, 10) || 0, a = atkLine(mod); return showRoll(id, w.n, [a.txt + (a.nat === 20 ? ' (critique)' : a.nat === 1 ? ' (échec critique)' : '')], null, a.tot); }
     const r = rollStr(w.dmg); if (!r) { const f = parseInt(w.dmg, 10); if (!f) return toast('Pas de dégâts à lancer'); return showRoll(id, w.n, [`Dégâts ${f}`], null, f); }
     return showRoll(id, w.n, [`Dégâts ${r.tot} (${r.det})`], null, r.tot);
@@ -225,14 +243,14 @@
   function acOf(c, st) {
     const f = c.acfx, elx = (st.elixirs || []).filter(x => x.ac), ex = elx.reduce((a, x) => a + x.ac, 0), exp = elx.map(x => `${x.n} +${x.ac}`);
     if (!f) return { v: c.ca + ex, parts: exp };
-    let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isEq(c, st, n) && v > base) { base = v; bn = n; } });
+    let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isWorn(c, st, n) && v > base) { base = v; bn = n; } });
     let add = 0; const extra = [];
-    (c.gear || []).filter(g => g._lib && g.ac && isEq(c, st, g.n)).forEach(g => {
+    (c.gear || []).filter(g => g._lib && g.ac && isWorn(c, st, g.n)).forEach(g => {
       if (g.ac.base) { const v = g.ac.base + Math.min(abMod(c, 'DEX'), g.ac.max == null ? 99 : g.ac.max); if (v > base) { base = v; bn = g.n; } }
-      else if (g.ac.add) { add += g.ac.add; extra.push(`${g.n} +${g.ac.add}`); }
+      else if (g.ac.add && attOn(c, st, g.n)) { add += g.ac.add; extra.push(`${g.n} +${g.ac.add}`); }
     });
     const parts = [`${bn} ${base}`].concat(extra);
-    const heavyOn = (c.gear || []).some(g => isEq(c, st, g.n) && (((g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield'))) || (g.tags || []).includes('bouclier') || ((g.tags || []).includes('armure') && (g.tags || []).includes('lourde')))) || (f.heavy || []).some(n => isEq(c, st, n));
+    const heavyOn = (c.gear || []).some(g => isWorn(c, st, g.n) && (((g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield'))) || (g.tags || []).includes('bouclier') || ((g.tags || []).includes('armure') && (g.tags || []).includes('lourde')))) || (f.heavy || []).some(n => isWorn(c, st, n));
     (f.add || []).forEach(([n, v, cond]) => { if (!isEq(c, st, n)) return; if (cond === 'nolourd' && heavyOn) { parts.push(`${n} inactif (armure lourde ou bouclier)`); return; } add += v; parts.push(`${n} +${v}`); });
     if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
     return { v: base + add + ex, parts: parts.concat(exp) };
@@ -262,7 +280,7 @@
     else if (c && k === 's') { const sp = c.spells.find(x => x.n === a); if (sp) h = spellBody(c, sp, S(c.id)); }
     else if (c && k === 'p') { const w = c.weapons.find(x => x.n === a), o = w && w.pw[+b]; if (o) h = `<h3>${esc(o.n)}</h3><p class="lp-pm">${ico(typeOfPw(o.a))} ${esc(typeOfPw(o.a))}<i class="gap"></i>${esc(w.n)}</p><p>${nl(dcify(c, o.d))}</p>`; }
     else if (c && k === 'r') { const r = resOf(c, a); if (r) { const f = (c.feats || []).find(x => x.res === a), it = r.src && [].concat(c.weapons || [], c.gear || []).find(x => x.n === r.src); h = `<h3>${esc(r.nom)}</h3>${f && f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p class="lp-pm">${r.a ? ico(typeOfPw(r.a)) + ' ' + esc(typeOfPw(r.a)) + '<i class="gap"></i>' : ''}${r.max} utilisation${r.max > 1 ? 's' : ''}<i class="gap"></i>${esc(REST_LABEL[r.reset] || r.reset)}${r.src ? '<i class="gap"></i>' + esc(r.src) : ''}</p><p>${nl(dcify(c, r.d || (f && f.d) || (it && it.note) || r.sub || ''))}</p>`; } }
-    else if (c && k === 'w') { const w = [...c.weapons,...(c.gear||[])].find(x => x.n === a); if (w) h = `<h3>${esc(w.n)}</h3>${w.arc ? `<span class="lp-en">${esc(w.arc)}</span>` : ''}<p class="lp-pm">${w.hit ? 'Toucher '+esc(w.hit) : ''}${w.dmg ? ' / '+damageText(w.dmg) : ''}</p><p>${nl(dcify(c,w.note))}</p>${(w.pw||[]).filter(o=>typeof o==='object'&&/reliquary rend|attaque sournoise|sneak attack/i.test(o.n||'')).map(o=>`<p><b>${esc(o.n)}</b> : ${nl(dcify(c,o.d||''))}</p>`).join('')}`; }
+    else if (c && k === 'w') { const w0 = [...c.weapons,...(c.gear||[])].find(x => x.n === a), w = c.weapons.includes(w0) ? effW(c, S(c.id), w0) : w0; if (w) h = `<h3>${esc(w.n)}</h3>${w.arc ? `<span class="lp-en">${esc(w.arc)}</span>` : ''}<p class="lp-pm">${w.hit ? 'Toucher '+esc(w.hit) : ''}${w.dmg ? ' / '+damageText(w.dmg) : ''}</p><p>${nl(dcify(c,w.note))}</p>${(w.pw||[]).filter(o=>typeof o==='object'&&/reliquary rend|attaque sournoise|sneak attack/i.test(o.n||'')).map(o=>`<p><b>${esc(o.n)}</b> : ${nl(dcify(c,o.d||''))}</p>`).join('')}`; }
     else if (c && k === 'i') { const st0 = S(c.id), it = (st0.items || []).find(x => x.id === a); if (it) { const L = libOf(it), cat = (c.items || []).find(x => x.n === it.n), rar = rarityOf(cat || it, c); h = `<h3>${esc(it.n)}</h3><span class="lp-en">${rarityLabel(rar)}${L && L.type ? ' · ' + esc(L.type) : ''}</span>${L && L.flavor ? `<p class="lp-pm"><em>${esc(L.flavor)}</em></p>` : ''}<p>${nl(dcify(c, itemDesc(c, it)))}</p>${it.max ? `<p class="lp-pm">${it.max - it.used}/${it.max} charges</p>` : `<p class="lp-pm">Quantité : ${it.qty}</p>`}`; } }
     else if (c && k === 'b') { const bb = WSM[a]; if (bb) h = beastBody(c, S(c.id), bb); }
     else if (c && k === 'ba') { const bb = WSM[a], ba = bb && bb.actions[+b]; if (ba) h = bActBody(c, bb, ba); }
@@ -304,6 +322,9 @@
     syncLib(c, o);
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
     o.eq=o.eq.filter(n=>ownedGear(c,o,n));
+    const attRoom = ATT_MAX - (attPact(c) ? 1 : 0);
+    if (!Array.isArray(o.att)) o.att = o.eq.slice();
+    o.att = o.att.filter((n, i, a) => a.indexOf(n) === i && (attNeeds(c, n) || !LIBS.length) && !attFixed(c, n) && attOwns(c, o, n)).slice(0, attRoom);
     pruneDefenses(c,o);
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
@@ -553,6 +574,44 @@
     setTimeout(() => { try { const V = vttOf(); if (V && V.castFx && (sp.en || sp.n)) V.castFx({ pj: id, en: sp.en || sp.n, lv: lvl, heal: !!sp.heal }); } catch (e) { /* ignore */ } }, 0);
     return say(id, `Lance ${sp.n}${cost ? ' (' + cost + ')' : ''}${extra}${sp.c ? ', concentration' : ''}`, 'spell');
   }
+  function toggleAtt(id, name) {
+    const st = S(id), c = cfgOf(id);
+    if (!attNeeds(c, name)) return toast('Pas d\'attunement requis');
+    if (attFixed(c, name)) return toast('Arme de pacte : attunement permanent');
+    const on = (st.att || []).includes(name);
+    if (!on) {
+      if (!attOwns(c, st, name)) return toast('Objet indisponible');
+      if (attNames(c, st).length >= ATT_MAX) return toast('3 objets attunés au maximum : rompez un lien d\'abord');
+      st.att = (st.att || []).concat(name);
+    } else st.att = st.att.filter(x => x !== name);
+    pruneDefenses(c, st);
+    return say(id, on ? `Rompt son lien avec ${name}` : `S'attune à ${name}`, 'eq');
+  }
+  const CHAIN = on => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${on ? '' : ' stroke-dasharray="3.4 3.4"'}><path d="M10 14a4.5 4.5 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1 1"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1-1"/></svg>`;
+  const LINK = on => `<svg viewBox="0 0 34 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"${on ? '' : ' stroke-dasharray="3 3"'}><rect x="1.500" y="2" width="17" height="10" rx="5"/><rect x="14.500" y="4" width="18" height="6" rx="3"/></svg>`;
+  function chainBtn(c, st, name) {
+    if (!attNeeds(c, name)) return '';
+    const fixed = attFixed(c, name), on = attOn(c, st, name), full = !on && attNames(c, st).length >= ATT_MAX;
+    const tip = fixed ? 'Attuné en permanence (arme de pacte)' : on ? 'Attuné : cliquer pour rompre le lien' : full ? '3 objets attunés au maximum : rompez un lien d\'abord' : 'Non attuné : cliquer pour s\'attuner (3 maximum)';
+    return `<button type="button" class="lp-chain ${on ? 'on' : ''}${fixed ? ' fixed' : ''}${full ? ' full' : ''}" data-act="att" data-key="${esc(name)}" aria-pressed="${on}" title="${esc(tip)}" ${fixed ? 'disabled' : ''}>${CHAIN(on)}</button>`;
+  }
+  /* bloc attunement : le personnage relie par une chaine a ses 3 objets */
+  function attBlock(c, st) {
+    const names = attNames(c, st);
+    if (!names.length && !(c.weapons || []).concat(c.gear || [], c.items || []).some(o => attNeeds(c, o.n))) return '';
+    const gearOrW = n => (c.weapons || []).concat(c.gear || []).some(x => x.n === n);
+    const slot = n => {
+      const o = attObj(c, n), it = (st.items || []).find(x => x.n === n && x.qty > 0), fixed = attFixed(c, n), rar = rarityOf(o || it || { n }, c);
+      const spec = gearOrW(n) ? 'w|' + n : it ? 'i|' + it.id : '';
+      return `<article class="lp-attslot on rarity-${rar}"><button type="button" class="lp-attname" ${spec && gearOrW(n) ? `data-act="detail" data-spec="${esc(spec)}"` : ''} ${spec ? `data-tip="${esc(spec)}"` : ''}><b>${esc(n)}</b><small>${rarityLabel(rar)}${fixed ? ' · Pacte' : ''}</small></button>${fixed ? '<span class="lp-attlock">Permanent</span>' : `<button type="button" class="lp-attbreak" data-act="att" data-key="${esc(n)}" title="Rompre le lien">Rompre</button>`}</article>`;
+    };
+    const cells = [], total = ATT_MAX;
+    for (let i = 0; i < total; i++) cells.push(`<i class="lp-attlk ${names[i] ? 'on' : ''}">${LINK(!!names[i])}</i>` + (names[i] ? slot(names[i]) : '<article class="lp-attslot free"><b>Emplacement libre</b><small>Aucun objet lié</small></article>'));
+    const cand = [...new Set((c.weapons || []).filter(w => !w.fixed).map(w => w.n).concat((c.gear || []).map(g => g.n), (st.items || []).filter(it => it.qty > 0).map(it => it.n)))].filter(n => attNeeds(c, n) && !attFixed(c, n) && !names.includes(n) && attOwns(c, st, n));
+    const full = names.length >= ATT_MAX;
+    const avail = cand.length ? `<div class="lp-attavail"><span>À attuner</span>${cand.map(n => `<button type="button" class="lp-attchip" data-act="att" data-key="${esc(n)}" ${full ? 'disabled' : ''} title="${full ? '3 objets attunés au maximum : rompez un lien d\'abord' : 'S\'attuner à cet objet'}">${CHAIN(false)}${esc(n)}</button>`).join('')}</div>` : '';
+    return `<section class="lp-block lp-att"><h3>Attunement<small>${names.length}/${ATT_MAX}</small></h3><div class="lp-attrow"><span class="lp-attme"><img src="${esc(c.chibi)}" alt="${esc(c.court)}"></span>${cells.join('')}</div>${avail}<p class="lp-attnote">Sans attunement, un objet magique perd tous ses pouvoirs : une arme ne fait que ses dégâts de base.</p></section>`;
+  }
   function toggleEq(id, name) {
     const st = S(id), c = cfgOf(id), on = st.eq.includes(name);
     if (permas(c).includes(name)) return toast('Équipée en permanence');
@@ -715,7 +774,7 @@
   }
   function defenseEntries(c,st){
     const base=(c.defenses||[]).map(([k,n])=>[k,n,n==='Sommeil magique'?'Ascendance féerique':n==='Nécrotique'&&c.id==='philippa'?'La main du Reliquaire':'Fiche du personnage']);
-    if(eqNames(c,st).includes('Hat of Refuge'))base.push(['immune','Bannissement','Hat of Refuge']);
+    if(isEq(c,st,'Hat of Refuge')&&eqNames(c,st).includes('Hat of Refuge'))base.push(['immune','Bannissement','Hat of Refuge']);
     if(st.conc==='Ombre de Moil')base.push(['resist','Radiant','Ombre de Moil']);
     pruneDefenses(c,st);
     (st.elixirs||[]).forEach(x=>(x.def||[]).forEach(([k,n])=>base.push([k,n,'Élixir : '+x.n])));
@@ -977,34 +1036,35 @@
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} data-tip="${esc(o.tip)}" data-tipdelay="1000"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}${o.chain||''}
       <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
-    const card = w => {
-      const fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
+    const card = w0 => {
+      const w = effW(c, st, w0), fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
       const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
       const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
       const qty=it0?(it0.max?` · ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` · x${it0.qty}`):'';
       const left=`<span class="lp-eqstate ${on?'on':''}">${on?'● ':''}${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
-      const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${inv.max&&inv.used>=inv.max?'disabled':''}>Utiliser</button>`:'';
+      const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
+      const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
       const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
-      return mini({rar:rarityOf(w,c),name:w.n,cls:`${on?'on':'off'} ${fx?'fx':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
+      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
     };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
     const itemCard=it=>{
       const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it),l=it.max-it.used,spent=it.max?l<=0:it.qty<=0,eqd=(st.libeq||[]).includes(it.id),rar=rarityOf(cat||it,c);
-      const desc=itemDesc(c,it);
+      const desc=itemDesc(c,it), una=attNeeds(c,it.n)&&!attOn(c,st,it.n);
       const left=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         :`<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
       const eqLeft=eqd?'<span class="lp-eqstate on">● Équipé</span>':'';
       const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
         :(L&&L.eq)?`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`
-        :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent?'disabled':''}>Utiliser</button>`;
-      return mini({rar,name:it.n,cls:`${eqd?'on':'fx'} ${spent?'spent':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
+        :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent||una?'disabled':''}>Utiliser</button>`;
+      return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'fx'} ${spent?'spent':''} ${una?'unatt':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${attBlock(c,st)}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
       <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
   }
@@ -1192,7 +1252,7 @@
     const add=(t,html,search,group=-1,off=false)=>{if(cols[t] && (filter==='all'||filter===t) && (!q||nrm0(search).includes(q))) cols[t].push({html,group,off});};
     const head=(t,name,en,attrs,k)=>`<button type="button" class="lp-sname" ${attrs||''}><span class="lp-cardtitle"><b title="${esc(name)}">${esc(name)}</b>${en?`<small class="lp-en">${esc(en)}</small>`:''}</span>${cardTags(t,false,false,false)}</button>`;
     const card=(t,name,en,attrs,meta,ctrl,cls,k,origin='')=>`<article class="lp-spell lp-act lp-hudcard lp-spellplain ${cls||''}">${head(t,name,en,attrs,k||'magic')}<div class="lp-mrow">${meta}</div><div class="lp-spellorigin" title="${esc(origin)}">${esc(origin)}</div>${ctrl||ctl('<span class="lp-slotchip lp-status">À volonté</span>',`<button type="button" class="lp-cast lp-detailbtn" ${attrs||''}>Détails</button>`,'')}</article>`;
-    const eqw=c.weapons.filter(w=>w.fixed||w.perma||st.eq.includes(w.n));
+    const eqw=c.weapons.filter(w=>w.fixed||w.perma||st.eq.includes(w.n)).map(w=>effW(c,st,w));
     eqw.filter(w=>(w.hit||w.dmg)&&!/attaque sournoise|sneak attack/i.test(w.n)).forEach(w=>{
       const m=damageRx().exec(w.dmg||''), k=m?damageKind(m[3]):'slashing';
       add('Action',card('Action',w.n,'Attaque',`data-act="detail" data-spec="w|${esc(w.n)}" data-tip="w|${esc(w.n)}"`,`<span class="lp-meta">${w.hit?`<span title="Bonus au toucher">${hud('target')} ${esc(w.hit)}</span>`:''}<span>${damageText(w.dmg)}</span></span>`,'','',k),w.n+' attaque '+w.dmg);
@@ -1451,6 +1511,7 @@
     if (a === 'cast') { const sp = cfgOf(c).spells.find(s => s.n === b.dataset.key); if(!sp||!isEq(cfgOf(c),S(c),sp.src)||(sp.lst&&!(S(c).prep||[]).includes(sp.n))) return toast('Sort indisponible'); const pk = pickPool(cfgOf(c), S(c), sp); if (!pk.cur) return toast('Plus de ressource disponible'); return cast(c, sp, pk.cur.k); }
     if (a === 'unspend') { const st = S(c); delete st.used[b.dataset.key]; return say(c, `Restaure ${b.dataset.key}`, 'spell'); }
     if (a === 'eq') return toggleEq(c, b.dataset.key);
+    if (a === 'att') return toggleAtt(c, b.dataset.key);
     if (a === 'healapply') { const h = view.heal; view.heal = null; return hpAct(c, 'heal', h.amt); }
     if (a === 'healno') { view.heal = null; return render(); }
     if (a === 'itadd') return itemAct(c, 'add');

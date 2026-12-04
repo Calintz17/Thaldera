@@ -5670,7 +5670,12 @@
             "magique",
             "harmonisation",
             "a-charges"
-          ]
+          ],
+          "base": {
+            "hit": "+9",
+            "dmg": "1d6+5 perforant",
+            "note": "Épée courte ordinaire, sans le bonus magique."
+          }
         },
         {
           "n": "Flame Tongue Dagger",
@@ -5696,7 +5701,12 @@
             "dagger",
             "magique",
             "harmonisation"
-          ]
+          ],
+          "base": {
+            "hit": "+9",
+            "dmg": "1d4+5 perforant",
+            "note": "Dague ordinaire."
+          }
         },
         {
           "n": "La Mâchoire",
@@ -5732,7 +5742,12 @@
             "toxique",
             "magique",
             "harmonisation"
-          ]
+          ],
+          "base": {
+            "hit": "+9",
+            "dmg": "1d4+5 perforant",
+            "note": "Dague ordinaire, sans le bonus magique."
+          }
         },
         {
           "n": "Dagger of Absorption",
@@ -5757,7 +5772,12 @@
             "dagger",
             "magique",
             "harmonisation"
-          ]
+          ],
+          "base": {
+            "hit": "+9",
+            "dmg": "1d4+5 perforant",
+            "note": "Dague ordinaire."
+          }
         },
         {
           "n": "Attaque à mains nues",
@@ -6590,7 +6610,8 @@
             "distance",
             "martiale",
             "lancer",
-            "net"
+            "net",
+            "harmonisation"
           ]
         },
         {
@@ -9827,8 +9848,14 @@
             "contondant",
             "quarterstaff",
             "magique",
+            "harmonisation",
             "a-charges"
-          ]
+          ],
+          "base": {
+            "hit": "+4",
+            "dmg": "1d6 (1d8 à deux mains) contondant",
+            "note": "Bâton ordinaire, sans le bonus magique."
+          }
         },
         {
           "n": "Dague d'Honnêteté",

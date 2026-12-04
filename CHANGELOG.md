@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v311 : Liveplay : attunement (3 objets maximum). Bloc Attunement dans Equipement (personnage relie par une chaine a ses emplacements), chaine en haut a droite des objets a harmonisation, la main de pacte de Philippa toujours attunee (arsenal du Tarot sans attunement). Objet non attune : aucun pouvoir, sorts et ressources masques, arme ramenee a ses degats de base (ex. Fukuro Kaen 1d6, 1d8 a deux mains). Fukuro Kaen et le filet de Jane passent en harmonisation.
 - v310 : Liveplay : envoi de monnaie entre joueurs (selecteur du destinataire dans le bloc Monnaies, debit chez l envoyeur, credit chez le destinataire, trace au journal des deux) ; bloc Monnaies compact et centre.
 - v309 : meteo soleil : section Nuit au slider (Matin, Midi, Soir, Nuit) ; le soir se refroidit en lune, voile bleu nuit progressif, croissant tres flou qui monte puis reste en haut ; chaque lampe du dessin de la map perce le voile avec un fondu doux et un halo chaud qui ondule lentement.
 - v308 : carte de Tzakar (temple du Jaguar de Balam) ajoutee a la fiche Tzakar et a la liste des cartes du VTT.

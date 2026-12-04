@@ -1329,3 +1329,49 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-psnd{color:#d8e6ff;background:#26406b;border-color:#4a6fa8;}.lp-psnd:hover{background:#2f4f84;}
 .lp-pcoins{margin-bottom:8px;}
 @media(max-width:700px){.lp-pact{justify-content:flex-start}.lp-psend{padding-left:0;border-left:0;width:100%}.lp-psend select{flex:1 1 auto}}
+
+/* v311 : attunement, le personnage relie par une chaine a ses 3 objets */
+.lp-itemcard{position:relative;}
+.lp-chain{position:absolute;top:5px;right:6px;z-index:2;width:22px;height:22px;padding:2px;border:0;border-radius:50%;background:transparent;color:#8f8aa8;cursor:pointer;opacity:.8;transition:color .15s,background .15s,opacity .15s,transform .15s;}
+.lp-chain svg{display:block;width:100%;height:100%;}
+.lp-chain:hover,.lp-chain:focus-visible{opacity:1;background:rgba(227,168,75,.16);color:#e3a84b;transform:rotate(-12deg);}
+.lp-chain.on{color:#e3a84b;opacity:1;}
+.lp-chain.fixed{cursor:default;}.lp-chain.fixed:hover{background:transparent;transform:none;}
+.lp-chain.full:not(.on){cursor:not-allowed;opacity:.45;}
+.lp-xdel + .lp-chain{right:28px;}
+.lp-itemcard.unatt{border-left-style:dashed;}
+.lp-itemcard.unatt .lp-cardtitle b{opacity:.85;}
+.lp-att{padding-bottom:12px;}
+.lp-att h3{display:flex;align-items:baseline;justify-content:space-between;}
+.lp-att h3 small{font:700 13px var(--body);color:#e3a84b;letter-spacing:.04em;}
+.lp-attrow{display:flex;align-items:center;justify-content:center;gap:0;margin:6px 0 4px;}
+.lp-attme{flex:none;width:58px;height:58px;border-radius:50%;border:2px solid #e3a84b;background:rgba(227,168,75,.1);box-shadow:0 0 0 4px rgba(227,168,75,.08);overflow:hidden;display:grid;place-items:center;}
+.lp-attme img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;}
+.lp-attlk{flex:none;width:34px;height:14px;color:#6c6a86;display:block;}
+.lp-attlk.on{color:#e3a84b;}
+.lp-attlk svg{display:block;width:100%;height:100%;}
+.lp-attslot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);position:relative;}
+.lp-attslot.on{--rarity:#b8bdc7;border-color:rgba(227,168,75,.5);border-left:3px solid var(--rarity);background:linear-gradient(180deg,rgba(227,168,75,.1),rgba(227,168,75,.03));}
+.lp-attslot.rarity-uncommon{--rarity:#53a96d;}.lp-attslot.rarity-rare{--rarity:#548de6;}.lp-attslot.rarity-veryrare{--rarity:#a979e4;}.lp-attslot.rarity-legendary{--rarity:#e3a84b;}.lp-attslot.rarity-artifact{--rarity:#a6987b;}
+.lp-attslot.free{border-style:dashed;color:#8f8aa8;align-items:center;text-align:center;}
+.lp-attslot.free b{font:600 12px var(--body);}.lp-attslot.free small{font:400 11px var(--body);opacity:.7;}
+.lp-attname{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;min-width:0;cursor:pointer;padding-right:44px;}
+.lp-attname b{font:700 13px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lp-attname small{font:400 11px var(--body);color:var(--rarity);}
+.lp-attbreak,.lp-attlock{position:absolute;top:6px;right:8px;font:600 11px var(--body);}
+.lp-attbreak{border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:6px;padding:1px 7px;cursor:pointer;opacity:.7;}
+.lp-attbreak:hover,.lp-attbreak:focus-visible{opacity:1;border-color:#e3a84b;color:#e3a84b;}
+.lp-attlock{color:#e3a84b;opacity:.8;}
+.lp-attavail{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:8px;}
+.lp-attavail > span{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#8f8aa8;margin-right:2px;}
+.lp-attchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 7px;border-radius:13px;border:1px dashed rgba(227,168,75,.5);background:transparent;color:inherit;font:600 12px var(--body);cursor:pointer;}
+.lp-attchip svg{width:15px;height:15px;color:#e3a84b;}
+.lp-attchip:hover:not(:disabled){background:rgba(227,168,75,.14);border-style:solid;}
+.lp-attchip:disabled{opacity:.4;cursor:not-allowed;}
+.lp-attnote{margin:8px 0 0;text-align:center;font:400 11px var(--body);color:#8f8aa8;}
+@media (max-width:700px){
+  .lp-attrow{flex-wrap:wrap;gap:6px;}
+  .lp-attme{width:100%;height:auto;border:0;box-shadow:none;background:none;display:none;}
+  .lp-attlk{display:none;}
+  .lp-attslot{flex:1 1 100%;}
+}

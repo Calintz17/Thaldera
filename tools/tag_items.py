@@ -199,10 +199,10 @@ OVERRIDES = {k: T(v) for k, v in {
     "dagger of absorption": "arme corps-a-corps perforant finesse legere lancer magique harmonisation dagger simple",
     "attaque a mains nues": "aptitude corps-a-corps contondant",
     "attaque sournoise": "aptitude",
-    "fukuro kaen": "arme corps-a-corps contondant polyvalente magique a-charges quarterstaff simple",
+    "fukuro kaen": "arme corps-a-corps contondant polyvalente magique harmonisation a-charges quarterstaff simple",
     "dague d honnetete": "arme corps-a-corps perforant finesse lancer magique dagger simple",
     "baton de l assistant": "arme corps-a-corps contondant polyvalente magique a-charges quarterstaff simple",
-    "l etreinte de la veuve": "arme distance lancer net martiale",
+    "l etreinte de la veuve": "arme distance lancer net martiale harmonisation",
     # equipement
     "cuirasse aureee": "armure intermediaire magique",
     "cuirasse auree": "armure intermediaire magique",
