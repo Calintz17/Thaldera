@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v313 : Baton de l Assistant en rarete Rare (bleu) ; note du bloc Attunement : repos long a la table.
 - v312 : meteo : lune retiree, voile bleu de la nuit divise par deux ; vision : clic droit maintenu = deplacer la map (le menu des murs et lampes reste au clic droit simple) ; attunement : liste alignee sur les fiches D&D Beyond (Croc du Gentleman, Dague d Honnetete et Baton de l Assistant demandent maintenant un attunement), etat de depart = objets attunes des fiches, chaine plus douce en bas des cartes, bloc Attunement en fin de liste Equipement.
 - v311 : Liveplay : attunement (3 objets maximum). Bloc Attunement dans Equipement (personnage relie par une chaine a ses emplacements), chaine en haut a droite des objets a harmonisation, la main de pacte de Philippa toujours attunee (arsenal du Tarot sans attunement). Objet non attune : aucun pouvoir, sorts et ressources masques, arme ramenee a ses degats de base (ex. Fukuro Kaen 1d6, 1d8 a deux mains). Fukuro Kaen et le filet de Jane passent en harmonisation.
 - v310 : Liveplay : envoi de monnaie entre joueurs (selecteur du destinataire dans le bloc Monnaies, debit chez l envoyeur, credit chez le destinataire, trace au journal des deux) ; bloc Monnaies compact et centre.
