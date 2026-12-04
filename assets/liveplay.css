@@ -1377,3 +1377,19 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-itemcard .lp-ctl .c1 .lp-chain{flex:none;width:24px;min-width:24px;max-width:24px;height:24px;padding:3px;border:0;border-radius:50%;background:transparent;box-shadow:none;}
 .lp-itemcard .lp-ctl .c1 .lp-chain.on{background:rgba(227,168,75,.1);}
 .lp-itemcard .lp-ctl .c1 .lp-chain:hover:not(:disabled){background:rgba(227,168,75,.18);}
+/* v314 : ligne monnaies sur une seule rangee, alignee et centree verticalement */
+@media(min-width:701px){
+.lp-pact{flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;padding:16px 12px;}
+.lp-pact input{flex:1 1 80px;min-width:56px;max-width:140px;}
+.lp-pact button{padding:0 12px;font-size:13px;}
+.lp-pgrp,.lp-psend{align-items:center;gap:8px;}
+.lp-psend{padding-left:10px;margin-left:2px;}
+.lp-psend select{min-width:0;width:116px;font-size:13px;padding:0 20px 0 8px;}
+}
+@media(max-width:700px){
+.lp-pact{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:14px 12px;}
+.lp-pact>.lp-pcur{grid-column:1;}
+.lp-pact>input{grid-column:2;max-width:none;width:100%;}
+.lp-pact>.lp-pgrp,.lp-pact>.lp-psend{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding:0;border:0;margin:0;}
+.lp-pact button,.lp-psend select{width:100%;min-width:0;}
+}
