@@ -323,7 +323,7 @@
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
     o.eq=o.eq.filter(n=>ownedGear(c,o,n));
     const attRoom = ATT_MAX - (attPact(c) ? 1 : 0);
-    if (!Array.isArray(o.att)) o.att = o.eq.slice();
+    if (!Array.isArray(o.att) || o.attv !== 2) { o.att = (c.attDefault || o.eq).slice(); o.attv = 2; }
     o.att = o.att.filter((n, i, a) => a.indexOf(n) === i && (attNeeds(c, n) || !LIBS.length) && !attFixed(c, n) && attOwns(c, o, n)).slice(0, attRoom);
     pruneDefenses(c,o);
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
@@ -587,7 +587,7 @@
     pruneDefenses(c, st);
     return say(id, on ? `Rompt son lien avec ${name}` : `S'attune à ${name}`, 'eq');
   }
-  const CHAIN = on => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${on ? '' : ' stroke-dasharray="3.4 3.4"'}><path d="M10 14a4.5 4.5 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1 1"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1-1"/></svg>`;
+  const CHAIN = on => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="8.500" width="12" height="7" rx="3.500" transform="rotate(-40 8.500 12)"/><rect x="${on ? 9.500 : 11}" y="8.500" width="12" height="7" rx="3.500" transform="rotate(-40 ${on ? 15.500 : 17})"${on ? '' : ' opacity=".6"'}/></svg>`;
   const LINK = on => `<svg viewBox="0 0 34 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"${on ? '' : ' stroke-dasharray="3 3"'}><rect x="1.500" y="2" width="17" height="10" rx="5"/><rect x="14.500" y="4" width="18" height="6" rx="3"/></svg>`;
   function chainBtn(c, st, name) {
     if (!attNeeds(c, name)) return '';
@@ -1036,8 +1036,8 @@
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} data-tip="${esc(o.tip)}" data-tipdelay="1000"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}${o.chain||''}
-      <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}
+      <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.chain||''}${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w0 => {
       const w = effW(c, st, w0), fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
@@ -1064,9 +1064,9 @@
       return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'fx'} ${spent?'spent':''} ${una?'unatt':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${attBlock(c,st)}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
-      <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
+      <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>${attBlock(c,st)}`;
   }
   /* description affichee pour un objet d'inventaire : fiche du perso, sinon bibliotheque (le texte "objet de lore" generique ne masque jamais un vrai effet) */
   function itemDesc(c, it) {

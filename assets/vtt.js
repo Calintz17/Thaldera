@@ -566,24 +566,14 @@
     const MOONC = [[176, 202, 255], [96, 128, 224]], NIGHT_MAX = 135;
     const wxNight = w => Math.max(0, Math.min(1, (w - 100) / (NIGHT_MAX - 100)));
     const mixc = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
-    let wxNc = null, wxMoon = null;
-    /* croissant tres flou : dessine petit puis agrandi (flou garanti sans filtre canvas) */
-    function moonSprite(R) {
-      if (wxMoon && wxMoon.R === R) return wxMoon.cv;
-      const S2 = 64, c0 = document.createElement('canvas'); c0.width = c0.height = S2; const g = c0.getContext('2d');
-      g.translate(S2 / 2, S2 / 2); g.shadowColor = 'rgba(190,212,255,.9)'; g.shadowBlur = 10; g.fillStyle = 'rgba(226,236,255,1)';
-      g.beginPath(); g.arc(0, 0, 15, 0, 6.2832); g.arc(8.5, -5, 12, 0, 6.2832, true); g.fill('evenodd');
-      const D = Math.max(16, Math.round(R * 4)), cv = document.createElement('canvas'); cv.width = cv.height = D; const h = cv.getContext('2d');
-      h.imageSmoothingEnabled = true; h.imageSmoothingQuality = 'high'; h.drawImage(c0, 0, 0, D, D);
-      wxMoon = { R, cv }; return cv;
-    }
+    let wxNc = null;
     function nightPass(g, cw, ch, x0, y0, bw, bh, nn, I) {
       /* 1. voile bleu nuit, 2. trous doux autour des lampes, 3. halo chaud qui ondule */
       if (!wxNc) wxNc = document.createElement('canvas');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (wxNc.width !== Math.round(cw * dpr) || wxNc.height !== Math.round(ch * dpr)) { wxNc.width = Math.round(cw * dpr); wxNc.height = Math.round(ch * dpr); }
       const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
-      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.46 + .22 * I)})`; n.fillRect(x0, y0, bw, bh);
+      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.23 + .11 * I)})`; n.fillRect(x0, y0, bw, bh);
       const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); });
       const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
       n.globalCompositeOperation = 'destination-out';
@@ -725,12 +715,6 @@
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         g.globalAlpha = (.6 + .4 * Math.sin(wxT * .35)) * .25 * fa; g.drawImage(wxSun.a, x0, y0, bw, bh);
         g.globalAlpha = (.6 + .4 * Math.sin(wxT * .27 + 2)) * .25 * fa; g.drawImage(wxSun.b, x0, y0, bw, bh);
-        if (nn > .08) {
-          /* croissant tres flou : monte du bas vers le haut puis reste en haut, a peine visible */
-          const e = Math.min(1, Math.max(0, (nn - .08) / .8)), mr = Math.max(26, Math.min(bw, bh) * .075), my = y0 + bh * (1.12 - e * e * (3 - 2 * e) * .98), mx = x0 + bw * (.68 + .04 * e);
-          g.globalAlpha = .34 * Math.min(1, nn * 2); const mh = g.createRadialGradient(mx, my, 0, mx, my, mr * 3.2); mh.addColorStop(0, 'rgba(170,196,255,.5)'); mh.addColorStop(1, 'rgba(170,196,255,0)'); g.fillStyle = mh; g.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
-          g.globalAlpha = .22 * Math.min(1, nn * 2); const D = mr * 4; g.drawImage(moonSprite(Math.round(mr)), mx - D / 2, my - D / 2, D, D);
-        }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         g.fillStyle = `rgba(${c[0]},${(.01 + I * .018) * fa})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
@@ -868,14 +852,16 @@
     function paintSel() { els.forEach((el, id) => el.classList.toggle('sel', sel.has(id))); }
 
     /* gestes */
-    let gesture = null, lastDrag = 0, lp = null, lpT = 0;
+    let gesture = null, lastDrag = 0, lp = null, lpT = 0, rpan = null, rpanEnd = 0;
     root.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
-    root.addEventListener('contextmenu', ev => { ev.preventDefault(); openMenu(ev); });
+    root.addEventListener('contextmenu', ev => { ev.preventDefault(); if (rpan && rpan.moved || Date.now() - rpanEnd < 350) return; openMenu(ev); });
+    root.addEventListener('pointerup', ev => { if (rpan && ev.pointerId === rpan.id) { rpanEnd = rpan.moved ? Date.now() : 0; rpan = null; } });
+    root.addEventListener('pointercancel', ev => { if (rpan && ev.pointerId === rpan.id) rpan = null; });
     root.addEventListener('pointerdown', ev => {
       if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu,.vtt-drawer')) return;
       closeMenu(); if (!drawer.hidden) closeDrawer();
       if (hpEd && tool === 'sel' && !pop.hidden) { pop.hidden = true; hpEd = ''; }
-      if (ev.button === 2) return;
+      if (ev.button === 2) { if (gm && tool === 'pen') { rpan = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y, moved: false }; try { root.setPointerCapture(ev.pointerId); } catch (x) { /* ignore */ } } return; }
       ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       root.setPointerCapture(ev.pointerId);
       /* appui long tactile = clic droit (menu contextuel des tokens, effets, murs) */
@@ -918,6 +904,7 @@
       gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y };
     });
     root.addEventListener('pointermove', ev => {
+      if (rpan && ev.pointerId === rpan.id) { if (!rpan.moved && Math.hypot(ev.clientX - rpan.x, ev.clientY - rpan.y) < 4) return; if (!rpan.moved) closeMenu(); rpan.moved = true; cam.x = rpan.cx + ev.clientX - rpan.x; cam.y = rpan.cy + ev.clientY - rpan.y; apply(); return; }
       if (lp && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 10) { lp = null; clearTimeout(lpT); }
       if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (!gesture && tool === 'pen' && pen) { const q = penPt(toWorld(ev.clientX, ev.clientY).x, toWorld(ev.clientX, ev.clientY).y, ev.shiftKey); penPrev = { x1: pen.x, y1: pen.y, x2: q.x, y2: q.y }; paintWalls(); return; }

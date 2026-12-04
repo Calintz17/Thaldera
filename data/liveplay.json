@@ -4014,6 +4014,10 @@
         "light",
         "medium",
         "shield"
+      ],
+      "attDefault": [
+        "Hat of Refuge",
+        "Pyrrite Bracers"
       ]
     },
     {
@@ -5624,8 +5628,14 @@
             "martiale",
             "finesse",
             "perforant",
-            "shortsword"
-          ]
+            "shortsword",
+            "harmonisation"
+          ],
+          "base": {
+            "hit": "+9",
+            "dmg": "1d6+5 perforant",
+            "note": "Épée courte ordinaire."
+          }
         },
         {
           "n": "Ruin, Hollow Reign",
@@ -7395,6 +7405,11 @@
       ],
       "aprof": [
         "light"
+      ],
+      "attDefault": [
+        "Croc du Gentleman",
+        "Shadow-Cat Armor",
+        "Ruin, Hollow Reign"
       ]
     },
     {
@@ -9873,8 +9888,14 @@
             "lancer",
             "perforant",
             "dagger",
-            "magique"
-          ]
+            "magique",
+            "harmonisation"
+          ],
+          "base": {
+            "hit": "+5",
+            "dmg": "1d4+1 perforant",
+            "note": "Dague ordinaire."
+          }
         },
         {
           "n": "Bâton de l'Assistant",
@@ -9890,8 +9911,14 @@
             "contondant",
             "quarterstaff",
             "magique",
+            "harmonisation",
             "a-charges"
-          ]
+          ],
+          "base": {
+            "hit": "+4",
+            "dmg": "1d6 (1d8 à deux mains) contondant",
+            "note": "Bâton ordinaire."
+          }
         }
       ],
       "feats": [
@@ -11165,6 +11192,11 @@
       "aprof": [
         "light",
         "shield"
+      ],
+      "attDefault": [
+        "Delegate's Plumage",
+        "Dague d'Honnêteté",
+        "Fukuro Kaen"
       ]
     }
   ]
