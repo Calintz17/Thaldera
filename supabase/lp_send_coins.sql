@@ -1,0 +1,3 @@
+-- Transfert de monnaie atomique (migration lp_send_coins_atomic, appliquee le 2026-12-04).
+-- Debit, credit, deux lignes de journal et anti-doublon (p_request) dans une seule transaction.
+-- Voir la migration Supabase du meme nom pour le corps complet de la fonction lp_send_coins.

@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v315 : envoi de monnaie atomique : une seule transaction serveur (debit, credit, journal des deux persos), anti-doublon par identifiant de requete, message envoyes uniquement apres confirmation, refus hors ligne.
 - v314 : monnaies : Envoyer et le selecteur de destinataire sur la meme ligne a droite de Ajouter, selecteur reduit, ligne centree dans l encadre.
 - v313 : Baton de l Assistant en rarete Rare (bleu) ; note du bloc Attunement : repos long a la table.
 - v312 : meteo : lune retiree, voile bleu de la nuit divise par deux ; vision : clic droit maintenu = deplacer la map (le menu des murs et lampes reste au clic droit simple) ; attunement : liste alignee sur les fiches D&D Beyond (Croc du Gentleman, Dague d Honnetete et Baton de l Assistant demandent maintenant un attunement), etat de depart = objets attunes des fiches, chaine plus douce en bas des cartes, bloc Attunement en fin de liste Equipement.

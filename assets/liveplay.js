@@ -488,15 +488,33 @@
   }
   function coinDebit(id,key,val){const st=S(id),amt=Number(val);if(!coinsDef.some(x=>x[0]===key)||!Number.isSafeInteger(amt)||amt<=0)return toast('Montant invalide');if(amt>(st.coins[key]||0))return toast('Solde insuffisant');return coinAct(id,key,st.coins[key]-amt);}
   /* envoi de monnaie : debite l'envoyeur et credite le destinataire (journal des deux cotes) */
+  const SENDREQ = {}, SENDING = {};
   async function coinSend(id, key, val, to) {
     const amt = Number(val), co = coinsDef.find(x => x[0] === key);
     if (!co || !cfgOf(to) || to === id) return toast('Choisis un destinataire');
     if (!Number.isSafeInteger(amt) || amt <= 0) return toast('Montant invalide');
     const a = S(id), b = S(to); if (amt > (a.coins[key] || 0)) return toast('Solde insuffisant');
-    a.coins[key] = (a.coins[key] || 0) - amt; b.coins[key] = (b.coins[key] || 0) + amt;
-    await save(id, { label: `Envoie ${amt} ${co[2]} à ${cfgOf(to).court || to}`, kind: 'gold' }, true);
-    await save(to, { label: `Reçoit ${amt} ${co[2]} de ${cfgOf(id).court || id}`, kind: 'gold' }, true);
-    toast(`${amt} ${co[2]} envoyés à ${cfgOf(to).court || to}`);
+    if (!online) return toast('Envoi impossible hors ligne : aucun solde modifié');
+    const sig = [id, to, key, amt].join('|');
+    if (SENDING[sig]) return;
+    SENDING[sig] = 1;
+    const req = SENDREQ[sig] || (SENDREQ[sig] = (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random()));
+    const nOut = cfgOf(to).court || to, nIn = cfgOf(id).court || id;
+    try {
+      /* une seule transaction serveur : débit, crédit et les deux lignes du journal, ou rien */
+      const { data, error } = await sb.rpc('lp_send_coins', { p_from: id, p_to: to, p_key: key, p_amt: amt, p_request: req, p_label_out: `Envoie ${amt} ${co[2]} à ${nOut}`, p_label_in: `Reçoit ${amt} ${co[2]} de ${nIn}`, p_actor: view.fromDM ? 'dm' : 'player' });
+      if (error) { if (error.code === 'P0001') delete SENDREQ[sig]; throw error; }
+      delete SENDREQ[sig];
+      a.coins[key] = data.from_bal; b.coins[key] = data.to_bal; a.rev = data.from_rev; b.rev = data.to_rev;
+      [id, to].forEach(k => { const st = S(k); PREV[k] = JSON.stringify(st); try { localStorage.setItem(localKey(k), JSON.stringify(st)); } catch (e) { /* ignore */ } });
+      const at = new Date().toISOString(), actor = view.fromDM ? 'dm' : 'player';
+      if (!data.replayed) { EV.unshift({ at, char_id: id, actor, kind: 'gold', label: `Envoie ${amt} ${co[2]} à ${nOut}`, payload: {} }, { at, char_id: to, actor, kind: 'gold', label: `Reçoit ${amt} ${co[2]} de ${nIn}`, payload: {} }); EV = EV.slice(0, 80); }
+      setTimeout(() => { vttSync(id); vttSync(to); }, 0);
+      render();
+      toast(`${amt} ${co[2]} envoyés à ${nOut}`);
+    } catch (e) {
+      toast('Envoi non confirmé, aucun solde affiché n\'a changé : ' + (e.message || e));
+    } finally { delete SENDING[sig]; }
   }
   function coinAct(id, key, val) {
     const st = S(id), v = Math.max(0, Math.floor(+val || 0)), old = st.coins[key] || 0; if (v === old) return;
