@@ -164,12 +164,12 @@ Onglets : carré 56 px, icône + libellé 11 px, actif = cadre laiton + barre cy
 3. Global : 9 surfaces, moyenne 67, 9 flaggées.
 4. Monde : 10 surfaces, moyenne 73, 9 flaggées.
 5. Savoir : 8 surfaces, moyenne 72, 8 flaggées.
-6. Patch notes : 1 surfaces, moyenne 69, 1 flaggées.
+6. Patch notes : 1 surface, moyenne 69, 1 flaggée.
 7. Liveplay : 22 surfaces, moyenne 68, 22 flaggées.
 8. Scène (MJ) : 10 surfaces, moyenne 66, 10 flaggées.
 9. VTT : 11 surfaces, moyenne 63, 11 flaggées.
 10. Transversal : 9 surfaces, moyenne 47, 9 flaggées.
-3. Constats majeurs (dans l'ordre d'impact)
+Constats majeurs (dans l'ordre d'impact)
 1. Aucune base commune : 792 variables de couleur, 98 tailles de police, 12 rayons, 26 points de rupture.
 2. Les menus déroulants, les boutons de retour et les chips existent en 2 à 3 variantes chacun.
 3. Texte sous 12 px dans Liveplay et le poste MJ (49 déclarations sur 123), donc lecture difficile sur mobile.
@@ -196,7 +196,7 @@ M04 | Carte d'atlas (région) + contrôles de zoom | V | 78 | 70 | 70 | 62 | 70 
 M05 | Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | V | 80 | 80 | 78 | 72 | 78 | FLAG
 M06 | Fiche continent ou région | V | 80 | 82 | 78 | 75 | 79 | FLAG
 M07 | Fiche ville ou lieu | C | 76 | 78 | 75 | 72 | 75 | FLAG
-M08 | Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | C | 74 | 72 | 72 | 70 | 72 | FLAG
+M08 | Fiche PNJ (425 PNJ : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | C | 74 | 72 | 72 | 70 | 72 | FLAG
 M09 | Étiquettes et pins de carte (rlab, .fl) | C | 70 | 68 | 62 | 60 | 65 | FLAG
 M10 | États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | V | 60 | 60 | 60 | 55 | 59 | FLAG
 J01 | Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | V | 78 | 75 | 70 | 68 | 73 | FLAG
@@ -265,7 +265,7 @@ X09 | Raretés (5 + artefact) | V+C | 72 | 60 | 60 | 50 | 60 | FLAG
 
 [GLOBAL]
 G01 Marque THALDERA CODEX (header) | note 78 (A 85, C 80, T 78, F 68) | source V | FLAG
-   Constat : Wordmark en Lora capitales, petite etoile au dessus. Aucun emblème carré. Réduit sur mobile.
+   Constat : Wordmark en Lora capitales, petite étoile au dessus. Aucun emblème carré. Réduit sur mobile.
    Proposition : Sceau carré 40 px (monogramme T dans cadre laiton chanfreiné) + wordmark Cinzel. Le sceau sert aussi de favicon et de bouton accueil.
    Variantes à dessiner : desktop, mobile compact, favicon 32/64, écran de chargement
 G02 Barre supérieure (header) | note 75 (A 80, C 78, T 72, F 70) | source V | FLAG
@@ -273,7 +273,7 @@ G02 Barre supérieure (header) | note 75 (A 80, C 78, T 72, F 70) | source V | F
    Proposition : Barre 56 px, fond #0B1119, filet laiton bas 2 px. Mobile : barre du bas à 5 slots carrés icône + libellé 10 px, le header ne garde que logo + recherche.
    Variantes à dessiner : desktop, tablette, mobile haut, mobile barre basse, mode MJ (bouton Scène en plus)
 G03 Recherche + liste de résultats | note 77 (A 82, C 80, T 75, F 72) | source V+C | FLAG
-   Constat : Champ à bord arrondi 6 px. La liste de résultats (listbox) n'a pas été capturée ouverte, son style est celui des chips d'Explorer.
+   Constat : Champ à bord arrondi. La liste de résultats (listbox) n'a pas été capturée ouverte, son style est celui des chips d'Explorer.
    Proposition : Champ carré, icône loupe 20 px, raccourci « / » affiché à droite. Résultats en lignes de 48 px avec vignette carrée 32 px, type en badge (PNJ, Lieu, Région), surlignage cyan de la saisie.
    Variantes à dessiner : repos, focus, saisie, résultats, aucun résultat, chargement
 G04 Interrupteur Joueur / MJ | note 64 (A 70, C 72, T 60, F 55) | source V | FLAG
@@ -330,7 +330,7 @@ M07 Fiche ville ou lieu | note 75 (A 76, C 78, T 75, F 72) | source C | FLAG
    Constat : Même gabarit que la région, non capturé en détail.
    Proposition : Gabarit commun avec bloc « Lieux liés » en grille de vignettes carrées.
    Variantes à dessiner : avec carte, sans carte, avec PNJ, mobile
-M08 Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | note 72 (A 74, C 72, T 72, F 70) | source C | FLAG
+M08 Fiche PNJ (425 PNJ : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | note 72 (A 74, C 72, T 72, F 70) | source C | FLAG
    Constat : 425 PNJ dans l'audit : 401 s'affichent, 12 verrouillés, 10 sans image, 18 images sous 420 px de haut. Plusieurs cas (pres, ovl, galerie, redirige) donnent des mises en page différentes.
    Proposition : Fiche PNJ type carte à collectionner : cadre selon l'attitude (allié vert, neutre gris, hostile rouge, inconnu pointillé), portrait carré, barre de statut en bas. Voir section 6 pour les états.
    Variantes à dessiner : avec présentation, avec overlay, avec galerie seule, sans image (silhouette), verrouillé, alias, MJ (infos cachées visibles)
@@ -576,7 +576,7 @@ X03 Formes et rayons | note 41 (A 40, C 50, T 45, F 30) | source V+C | FLAG
    Variantes à dessiner : carré, chanfrein, coins en L, pilule supprimée
 X04 Iconographie et logos | note 42 (A 45, C 45, T 40, F 40) | source V+C | FLAG
    Constat : Trois familles : icônes ligne 16 px (navigation), sprites 20 px (Liveplay), emoji et pictos (♪, pattes, chibis). 11 fichiers dans img/ui.
-   Proposition : Set unique d'environ 120 logos (section 5), 3 tailles (20, 32, 64), dégradé 2 tons, cadre de palier.
+   Proposition : Set unique d'environ 130 logos (section 5), 3 tailles (20, 32, 64), dégradé 2 tons, cadre de palier.
    Variantes à dessiner : 20, 32, 64 px ; palier bronze, argent, or, prisme
 X05 États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | note 50 (A 50, C 50, T 50, F 50) | source V+C | FLAG
    Constat : Survol géré au cas par cas (@media hover), focus peu visible.
@@ -661,89 +661,89 @@ Règle de Roman : si on dessine X en version dépliée, on dessine Y en version 
 9. FLAGS POUR ASTRA (sous 80, du plus faible au plus fort)
 
 PRIORITÉ 1 : refondre (moins de 50)
-34 | X01 | Système de couleurs | problème principal : 792 variables --tdc-N dont 755 valeurs distinctes, 651 couleurs hex distinctes dans 425 Ko de CSS, 1 566 usages.
-35 | G08 | Tooltips | problème principal : Pas de composant commun.
-39 | X02 | Typographie | problème principal : 98 tailles de police distinctes, 49 déclarations sur 123 (en px) sous 12 px.
-41 | X03 | Formes et rayons | problème principal : 12 valeurs de rayon : 50 % (61), 6 px (56), 4 px (56), 5 px (37), 8 px (32), 10 px (28), 3 px, 99 px, 0, 2 px, 999 px, 7 px.
-42 | X04 | Iconographie et logos | problème principal : Trois familles : icônes ligne 16 px (navigation), sprites 20 px (Liveplay), emoji et pictos (♪, pattes, chibis).
+34 | X01 | Système de couleurs | début du constat : 792 variables --tdc-N dont 755 valeurs distinctes, 651 couleurs hex distinctes dans 425 Ko de CSS, 1 566 usages.
+35 | G08 | Tooltips | début du constat : Pas de composant commun.
+39 | X02 | Typographie | début du constat : 98 tailles de police distinctes, 49 déclarations sur 123 (en px) sous 12 px.
+41 | X03 | Formes et rayons | début du constat : 12 valeurs de rayon : 50 % (61), 6 px (56), 4 px (56), 5 px (37), 8 px (32), 10 px (28), 3 px, 99 px, 0, 2 px, 999 px, 7 px.
+42 | X04 | Iconographie et logos | début du constat : Trois familles : icônes ligne 16 px (navigation), sprites 20 px (Liveplay), emoji et pictos (♪, pattes, chibis).
 
 PRIORITÉ 2 : refaire le composant (50 à 69)
-50 | X05 | États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | problème principal : Survol géré au cas par cas (@media hover), focus peu visible.
-50 | X07 | Barres (PV, ressources, timer, progression) | problème principal : Quatre barres différentes (PV Liveplay, PV VTT, timer VTT, progression quêtes).
-55 | X06 | Mouvement | problème principal : 122 transitions de 's' sans valeur lisible, durées de .12 s à .5 s, prefers-reduced-motion présent.
-55 | X08 | Responsive et tactile | problème principal : 26 points de rupture différents (31 usages à 860 px, 16 à 900 px).
-58 | V06 | Menu contextuel de token et fenêtres (vtt-menu, vtt-pop) | problème principal : Menus propres au VTT, style distinct de Liveplay.
-59 | G09 | Toasts et notifications | problème principal : Un toast scène (.sc-toast) et un toast VTT, styles distincts.
-59 | M10 | États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | problème principal : Phrase italique seule au milieu d'un panneau vide, sans cadre ni icône ni action.
-59 | S03 | Panneau Musique (lecture, stop, boucle, chip Tous, filtre, pistes) | problème principal : Boucle en turquoise vif : seule couleur hors palette, violet léger du stop.
-60 | V02 | Barre d'outils (14 outils : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +/-, couche MJ) | problème principal : Outils identifiés par title natif, icônes de traits fins hétérogènes.
-60 | V03 | Panneaux d'outils (mesure : règle, cercle, cône, cube, rayon ; vision ; météo ; grille) | problème principal : Curseurs et champs sans style commun avec Liveplay.
-60 | V05 | Barres de PV des tokens | problème principal : Barre simple de PV, pas de seuils.
-60 | V10 | Tiroir (drawer), messages, toasts VTT | problème principal : Tiroir et messages de style propre.
-60 | X09 | Raretés (5 + artefact) | problème principal : 383 objets : 186 communs, 88 peu communs, 69 rares, 32 très rares, 7 légendaires, 1 inconnu.
-61 | J07 | Lecteur de document (parchemin) | problème principal : Parchemin beige plein écran sur le bleu nuit : rupture totale de palette, bouton « Retour au Codex » mini en haut à gauche.
-61 | V04 | Tokens (image, nom, PV, statuts, aura, bulles d'effet, rotation, taille) | problème principal : Tokens ronds, bulles d'effet (Bouclier, Armure) dessinées en CSS.
-62 | S09 | Initiative flottante (mj-init, sc-ini) | problème principal : Deux composants (côté MJ et côté joueur).
-63 | L21 | Cartes de sort / objet (hudcard, itemcard, gem, aura) | problème principal : 5 raretés codées par couleur (commun à légendaire + artefact) : base saine, appliquée en liseré seulement.
-63 | S10 | « Qui es-tu ? » (choix d'identité) et bouton « Ma fiche » | problème principal : Sélecteur d'identité par joueur.
-63 | V07 | D20 et affichage des jets | problème principal : Dé visible par tous, affichage de résultat.
-63 | V09 | Timer rouge, ping, mesures | problème principal : Timer joueur rouge sans lien avec la palette.
-64 | G04 | Interrupteur Joueur / MJ | problème principal : Seul élément en forme de pilule du header.
-64 | L13 | Onglet Équipement (slots, attunement, monnaies, envoi d'objets) | problème principal : Monnaies : champs et boutons de tailles différentes (corrigé partiellement v321 et v322).
-64 | L16 | Onglet Shapeshift (forme sauvage, bêtes, pastille de forme) | problème principal : Chibis de bêtes, pastille de forme active.
-64 | L20 | Résumé de combat (lignes d'attaque, dégâts, DD) | problème principal : Grilles de colonnes ajustées par media queries (1320, 1450 px).
-64 | S05 | Cartes joueurs côté MJ (PV, équipé, ressources, Ouvrir la fiche) | problème principal : Lignes de ressources à 9 px, « Équipé » en 10 px tronqué, bouton Ouvrir la fiche petit en haut à droite.
-64 | S06 | Poignée de repli de colonne | problème principal : Petite poignée avec chevron, peu visible.
-64 | S08 | Boutique (tableau Objet / Prix / Qté / Utilité / Description, Acheter, Confirmer) | problème principal : Tableau HTML classique, colonne Utilité masquée sous 760 px.
-65 | M09 | Étiquettes et pins de carte (rlab, .fl) | problème principal : Étiquettes de région à 10 px sur mobile.
-66 | G06 | Menus déroulants (Savoir, Patch note, Liveplay) | problème principal : Trois menus, trois styles : Savoir en capitales espacées Inter 13 px avec icônes ligne, Liveplay en noms avec chibis ronds de 26 px, Patch note : liste de versions (non capturée en détail).
-66 | L12 | Onglet Sorts (par niveau, emplacements, filtres, concentration) | problème principal : Filtres en chips ronds, cartes de sort en 2 hauteurs selon l'écran.
-66 | L18 | Mini fiche (iframe : VTT, scène, solo, embed) | problème principal : Onglets Fiche / Actions (+ Shapeshift, Arsenal), tuiles .lp-mtiles.
-66 | V08 | Météo, lampes et lumières | problème principal : Foudre ajoutée en v328 et v329.
-67 | L04 | Repos court / Repos long / Annuler | problème principal : Annuler grisé presque illisible (contraste faible), textes 11 px.
-67 | L06 | Ressources de combat (cases d'emplacements, charges) | problème principal : Cases carrées : bon motif.
-67 | L09 | Ligne « Équipé » (pastilles d'objets) | problème principal : Pastilles arrondies de 10 px, pas de rareté visible.
-67 | L19 | Vue MJ « Tour de contrôle » (3 cartes joueurs) | problème principal : Trois cartes avec lignes de ressources à 9 px, très denses, ressources tronquées.
-68 | L11 | Onglet Actions (cartes d'action, à volonté, lancer, menus « une fois par jour ») | problème principal : Beaucoup d'ajustements v321 à v327 (largeurs de listes, tailles Lancer / À volonté).
-68 | L14 | Onglet Capacités | problème principal : Liste de capacités avec ressources liées.
-68 | L22 | Fiche sur mobile (une colonne, portrait masqué) | problème principal : Portrait masqué à moins de 900 px, bonus en grille 3 colonnes.
-68 | S07 | Overlay de scène côté joueur (fond, légende, points, Fermer, Arrêter, interrupteur MJ) | problème principal : Plein écran #07090f, 4 boutons en bas à droite.
-69 | P01 | Menu Patch note + page de version (hero, sections, arme, perso) | problème principal : Page non capturée (route de test erronée de ma part).
-69 | L15 | Onglet Fiche (maîtrises, perception passive, bloc Note éditable) | problème principal : Bloc Note avec bouton Éditer en haut à droite, ajouté récemment.
+50 | X05 | États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | début du constat : Survol géré au cas par cas (@media hover), focus peu visible.
+50 | X07 | Barres (PV, ressources, timer, progression) | début du constat : Quatre barres différentes (PV Liveplay, PV VTT, timer VTT, progression quêtes).
+55 | X06 | Mouvement | début du constat : 122 transitions de 's' sans valeur lisible, durées de .12 s à .5 s, prefers-reduced-motion présent.
+55 | X08 | Responsive et tactile | début du constat : 26 points de rupture différents (31 usages à 860 px, 16 à 900 px).
+58 | V06 | Menu contextuel de token et fenêtres (vtt-menu, vtt-pop) | début du constat : Menus propres au VTT, style distinct de Liveplay.
+59 | G09 | Toasts et notifications | début du constat : Un toast scène (.sc-toast) et un toast VTT, styles distincts.
+59 | M10 | États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | début du constat : Phrase italique seule au milieu d'un panneau vide, sans cadre ni icône ni action.
+59 | S03 | Panneau Musique (lecture, stop, boucle, chip Tous, filtre, pistes) | début du constat : Boucle en turquoise vif : seule couleur hors palette, violet léger du stop.
+60 | V02 | Barre d'outils (14 outils : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +/-, couche MJ) | début du constat : Outils identifiés par title natif, icônes de traits fins hétérogènes.
+60 | V03 | Panneaux d'outils (mesure : règle, cercle, cône, cube, rayon ; vision ; météo ; grille) | début du constat : Curseurs et champs sans style commun avec Liveplay.
+60 | V05 | Barres de PV des tokens | début du constat : Barre simple de PV, pas de seuils.
+60 | V10 | Tiroir (drawer), messages, toasts VTT | début du constat : Tiroir et messages de style propre.
+60 | X09 | Raretés (5 + artefact) | début du constat : 383 objets : 186 communs, 88 peu communs, 69 rares, 32 très rares, 7 légendaires, 1 inconnu.
+61 | J07 | Lecteur de document (parchemin) | début du constat : Parchemin beige plein écran sur le bleu nuit : rupture totale de palette, bouton « Retour au Codex » mini en haut à gauche.
+61 | V04 | Tokens (image, nom, PV, statuts, aura, bulles d'effet, rotation, taille) | début du constat : Tokens ronds, bulles d'effet (Bouclier, Armure) dessinées en CSS.
+62 | S09 | Initiative flottante (mj-init, sc-ini) | début du constat : Deux composants (côté MJ et côté joueur).
+63 | L21 | Cartes de sort / objet (hudcard, itemcard, gem, aura) | début du constat : 5 raretés codées par couleur (commun à légendaire + artefact) : base saine, appliquée en liseré seulement.
+63 | S10 | « Qui es-tu ? » (choix d'identité) et bouton « Ma fiche » | début du constat : Sélecteur d'identité par joueur.
+63 | V07 | D20 et affichage des jets | début du constat : Dé visible par tous, affichage de résultat.
+63 | V09 | Timer rouge, ping, mesures | début du constat : Timer joueur rouge sans lien avec la palette.
+64 | G04 | Interrupteur Joueur / MJ | début du constat : Seul élément en forme de pilule du header.
+64 | L13 | Onglet Équipement (slots, attunement, monnaies, envoi d'objets) | début du constat : Monnaies : champs et boutons de tailles différentes (corrigé partiellement v321 et v322).
+64 | L16 | Onglet Shapeshift (forme sauvage, bêtes, pastille de forme) | début du constat : Chibis de bêtes, pastille de forme active.
+64 | L20 | Résumé de combat (lignes d'attaque, dégâts, DD) | début du constat : Grilles de colonnes ajustées par media queries (1320, 1450 px).
+64 | S05 | Cartes joueurs côté MJ (PV, équipé, ressources, Ouvrir la fiche) | début du constat : Lignes de ressources à 9 px, « Équipé » en 10 px tronqué, bouton Ouvrir la fiche petit en haut à droite.
+64 | S06 | Poignée de repli de colonne | début du constat : Petite poignée avec chevron, peu visible.
+64 | S08 | Boutique (tableau Objet / Prix / Qté / Utilité / Description, Acheter, Confirmer) | début du constat : Tableau HTML classique, colonne Utilité masquée sous 760 px.
+65 | M09 | Étiquettes et pins de carte (rlab, .fl) | début du constat : Étiquettes de région à 10 px sur mobile.
+66 | G06 | Menus déroulants (Savoir, Patch note, Liveplay) | début du constat : Trois menus, trois styles : Savoir en capitales espacées Inter 13 px avec icônes ligne, Liveplay en noms avec chibis ronds de 26 px, Patch note : liste de versions (non capturée en détail).
+66 | L12 | Onglet Sorts (par niveau, emplacements, filtres, concentration) | début du constat : Filtres en chips ronds, cartes de sort en 2 hauteurs selon l'écran.
+66 | L18 | Mini fiche (iframe : VTT, scène, solo, embed) | début du constat : Onglets Fiche / Actions (+ Shapeshift, Arsenal), tuiles .lp-mtiles.
+66 | V08 | Météo, lampes et lumières | début du constat : Foudre ajoutée en v328 et v329.
+67 | L04 | Repos court / Repos long / Annuler | début du constat : Annuler grisé presque illisible (contraste faible), textes 11 px.
+67 | L06 | Ressources de combat (cases d'emplacements, charges) | début du constat : Cases carrées : bon motif.
+67 | L09 | Ligne « Équipé » (pastilles d'objets) | début du constat : Pastilles arrondies de 10 px, pas de rareté visible.
+67 | L19 | Vue MJ « Tour de contrôle » (3 cartes joueurs) | début du constat : Trois cartes avec lignes de ressources à 9 px, très denses, ressources tronquées.
+68 | L11 | Onglet Actions (cartes d'action, à volonté, lancer, menus « une fois par jour ») | début du constat : Beaucoup d'ajustements v321 à v327 (largeurs de listes, tailles Lancer / À volonté).
+68 | L14 | Onglet Capacités | début du constat : Liste de capacités avec ressources liées.
+68 | L22 | Fiche sur mobile (une colonne, portrait masqué) | début du constat : Portrait masqué à moins de 900 px, bonus en grille 3 colonnes.
+68 | S07 | Overlay de scène côté joueur (fond, légende, points, Fermer, Arrêter, interrupteur MJ) | début du constat : Plein écran #07090f, 4 boutons en bas à droite.
+69 | P01 | Menu Patch note + page de version (hero, sections, arme, perso) | début du constat : Page non capturée (route de test erronée de ma part).
+69 | L15 | Onglet Fiche (maîtrises, perception passive, bloc Note éditable) | début du constat : Bloc Note avec bouton Éditer en haut à droite, ajouté récemment.
 
 PRIORITÉ 3 : corrections locales (70 à 79)
-70 | M04 | Carte d'atlas (région) + contrôles de zoom | problème principal : Carte parchemin sur fond bleu nuit, contrôles + − et recentrage en 3 boutons arrondis, pins ronds dorés.
-70 | L03 | Contrôles PV (Dégâts, Soins, Temp, champ montant) | problème principal : Trois boutons colorés (rouge, vert, bleu) et un champ « 0 » de taille différente.
-70 | L08 | Compétences (grille 3 x 6, pastille de maîtrise) | problème principal : Texte 10 à 11 px, pastilles rondes de maîtrise, bonus alignés à droite.
-70 | L10 | Onglets (Actions, Sorts, Équipement, Capacités, Fiche, + Shapeshift, + Arsenal) | problème principal : Jusqu'à 7 onglets, classe spéciale t6 au-delà de 5.
-71 | G07 | Boutons retour / fermer (« Retour au Codex », ×) | problème principal : « Retour au Codex » est un bouton blanc cassé translucide, le × est une icône nue.
-71 | J03 | Runes de Philippa (10 posées) | problème principal : Icône ronde R, statut en texte (Active, Détruite).
-71 | S04 | Stage de partage (vide, scène active, boutons Revenir / Arrêter) | problème principal : État vide : phrase italique au centre.
-72 | M08 | Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | problème principal : 425 PNJ dans l'audit : 401 s'affichent, 12 verrouillés, 10 sans image, 18 images sous 420 px de haut.
-72 | J04 | Relations (24 alliés, 10 ennemis) | problème principal : Avatars carrés, ligne survolée grise sans lisérés, séparateurs « Alliés du groupe ».
-72 | J06 | Documents (45 pièces, accordéon par lieu) | problème principal : Accordéon avec compteur de pièces.
-72 | L02 | Bloc PV (nombre, barre, PV temp) | problème principal : Barre verte unie 8 px sans segments, PV temp en trait fin.
-72 | L07 | Caractéristiques (6 cases FOR à CHA) | problème principal : Libellés 9 px, bonus 10 px, valeur 16 px.
-72 | S02 | Panneau Présentation (continent, 6 chips de type, filtre, liste) | problème principal : Liste native de continent, chips PNJ / Landscape / Doc / Map / Token / Effet en boutons arrondis, actif crème.
-73 | J01 | Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | problème principal : Listes natives du navigateur, chips en pilules, titre « Explorer le codex » en petit.
-73 | L01 | En-tête de fiche (retour, EN DIRECT, nom, classe) | problème principal : Pastille « EN DIRECT » verte.
-73 | L05 | Bloc des 7 bonus (CA, Vitesse, Maîtrise, Initiative, Perception passive, DD, Att. sort) | problème principal : Aligné depuis v322 à v327.
-73 | L17 | Onglet Arsenal (Philippa : atlas de cartes tarot) | problème principal : Surface la plus travaillée : aura (.ars-aura), cartes à survol (z-index 60), atlas dédié.
-73 | V01 | Canvas, grille, calibrage, brouillard | problème principal : Rendu solide mais couleurs de grille propres au VTT.
-73 | V11 | Effets de sorts (spellfx) | problème principal : Effets riches (700 lignes), très cohérents avec le contexte visuel.
-74 | J05 | Résumé des parties (28 séances) | problème principal : Liste séance + joueurs, chevron à droite.
-74 | S01 | Poste Scène : 3 colonnes (stage, présentation + musique, joueurs) | problème principal : Mise en page claire.
-75 | G02 | Barre supérieure (header) | problème principal : Sur mobile, 6 boutons débordent et le dernier (Liveplay ou Scène) est tronqué.
-75 | M02 | Cartes de monde (8 dont Les Enfers verrouillé) | problème principal : Le sous-titre de la carte « Manoir des Ligaments » déborde du cadre (« Le domaine de Gran Brijit » sort sous la bordure).
-75 | M03 | Bandeau « Le groupe » (3 avatars) | problème principal : Avatars ronds dans un cadre rectangle.
-75 | M07 | Fiche ville ou lieu | problème principal : Même gabarit que la région, non capturé en détail.
-75 | J08 | En-tête de journal (titre, compteur, ×) | problème principal : Titre caps 12 px, compteur « 30 EN COURS ».
-76 | G05 | Boutons de navigation (Atlas, Explorer, Savoir, Patch note, Liveplay, Scène) | problème principal : Actif en crème pleine, très contrasté, tous les autres en contour.
-76 | J02 | Journal de quêtes (30 en cours) | problème principal : Liste texte dense, puce étoile, liens bleus soulignés.
-77 | G03 | Recherche + liste de résultats | problème principal : Champ à bord arrondi 6 px.
-78 | G01 | Marque THALDERA CODEX (header) | problème principal : Wordmark en Lora capitales, petite etoile au dessus.
-78 | M05 | Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | problème principal : Fil d'Ariane en petites capitales, bouton RETOUR à fond translucide.
-79 | M06 | Fiche continent ou région | problème principal : Blason central, titre caps, citation italique, puces losange « Ce que le groupe sait ».
+70 | M04 | Carte d'atlas (région) + contrôles de zoom | début du constat : Carte parchemin sur fond bleu nuit, contrôles + − et recentrage en 3 boutons arrondis, pins ronds dorés.
+70 | L03 | Contrôles PV (Dégâts, Soins, Temp, champ montant) | début du constat : Trois boutons colorés (rouge, vert, bleu) et un champ « 0 » de taille différente.
+70 | L08 | Compétences (grille 3 x 6, pastille de maîtrise) | début du constat : Texte 10 à 11 px, pastilles rondes de maîtrise, bonus alignés à droite.
+70 | L10 | Onglets (Actions, Sorts, Équipement, Capacités, Fiche, + Shapeshift, + Arsenal) | début du constat : Jusqu'à 7 onglets, classe spéciale t6 au-delà de 5.
+71 | G07 | Boutons retour / fermer (« Retour au Codex », ×) | début du constat : « Retour au Codex » est un bouton blanc cassé translucide, le × est une icône nue.
+71 | J03 | Runes de Philippa (10 posées) | début du constat : Icône ronde R, statut en texte (Active, Détruite).
+71 | S04 | Stage de partage (vide, scène active, boutons Revenir / Arrêter) | début du constat : État vide : phrase italique au centre.
+72 | M08 | Fiche PNJ (425 PNJ : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | début du constat : 425 PNJ dans l'audit : 401 s'affichent, 12 verrouillés, 10 sans image, 18 images sous 420 px de haut.
+72 | J04 | Relations (24 alliés, 10 ennemis) | début du constat : Avatars carrés, ligne survolée grise sans lisérés, séparateurs « Alliés du groupe ».
+72 | J06 | Documents (45 pièces, accordéon par lieu) | début du constat : Accordéon avec compteur de pièces.
+72 | L02 | Bloc PV (nombre, barre, PV temp) | début du constat : Barre verte unie 8 px sans segments, PV temp en trait fin.
+72 | L07 | Caractéristiques (6 cases FOR à CHA) | début du constat : Libellés 9 px, bonus 10 px, valeur 16 px.
+72 | S02 | Panneau Présentation (continent, 6 chips de type, filtre, liste) | début du constat : Liste native de continent, chips PNJ / Landscape / Doc / Map / Token / Effet en boutons arrondis, actif crème.
+73 | J01 | Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | début du constat : Listes natives du navigateur, chips en pilules, titre « Explorer le codex » en petit.
+73 | L01 | En-tête de fiche (retour, EN DIRECT, nom, classe) | début du constat : Pastille « EN DIRECT » verte.
+73 | L05 | Bloc des 7 bonus (CA, Vitesse, Maîtrise, Initiative, Perception passive, DD, Att. sort) | début du constat : Aligné depuis v322 à v327.
+73 | L17 | Onglet Arsenal (Philippa : atlas de cartes tarot) | début du constat : Surface la plus travaillée : aura (.ars-aura), cartes à survol (z-index 60), atlas dédié.
+73 | V01 | Canvas, grille, calibrage, brouillard | début du constat : Rendu solide mais couleurs de grille propres au VTT.
+73 | V11 | Effets de sorts (spellfx) | début du constat : Effets riches (700 lignes), très cohérents avec le contexte visuel.
+74 | J05 | Résumé des parties (28 séances) | début du constat : Liste séance + joueurs, chevron à droite.
+74 | S01 | Poste Scène : 3 colonnes (stage, présentation + musique, joueurs) | début du constat : Mise en page claire.
+75 | G02 | Barre supérieure (header) | début du constat : Sur mobile, 6 boutons débordent et le dernier (Liveplay ou Scène) est tronqué.
+75 | M02 | Cartes de monde (8 dont Les Enfers verrouillé) | début du constat : Le sous-titre de la carte « Manoir des Ligaments » déborde du cadre (« Le domaine de Gran Brijit » sort sous la bordure).
+75 | M03 | Bandeau « Le groupe » (3 avatars) | début du constat : Avatars ronds dans un cadre rectangle.
+75 | M07 | Fiche ville ou lieu | début du constat : Même gabarit que la région, non capturé en détail.
+75 | J08 | En-tête de journal (titre, compteur, ×) | début du constat : Titre caps 12 px, compteur « 30 EN COURS ».
+76 | G05 | Boutons de navigation (Atlas, Explorer, Savoir, Patch note, Liveplay, Scène) | début du constat : Actif en crème pleine, très contrasté, tous les autres en contour.
+76 | J02 | Journal de quêtes (30 en cours) | début du constat : Liste texte dense, puce étoile, liens bleus soulignés.
+77 | G03 | Recherche + liste de résultats | début du constat : Champ à bord arrondi.
+78 | G01 | Marque THALDERA CODEX (header) | début du constat : Wordmark en Lora capitales, petite étoile au dessus.
+78 | M05 | Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | début du constat : Fil d'Ariane en petites capitales, bouton RETOUR à fond translucide.
+79 | M06 | Fiche continent ou région | début du constat : Blason central, titre caps, citation italique, puces losange « Ce que le groupe sait ».
 
 10. VERSION ALTERNATIVE SUR GIT
 1. Branche : ux-proposal (depuis main, au commit v329).
