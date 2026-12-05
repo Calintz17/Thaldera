@@ -566,7 +566,7 @@
     const MOONC = [[176, 202, 255], [96, 128, 224]], NIGHT_MAX = 135;
     const wxNight = w => Math.max(0, Math.min(1, (w - 100) / (NIGHT_MAX - 100)));
     const mixc = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
-    let wxNc = null;
+    let wxNc = null, wxLc = null;
     function nightPass(g, cw, ch, x0, y0, bw, bh, nn, I) {
       /* 1. voile bleu nuit, 2. trous doux autour des lampes, 3. halo chaud qui ondule */
       if (!wxNc) wxNc = document.createElement('canvas');
@@ -575,8 +575,7 @@
       const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
       n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.2 + .56 * I)})`; n.fillRect(x0, y0, bw, bh);
       const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); }); const sight = segsSight();
-      const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
-      n.globalCompositeOperation = 'destination-out';
+      const blob = (c, cx, cy, r, a) => { const gr = c.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(cx - r, cy - r, r * 2, r * 2); };
       const pos = lamps.map((d, i) => {
         const r = (+d.r || 40) / 5 * cell() * cam.k, ph = (d.x1 * .013 + d.y1 * .029 + i) % 6.28, bx = cam.x + d.x1 * cam.k, by = cam.y + d.y1 * cam.k;
         /* la lumiere s'arrete aux murs et portes fermees : meme polygone de vue que le brouillard */
@@ -584,20 +583,34 @@
         return { r, ph, bx, by, poly };
       });
       const clipTo = (c, poly) => { c.beginPath(); poly.forEach((pt, i) => i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])); c.closePath(); c.clip(); };
-      pos.forEach(q => { n.save(); if (q.poly.length > 2) clipTo(n, q.poly); for (let m = 0; m < 3; m++) { const a = wxT * (.45 + m * .17) + q.ph + m * 2.1; blob(q.bx + Math.sin(a) * q.r * .07, q.by + Math.cos(a * 1.1) * q.r * .07, q.r * (1.02 + .05 * Math.sin(wxT * .8 + q.ph + m)) * (m ? .88 : 1.08), m ? .5 : .7); } n.restore(); });
+      /* avec la vision dynamique, la lumiere n'apparait que dans ce que le joueur voit en ce moment (masque du brouillard) */
+      const useMask = !!(W && S.opt.vis && !(gm && !prevFog) && maskC.width > 1 && viewers().length);
+      if (useMask && !wxLc) wxLc = document.createElement('canvas');
+      if (useMask && (wxLc.width !== wxNc.width || wxLc.height !== wxNc.height)) { wxLc.width = wxNc.width; wxLc.height = wxNc.height; }
+      const layer = draw => {
+        if (!useMask) return null;
+        const c = wxLc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cw, ch);
+        draw(c);
+        c.globalCompositeOperation = 'destination-in'; c.drawImage(maskC, cam.x, cam.y, W * cam.k, H * cam.k); c.globalCompositeOperation = 'source-over';
+        return wxLc;
+      };
+      const holes = c => pos.forEach(q => { c.save(); if (q.poly.length > 2) clipTo(c, q.poly); for (let m = 0; m < 3; m++) { const a = wxT * (.45 + m * .17) + q.ph + m * 2.1; blob(c, q.bx + Math.sin(a) * q.r * .07, q.by + Math.cos(a * 1.1) * q.r * .07, q.r * (1.02 + .05 * Math.sin(wxT * .8 + q.ph + m)) * (m ? .88 : 1.08), m ? .5 : .7); } c.restore(); });
+      n.globalCompositeOperation = 'destination-out';
+      const hl = layer(holes); if (hl) n.drawImage(hl, 0, 0, cw, ch); else holes(n);
       n.globalCompositeOperation = 'source-over';
       g.drawImage(wxNc, 0, 0, cw, ch);
-      g.globalCompositeOperation = 'lighter';
-      pos.forEach(q => {
-        g.save(); if (q.poly.length > 2) clipTo(g, q.poly);
+      const halos = (c, add) => pos.forEach(q => {
+        c.save(); if (q.poly.length > 2) clipTo(c, q.poly);
         const fl = .86 + .14 * Math.sin(wxT * 2.3 + q.ph) * Math.sin(wxT * 1.1 + q.ph * 2);
         for (let m = 0; m < 3; m++) {
           const a = wxT * (.4 + m * .21) + q.ph * 1.7 + m * 2.4, cx = q.bx + Math.sin(a) * q.r * .09, cy = q.by + Math.cos(a * 1.2) * q.r * .09, r = q.r * (.7 + .1 * m) * (1 + .04 * Math.sin(wxT * .9 + m + q.ph));
-          const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,176,72,${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(255,140,50,${.09 * nn * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
-          g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+          const gr = c.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,176,72,${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(255,140,50,${.09 * nn * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
+          c.fillStyle = gr; c.fillRect(cx - r, cy - r, r * 2, r * 2);
         }
-        g.restore();
+        c.restore();
       });
+      g.globalCompositeOperation = 'lighter';
+      const hh = layer(c => { c.globalCompositeOperation = 'lighter'; halos(c); }); if (hh) g.drawImage(hh, 0, 0, cw, ch); else halos(g);
       g.globalCompositeOperation = 'source-over';
     }
     function sunLayers(bw, bh, I, tm, cols0, src) {
