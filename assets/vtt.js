@@ -573,7 +573,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (wxNc.width !== Math.round(cw * dpr) || wxNc.height !== Math.round(ch * dpr)) { wxNc.width = Math.round(cw * dpr); wxNc.height = Math.round(ch * dpr); }
       const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
-      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.23 + .11 * I)})`; n.fillRect(x0, y0, bw, bh);
+      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.06 + .32 * I)})`; n.fillRect(x0, y0, bw, bh);
       const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); });
       const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
       n.globalCompositeOperation = 'destination-out';
@@ -703,20 +703,20 @@
           });
         });
       } else if (t === 'sun') {
-        const nn = wxNight(wxP.w), tm = Math.min(wxP.w, 100) / 100, key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(I * 10) + '|' + Math.round(tm * 24) + '|' + Math.round(nn * 24);
+        const nn = wxNight(wxP.w), Ir = I + (.6 - I) * nn, tm = Math.min(wxP.w, 100) / 100, key = Math.round(bw / 20) + '|' + Math.round(bh / 20) + '|' + Math.round(Ir * 10) + '|' + Math.round(tm * 24) + '|' + Math.round(nn * 24);
         const cols = nn ? [mixc(sunColors(1)[0].split(',').map(Number), MOONC[0], nn).join(','), mixc(sunColors(1)[1].split(',').map(Number), MOONC[1], nn).join(',')] : null;
-        if (!wxSun || wxSun.key !== key) wxSun = Object.assign({ key }, sunLayers(bw, bh, I, tm, cols, nn ? [bw * (1.1 + (.72 - 1.1) * nn), -bh * (.04 + .06 * nn)] : null));
+        if (!wxSun || wxSun.key !== key) wxSun = Object.assign({ key }, sunLayers(bw, bh, Ir, tm, cols, nn ? [bw * (1.1 + (.72 - 1.1) * nn), -bh * (.04 + .06 * nn)] : null));
         if (nn) nightPass(g, cw, ch, x0, y0, bw, bh, nn, I);
         const c = wxSun.c, sx = x0 + wxSun.sx, sy = y0 + wxSun.sy, fa = 1 - .35 * nn;
         g.globalCompositeOperation = 'lighter';
         const R2 = Math.max(bw, bh) * .9, gl = g.createRadialGradient(sx, sy, 0, sx, sy, R2);
-        gl.addColorStop(0, `rgba(${c[0]},1)`); gl.addColorStop(.35, `rgba(${c[0]},.4)`); gl.addColorStop(.7, `rgba(${c[1]},.14)`); gl.addColorStop(1, `rgba(${c[1]},0)`); g.globalAlpha = (.045 + I * .085) * fa;
+        gl.addColorStop(0, `rgba(${c[0]},1)`); gl.addColorStop(.35, `rgba(${c[0]},.4)`); gl.addColorStop(.7, `rgba(${c[1]},.14)`); gl.addColorStop(1, `rgba(${c[1]},0)`); g.globalAlpha = (.045 + Ir * .085) * fa;
         g.fillStyle = gl; g.fillRect(x0, y0, bw, bh);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
         g.globalAlpha = (.6 + .4 * Math.sin(wxT * .35)) * .25 * fa; g.drawImage(wxSun.a, x0, y0, bw, bh);
         g.globalAlpha = (.6 + .4 * Math.sin(wxT * .27 + 2)) * .25 * fa; g.drawImage(wxSun.b, x0, y0, bw, bh);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = `rgba(${c[0]},${(.01 + I * .018) * fa})`; g.fillRect(x0, y0, bw, bh);
+        g.fillStyle = `rgba(${c[0]},${(.01 + Ir * .018) * fa})`; g.fillRect(x0, y0, bw, bh);
       } else if (t === 'ember') {
         const N = Math.min(1800, Math.round((300 + I * 620) * area)); while (wxParts.length < N) wxParts.push({ x: rnd(x0, x1), y: rnd(y0, y1), t: rnd(0, 4), life: rnd(1.5, 4), r: rnd(1, 2.8), ph: rnd(0, 6.28) }); if (wxParts.length > N) wxParts.length = N;
         g.globalCompositeOperation = 'lighter';
