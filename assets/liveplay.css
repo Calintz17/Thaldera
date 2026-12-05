@@ -1411,3 +1411,15 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-notetxt{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.5;}
 .lp-notetx{width:100%;box-sizing:border-box;min-height:140px;resize:vertical;font:15px/1.5 var(--body);color:inherit;background:rgba(0,0,0,.28);border:1px solid var(--lp-line);border-radius:8px;padding:10px 12px;}
 @media(max-width:700px){.lp-pgrid{gap:6px}.lp-prof dl>div{grid-template-columns:1fr;gap:2px}}
+
+/* v322 : bloc Bonus agrandi, chiffres alignes sur une meme ligne (rangee libelle fixe + chiffre centre dans le reste) */
+.lp-primary .lp-r7 .lp-tile{display:grid!important;grid-template-rows:24px 1fr;justify-items:center;align-items:center;gap:0;min-height:70px;height:70px;padding:0 2px 2px;position:relative;}
+.lp-primary .lp-r7 .lp-tile span{grid-row:1;align-self:end;display:flex;align-items:center;justify-content:center;gap:4px;height:20px;font:700 12px/1 var(--body)!important;letter-spacing:.02em!important;white-space:nowrap!important;}
+.lp-primary .lp-r7 .lp-tile span .lp-bg3{width:16px;height:16px;flex:none;}
+.lp-primary .lp-r7 .lp-tile b{grid-row:2;align-self:center;display:block;font-size:36px!important;line-height:1;font-variant-numeric:tabular-nums;text-align:center;}
+.lp-primary .lp-r7 .lp-tile .lp-tsub{position:absolute;left:0;right:0;bottom:2px;font-size:9px;line-height:1;}
+@media(max-width:900px){.lp-primary .lp-r7 .lp-tile b{font-size:30px!important;}.lp-primary .lp-r7 .lp-tile span{font-size:11px!important;}}
+.lp-primary .lp-r7 .lp-tile{grid-template-rows:1fr;}
+.lp-primary .lp-r7 .lp-tile span{position:absolute;top:5px;left:0;right:0;height:14px;align-self:auto;}
+.lp-primary .lp-r7 .lp-tile b{grid-row:1;padding-top:6px;}
+.lp-primary .lp-r7 .lp-tile span .lp-bg3{position:static!important;margin:0!important;}
