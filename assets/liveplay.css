@@ -1393,3 +1393,21 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-pact>.lp-pgrp,.lp-pact>.lp-psend{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding:0;border:0;margin:0;}
 .lp-pact button,.lp-psend select{width:100%;min-width:0;}
 }
+
+/* v321 : sens passifs, maitrises, notes */
+.lp-sheet .lp-passives,.lp-sheet .lp-prof,.lp-sheet .lp-note{margin:12px 0;padding:15px;}
+.lp-pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.lp-pgrid .lp-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:68px;}
+.lp-pgrid .lp-tile span{font-size:12px;color:var(--lp-mut);}
+.lp-pgrid .lp-tile b{font-size:24px;}
+.lp-prof dl{margin:0;display:grid;gap:10px;}
+.lp-prof dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;}
+.lp-prof dt{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--lp-gold);}
+.lp-prof dd{margin:0;font-size:15px;line-height:1.45;}
+.lp-noteh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
+.lp-noteh h3{margin:0!important;}
+.lp-noteb{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--lp-gold);background:transparent;border:1px solid var(--lp-line);border-radius:8px;padding:7px 14px;cursor:pointer;}
+.lp-noteb:hover{background:rgba(255,255,255,.06);}
+.lp-notetxt{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.5;}
+.lp-notetx{width:100%;box-sizing:border-box;min-height:140px;resize:vertical;font:15px/1.5 var(--body);color:inherit;background:rgba(0,0,0,.28);border:1px solid var(--lp-line);border-radius:8px;padding:10px 12px;}
+@media(max-width:700px){.lp-pgrid{gap:6px}.lp-prof dl>div{grid-template-columns:1fr;gap:2px}}

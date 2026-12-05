@@ -318,6 +318,7 @@
     if (!o.gv) { const old = Array.isArray(s && s.prep) ? s.prep : []; o.prep = c.spells.filter(x => x.lst && x.pre).map(x => x.n).concat(old.filter(n => lsn.includes(n))); o.prep = o.prep.filter((n, i, a) => a.indexOf(n) === i); o.gv = 150; }
     if (!Array.isArray(o.prep)) o.prep = [];
     if (!o.seeded) { const seed = (c.items || []).map((it, i) => ({ id: 's' + i, n: it.n, qty: it.qty || 1, max: it.max || 0, used: it.used || 0, note: it.note || '' })); o.items = seed.concat(o.items); o.res = Object.assign({}, (c.init || {}).res || {}, o.res); o.seeded = 1; }
+    if (typeof o.note !== 'string') o.note = '';
     if (!o.coins) o.coins = { pp: 0, gp: o.gold || 0, ist: 0, sp: 0, cp: 0 };
     syncLib(c, o);
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
@@ -1395,11 +1396,21 @@
 
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
+      ${ficheExtra(c, st)}
       ${purse(st, c.id)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
 
+  function ficheExtra(c, st) {
+    const f = c.fiche || {}, p = f.passives || {}, m = f.maitrises || {};
+    const pt = [['Perception passive', p.perception], ['Investigation passive', p.investigation], ['Intuition passive', p.intuition]].filter(x => x[1] != null);
+    const grp = [['Armures', m.armures], ['Armes', m.armes], ['Outils', m.outils], ['Langues', m.langues]].filter(x => x[1] && x[1].length);
+    const ed = view.noteEdit === c.id, txt = ed ? (view.noteDraft != null ? view.noteDraft : st.note) : st.note;
+    return `${pt.length ? `<section class="lp-block lp-passives"><h3>Sens passifs</h3><div class="lp-pgrid">${pt.map(x => `<div class="lp-tile"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div></section>` : ''}
+      ${grp.length ? `<section class="lp-block lp-prof"><h3>Maîtrises et langues</h3><dl>${grp.map(g => `<div><dt>${g[0]}</dt><dd>${g[1].map(esc).join(', ')}</dd></div>`).join('')}</dl></section>` : ''}
+      <section class="lp-block lp-note"><div class="lp-noteh"><h3>Notes</h3><button type="button" class="lp-noteb" data-act="noteedit">${ed ? 'Valider' : 'Modifier'}</button></div>${ed ? `<textarea class="lp-notetx" id="lp-note" rows="6" placeholder="Notes du joueur">${esc(txt)}</textarea>` : txt.trim() ? `<p class="lp-notetxt">${esc(txt)}</p>` : '<p class="lp-empty">Aucune note.</p>'}</section>`;
+  }
   function dmView() {
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
@@ -1503,6 +1514,7 @@
     if (a === 'pwx') { hideTip(); view.poppw = [b.dataset.key, +b.dataset.i]; return render(); }
     if (a === 'rollx') { view.roll = null; return render(); }
     if (a === 'jetsp') return jetSpell(c, cfgOf(c).spells.find(x => x.n === b.dataset.key));
+    if (a === 'noteedit') { if (view.noteEdit === c) { const t = root.querySelector('#lp-note'), st = S(c); const v = t ? t.value : st.note; view.noteEdit = null; view.noteDraft = null; if (v !== st.note) { st.note = v; return save(c, { label: 'Notes modifiées', kind: 'note' }); } return render(); } view.noteEdit = c; view.noteDraft = null; render(); const t = root.querySelector('#lp-note'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
     if (a === 'undo') return undo(c);
     if (a === 'rsk') { const cf = cfgOf(c), k = cf.skills[+b.dataset.i], r = rd(20), eff = cf.reliable && /[PE]/.test(k[3]) && r < 10 ? 10 : r, tot = eff + k[2]; return showRoll(c, k[0] + ' (' + k[1] + ')', [`d20 ${r}${eff !== r ? ' → 10 (Talent fiable)' : ''} ${signed(k[2])}`], `${k[0]} : ${tot}`, tot); }
     if (a === 'rhit') return jetWeapon(c, b.dataset.key, 'hit');
@@ -1587,6 +1599,7 @@
     if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     if (stale()) return;
+    root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }

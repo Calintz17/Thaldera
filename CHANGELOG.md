@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v321 : fiche de personnage, onglet Fiche : blocs Sens passifs (perception, investigation, intuition), Maîtrises et langues (armures, armes, outils, langues, tirés des PDF) et Notes du joueur (texte libre, bouton Modifier en haut à droite, modifiable par tous, sauvegardé dans l etat du perso).
 - v320 : nuit avec vision dynamique : la lumiere des lampes n apparait que dans la zone que le joueur voit en ce moment (plus de lampes visibles a travers les murs, dans un autre batiment).
 - v319 : nuit : la lumiere des lampes s arrete aux murs et aux portes fermees (meme polygone de vue que le brouillard).
 - v318 : PNJ du Manoir des Ligaments (Kinoleon, Bourpif, Nolbrim) : leur propre visuel s affiche, et le visuel se met a jour quand on passe d un PNJ a un autre dans le meme lieu ; liste Continent : Istra puis Thaldera en tete (explorateur et tableau MJ), maps continentales en tete de la liste Map ; filtre bleu de nuit x4.
