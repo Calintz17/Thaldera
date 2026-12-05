@@ -543,7 +543,7 @@
     /* meteo procedurale (vue de dessus) : canvas ecran rogne sur la map, parametres {t, i (1-100), w (0-100)} dans S.opt.wp */
     const WX = { rain: 'Pluie', blood: 'Pluie de sang', acid: 'Pluie d\'acide', snow: 'Neige', sand: 'Tempête de sable', fog: 'Brume', sun: 'Soleil', ember: 'Braises' };
     const wxc = document.createElement('canvas'); wxc.className = 'vtt-wxc'; root.insertBefore(wxc, wxEl.nextSibling);
-    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxRings = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0, wxAcc = 0, wxSun = null;
+    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxRings = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0, wxAcc = 0, wxSun = null, wxBolt = null, wxBoltLast = -99;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const DX = Math.cos(.35), DY = Math.sin(.35);
     function wxSet(p) {
@@ -551,7 +551,7 @@
       const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(0, Math.min(p.t === 'sun' ? 135 : 100, Math.abs(+p.w) || 0)) } : null;
       const chg = (np && wxP && np.t !== wxP.t) || (!!np !== !!wxP);
       wxP = np;
-      if (chg) { wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxAcc = 0; wxSun = null; }
+      if (chg) { wxBolt = null; wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxAcc = 0; wxSun = null; }
       if (!wxP) { cancelAnimationFrame(wxRaf); wxRaf = 0; wxc.style.display = 'none'; return; }
       wxc.style.display = 'block';
       if (!wxRaf) { wxLast = performance.now(); wxRaf = requestAnimationFrame(wxTick); }
@@ -639,6 +639,46 @@
       };
       return { a: mk(1), b: mk(7), c: cols, sx, sy };
     }
+    /* foudre : trace en polygones (deplacement du point milieu) + branches, coordonnees relatives a la map, 0,7 s */
+    function boltMake() {
+      const jag = (a, b, depth, amp) => {
+        let pts = [a, b];
+        for (let d = 0; d < depth; d++) {
+          const n = [pts[0]];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p = pts[i], q = pts[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), o = (Math.random() - .5) * 2 * L * amp;
+            n.push([(p[0] + q[0]) / 2 - dy / (L || 1) * o, (p[1] + q[1]) / 2 + dx / (L || 1) * o], q);
+          }
+          pts = n;
+        }
+        return pts;
+      };
+      const side = Math.random() < .5 ? -1 : 1, a = [.5 + side * rnd(.05, .4), rnd(-.05, .12)], b = [a[0] - side * rnd(.05, .3), rnd(.55, .95)];
+      const main = jag(a, b, 6, .2), lines = [{ pts: main, w: 1 }];
+      const br = (pts, w, lvl) => {
+        for (let i = 6; i < pts.length - 6; i += 1) {
+          if (Math.random() > (lvl ? .06 : .11)) continue;
+          const p = pts[i], dir = Math.atan2(b[1] - a[1], b[0] - a[0]) + (Math.random() < .5 ? -1 : 1) * rnd(.35, .9), L = rnd(.08, .2) / (lvl + 1), q = [p[0] + Math.cos(dir) * L * .8, p[1] + Math.sin(dir) * L];
+          const bp = jag(p, q, 4, .22); lines.push({ pts: bp, w: w * .5 }); if (lvl < 1) br(bp, w * .5, lvl + 1);
+        }
+      };
+      br(main, 1, 0);
+      return { t0: wxT, lines };
+    }
+    function boltDraw(g, x0, y0, bw, bh, sc) {
+      const e = wxT - wxBolt.t0; if (e > .7) { wxBolt = null; return; }
+      /* eclair rapide : montee, creux, second coup, puis decroissance */
+      const a = e < .05 ? e / .05 : e < .11 ? 1 - (e - .05) / .06 * .55 : e < .17 ? .45 + (e - .11) / .06 * .55 : Math.exp(-(e - .17) * 8);
+      const al = Math.max(0, a) * (.85 + Math.random() * .15);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.fillStyle = `rgba(110,160,255,${.07 * al})`; g.fillRect(x0, y0, bw, bh);
+      const pass = (lw, col, blur, sh) => { g.lineWidth = lw; g.strokeStyle = col; g.shadowColor = sh; g.shadowBlur = blur; wxBolt.lines.forEach(l => { g.lineWidth = Math.max(.6, lw * l.w); g.beginPath(); l.pts.forEach((p, i) => { const X = x0 + p[0] * bw, Y = y0 + p[1] * bh; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); }); };
+      pass(12 * sc, `rgba(110,165,255,${.5 * al})`, 34 * sc, `rgba(110,170,255,${.9 * al})`);
+      pass(4.5 * sc, `rgba(185,215,255,${.75 * al})`, 12 * sc, `rgba(170,210,255,${al})`);
+      pass(1.5 * sc, `rgba(255,255,255,${al})`, 4 * sc, `rgba(255,255,255,${al})`);
+      g.restore();
+    }
+    V.stormBolt = () => { wxBolt = boltMake(); wxFlash = Math.max(wxFlash, 1); };
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
       wxRaf = requestAnimationFrame(wxTick);
@@ -671,9 +711,10 @@
         });
         if (I >= .8) {
           if (!wxNext) wxNext = wxT + rnd(1.5, 4);
-          if (wxT >= wxNext) { wxFlash = 1; wxNext = wxT + rnd(2.5, 7) * (1.3 - I * .6); if (Math.random() < .4) setTimeout(() => { wxFlash = Math.max(wxFlash, .7); }, 160); }
+          if (wxT >= wxNext) { wxFlash = 1; if (!wxBolt && wxT - wxBoltLast > 10 && Math.random() < .4) { wxBolt = boltMake(); wxBoltLast = wxT; } wxNext = wxT + rnd(2.5, 7) * (1.3 - I * .6); if (Math.random() < .4) setTimeout(() => { wxFlash = Math.max(wxFlash, .7); }, 160); }
         }
         if (wxFlash > .01) { g.fillStyle = `rgba(255,255,255,${Math.min(.92, wxFlash * .9)})`; g.fillRect(x0, y0, bw, bh); wxFlash *= Math.pow(.0025, dt); }
+        if (wxBolt) boltDraw(g, x0, y0, bw, bh, sc);
       } else if (t === 'snow') {
         /* meme principe que la pluie (vue de dessus, chute vers la camera) mais flocons ronds, lents et erratiques */
         const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1500, Math.round((120 + I * 900) * area));
