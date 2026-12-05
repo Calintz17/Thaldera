@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v329 : foudre ancree en haut de la map : le point de depart de chaque eclair est desormais sur le bord haut de l image (plus jamais au milieu).
 - v328 : meteo pluie (intensite 80 et plus) : une foudre tombe par intermittence rare (au plus toutes les 10 s, environ une fois sur deux des flashs) en meme temps que le flash blanc. Trace en polygones avec branches, trois couches (halo bleu clair flou, couche bleu-blanc, coeur blanc fin), 0,7 s maximum avec double coup.
 - v327 : bloc Bonus : chiffres divises par 2 (18 px) et centres dans l'espace libre sous le libelle ; animation de bouclier sur la tuile CA retiree (planche supprimee). L'aura de Bouclier sur le token de la map reste.
 - v326 : l'aura de Bouclier sur le token de la map disparait avec l'effet de CA de la fiche (apres 30 s ou bouton de fin), en plus de la fin du round d'initiative ; l'expiration au bout de 30 s ne depend plus de la presence du MJ.

@@ -653,7 +653,7 @@
         }
         return pts;
       };
-      const side = Math.random() < .5 ? -1 : 1, a = [.5 + side * rnd(.05, .4), rnd(-.05, .12)], b = [a[0] - side * rnd(.05, .3), rnd(.55, .95)];
+      const side = Math.random() < .5 ? -1 : 1, a = [.5 + side * rnd(.05, .4), -.03], b = [a[0] - side * rnd(.05, .3), rnd(.55, .95)];
       const main = jag(a, b, 6, .2), lines = [{ pts: main, w: 1 }];
       const br = (pts, w, lvl) => {
         for (let i = 6; i < pts.length - 6; i += 1) {
