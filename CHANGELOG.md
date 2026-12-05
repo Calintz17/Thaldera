@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v317 : nuit : rayon de lune réduit à un filet (léger en intensité Légère, absent à partir de Forte) ; filtre bleu max (Tempête) = ancien niveau Modérée.
 - v316 : nuit : le slider d intensite regle desormais la noirceur du filtre bleu (de clair a fonce) ; le rayon de lune garde une intensite fixe, toujours superpose au voile.
 - v315 : envoi de monnaie atomique : une seule transaction serveur (debit, credit, journal des deux persos), anti-doublon par identifiant de requete, message envoyes uniquement apres confirmation, refus hors ligne.
 - v314 : monnaies : Envoyer et le selecteur de destinataire sur la meme ligne a droite de Ajouter, selecteur reduit, ligne centree dans l encadre.
