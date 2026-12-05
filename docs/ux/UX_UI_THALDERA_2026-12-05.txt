@@ -1,0 +1,760 @@
+UX / UI THALDERA CODEX : AUDIT HOLISTIQUE ET PROPOSITION DE REFONTE (style TFT, formes carrées)
+Date : 2026-12-05
+Destinataire : Astra (planches de design)
+Auteur de la demande : Roman (MJ)
+Version : 1
+Statut : proposition. Aucune refonte n'est appliquée dans le code. Une branche git `ux-proposal` porte ce document et un fichier de tokens de référence, `main` n'est pas modifiée.
+
+0. OBJET ET MODE D'EMPLOI
+1. Roman veut repartir de zéro sur l'esthétique et s'inspire de l'interface de Teamfight Tactics (TFT).
+2. Ce document contient : l'analyse de TFT, les principes à transposer, un système de design complet, l'inventaire de toutes les surfaces du codex (hors et dans Liveplay), une note de 0 à 100 par surface, la liste des flags sous 80, le catalogue des logos, la matrice des planches à dessiner.
+3. Contrainte de forme : pas d'hexagone. Carré partout, avec coins chanfreinés et coins en L.
+4. Astra peut produire les planches dans l'ordre de la section 7 sans rouvrir le code. Chaque surface porte son identifiant (G01, M02, L05, V02...) pour le suivi.
+5. Fiabilité : les surfaces notées V ont été capturées en live dans le navigateur de test. Les surfaces notées C ont été lues dans le code, sans capture. Les notes sont mon jugement, pas une mesure automatique. Les couleurs TFT sont échantillonnées sur vos captures (valeurs approchées, compression vidéo).
+
+1. ANALYSE DE TFT (vidéo de 71 s, 5 captures, article Medium)
+1.1 Sources utilisées
+1. Vidéo mp4 de 71 s (1914 x 1076) : 14 images extraites, une toutes les 5 s. Elle montre la boutique, un combat, le Team Planner et plusieurs infobulles.
+2. 5 captures fournies : boutique à 5 cartes, colonne de traits, bandeau de manches, plateau niveau 4, infobulle Buy XP.
+3. Article Medium « TFT, an amazing user experience » : la copie obtenue décrit surtout des principes (traits codés par couleur, état du système toujours visible, messages d'erreur utiles, hiérarchie haut / plateau / bas, vocabulaire constant, minimalisme). Il ne documente ni raretés, ni animations, ni typographie, ni cadres. Toute la partie visuelle ci-dessous vient donc de la vidéo et des captures.
+
+1.2 Structure d'écran
+1. Le centre est libre : le plateau occupe l'écran, l'interface vit sur les bords.
+2. Haut centre : étape (3-5), icônes de manches, minuteur chiffré, fine barre cyan qui se vide.
+3. Haut droite : 3 boutons carrés (profil, notes, réglages).
+4. Gauche : colonne de traits actifs (pastille de palier, nom, chiffres de paliers « 3 > 4 > 5 »).
+5. Droite : classement des 8 joueurs (nom, PV en chiffre, pastille ronde cerclée).
+6. Bas : un seul panneau ancré. À gauche niveau + barre d'expérience, probabilités de rareté colorées (gris, vert, bleu, violet, orange), or avec pièce, intérêts avec flamme. Colonne de 2 boutons (Acheter XP, Relancer). Puis 5 cartes de champions.
+
+1.3 Cartes de champions (rareté)
+1. Illustration pleine carte, 2 traits en bas à gauche avec leur icône, nom en gras en bas à gauche, coût avec pièce en bas à droite.
+2. Une barre de couleur occupe le bas de la carte et un liseré extérieur reprend la même couleur : gris, vert, bleu, violet, or.
+3. Le violet est un dégradé : la barre passe d'un violet sombre (#4E224F) à un violet vif (#7F0F67) de gauche à droite. L'or passe d'un brun chaud (#5C3815) à un orange doré (#9F6316).
+4. Un slot vide garde son cadre avec une silhouette sombre (#081110), il ne disparaît jamais.
+5. Les icônes de traits sont larges, nettes, colorées, avec dégradé, dans un petit cadre.
+
+1.4 Relevé de couleurs (échantillonné sur la capture de boutique)
+1. Fond sous les cartes : #080A0B. Fond de la barre haute : #111825. Slot vide : #081110.
+2. Cadres : laiton foncé (#463714 à #8C7440 sur les bords), fil intérieur très sombre (#0D1413).
+3. Barres de rareté : or #5C3815 → #9F6316, gris #172432 → #1F272F, bleu #1B224A → #214F76, violet #4E224F → #7F0F67, vert #15402C.
+4. Accent cyan des barres de temps et d'expérience : #62D1D4 sur piste #0C1517.
+5. Boutons Acheter XP et Relancer : fond #1D2F3B (panneau bleu nuit à dégradé), icône cyan pour XP et or pour Relancer, texte clair #F5FFFF.
+6. Barres de vie en combat : vert segmenté, mana bleue fine dessous, nombres flottants verts (« +146 »).
+
+1.5 Interactions observées
+1. Survol : lueur autour de la carte ou du bouton, curseur main, infobulle presque immédiate (Refresh [D], Buy XP [F], trait Slayer, objet Kraken's Fury).
+2. Infobulle : fond noir, filet doré, titre, raccourci clavier entre crochets, texte court, coût avec pièce. Les infobulles de trait listent les paliers avec le palier actif en blanc et les autres en gris, avec les portraits des champions du trait.
+3. Clic : la carte achetée quitte le slot, le slot reste vide ; les compteurs d'or changent à l'instant ; une bannière « Combat » biseautée apparaît en haut pendant 2 s à 3 s.
+4. Boutons Clear / Snapshot / Undo du Team Planner : cadre laiton, Undo grisé tant qu'il n'y a rien à annuler.
+5. Fenêtre modale (Team Planner) : titre en capitales, point d'aide, interrupteurs turquoise, grille de portraits, compositions en slots avec barre de rareté.
+6. Les barres de minuteur se vident de droite à gauche sur piste noire, une seule couleur.
+
+2. PRINCIPES À TRANSPOSER SUR THALDERA (en forme carrée)
+1. Les bords portent l'interface, le centre reste au contenu (carte, fiche, scène).
+2. Un seul panneau d'action ancré en bas pour chaque surface de jeu (Liveplay, VTT, Scène).
+3. La rareté se lit en 1 seconde : barre de couleur en bas + liseré extérieur, du gris à l'or.
+4. Le dégradé signale le haut de gamme : violet et or sont des dégradés, gris et vert sont plats.
+5. Chaque nombre important a une icône large et colorée dans un cadre.
+6. Un cadre laiton unique pour tout : bouton, carte, panneau, infobulle.
+7. L'état se voit sans lire : les slots vides gardent leur cadre, les actions indisponibles sont grisées mais lisibles.
+8. Les barres ont une grammaire : PV segmentés, timers pleins fins, ressources en cases.
+9. Chaque action affiche son raccourci et son coût dans l'infobulle.
+10. Le retour d'action est instantané : nombre flottant, lueur, vibration de 60 ms.
+
+3. SYSTÈME DE DESIGN PROPOSÉ
+3.1 Palette de base (36 variables au total, remplace 792)
+Fonds
+1. --nuit-0 #070A0F : fond d'application
+2. --nuit-1 #0B1119 : panneaux
+3. --nuit-2 #111A26 : cartes
+4. --nuit-3 #18232F : survol, ligne active
+5. --creux #081110 : slot vide, piste de barre
+Laiton (cadres)
+6. --laiton-hi #C8AA6E : filet clair, texte d'accent
+7. --laiton-md #8C7440 : cadre standard
+8. --laiton-lo #463714 : fil intérieur, séparateurs
+Cyan (action)
+9. --cyan #62D1D4 : action principale, barres d'expérience et de temps, focus
+10. --cyan-lo #0E6E78 : fond d'élément actif
+Texte
+11. --texte #F0E6D2 : texte principal
+12. --texte-2 #A09B8C : secondaire
+13. --texte-3 #5B5A56 : désactivé
+Statuts
+14. --pv-ok #3CC24F, 15. --pv-mid #E3A84B, 16. --pv-bas #E84057, 17. --pv-temp #62D1D4, 18. --soin #4AD4A0, 19. --degat #E84057
+Raretés (voir 3.2) : 20 à 31 (6 teintes de base + 6 teintes hautes)
+Attitude des PNJ : 32 allié #3CC24F, 33 neutre #8A939B, 34 hostile #E84057, 35 inconnu #A979E4
+36 --focus #62D1D4
+
+3.2 Raretés (reprend les 5 raretés réelles des objets + artefact)
+1. Commun (186 objets) : gris plat. Barre #1F272F, liseré #8A939B.
+2. Peu commun (88) : vert plat. Barre #15402C, liseré #53A96D.
+3. Rare (69) : bleu plat. Barre #214F76, liseré #548DE6.
+4. Très rare (32) : violet en dégradé gauche → droite #4E224F → #7F0F67 → #B04AE0 ; liseré #A979E4 avec lueur.
+5. Légendaire (7) : or en dégradé #5C3815 → #9F6316 → #E3A84B ; liseré #E3A84B avec lueur et balayage de lumière au survol.
+6. Artefact (1+) : prisme (rouge → or → cyan), cadre double.
+7. Inconnu : gris pointillé.
+Règle d'usage : barre de 6 px en bas de carte, liseré extérieur de 2 px, jamais de fond plein de la couleur.
+
+3.3 Typographie
+1. Titres, étiquettes capitales, noms propres : Cinzel 600, capitales, interlettrage 0,08 em.
+2. Interface, chiffres, tableaux : Inter 500 / 700, chiffres tabulaires.
+3. Lore et citations : Lora, uniquement pour le texte long.
+4. Échelle : 12, 14, 16, 20, 24, 32, 48, 64 px. Le minimum passe de 9 px à 12 px (aujourd'hui 49 déclarations sur 123 sont sous 12 px).
+5. À retirer du chargement après vérification : Alegreya et Alegreya Sans (aucun usage trouvé dans le CSS).
+
+3.4 Formes
+1. Rayon 0 par défaut. Champs de saisie : 2 px.
+2. Chanfrein de 6 px sur les coins haut-droit et bas-gauche pour boutons principaux, cartes et panneaux (clip-path polygon).
+3. Coins en L de 10 px sur les cartes de monde et les panneaux (déjà présents sur l'accueil).
+4. Ni pilule, ni cercle, ni hexagone. Exception à trancher : les tokens du VTT (voir section 8).
+5. Avatars et chibis : vignettes carrées cadrées.
+
+3.5 Composants de base
+Bouton principal (modèle Acheter XP)
+1. Fond dégradé #1D2F3B → #0E1A24, cadre laiton 2 px, chanfrein 6 px.
+2. Libellé capitales 12 px à gauche, icône 24 px en dégradé cyan à droite, ligne de coût dessous avec pièce.
+Bouton secondaire (modèle Relancer) : même gabarit, fond brun sombre #2A1F10, icône or.
+Bouton danger : fond #2A1014, icône rouge. Bouton fantôme : cadre laiton-lo, texte secondaire.
+Cadre standard : bordure 2 px dégradée (laiton-hi → laiton-md → laiton-lo), intervalle 1 px sombre, fil intérieur 1 px laiton-lo.
+Carte : fond nuit-2, image plein cadre, nom en bas à gauche, valeur à droite, barre de rareté de 6 px.
+Barre de PV : hauteur 14 px, segments de 10 PV, piste #081110, fantôme blanc 400 ms, flash soin.
+Barre fine (timer, expérience) : 4 px, cyan sur #0C1517, rouge pulsé sur le dernier 20 %.
+Cases de ressource : carré 16 px chanfreiné, pleine / entamée / vide.
+Infobulle : voir G08.
+Onglets : carré 56 px, icône + libellé 11 px, actif = cadre laiton + barre cyan 2 px.
+
+3.6 États (7)
+1. Repos
+2. Survol : filet laiton-hi, lueur cyan 8 px à 30 %, montée de 2 px pour les cartes
+3. Pressé : descente de 1 px, luminosité 90 %, durée 60 ms
+4. Focus clavier : contour cyan 2 px, décalage 2 px
+5. Sélectionné / actif : fond cyan-lo à 40 %, barre cyan 2 px
+6. Désactivé : luminosité 50 %, saturation 40 %, texte lisible
+7. Verrouillé : hachures diagonales 6 px, cadenas 16 px
+
+3.7 Mouvement
+1. Durées : 90 ms (survol), 160 ms (ouverture, fermeture), 280 ms (changement de page).
+2. Courbe unique : cubic-bezier(.2, .8, .2, 1).
+3. Nombres flottants (dégâts, soins, jets) : montée de 24 px en 700 ms avec fondu.
+4. Balayage de lumière sur raretés très rare et légendaire au survol, 280 ms.
+5. prefers-reduced-motion : toutes les animations coupées sauf le changement de valeur.
+
+3.8 Espacement et grille
+1. Unité de 4 px. Espacements : 4, 8, 12, 16, 24, 32.
+2. Panneaux : marge interne 16 px, espacement entre blocs 8 px.
+3. Alignement : tous les nombres en chiffres tabulaires, alignés sur la ligne de base de leur libellé.
+
+3.9 Responsive (3 points au lieu de 26)
+1. 1280 px et plus : desktop.
+2. 768 à 1279 px : tablette.
+3. Moins de 768 px : mobile, barre de navigation en bas à 5 slots, cibles tactiles de 44 px.
+4. Pointer coarse : mêmes composants, zones agrandies.
+
+4. AUDIT NOTÉ (0 à 100)
+4.1 Méthode
+1. Chaque surface reçoit 4 notes : A (alignement), C (couleur), T (taille et typographie), F (forme et logo).
+2. La note globale est la moyenne arrondie des 4. Tout ce qui est sous 80 est flaggé pour Astra.
+3. Source : V = capture écran, V+C = capture et code, C = code seul (note moins fiable de 5 à 10 points).
+4. Barème : 90+ cohérent avec le système cible, 80 à 89 bon, 70 à 79 corrections locales, 50 à 69 refaire le composant, moins de 50 refondre.
+
+4.2 Synthèse
+1. 80 surfaces auditées, 79 sous 80 (99 %).
+2. Moyenne générale : 66.
+3. Global : 9 surfaces, moyenne 67, 9 flaggées.
+4. Monde : 10 surfaces, moyenne 73, 9 flaggées.
+5. Savoir : 8 surfaces, moyenne 72, 8 flaggées.
+6. Patch notes : 1 surfaces, moyenne 69, 1 flaggées.
+7. Liveplay : 22 surfaces, moyenne 68, 22 flaggées.
+8. Scène (MJ) : 10 surfaces, moyenne 66, 10 flaggées.
+9. VTT : 11 surfaces, moyenne 63, 11 flaggées.
+10. Transversal : 9 surfaces, moyenne 47, 9 flaggées.
+3. Constats majeurs (dans l'ordre d'impact)
+1. Aucune base commune : 792 variables de couleur, 98 tailles de police, 12 rayons, 26 points de rupture.
+2. Les menus déroulants, les boutons de retour et les chips existent en 2 à 3 variantes chacun.
+3. Texte sous 12 px dans Liveplay et le poste MJ (49 déclarations sur 123), donc lecture difficile sur mobile.
+4. Les raretés sont codées en couleur de liseré seulement, sans barre ni dégradé.
+5. Les barres de PV n'indiquent aucun seuil (50 %, 25 %).
+6. Le débordement de texte dans la carte « Manoir des Ligaments » et la barre d'en-tête tronquée sur mobile sont des défauts visibles aujourd'hui.
+7. Le lecteur de documents (parchemin) et le poste Musique n'ont aucune parenté de cadre avec le reste.
+
+4.3 Tableau des notes
+ID | Surface | Src | A | C | T | F | Note | Flag
+G01 | Marque THALDERA CODEX (header) | V | 85 | 80 | 78 | 68 | 78 | FLAG
+G02 | Barre supérieure (header) | V | 80 | 78 | 72 | 70 | 75 | FLAG
+G03 | Recherche + liste de résultats | V+C | 82 | 80 | 75 | 72 | 77 | FLAG
+G04 | Interrupteur Joueur / MJ | V | 70 | 72 | 60 | 55 | 64 | FLAG
+G05 | Boutons de navigation (Atlas, Explorer, Savoir, Patch note, Liveplay, Scène) | V | 85 | 70 | 80 | 70 | 76 | FLAG
+G06 | Menus déroulants (Savoir, Patch note, Liveplay) | V | 70 | 72 | 60 | 60 | 66 | FLAG
+G07 | Boutons retour / fermer (« Retour au Codex », ×) | V | 75 | 75 | 70 | 65 | 71 | FLAG
+G08 | Tooltips | C | 30 | 40 | 40 | 30 | 35 | FLAG
+G09 | Toasts et notifications | C | 60 | 62 | 58 | 55 | 59 | FLAG
+M01 | Accueil : titre CODEX + ornement | V | 82 | 85 | 80 | 78 | 81 | ok
+M02 | Cartes de monde (8 dont Les Enfers verrouillé) | V | 72 | 80 | 70 | 78 | 75 | FLAG
+M03 | Bandeau « Le groupe » (3 avatars) | V | 78 | 80 | 72 | 70 | 75 | FLAG
+M04 | Carte d'atlas (région) + contrôles de zoom | V | 78 | 70 | 70 | 62 | 70 | FLAG
+M05 | Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | V | 80 | 80 | 78 | 72 | 78 | FLAG
+M06 | Fiche continent ou région | V | 80 | 82 | 78 | 75 | 79 | FLAG
+M07 | Fiche ville ou lieu | C | 76 | 78 | 75 | 72 | 75 | FLAG
+M08 | Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | C | 74 | 72 | 72 | 70 | 72 | FLAG
+M09 | Étiquettes et pins de carte (rlab, .fl) | C | 70 | 68 | 62 | 60 | 65 | FLAG
+M10 | États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | V | 60 | 60 | 60 | 55 | 59 | FLAG
+J01 | Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | V | 78 | 75 | 70 | 68 | 73 | FLAG
+J02 | Journal de quêtes (30 en cours) | V | 80 | 78 | 76 | 70 | 76 | FLAG
+J03 | Runes de Philippa (10 posées) | V | 76 | 72 | 72 | 65 | 71 | FLAG
+J04 | Relations (24 alliés, 10 ennemis) | V | 74 | 74 | 72 | 66 | 72 | FLAG
+J05 | Résumé des parties (28 séances) | V | 78 | 76 | 74 | 70 | 74 | FLAG
+J06 | Documents (45 pièces, accordéon par lieu) | V | 76 | 74 | 72 | 68 | 72 | FLAG
+J07 | Lecteur de document (parchemin) | V | 70 | 55 | 60 | 60 | 61 | FLAG
+J08 | En-tête de journal (titre, compteur, ×) | V | 80 | 80 | 70 | 70 | 75 | FLAG
+P01 | Menu Patch note + page de version (hero, sections, arme, perso) | C | 72 | 70 | 68 | 66 | 69 | FLAG
+L01 | En-tête de fiche (retour, EN DIRECT, nom, classe) | V | 78 | 75 | 70 | 70 | 73 | FLAG
+L02 | Bloc PV (nombre, barre, PV temp) | V | 78 | 70 | 78 | 60 | 72 | FLAG
+L03 | Contrôles PV (Dégâts, Soins, Temp, champ montant) | V | 75 | 72 | 70 | 65 | 70 | FLAG
+L04 | Repos court / Repos long / Annuler | V | 72 | 70 | 65 | 62 | 67 | FLAG
+L05 | Bloc des 7 bonus (CA, Vitesse, Maîtrise, Initiative, Perception passive, DD, Att. sort) | V | 80 | 72 | 70 | 70 | 73 | FLAG
+L06 | Ressources de combat (cases d'emplacements, charges) | V | 70 | 62 | 60 | 75 | 67 | FLAG
+L07 | Caractéristiques (6 cases FOR à CHA) | V | 78 | 76 | 60 | 72 | 72 | FLAG
+L08 | Compétences (grille 3 x 6, pastille de maîtrise) | V | 76 | 74 | 62 | 68 | 70 | FLAG
+L09 | Ligne « Équipé » (pastilles d'objets) | V | 72 | 70 | 60 | 66 | 67 | FLAG
+L10 | Onglets (Actions, Sorts, Équipement, Capacités, Fiche, + Shapeshift, + Arsenal) | V | 74 | 70 | 70 | 65 | 70 | FLAG
+L11 | Onglet Actions (cartes d'action, à volonté, lancer, menus « une fois par jour ») | C | 70 | 68 | 66 | 66 | 68 | FLAG
+L12 | Onglet Sorts (par niveau, emplacements, filtres, concentration) | C | 68 | 66 | 64 | 64 | 66 | FLAG
+L13 | Onglet Équipement (slots, attunement, monnaies, envoi d'objets) | C | 68 | 64 | 64 | 62 | 64 | FLAG
+L14 | Onglet Capacités | C | 70 | 68 | 66 | 66 | 68 | FLAG
+L15 | Onglet Fiche (maîtrises, perception passive, bloc Note éditable) | C | 72 | 70 | 68 | 66 | 69 | FLAG
+L16 | Onglet Shapeshift (forme sauvage, bêtes, pastille de forme) | C | 68 | 64 | 64 | 62 | 64 | FLAG
+L17 | Onglet Arsenal (Philippa : atlas de cartes tarot) | C | 72 | 74 | 70 | 76 | 73 | FLAG
+L18 | Mini fiche (iframe : VTT, scène, solo, embed) | V+C | 66 | 68 | 64 | 64 | 66 | FLAG
+L19 | Vue MJ « Tour de contrôle » (3 cartes joueurs) | V | 74 | 68 | 60 | 66 | 67 | FLAG
+L20 | Résumé de combat (lignes d'attaque, dégâts, DD) | C | 66 | 64 | 62 | 62 | 64 | FLAG
+L21 | Cartes de sort / objet (hudcard, itemcard, gem, aura) | C | 64 | 66 | 62 | 60 | 63 | FLAG
+L22 | Fiche sur mobile (une colonne, portrait masqué) | V | 70 | 70 | 66 | 66 | 68 | FLAG
+S01 | Poste Scène : 3 colonnes (stage, présentation + musique, joueurs) | V | 80 | 76 | 72 | 68 | 74 | FLAG
+S02 | Panneau Présentation (continent, 6 chips de type, filtre, liste) | V | 78 | 70 | 72 | 66 | 72 | FLAG
+S03 | Panneau Musique (lecture, stop, boucle, chip Tous, filtre, pistes) | V | 60 | 55 | 60 | 60 | 59 | FLAG
+S04 | Stage de partage (vide, scène active, boutons Revenir / Arrêter) | V | 76 | 72 | 70 | 66 | 71 | FLAG
+S05 | Cartes joueurs côté MJ (PV, équipé, ressources, Ouvrir la fiche) | V | 70 | 66 | 56 | 62 | 64 | FLAG
+S06 | Poignée de repli de colonne | V | 70 | 68 | 60 | 60 | 64 | FLAG
+S07 | Overlay de scène côté joueur (fond, légende, points, Fermer, Arrêter, interrupteur MJ) | C | 72 | 70 | 66 | 64 | 68 | FLAG
+S08 | Boutique (tableau Objet / Prix / Qté / Utilité / Description, Acheter, Confirmer) | C | 68 | 64 | 62 | 60 | 64 | FLAG
+S09 | Initiative flottante (mj-init, sc-ini) | C | 66 | 64 | 60 | 60 | 62 | FLAG
+S10 | « Qui es-tu ? » (choix d'identité) et bouton « Ma fiche » | C | 66 | 64 | 62 | 60 | 63 | FLAG
+V01 | Canvas, grille, calibrage, brouillard | C | 78 | 72 | 70 | 72 | 73 | FLAG
+V02 | Barre d'outils (14 outils : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +/-, couche MJ) | C | 66 | 60 | 56 | 58 | 60 | FLAG
+V03 | Panneaux d'outils (mesure : règle, cercle, cône, cube, rayon ; vision ; météo ; grille) | C | 62 | 60 | 58 | 58 | 60 | FLAG
+V04 | Tokens (image, nom, PV, statuts, aura, bulles d'effet, rotation, taille) | C | 64 | 62 | 58 | 60 | 61 | FLAG
+V05 | Barres de PV des tokens | C | 62 | 64 | 56 | 56 | 60 | FLAG
+V06 | Menu contextuel de token et fenêtres (vtt-menu, vtt-pop) | C | 60 | 60 | 58 | 56 | 58 | FLAG
+V07 | D20 et affichage des jets | C | 65 | 64 | 60 | 62 | 63 | FLAG
+V08 | Météo, lampes et lumières | C | 70 | 66 | 64 | 64 | 66 | FLAG
+V09 | Timer rouge, ping, mesures | C | 66 | 64 | 62 | 60 | 63 | FLAG
+V10 | Tiroir (drawer), messages, toasts VTT | C | 62 | 62 | 58 | 58 | 60 | FLAG
+V11 | Effets de sorts (spellfx) | C | 75 | 74 | 70 | 72 | 73 | FLAG
+X01 | Système de couleurs | V+C | 35 | 30 | 35 | 35 | 34 | FLAG
+X02 | Typographie | V+C | 40 | 45 | 30 | 40 | 39 | FLAG
+X03 | Formes et rayons | V+C | 40 | 50 | 45 | 30 | 41 | FLAG
+X04 | Iconographie et logos | V+C | 45 | 45 | 40 | 40 | 42 | FLAG
+X05 | États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | V+C | 50 | 50 | 50 | 50 | 50 | FLAG
+X06 | Mouvement | C | 55 | 55 | 55 | 55 | 55 | FLAG
+X07 | Barres (PV, ressources, timer, progression) | V+C | 50 | 55 | 50 | 45 | 50 | FLAG
+X08 | Responsive et tactile | V+C | 50 | 60 | 55 | 55 | 55 | FLAG
+X09 | Raretés (5 + artefact) | V+C | 72 | 60 | 60 | 50 | 60 | FLAG
+
+4.4 Fiches détaillées (constat, proposition, variantes à dessiner)
+
+[GLOBAL]
+G01 Marque THALDERA CODEX (header) | note 78 (A 85, C 80, T 78, F 68) | source V | FLAG
+   Constat : Wordmark en Lora capitales, petite etoile au dessus. Aucun emblème carré. Réduit sur mobile.
+   Proposition : Sceau carré 40 px (monogramme T dans cadre laiton chanfreiné) + wordmark Cinzel. Le sceau sert aussi de favicon et de bouton accueil.
+   Variantes à dessiner : desktop, mobile compact, favicon 32/64, écran de chargement
+G02 Barre supérieure (header) | note 75 (A 80, C 78, T 72, F 70) | source V | FLAG
+   Constat : Sur mobile, 6 boutons débordent et le dernier (Liveplay ou Scène) est tronqué. Placeholder de recherche coupé (« Chercher un lieu, un perso »).
+   Proposition : Barre 56 px, fond #0B1119, filet laiton bas 2 px. Mobile : barre du bas à 5 slots carrés icône + libellé 10 px, le header ne garde que logo + recherche.
+   Variantes à dessiner : desktop, tablette, mobile haut, mobile barre basse, mode MJ (bouton Scène en plus)
+G03 Recherche + liste de résultats | note 77 (A 82, C 80, T 75, F 72) | source V+C | FLAG
+   Constat : Champ à bord arrondi 6 px. La liste de résultats (listbox) n'a pas été capturée ouverte, son style est celui des chips d'Explorer.
+   Proposition : Champ carré, icône loupe 20 px, raccourci « / » affiché à droite. Résultats en lignes de 48 px avec vignette carrée 32 px, type en badge (PNJ, Lieu, Région), surlignage cyan de la saisie.
+   Variantes à dessiner : repos, focus, saisie, résultats, aucun résultat, chargement
+G04 Interrupteur Joueur / MJ | note 64 (A 70, C 72, T 60, F 55) | source V | FLAG
+   Constat : Seul élément en forme de pilule du header. Libellés 11 px, piste rouge en mode MJ, qui contredit la logique laiton + cyan.
+   Proposition : Sélecteur carré à 2 segments (JOUEUR | MJ). Segment actif = fond laiton, texte sombre. MJ reçoit un petit losange rouge en coin, jamais un fond rouge complet.
+   Variantes à dessiner : Joueur, MJ, survol, focus, désactivé
+G05 Boutons de navigation (Atlas, Explorer, Savoir, Patch note, Liveplay, Scène) | note 76 (A 85, C 70, T 80, F 70) | source V | FLAG
+   Constat : Actif en crème pleine, très contrasté, tous les autres en contour. Icônes en trait fin 16 px. Rayon 6 px.
+   Proposition : Boutons carrés 40 px de haut, icône 20 px en dégradé 2 tons + libellé caps 12 px. Actif = liseré cyan 2 px en bas + fond #18232F.
+   Variantes à dessiner : repos, survol, pressé, actif, focus, avec menu (chevron), mobile icône seule
+G06 Menus déroulants (Savoir, Patch note, Liveplay) | note 66 (A 70, C 72, T 60, F 60) | source V | FLAG
+   Constat : Trois menus, trois styles : Savoir en capitales espacées Inter 13 px avec icônes ligne, Liveplay en noms avec chibis ronds de 26 px, Patch note : liste de versions (non capturée en détail).
+   Proposition : Un seul composant Menu : lignes de 44 px, vignette carrée 28 px cadrée, libellé 14 px, raccourci à droite, filet laiton 1 px, ombre 0 8 24 rgba(0,0,0,.6).
+   Variantes à dessiner : ouvert, ligne survolée, ligne active, ligne verrouillée, long menu avec défilement, mobile en feuille du bas
+G07 Boutons retour / fermer (« Retour au Codex », ×) | note 71 (A 75, C 75, T 70, F 65) | source V | FLAG
+   Constat : « Retour au Codex » est un bouton blanc cassé translucide, le × est une icône nue. Deux traitements pour la même action.
+   Proposition : Bouton Fermer carré 32 px, × dans cadre laiton, raccourci Échap affiché. Retour = flèche + libellé caps 12 px dans le même cadre.
+   Variantes à dessiner : repos, survol, pressé, focus, sur fond clair (parchemin)
+G08 Tooltips | note 35 (A 30, C 40, T 40, F 30) | source C | FLAG
+   Constat : Pas de composant commun. Le VTT utilise l'attribut title natif du navigateur (22 titres). Liveplay a des cartes survolées (.lp-acard) qui s'agrandissent.
+   Proposition : Tooltip unique : fond rgba(5,9,10,.94), filet laiton 1 px, titre caps cyan, raccourci entre crochets [F], ligne de coût avec pièce, corps 13 px, paliers avec actif en blanc et inactifs en gris. Délai 250 ms.
+   Variantes à dessiner : simple, avec raccourci, avec coût, avec paliers, avec vignettes, mobile (appui long)
+G09 Toasts et notifications | note 59 (A 60, C 62, T 58, F 55) | source C | FLAG
+   Constat : Un toast scène (.sc-toast) et un toast VTT, styles distincts.
+   Proposition : Toast carré, 1 liseré gauche de 4 px par type (info cyan, succès vert, alerte or, danger rouge), icône 20 px, durée 4 s avec barre de temps fine.
+   Variantes à dessiner : info, succès, alerte, erreur, empilés, mobile haut
+
+[MONDE]
+M01 Accueil : titre CODEX + ornement | note 81 (A 82, C 85, T 80, F 78) | source V
+   Constat : Titre très lisible, ornement losange cohérent avec les cartes. Point fort actuel.
+   Proposition : Garder la composition. Titre en Cinzel 600, ornement losange remplacé par le sceau carré de G01.
+   Variantes à dessiner : desktop, tablette, mobile
+M02 Cartes de monde (8 dont Les Enfers verrouillé) | note 75 (A 72, C 80, T 70, F 78) | source V | FLAG
+   Constat : Le sous-titre de la carte « Manoir des Ligaments » déborde du cadre (« Le domaine de Gran Brijit » sort sous la bordure). Coins en L : bon motif carré, à généraliser.
+   Proposition : Carte 240 x 300 fixe, blason 128 px en haut, nom caps 14 px sur 2 lignes max (ellipsis), sous-titre 12 px sur 1 ligne. Bandeau bas de 4 px à la couleur de la région (comme la barre de rareté TFT). Verrouillé = blason en silhouette, cadenas, hachures.
+   Variantes à dessiner : repos, survol (lueur laiton + montée de 2 px), pressé, verrouillé, nouveau (pastille), long nom, mobile 2 colonnes
+M03 Bandeau « Le groupe » (3 avatars) | note 75 (A 78, C 80, T 72, F 70) | source V | FLAG
+   Constat : Avatars ronds dans un cadre rectangle. Libellé « LE GROUPE » 10 px.
+   Proposition : Trois vignettes carrées 56 px cadrées, nom dessous, pastille de statut (en direct, absent). Clic ouvre la fiche Liveplay.
+   Variantes à dessiner : repos, survol, en direct, hors ligne, mobile
+M04 Carte d'atlas (région) + contrôles de zoom | note 70 (A 78, C 70, T 70, F 62) | source V | FLAG
+   Constat : Carte parchemin sur fond bleu nuit, contrôles + − et recentrage en 3 boutons arrondis, pins ronds dorés.
+   Proposition : Contrôles empilés verticalement, boutons carrés 36 px. Pins carrés à 45 degrés (losange) avec liseré laiton, couleur selon le type (ville, lieu, quête).
+   Variantes à dessiner : repos, zoom max, survol d'un pin, pin visité, pin verrouillé, étiquette de région
+M05 Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | note 78 (A 80, C 80, T 78, F 72) | source V | FLAG
+   Constat : Fil d'Ariane en petites capitales, bouton RETOUR à fond translucide.
+   Proposition : En-tête de panneau fixe 48 px, fil d'Ariane cliquable, poignée de redimensionnement visible (3 traits).
+   Variantes à dessiner : ouvert, replié, plein écran, mobile en feuille du bas
+M06 Fiche continent ou région | note 79 (A 80, C 82, T 78, F 75) | source V | FLAG
+   Constat : Blason central, titre caps, citation italique, puces losange « Ce que le groupe sait ». Cohérent.
+   Proposition : Garder la structure. Remplacer les puces losange par des carrés pleins 6 px, ajouter un bandeau de couleur de région en haut.
+   Variantes à dessiner : complète, sans blason, avec galerie, verrouillée
+M07 Fiche ville ou lieu | note 75 (A 76, C 78, T 75, F 72) | source C | FLAG
+   Constat : Même gabarit que la région, non capturé en détail.
+   Proposition : Gabarit commun avec bloc « Lieux liés » en grille de vignettes carrées.
+   Variantes à dessiner : avec carte, sans carte, avec PNJ, mobile
+M08 Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | note 72 (A 74, C 72, T 72, F 70) | source C | FLAG
+   Constat : 425 PNJ dans l'audit : 401 s'affichent, 12 verrouillés, 10 sans image, 18 images sous 420 px de haut. Plusieurs cas (pres, ovl, galerie, redirige) donnent des mises en page différentes.
+   Proposition : Fiche PNJ type carte à collectionner : cadre selon l'attitude (allié vert, neutre gris, hostile rouge, inconnu pointillé), portrait carré, barre de statut en bas. Voir section 6 pour les états.
+   Variantes à dessiner : avec présentation, avec overlay, avec galerie seule, sans image (silhouette), verrouillé, alias, MJ (infos cachées visibles)
+M09 Étiquettes et pins de carte (rlab, .fl) | note 65 (A 70, C 68, T 62, F 60) | source C | FLAG
+   Constat : Étiquettes de région à 10 px sur mobile.
+   Proposition : Étiquettes en plaque carrée, 12 px minimum, fond #0B1119 à 85 %.
+   Variantes à dessiner : repos, survol, sélectionné, mobile
+M10 États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | note 59 (A 60, C 60, T 60, F 55) | source V | FLAG
+   Constat : Phrase italique seule au milieu d'un panneau vide, sans cadre ni icône ni action.
+   Proposition : Composant État : icône 48 px dans cadre, titre, 1 ligne d'aide, bouton principal (Retour au monde).
+   Variantes à dessiner : vide, introuvable, verrouillé, chargement (squelette), hors ligne
+
+[SAVOIR]
+J01 Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | note 73 (A 78, C 75, T 70, F 68) | source V | FLAG
+   Constat : Listes natives du navigateur, chips en pilules, titre « Explorer le codex » en petit. 802 fiches en liste simple.
+   Proposition : Dialogue carré 720 px, filtres en rangée de boutons carrés avec compteurs, liste à lignes de 48 px avec vignette. Raccourcis clavier affichés.
+   Variantes à dessiner : ouvert, filtré, aucun résultat, mobile plein écran
+J02 Journal de quêtes (30 en cours) | note 76 (A 80, C 78, T 76, F 70) | source V | FLAG
+   Constat : Liste texte dense, puce étoile, liens bleus soulignés. Lisible mais sans hiérarchie entre quêtes.
+   Proposition : Carte de quête : titre caps, barre de progression fine cyan, tag de lieu, 1 phrase. Statuts : en cours (cyan), terminée (laiton), échouée (rouge).
+   Variantes à dessiner : repliée, dépliée, terminée, filtrée, mobile
+J03 Runes de Philippa (10 posées) | note 71 (A 76, C 72, T 72, F 65) | source V | FLAG
+   Constat : Icône ronde R, statut en texte (Active, Détruite).
+   Proposition : Vignette carrée 40 px à cadre laiton, active = lueur cyan, détruite = fissure grise. Compteur 10 / N.
+   Variantes à dessiner : active, détruite, inconnue, survol
+J04 Relations (24 alliés, 10 ennemis) | note 72 (A 74, C 74, T 72, F 66) | source V | FLAG
+   Constat : Avatars carrés, ligne survolée grise sans lisérés, séparateurs « Alliés du groupe ».
+   Proposition : Lignes de 56 px, vignette carrée 40 px cadrée selon l'attitude, tag de rôle.
+   Variantes à dessiner : alliés, ennemis, neutres, survol, mobile
+J05 Résumé des parties (28 séances) | note 74 (A 78, C 76, T 74, F 70) | source V | FLAG
+   Constat : Liste séance + joueurs, chevron à droite. Fonctionnelle.
+   Proposition : Ligne = numéro de séance dans un carré, titre, avatars des joueurs présents, date.
+   Variantes à dessiner : repliée, dépliée, séance courante
+J06 Documents (45 pièces, accordéon par lieu) | note 72 (A 76, C 74, T 72, F 68) | source V | FLAG
+   Constat : Accordéon avec compteur de pièces. Rendu correct, chevron seul comme repère.
+   Proposition : Section = bandeau de lieu avec blason carré 24 px, pièces en vignettes 64 px.
+   Variantes à dessiner : toutes fermées, une ouverte, pièce nouvelle, mobile
+J07 Lecteur de document (parchemin) | note 61 (A 70, C 55, T 60, F 60) | source V | FLAG
+   Constat : Parchemin beige plein écran sur le bleu nuit : rupture totale de palette, bouton « Retour au Codex » mini en haut à gauche. La rupture est diégétique mais ne partage aucun cadre avec le reste.
+   Proposition : Garder le parchemin comme contenu, le placer dans un cadre laiton carré avec en-tête commun (titre, fermer, pièce précédente / suivante).
+   Variantes à dessiner : parchemin, lettre, carte, image, mobile, impression
+J08 En-tête de journal (titre, compteur, ×) | note 75 (A 80, C 80, T 70, F 70) | source V | FLAG
+   Constat : Titre caps 12 px, compteur « 30 EN COURS ». Cohérent entre les 5 journaux.
+   Proposition : Garder, passer à 14 px et ajouter le sceau carré du journal.
+   Variantes à dessiner : 5 journaux, mobile
+
+[PATCH NOTES]
+P01 Menu Patch note + page de version (hero, sections, arme, perso) | note 69 (A 72, C 70, T 68, F 66) | source C | FLAG
+   Constat : Page non capturée (route de test erronée de ma part). 35 classes pn-* dans patch.css, palette propre (--pn-up, --pn-down).
+   Proposition : Page de version : bandeau de version, puces ▲ vert / ▼ rouge en carrés, carte d'objet avec barre de rareté.
+   Variantes à dessiner : dernière version, ancienne version, objet modifié, personnage modifié, mobile
+
+[LIVEPLAY]
+L01 En-tête de fiche (retour, EN DIRECT, nom, classe) | note 73 (A 78, C 75, T 70, F 70) | source V | FLAG
+   Constat : Pastille « EN DIRECT » verte. Nom 22 px, classe 12 px. Bouton retour blanc cassé.
+   Proposition : Bandeau personnage : portrait carré 64 px, nom Cinzel 24 px, classe, niveau dans un carré, pastille EN DIRECT à gauche d'un cadre.
+   Variantes à dessiner : joueur, MJ (autres fiches), hors ligne, mobile
+L02 Bloc PV (nombre, barre, PV temp) | note 72 (A 78, C 70, T 78, F 60) | source V | FLAG
+   Constat : Barre verte unie 8 px sans segments, PV temp en trait fin. Aucune lecture des seuils (50 % et 25 %).
+   Proposition : Barre 14 px segmentée (1 cran = 10 PV), verte au-dessus de 50 %, ambre jusqu'à 25 %, rouge en dessous. Overlay cyan pour PV temp. Fantôme blanc qui se vide en 400 ms après dégât, flash vert après soin, chiffre flottant « -12 » ou « +8 ».
+   Variantes à dessiner : pleine, 75 %, 50 %, 25 %, 0 (à terre), avec PV temp, dégât, soin, jets de mort
+L03 Contrôles PV (Dégâts, Soins, Temp, champ montant) | note 70 (A 75, C 72, T 70, F 65) | source V | FLAG
+   Constat : Trois boutons colorés (rouge, vert, bleu) et un champ « 0 » de taille différente. Pas de raccourci.
+   Proposition : Champ montant carré 56 px + 3 boutons carrés de même hauteur, icône en dégradé. Raccourcis D / S / T affichés. Boutons rapides -1, -5, -10.
+   Variantes à dessiner : repos, survol, pressé, désactivé (montant 0), mobile
+L04 Repos court / Repos long / Annuler | note 67 (A 72, C 70, T 65, F 62) | source V | FLAG
+   Constat : Annuler grisé presque illisible (contraste faible), textes 11 px.
+   Proposition : Deux boutons panneau (modèle Buy XP / Refresh) : Repos court laiton, Repos long cyan. Annuler en lien carré avec le libellé de la dernière action.
+   Variantes à dessiner : repos, survol, pressé, désactivé, confirmation, annulé
+L05 Bloc des 7 bonus (CA, Vitesse, Maîtrise, Initiative, Perception passive, DD, Att. sort) | note 73 (A 80, C 72, T 70, F 70) | source V | FLAG
+   Constat : Aligné depuis v322 à v327. Icônes de tailles différentes, la 7e case est orpheline sur mobile (grille 3 colonnes : 3 + 3 + 1).
+   Proposition : 7 tuiles carrées identiques avec icône 24 px en dégradé, valeur 28 px, libellé 11 px. Mobile : 4 + 3 ou défilement horizontal.
+   Variantes à dessiner : desktop, mobile, bonus actif (liseré cyan), malus (liseré rouge), effet temporaire avec minuteur
+L06 Ressources de combat (cases d'emplacements, charges) | note 67 (A 70, C 62, T 60, F 75) | source V | FLAG
+   Constat : Cases carrées : bon motif. Couleurs cyan, or, magenta sans logique de rareté. Libellés coupés (« Silent Image (Shad… ») en 9 à 10 px.
+   Proposition : Case 16 px chanfreinée, couleur = type : emplacement de sort cyan, pacte violet, capacité or, charge d'objet = rareté de l'objet. Libellé 12 px sur 2 lignes.
+   Variantes à dessiner : pleine, entamée, vide, repos court, repos long, charges 0/10, mobile
+L07 Caractéristiques (6 cases FOR à CHA) | note 72 (A 78, C 76, T 60, F 72) | source V | FLAG
+   Constat : Libellés 9 px, bonus 10 px, valeur 16 px. La valeur et le bonus sont séparés visuellement.
+   Proposition : 6 tuiles carrées 72 px : valeur 28 px au centre, modificateur dans un losange en coin, libellé 11 px. Sauvegarde maîtrisée = cadre laiton.
+   Variantes à dessiner : normale, sauvegarde maîtrisée, avantage, désavantage, survol, appui (jet)
+L08 Compétences (grille 3 x 6, pastille de maîtrise) | note 70 (A 76, C 74, T 62, F 68) | source V | FLAG
+   Constat : Texte 10 à 11 px, pastilles rondes de maîtrise, bonus alignés à droite.
+   Proposition : Lignes de 32 px, carré de maîtrise (vide, plein, doublé), bonus en gras 14 px. Appui = jet visible aux autres.
+   Variantes à dessiner : non maîtrisée, maîtrisée, expertise, survol, jet, mobile 1 colonne
+L09 Ligne « Équipé » (pastilles d'objets) | note 67 (A 72, C 70, T 60, F 66) | source V | FLAG
+   Constat : Pastilles arrondies de 10 px, pas de rareté visible.
+   Proposition : Rangée de vignettes carrées 40 px avec barre de rareté en bas, nom au survol (tooltip).
+   Variantes à dessiner : vide, 1 à 6 objets, objet à charges, objet sous attunement
+L10 Onglets (Actions, Sorts, Équipement, Capacités, Fiche, + Shapeshift, + Arsenal) | note 70 (A 74, C 70, T 70, F 65) | source V | FLAG
+   Constat : Jusqu'à 7 onglets, classe spéciale t6 au-delà de 5. Onglets sous le pli sur 900 px de haut. Actif en crème pleine, comme la navigation.
+   Proposition : Onglets en bas de fiche façon barre de boutique : carré 56 px icône + libellé, actif = cadre laiton + barre cyan. Compteur sur Sorts (emplacements restants).
+   Variantes à dessiner : desktop, mobile (barre basse), onglet actif, avec pastille, onglet spécial Arsenal
+L11 Onglet Actions (cartes d'action, à volonté, lancer, menus « une fois par jour ») | note 68 (A 70, C 68, T 66, F 66) | source C | FLAG
+   Constat : Beaucoup d'ajustements v321 à v327 (largeurs de listes, tailles Lancer / À volonté).
+   Proposition : Rangée de cartes verticales type boutique : illustration, nom, coût (action, bonus, réaction) à droite, barre de catégorie en bas (arme, sort, capacité).
+   Variantes à dessiner : disponible, utilisée, sans charge, concentration, avec dé de dégâts, mobile
+L12 Onglet Sorts (par niveau, emplacements, filtres, concentration) | note 66 (A 68, C 66, T 64, F 64) | source C | FLAG
+   Constat : Filtres en chips ronds, cartes de sort en 2 hauteurs selon l'écran.
+   Proposition : Cartes de sort : bandeau d'école (8 couleurs), niveau en carré, composantes V S M en icônes, barre de palier (bronze 1 à 3, argent 4 à 6, or 7 à 9).
+   Variantes à dessiner : préparé, non préparé, concentration active, rituel, upcast, slots épuisés
+L13 Onglet Équipement (slots, attunement, monnaies, envoi d'objets) | note 64 (A 68, C 64, T 64, F 62) | source C | FLAG
+   Constat : Monnaies : champs et boutons de tailles différentes (corrigé partiellement v321 et v322).
+   Proposition : Grille d'inventaire de cases carrées 64 px, rareté en liseré et barre. Monnaies = 5 tuiles (PC, PA, PE, PO, PP) à icône pièce dégradée.
+   Variantes à dessiner : vide, plein, objet survolé, glisser, envoi à un joueur, monnaies, mobile
+L14 Onglet Capacités | note 68 (A 70, C 68, T 66, F 66) | source C | FLAG
+   Constat : Liste de capacités avec ressources liées.
+   Proposition : Capacité = carte à icône 48 px, ressource en cases, bouton Utiliser.
+   Variantes à dessiner : passive, active, à charges, mobile
+L15 Onglet Fiche (maîtrises, perception passive, bloc Note éditable) | note 69 (A 72, C 70, T 68, F 66) | source C | FLAG
+   Constat : Bloc Note avec bouton Éditer en haut à droite, ajouté récemment.
+   Proposition : Sections en blocs carrés, Note avec bouton Éditer / Enregistrer, compteur de caractères.
+   Variantes à dessiner : lecture, édition, enregistrement, vide
+L16 Onglet Shapeshift (forme sauvage, bêtes, pastille de forme) | note 64 (A 68, C 64, T 64, F 62) | source C | FLAG
+   Constat : Chibis de bêtes, pastille de forme active.
+   Proposition : Carte de forme avec portrait carré, PV de la forme en barre segmentée secondaire, durée en barre fine.
+   Variantes à dessiner : humaine, forme active, PV de forme à 0, mobile
+L17 Onglet Arsenal (Philippa : atlas de cartes tarot) | note 73 (A 72, C 74, T 70, F 76) | source C | FLAG
+   Constat : Surface la plus travaillée : aura (.ars-aura), cartes à survol (z-index 60), atlas dédié.
+   Proposition : Référence interne du système : cadres de cartes, auras, survol. À prendre comme base pour toutes les cartes.
+   Variantes à dessiner : carte repos, survol, tirée, épuisée, mobile
+L18 Mini fiche (iframe : VTT, scène, solo, embed) | note 66 (A 66, C 68, T 64, F 64) | source V+C | FLAG
+   Constat : Onglets Fiche / Actions (+ Shapeshift, Arsenal), tuiles .lp-mtiles. Corrigée en v321 à v327 (icônes à 20 px puis scale .8, double bordures).
+   Proposition : Même composants que la fiche complète en échelle 0,8 : zéro style propre. Largeur fixe 360 px.
+   Variantes à dessiner : VTT, scène, solo, embed, mobile
+L19 Vue MJ « Tour de contrôle » (3 cartes joueurs) | note 67 (A 74, C 68, T 60, F 66) | source V | FLAG
+   Constat : Trois cartes avec lignes de ressources à 9 px, très denses, ressources tronquées.
+   Proposition : Colonnes de 3 cartes de 360 px : portrait 48 px, PV segmentés, 4 bonus clés (CA, Init, Perc, DD), ressources critiques seulement, bouton Ouvrir la fiche.
+   Variantes à dessiner : 3 joueurs, 1 joueur à terre, hors ligne, mobile 1 colonne
+L20 Résumé de combat (lignes d'attaque, dégâts, DD) | note 64 (A 66, C 64, T 62, F 62) | source C | FLAG
+   Constat : Grilles de colonnes ajustées par media queries (1320, 1450 px).
+   Proposition : Ligne d'attaque : icône d'arme, nom, bonus à toucher en carré, dégâts, type de dégât en icône colorée.
+   Variantes à dessiner : arme, sort, multiattaque, mobile
+L21 Cartes de sort / objet (hudcard, itemcard, gem, aura) | note 63 (A 64, C 66, T 62, F 60) | source C | FLAG
+   Constat : 5 raretés codées par couleur (commun à légendaire + artefact) : base saine, appliquée en liseré seulement.
+   Proposition : Reprendre le schéma TFT : barre de rareté en bas, liseré extérieur de la même couleur, dégradé pour très rare et légendaire.
+   Variantes à dessiner : 5 raretés + artefact, survol, sélectionnée, verrouillée
+L22 Fiche sur mobile (une colonne, portrait masqué) | note 68 (A 70, C 70, T 66, F 66) | source V | FLAG
+   Constat : Portrait masqué à moins de 900 px, bonus en grille 3 colonnes.
+   Proposition : Mobile : HUD collé en haut (PV, CA, Init), barre d'onglets en bas, portrait en en-tête réduit.
+   Variantes à dessiner : portrait, paysage, tablette
+
+[SCÈNE (MJ)]
+S01 Poste Scène : 3 colonnes (stage, présentation + musique, joueurs) | note 74 (A 80, C 76, T 72, F 68) | source V | FLAG
+   Constat : Mise en page claire. Titres de panneau en caps espacées 11 px sur fond bleu plus clair.
+   Proposition : Panneaux carrés à en-tête laiton, hauteurs alignées, séparateurs de 8 px.
+   Variantes à dessiner : 3 colonnes, joueurs replié, présentation repliée, mobile
+S02 Panneau Présentation (continent, 6 chips de type, filtre, liste) | note 72 (A 78, C 70, T 72, F 66) | source V | FLAG
+   Constat : Liste native de continent, chips PNJ / Landscape / Doc / Map / Token / Effet en boutons arrondis, actif crème.
+   Proposition : Onglets carrés avec compteur, liste en grille de vignettes 96 px (au lieu d'un texte « Choisis un continent… »). Glisser-déposer vers le stage.
+   Variantes à dessiner : PNJ, Landscape, Doc, Map, Token, Effet, vide, filtré
+S03 Panneau Musique (lecture, stop, boucle, chip Tous, filtre, pistes) | note 59 (A 60, C 55, T 60, F 60) | source V | FLAG
+   Constat : Boucle en turquoise vif : seule couleur hors palette, violet léger du stop. Boutons carrés de 28 px, chip « Tous » ovale.
+   Proposition : Lecteur en bandeau : titre, barre de temps cyan, play / stop / boucle carrés de 36 px, volume. Pistes en lignes avec vignette d'ambiance.
+   Variantes à dessiner : arrêté, en lecture, en boucle, en pause, aucune piste
+S04 Stage de partage (vide, scène active, boutons Revenir / Arrêter) | note 71 (A 76, C 72, T 70, F 66) | source V | FLAG
+   Constat : État vide : phrase italique au centre. Boutons Revenir et Arrêter en contour.
+   Proposition : Stage 16:9 avec cadre laiton, légende en bas, boutons d'action en barre basse type boutique.
+   Variantes à dessiner : vide, scène, carte, doc, effet, partage arrêté
+S05 Cartes joueurs côté MJ (PV, équipé, ressources, Ouvrir la fiche) | note 64 (A 70, C 66, T 56, F 62) | source V | FLAG
+   Constat : Lignes de ressources à 9 px, « Équipé » en 10 px tronqué, bouton Ouvrir la fiche petit en haut à droite.
+   Proposition : Voir L19. Même composant, taille compacte.
+   Variantes à dessiner : normale, à terre, hors ligne
+S06 Poignée de repli de colonne | note 64 (A 70, C 68, T 60, F 60) | source V | FLAG
+   Constat : Petite poignée avec chevron, peu visible.
+   Proposition : Poignée 24 x 64 px, cadre laiton, chevron cyan, infobulle « Replier [ ] ».
+   Variantes à dessiner : ouvert, replié, survol
+S07 Overlay de scène côté joueur (fond, légende, points, Fermer, Arrêter, interrupteur MJ) | note 68 (A 72, C 70, T 66, F 64) | source C | FLAG
+   Constat : Plein écran #07090f, 4 boutons en bas à droite.
+   Proposition : Cadre plein écran avec liseré laiton fin, légende en plaque, points de pagination carrés.
+   Variantes à dessiner : image, diaporama, carte, mobile
+S08 Boutique (tableau Objet / Prix / Qté / Utilité / Description, Acheter, Confirmer) | note 64 (A 68, C 64, T 62, F 60) | source C | FLAG
+   Constat : Tableau HTML classique, colonne Utilité masquée sous 760 px.
+   Proposition : Boutique = rangée de cartes d'objets (modèle TFT) : illustration, rareté, prix avec pièce, bouton Acheter. Confirmation dans le tooltip.
+   Variantes à dessiner : avec fonds, sans fonds, rupture de stock, confirmation, historique
+S09 Initiative flottante (mj-init, sc-ini) | note 62 (A 66, C 64, T 60, F 60) | source C | FLAG
+   Constat : Deux composants (côté MJ et côté joueur). Valeurs en champs de 32 à 38 px sur tactile.
+   Proposition : Barre d'initiative horizontale en haut, portraits carrés 48 px, tour actif en liseré cyan, round en compteur.
+   Variantes à dessiner : hors combat, en combat, tour actif, mort, mobile
+S10 « Qui es-tu ? » (choix d'identité) et bouton « Ma fiche » | note 63 (A 66, C 64, T 62, F 60) | source C | FLAG
+   Constat : Sélecteur d'identité par joueur.
+   Proposition : 3 grandes cartes verticales (portrait, nom) à choisir, mémorisées.
+   Variantes à dessiner : premier passage, changement, mobile
+
+[VTT]
+V01 Canvas, grille, calibrage, brouillard | note 73 (A 78, C 72, T 70, F 72) | source C | FLAG
+   Constat : Rendu solide mais couleurs de grille propres au VTT.
+   Proposition : Grille carrée laiton à 25 % d'opacité, calibrage avec poignées carrées, brouillard noir à bord adouci.
+   Variantes à dessiner : grille visible, calibrage, brouillard, couche MJ, zoom
+V02 Barre d'outils (14 outils : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +/-, couche MJ) | note 60 (A 66, C 60, T 56, F 58) | source C | FLAG
+   Constat : Outils identifiés par title natif, icônes de traits fins hétérogènes.
+   Proposition : Barre verticale de boutons carrés 44 px, icône 24 px en dégradé, raccourci en coin bas droit, groupes séparés par un filet laiton. Outil actif = cadre cyan.
+   Variantes à dessiner : repos, survol, actif, désactivé, MJ vs joueur, replié, mobile
+V03 Panneaux d'outils (mesure : règle, cercle, cône, cube, rayon ; vision ; météo ; grille) | note 60 (A 62, C 60, T 58, F 58) | source C | FLAG
+   Constat : Curseurs et champs sans style commun avec Liveplay. Couleurs de lampes : jaune, rouge, vert, bleu, blanc.
+   Proposition : Panneau carré ancré à la barre : chips carrés pour les formes, curseurs à pouce carré, pastilles de lampe en carrés de couleur.
+   Variantes à dessiner : mesure, vision, météo (pluie, orage, brume), lampes, aura, grille
+V04 Tokens (image, nom, PV, statuts, aura, bulles d'effet, rotation, taille) | note 61 (A 64, C 62, T 58, F 60) | source C | FLAG
+   Constat : Tokens ronds, bulles d'effet (Bouclier, Armure) dessinées en CSS.
+   Proposition : Option A : tokens carrés chanfreinés (cohérent). Option B : cercles conservés pour la lecture sur la grille. À trancher.
+   Variantes à dessiner : joueur, PNJ, ennemi, allié, mort, sélectionné, tour actif, avec aura, avec statuts
+V05 Barres de PV des tokens | note 60 (A 62, C 64, T 56, F 56) | source C | FLAG
+   Constat : Barre simple de PV, pas de seuils.
+   Proposition : Barre segmentée verte au-dessus du token (modèle TFT) + mini barre de ressource bleue dessous. Fantôme blanc sur dégât.
+   Variantes à dessiner : pleine, blessée, critique, à terre, cachée aux joueurs, PV temp
+V06 Menu contextuel de token et fenêtres (vtt-menu, vtt-pop) | note 58 (A 60, C 60, T 58, F 56) | source C | FLAG
+   Constat : Menus propres au VTT, style distinct de Liveplay.
+   Proposition : Composant Menu de G06.
+   Variantes à dessiner : ouvert, sous-menu, MJ, joueur
+V07 D20 et affichage des jets | note 63 (A 65, C 64, T 60, F 62) | source C | FLAG
+   Constat : Dé visible par tous, affichage de résultat.
+   Proposition : Plaque de résultat centrée haut (modèle bannière Combat TFT) : valeur 48 px, formule, critique (or) et échec critique (rouge).
+   Variantes à dessiner : normal, critique, échec critique, avantage, désavantage
+V08 Météo, lampes et lumières | note 66 (A 70, C 66, T 64, F 64) | source C | FLAG
+   Constat : Foudre ajoutée en v328 et v329. Lampes de 5 couleurs.
+   Proposition : Palette de lampes en 5 pastilles carrées dégradées (chaud, froid, magique, feu, blanc).
+   Variantes à dessiner : pluie, orage, brume, nuit, lampe par couleur
+V09 Timer rouge, ping, mesures | note 63 (A 66, C 64, T 62, F 60) | source C | FLAG
+   Constat : Timer joueur rouge sans lien avec la palette.
+   Proposition : Timer = barre fine 4 px cyan sur noir qui se vide, rouge pulsé sur les 20 derniers %. Ping = anneau laiton.
+   Variantes à dessiner : timer en cours, 20 %, fini, ping, mesure
+V10 Tiroir (drawer), messages, toasts VTT | note 60 (A 62, C 62, T 58, F 58) | source C | FLAG
+   Constat : Tiroir et messages de style propre.
+   Proposition : Tiroir carré à droite, messages en lignes avec avatar carré, filtres jet / chat / système.
+   Variantes à dessiner : ouvert, fermé, non lu, mobile
+V11 Effets de sorts (spellfx) | note 73 (A 75, C 74, T 70, F 72) | source C | FLAG
+   Constat : Effets riches (700 lignes), très cohérents avec le contexte visuel.
+   Proposition : Aucune refonte : harmoniser les couleurs sur les 8 écoles de magie.
+   Variantes à dessiner : 8 écoles, impact, aura, soin
+
+[TRANSVERSAL]
+X01 Système de couleurs | note 34 (A 35, C 30, T 35, F 35) | source V+C | FLAG
+   Constat : 792 variables --tdc-N dont 755 valeurs distinctes, 651 couleurs hex distinctes dans 425 Ko de CSS, 1 566 usages. Plusieurs thèmes se superposent (codex, arcane, porcelain, liveplay, patch).
+   Proposition : Réduire à 36 variables nommées (voir section 3).
+   Variantes à dessiner : palette de base, états, raretés, statuts, école de magie
+X02 Typographie | note 39 (A 40, C 45, T 30, F 40) | source V+C | FLAG
+   Constat : 98 tailles de police distinctes, 49 déclarations sur 123 (en px) sous 12 px. Alegreya et Alegreya Sans chargées sans usage mesuré, Cinzel une seule fois. Lora + Inter dominent.
+   Proposition : 2 familles (Cinzel pour titres et étiquettes capitales, Inter pour l'interface) + Lora réservée au texte de lore. 8 tailles, minimum 12 px.
+   Variantes à dessiner : échelle, titres, étiquettes, chiffres tabulaires, lore
+X03 Formes et rayons | note 41 (A 40, C 50, T 45, F 30) | source V+C | FLAG
+   Constat : 12 valeurs de rayon : 50 % (61), 6 px (56), 4 px (56), 5 px (37), 8 px (32), 10 px (28), 3 px, 99 px, 0, 2 px, 999 px, 7 px.
+   Proposition : 2 valeurs : 0 (défaut) et 2 px (champs). Chanfrein 6 px pour cadres et boutons principaux. Aucun cercle (sauf option tokens).
+   Variantes à dessiner : carré, chanfrein, coins en L, pilule supprimée
+X04 Iconographie et logos | note 42 (A 45, C 45, T 40, F 40) | source V+C | FLAG
+   Constat : Trois familles : icônes ligne 16 px (navigation), sprites 20 px (Liveplay), emoji et pictos (♪, pattes, chibis). 11 fichiers dans img/ui.
+   Proposition : Set unique d'environ 120 logos (section 5), 3 tailles (20, 32, 64), dégradé 2 tons, cadre de palier.
+   Variantes à dessiner : 20, 32, 64 px ; palier bronze, argent, or, prisme
+X05 États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | note 50 (A 50, C 50, T 50, F 50) | source V+C | FLAG
+   Constat : Survol géré au cas par cas (@media hover), focus peu visible.
+   Proposition : 7 états normés (section 3.6).
+   Variantes à dessiner : 7 états x 6 composants de base
+X06 Mouvement | note 55 (A 55, C 55, T 55, F 55) | source C | FLAG
+   Constat : 122 transitions de 's' sans valeur lisible, durées de .12 s à .5 s, prefers-reduced-motion présent.
+   Proposition : 3 durées (90, 160, 280 ms), 1 courbe, chiffres flottants, lueur de survol.
+   Variantes à dessiner : survol, pressé, ouverture, fermeture, nombre flottant
+X07 Barres (PV, ressources, timer, progression) | note 50 (A 50, C 55, T 50, F 45) | source V+C | FLAG
+   Constat : Quatre barres différentes (PV Liveplay, PV VTT, timer VTT, progression quêtes).
+   Proposition : Une famille : segmentée (PV), pleine fine (timer, XP), cases (ressources).
+   Variantes à dessiner : PV, PV temp, ressource, timer, progression
+X08 Responsive et tactile | note 55 (A 50, C 60, T 55, F 55) | source V+C | FLAG
+   Constat : 26 points de rupture différents (31 usages à 860 px, 16 à 900 px). Header débordant sur mobile.
+   Proposition : 3 points : 1280, 768, 480. Cibles tactiles 44 px, barre basse mobile.
+   Variantes à dessiner : desktop, tablette, mobile portrait, mobile paysage, iOS safe-area
+X09 Raretés (5 + artefact) | note 60 (A 72, C 60, T 60, F 50) | source V+C | FLAG
+   Constat : 383 objets : 186 communs, 88 peu communs, 69 rares, 32 très rares, 7 légendaires, 1 inconnu. Couleurs en liseré : #53a96d, #548de6, #a979e4, #e3a84b, #a6987b.
+   Proposition : Échelle TFT : gris, vert, bleu, violet en dégradé, or en dégradé, prisme pour artefact. Barre en bas + liseré extérieur.
+   Variantes à dessiner : 5 raretés + artefact + inconnu, sur carte, ligne, case, badge
+
+5. CATALOGUE DES LOGOS À PRODUIRE (environ 130)
+Règle commune : 3 tailles (20, 32, 64 px), dégradé 2 tons, cadre carré chanfreiné, palier de cadre bronze / argent / or / prisme selon le contexte.
+1. Navigation : Atlas, Explorer, Savoir, Patch note, Liveplay, Scène (6)
+2. Bonus : CA, Vitesse, Maîtrise, Initiative, Perception passive, DD de sorts, Attaque de sort (7)
+3. Vitalité : PV, PV temporaires, Repos court, Repos long, Annuler (5)
+4. Caractéristiques : FOR, DEX, CON, INT, SAG, CHA (6)
+5. Compétences (18) : Acrobaties, Arcanes, Athlétisme, Discrétion, Dressage, Escamotage, Histoire, Intimidation, Intuition, Investigation, Médecine, Nature, Perception, Persuasion, Religion, Représentation, Survie, Tromperie
+6. Écoles de magie (8) : Abjuration, Divination, Enchantement, Évocation, Illusion, Invocation, Nécromancie, Transmutation
+7. Types de dégâts (13) : contondant, perforant, tranchant, feu, froid, foudre, tonnerre, acide, poison, nécrotique, radiant, force, psychique
+8. États (15) : à terre, aveuglé, charmé, assourdi, effrayé, agrippé, entravé, étourdi, incapable d'agir, invisible, paralysé, pétrifié, empoisonné, inconscient, épuisement
+9. Ressources : emplacement de sort, pacte, forme sauvage, inspiration bardique, charge d'objet, rune (6)
+10. Monnaies : PC, PA, PE, PO, PP (5)
+11. Actions : action, action bonus, réaction, action gratuite (4)
+12. Outils VTT : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +, zoom -, couche MJ (14)
+13. Formes de mesure : règle, cercle, cône, cube, rayon (5). Météo : pluie, orage, brume (3). Lampes : 5 couleurs
+14. Raretés (6) et attitudes de PNJ (4)
+15. Emblèmes de monde : les 8 blasons existants restent, à cadrer en carré (8)
+
+6. ÉTATS ET FORMATS GLOBAUX À COUVRIR
+Règle de Roman : si on dessine X en version dépliée, on dessine Y en version pleine. Voici le tableau des couples à fournir pour chaque composant de base.
+1. Menu : fermé, ouvert, ligne survolée, ligne active, ligne verrouillée, long menu, version mobile en feuille.
+2. Panneau de fiche : replié, ouvert, plein écran, mobile.
+3. Journal : liste repliée, élément déplié, vide, filtré.
+4. Carte d'objet : 6 raretés x (carte, ligne, case d'inventaire, infobulle, version compacte VTT).
+5. Fiche PNJ : 4 attitudes x (avec présentation, avec overlay, galerie seule, sans image, verrouillée, alias, vue MJ).
+6. Fiche Liveplay : joueur, MJ, hors ligne, desktop, tablette, mobile portrait, mobile paysage, mini fiche (iframe).
+7. Barres : PV pleine, 75 %, 50 %, 25 %, 0, avec PV temp ; timer normal et 20 % ; ressource pleine, entamée, vide.
+8. Poste Scène : 3 colonnes, colonne joueurs repliée, présentation repliée, scène active, aucune scène.
+9. VTT : outils repos, actif, désactivé, MJ vs joueur, barre repliée, token par type (joueur, PNJ, ennemi, allié, mort).
+10. Formulaires : champ repos, focus, erreur, désactivé, avec aide ; interrupteur Joueur / MJ ; chips avec compteur.
+11. États système : chargement (squelette), vide, introuvable, verrouillé, hors ligne, erreur.
+
+7. MATRICE DES PLANCHES À DESSINER (ordre proposé)
+1. Planche 0 : fondations (palette, raretés, typographie, formes, grille, états, mouvement)
+2. Planche 1 : composants de base (boutons, champs, interrupteur, chips, onglets, menus, tooltips, toasts, barres, cartes, modales, états vides)
+3. Planche 2 : logos (130, 3 tailles, 4 paliers)
+4. Planche 3 : chrome global (header desktop, tablette, mobile, barre basse, menus ouverts, recherche + résultats)
+5. Planche 4 : monde (accueil, cartes de monde, bandeau groupe, atlas, fiches continent, région, ville, lieu)
+6. Planche 5 : fiche PNJ (4 attitudes, tous les états, galerie, présentation, overlay)
+7. Planche 6 : savoir (Explorer, 5 journaux, lecteur de document, patch notes)
+8. Planche 7 : Liveplay desktop (en-tête, PV, bonus, ressources, caractéristiques, compétences, équipé)
+9. Planche 8 : Liveplay onglets (Actions, Sorts, Équipement, Capacités, Fiche, Shapeshift, Arsenal)
+10. Planche 9 : Liveplay mobile + mini fiche + tour de contrôle MJ
+11. Planche 10 : poste Scène MJ (3 colonnes, présentation, musique, joueurs)
+12. Planche 11 : scène côté joueur, boutique, initiative, « Qui es-tu ? »
+13. Planche 12 : VTT barre d'outils et panneaux (mesure, vision, météo, grille, lampes)
+14. Planche 13 : VTT tokens, barres de PV, menus, d20, timer, tiroir
+15. Planche 14 : raretés et objets (grille 6 x 5)
+16. Planche 15 : mouvement (storyboards : survol, pressé, achat, dégât, soin, bannière)
+17. Planche 16 : matrice responsive (3 points x 8 écrans principaux)
+
+8. DÉCISIONS À TRANCHER AVEC ROMAN AVANT LES PLANCHES
+1. Tokens VTT : carrés chanfreinés (cohérent) ou ronds (lecture habituelle sur grille).
+2. Fond : garder le bleu nuit actuel (#0D1535) ou passer au noir bleuté de TFT (#070A0F).
+3. Liveplay : garder les onglets en haut ou passer à un panneau d'action ancré en bas (modèle TFT).
+4. Parchemin du lecteur de documents : le conserver tel quel dans un cadre, ou le passer en sombre.
+5. Cyan comme accent unique : valider, il remplace le rouge du mode MJ et le turquoise du poste Musique.
+
+
+9. FLAGS POUR ASTRA (sous 80, du plus faible au plus fort)
+
+PRIORITÉ 1 : refondre (moins de 50)
+34 | X01 | Système de couleurs | problème principal : 792 variables --tdc-N dont 755 valeurs distinctes, 651 couleurs hex distinctes dans 425 Ko de CSS, 1 566 usages.
+35 | G08 | Tooltips | problème principal : Pas de composant commun.
+39 | X02 | Typographie | problème principal : 98 tailles de police distinctes, 49 déclarations sur 123 (en px) sous 12 px.
+41 | X03 | Formes et rayons | problème principal : 12 valeurs de rayon : 50 % (61), 6 px (56), 4 px (56), 5 px (37), 8 px (32), 10 px (28), 3 px, 99 px, 0, 2 px, 999 px, 7 px.
+42 | X04 | Iconographie et logos | problème principal : Trois familles : icônes ligne 16 px (navigation), sprites 20 px (Liveplay), emoji et pictos (♪, pattes, chibis).
+
+PRIORITÉ 2 : refaire le composant (50 à 69)
+50 | X05 | États d'interaction (survol, pressé, focus, désactivé, sélectionné, verrouillé) | problème principal : Survol géré au cas par cas (@media hover), focus peu visible.
+50 | X07 | Barres (PV, ressources, timer, progression) | problème principal : Quatre barres différentes (PV Liveplay, PV VTT, timer VTT, progression quêtes).
+55 | X06 | Mouvement | problème principal : 122 transitions de 's' sans valeur lisible, durées de .12 s à .5 s, prefers-reduced-motion présent.
+55 | X08 | Responsive et tactile | problème principal : 26 points de rupture différents (31 usages à 860 px, 16 à 900 px).
+58 | V06 | Menu contextuel de token et fenêtres (vtt-menu, vtt-pop) | problème principal : Menus propres au VTT, style distinct de Liveplay.
+59 | G09 | Toasts et notifications | problème principal : Un toast scène (.sc-toast) et un toast VTT, styles distincts.
+59 | M10 | États vides, verrouillés et erreur (« Cette page n'existe pas encore. ») | problème principal : Phrase italique seule au milieu d'un panneau vide, sans cadre ni icône ni action.
+59 | S03 | Panneau Musique (lecture, stop, boucle, chip Tous, filtre, pistes) | problème principal : Boucle en turquoise vif : seule couleur hors palette, violet léger du stop.
+60 | V02 | Barre d'outils (14 outils : déplacer, grille, mesure, vision, météo, ping, d20, initiative, timer, annuler, ajuster, zoom +/-, couche MJ) | problème principal : Outils identifiés par title natif, icônes de traits fins hétérogènes.
+60 | V03 | Panneaux d'outils (mesure : règle, cercle, cône, cube, rayon ; vision ; météo ; grille) | problème principal : Curseurs et champs sans style commun avec Liveplay.
+60 | V05 | Barres de PV des tokens | problème principal : Barre simple de PV, pas de seuils.
+60 | V10 | Tiroir (drawer), messages, toasts VTT | problème principal : Tiroir et messages de style propre.
+60 | X09 | Raretés (5 + artefact) | problème principal : 383 objets : 186 communs, 88 peu communs, 69 rares, 32 très rares, 7 légendaires, 1 inconnu.
+61 | J07 | Lecteur de document (parchemin) | problème principal : Parchemin beige plein écran sur le bleu nuit : rupture totale de palette, bouton « Retour au Codex » mini en haut à gauche.
+61 | V04 | Tokens (image, nom, PV, statuts, aura, bulles d'effet, rotation, taille) | problème principal : Tokens ronds, bulles d'effet (Bouclier, Armure) dessinées en CSS.
+62 | S09 | Initiative flottante (mj-init, sc-ini) | problème principal : Deux composants (côté MJ et côté joueur).
+63 | L21 | Cartes de sort / objet (hudcard, itemcard, gem, aura) | problème principal : 5 raretés codées par couleur (commun à légendaire + artefact) : base saine, appliquée en liseré seulement.
+63 | S10 | « Qui es-tu ? » (choix d'identité) et bouton « Ma fiche » | problème principal : Sélecteur d'identité par joueur.
+63 | V07 | D20 et affichage des jets | problème principal : Dé visible par tous, affichage de résultat.
+63 | V09 | Timer rouge, ping, mesures | problème principal : Timer joueur rouge sans lien avec la palette.
+64 | G04 | Interrupteur Joueur / MJ | problème principal : Seul élément en forme de pilule du header.
+64 | L13 | Onglet Équipement (slots, attunement, monnaies, envoi d'objets) | problème principal : Monnaies : champs et boutons de tailles différentes (corrigé partiellement v321 et v322).
+64 | L16 | Onglet Shapeshift (forme sauvage, bêtes, pastille de forme) | problème principal : Chibis de bêtes, pastille de forme active.
+64 | L20 | Résumé de combat (lignes d'attaque, dégâts, DD) | problème principal : Grilles de colonnes ajustées par media queries (1320, 1450 px).
+64 | S05 | Cartes joueurs côté MJ (PV, équipé, ressources, Ouvrir la fiche) | problème principal : Lignes de ressources à 9 px, « Équipé » en 10 px tronqué, bouton Ouvrir la fiche petit en haut à droite.
+64 | S06 | Poignée de repli de colonne | problème principal : Petite poignée avec chevron, peu visible.
+64 | S08 | Boutique (tableau Objet / Prix / Qté / Utilité / Description, Acheter, Confirmer) | problème principal : Tableau HTML classique, colonne Utilité masquée sous 760 px.
+65 | M09 | Étiquettes et pins de carte (rlab, .fl) | problème principal : Étiquettes de région à 10 px sur mobile.
+66 | G06 | Menus déroulants (Savoir, Patch note, Liveplay) | problème principal : Trois menus, trois styles : Savoir en capitales espacées Inter 13 px avec icônes ligne, Liveplay en noms avec chibis ronds de 26 px, Patch note : liste de versions (non capturée en détail).
+66 | L12 | Onglet Sorts (par niveau, emplacements, filtres, concentration) | problème principal : Filtres en chips ronds, cartes de sort en 2 hauteurs selon l'écran.
+66 | L18 | Mini fiche (iframe : VTT, scène, solo, embed) | problème principal : Onglets Fiche / Actions (+ Shapeshift, Arsenal), tuiles .lp-mtiles.
+66 | V08 | Météo, lampes et lumières | problème principal : Foudre ajoutée en v328 et v329.
+67 | L04 | Repos court / Repos long / Annuler | problème principal : Annuler grisé presque illisible (contraste faible), textes 11 px.
+67 | L06 | Ressources de combat (cases d'emplacements, charges) | problème principal : Cases carrées : bon motif.
+67 | L09 | Ligne « Équipé » (pastilles d'objets) | problème principal : Pastilles arrondies de 10 px, pas de rareté visible.
+67 | L19 | Vue MJ « Tour de contrôle » (3 cartes joueurs) | problème principal : Trois cartes avec lignes de ressources à 9 px, très denses, ressources tronquées.
+68 | L11 | Onglet Actions (cartes d'action, à volonté, lancer, menus « une fois par jour ») | problème principal : Beaucoup d'ajustements v321 à v327 (largeurs de listes, tailles Lancer / À volonté).
+68 | L14 | Onglet Capacités | problème principal : Liste de capacités avec ressources liées.
+68 | L22 | Fiche sur mobile (une colonne, portrait masqué) | problème principal : Portrait masqué à moins de 900 px, bonus en grille 3 colonnes.
+68 | S07 | Overlay de scène côté joueur (fond, légende, points, Fermer, Arrêter, interrupteur MJ) | problème principal : Plein écran #07090f, 4 boutons en bas à droite.
+69 | P01 | Menu Patch note + page de version (hero, sections, arme, perso) | problème principal : Page non capturée (route de test erronée de ma part).
+69 | L15 | Onglet Fiche (maîtrises, perception passive, bloc Note éditable) | problème principal : Bloc Note avec bouton Éditer en haut à droite, ajouté récemment.
+
+PRIORITÉ 3 : corrections locales (70 à 79)
+70 | M04 | Carte d'atlas (région) + contrôles de zoom | problème principal : Carte parchemin sur fond bleu nuit, contrôles + − et recentrage en 3 boutons arrondis, pins ronds dorés.
+70 | L03 | Contrôles PV (Dégâts, Soins, Temp, champ montant) | problème principal : Trois boutons colorés (rouge, vert, bleu) et un champ « 0 » de taille différente.
+70 | L08 | Compétences (grille 3 x 6, pastille de maîtrise) | problème principal : Texte 10 à 11 px, pastilles rondes de maîtrise, bonus alignés à droite.
+70 | L10 | Onglets (Actions, Sorts, Équipement, Capacités, Fiche, + Shapeshift, + Arsenal) | problème principal : Jusqu'à 7 onglets, classe spéciale t6 au-delà de 5.
+71 | G07 | Boutons retour / fermer (« Retour au Codex », ×) | problème principal : « Retour au Codex » est un bouton blanc cassé translucide, le × est une icône nue.
+71 | J03 | Runes de Philippa (10 posées) | problème principal : Icône ronde R, statut en texte (Active, Détruite).
+71 | S04 | Stage de partage (vide, scène active, boutons Revenir / Arrêter) | problème principal : État vide : phrase italique au centre.
+72 | M08 | Fiche PNJ (802 fiches : image, présentation 1600x1200, overlay, galerie, verrouillé, alias) | problème principal : 425 PNJ dans l'audit : 401 s'affichent, 12 verrouillés, 10 sans image, 18 images sous 420 px de haut.
+72 | J04 | Relations (24 alliés, 10 ennemis) | problème principal : Avatars carrés, ligne survolée grise sans lisérés, séparateurs « Alliés du groupe ».
+72 | J06 | Documents (45 pièces, accordéon par lieu) | problème principal : Accordéon avec compteur de pièces.
+72 | L02 | Bloc PV (nombre, barre, PV temp) | problème principal : Barre verte unie 8 px sans segments, PV temp en trait fin.
+72 | L07 | Caractéristiques (6 cases FOR à CHA) | problème principal : Libellés 9 px, bonus 10 px, valeur 16 px.
+72 | S02 | Panneau Présentation (continent, 6 chips de type, filtre, liste) | problème principal : Liste native de continent, chips PNJ / Landscape / Doc / Map / Token / Effet en boutons arrondis, actif crème.
+73 | J01 | Explorer (dialogue de recherche : 2 listes, 1 champ, 6 chips, liste) | problème principal : Listes natives du navigateur, chips en pilules, titre « Explorer le codex » en petit.
+73 | L01 | En-tête de fiche (retour, EN DIRECT, nom, classe) | problème principal : Pastille « EN DIRECT » verte.
+73 | L05 | Bloc des 7 bonus (CA, Vitesse, Maîtrise, Initiative, Perception passive, DD, Att. sort) | problème principal : Aligné depuis v322 à v327.
+73 | L17 | Onglet Arsenal (Philippa : atlas de cartes tarot) | problème principal : Surface la plus travaillée : aura (.ars-aura), cartes à survol (z-index 60), atlas dédié.
+73 | V01 | Canvas, grille, calibrage, brouillard | problème principal : Rendu solide mais couleurs de grille propres au VTT.
+73 | V11 | Effets de sorts (spellfx) | problème principal : Effets riches (700 lignes), très cohérents avec le contexte visuel.
+74 | J05 | Résumé des parties (28 séances) | problème principal : Liste séance + joueurs, chevron à droite.
+74 | S01 | Poste Scène : 3 colonnes (stage, présentation + musique, joueurs) | problème principal : Mise en page claire.
+75 | G02 | Barre supérieure (header) | problème principal : Sur mobile, 6 boutons débordent et le dernier (Liveplay ou Scène) est tronqué.
+75 | M02 | Cartes de monde (8 dont Les Enfers verrouillé) | problème principal : Le sous-titre de la carte « Manoir des Ligaments » déborde du cadre (« Le domaine de Gran Brijit » sort sous la bordure).
+75 | M03 | Bandeau « Le groupe » (3 avatars) | problème principal : Avatars ronds dans un cadre rectangle.
+75 | M07 | Fiche ville ou lieu | problème principal : Même gabarit que la région, non capturé en détail.
+75 | J08 | En-tête de journal (titre, compteur, ×) | problème principal : Titre caps 12 px, compteur « 30 EN COURS ».
+76 | G05 | Boutons de navigation (Atlas, Explorer, Savoir, Patch note, Liveplay, Scène) | problème principal : Actif en crème pleine, très contrasté, tous les autres en contour.
+76 | J02 | Journal de quêtes (30 en cours) | problème principal : Liste texte dense, puce étoile, liens bleus soulignés.
+77 | G03 | Recherche + liste de résultats | problème principal : Champ à bord arrondi 6 px.
+78 | G01 | Marque THALDERA CODEX (header) | problème principal : Wordmark en Lora capitales, petite etoile au dessus.
+78 | M05 | Panneau de fiche (panel) + fil d'Ariane + poignée de largeur | problème principal : Fil d'Ariane en petites capitales, bouton RETOUR à fond translucide.
+79 | M06 | Fiche continent ou région | problème principal : Blason central, titre caps, citation italique, puces losange « Ce que le groupe sait ».
+
+10. VERSION ALTERNATIVE SUR GIT
+1. Branche : ux-proposal (depuis main, au commit v329).
+2. Contenu : ce document dans docs/ et un fichier de tokens CSS de référence (assets/proposal/tokens-nocturne.css) qui n'est référencé par aucune page.
+3. Aucun fichier de production n'est modifié. Rien n'est déployé, GitHub Pages continue de servir main.
+4. Le fichier de tokens permet à Astra ou à une session suivante d'essayer la palette sur une page isolée.
+
+11. LIMITES
+1. Le seuil de 80 est sévère : 79 surfaces sur 80 le franchissent vers le bas. Les trois priorités de la section 9 servent au tri.
+2. Les surfaces VTT, patch notes et plusieurs onglets Liveplay n'ont pas été capturés : notes issues du code, marge d'erreur de 5 à 10 points.
+3. Le rendu mobile n'a été capturé que pour l'accueil et la fiche Jane.
+4. Les couleurs TFT sont des échantillons de captures compressées. Elles servent de direction, pas de référence exacte.
+5. L'article Medium n'a été lu que dans une copie résumée.
+6. Les notes sont un jugement de design, sans test utilisateur.

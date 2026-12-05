@@ -1,0 +1,20 @@
+/* Proposition 2026-12-05 : tokens "Nocturne" (36 variables). Non reference par index.html.
+   Voir docs/ux/UX_UI_THALDERA_2026-12-05.txt, section 3. */
+:root{
+  --nuit-0:#070A0F;--nuit-1:#0B1119;--nuit-2:#111A26;--nuit-3:#18232F;--creux:#081110;
+  --laiton-hi:#C8AA6E;--laiton-md:#8C7440;--laiton-lo:#463714;
+  --cyan:#62D1D4;--cyan-lo:#0E6E78;
+  --texte:#F0E6D2;--texte-2:#A09B8C;--texte-3:#5B5A56;
+  --pv-ok:#3CC24F;--pv-mid:#E3A84B;--pv-bas:#E84057;--pv-temp:#62D1D4;--soin:#4AD4A0;--degat:#E84057;
+  --r-commun-barre:#1F272F;--r-commun-liseret:#8A939B;
+  --r-peu-barre:#15402C;--r-peu-liseret:#53A96D;
+  --r-rare-barre:#214F76;--r-rare-liseret:#548DE6;
+  --r-tres-rare:linear-gradient(90deg,#4E224F,#7F0F67,#B04AE0);--r-tres-rare-liseret:#A979E4;
+  --r-legendaire:linear-gradient(90deg,#5C3815,#9F6316,#E3A84B);--r-legendaire-liseret:#E3A84B;
+  --r-artefact:linear-gradient(90deg,#C0392B,#E3A84B,#62D1D4);
+  --att-allie:#3CC24F;--att-neutre:#8A939B;--att-hostile:#E84057;--att-inconnu:#A979E4;
+  --focus:#62D1D4;
+  --cadre:linear-gradient(180deg,var(--laiton-hi),var(--laiton-md) 40%,var(--laiton-lo));
+  --chanfrein:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
+  --t-90:90ms;--t-160:160ms;--t-280:280ms;--ease:cubic-bezier(.2,.8,.2,1);
+}
