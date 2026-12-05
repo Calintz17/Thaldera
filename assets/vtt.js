@@ -421,7 +421,7 @@
         const fk = SpellFX.kindOf(o); if (fk) { sfx({ pj, k: fk.k, e: fk.e }); send('sfx', { pj, k: fk.k, e: fk.e }); }
         const zn = SpellFX.zoneOf(en); if (zn && zonePut(pj, en, zn)) return true;
       }
-      if (en === 'Shield') { return fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1 }, until)); }
+      if (en === 'Shield') { return fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1, ax: 'Bouclier' }, until)); }
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
       if (en === 'Shadow of Moil') return fxPut(pj, 'bub', 'moil', { e: 'Tenebres', r: 10, abs: 1, cc: en });
       if (AURAS[en]) return fxPut(pj, 'bub', 'sp', Object.assign({ e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en }, AURAS[en][1] >= 30 ? { op: .5 } : {}));
@@ -435,13 +435,13 @@
     function syncFx(o) {
       if (o && o.pj) [...S.tokens.values()].filter(z => z.d.fx && z.d.ow === o.pj && z.d.cc && o.concEn !== z.d.cc).forEach(z => delTok(z.id));
       const t = o && onMap(o.pj); if (!t || !t.d.bub) return false;
-      const b = t.d.bub; let drop = Object.keys(b).filter(k => (b[k].tp && !(o.tmp > 0)) || (b[k].cc && o.concEn !== b[k].cc));
+      const b = t.d.bub; let drop = Object.keys(b).filter(k => (b[k].tp && !(o.tmp > 0)) || (b[k].cc && o.concEn !== b[k].cc) || (b[k].ax && !(o.acx || []).includes(b[k].ax)));
       if (!drop.length) return false;
       const n = Object.assign({}, b); drop.forEach(k => delete n[k]); if (Object.keys(n).length) t.d.bub = n; else delete t.d.bub;
       paint(t.id); saveTok(t.id); return true;
     }
     function roundEnd(r) { if (gm) { fxPrune(e => e && e.rd >= 0 && r > e.rd); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.rd != null && r > t.d.rd) delTok(t.id); }); } }
-    const fxTm = setInterval(() => { if (gm) { fxPrune(e => e && e.exp && e.exp < Date.now()); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); } }, 2000);
+    const fxTm = setInterval(() => { fxPrune(e => e && e.exp && e.exp < Date.now()); if (gm) S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
     const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Vent'];
     const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Magie', 'Foudre', 'Terre', 'Poison'];

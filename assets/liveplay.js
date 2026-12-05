@@ -383,7 +383,7 @@
   /* pont vers la map (vtt.js) : uniquement si une map est affichee ici ; dans un iframe, c'est l'instance du parent qui est montee */
   const vttOf = () => { for (const w of [window, window.parent, window.top]) { try { const v = w && w.__vtt; if (v && v.mounted && v.mounted()) return v; } catch (e) { /* ignore */ } } return null; };
   function vttSync(id) {
-    try { const V = vttOf(); if (!V || !V.syncFx) return; const c = cfgOf(id), st = S(id), sp = st.conc && (c.spells || []).find(x => x.n === st.conc); V.syncFx({ pj: id, tmp: st.tmp || 0, concEn: sp ? sp.en || '' : '' }); } catch (e) { /* ignore */ }
+    try { const V = vttOf(); if (!V || !V.syncFx) return; const c = cfgOf(id), st = S(id), sp = st.conc && (c.spells || []).find(x => x.n === st.conc); V.syncFx({ pj: id, tmp: st.tmp || 0, concEn: sp ? sp.en || '' : '', acx: acxLive(st).map(x => x.src) }); } catch (e) { /* ignore */ }
   }
   const say = (id, label, kind) => save(id, { label, kind });
   async function saveQuiet(id) {
