@@ -27,3 +27,11 @@
   --tooltip-fond:#101418;--rangee-survol:#1B2736;
   --avertissement:#F2C94C;
 }
+
+/* P5 : accent doré dominant, couleurs sémantiques d'action (décision Roman 2026-12-05) */
+:root{
+  --accent:var(--laiton-hi);
+  --action-ajout:#3CC24F;--action-ajout-lo:#1F6B2B;
+  --action-suppr:#E84057;--action-suppr-lo:#7A1F2B;
+  --action-info:#548DE6;--action-avert:#F2C94C;
+}

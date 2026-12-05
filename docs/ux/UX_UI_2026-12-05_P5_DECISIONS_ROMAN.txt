@@ -1,0 +1,34 @@
+UX/UI THALDERA CODEX, P5 DECISIONS DE ROMAN, 2026-12-05, pour Astra
+Fin de la phase audit et proposition (Claude). Passage de relais à Astra pour les planches de design.
+Ce document prévaut sur P3 (section 8) et P4 (section 8) pour les points ci-dessous.
+
+1. DÉCISIONS DE LA SECTION 8 DE P3
+1. Tokens VTT : TRANCHÉ, ronds. Les tokens du VTT restent ronds (lecture habituelle sur grille). Le reste de l'interface reste carré. Les anneaux de token suivent la règle des raretés et des attitudes de P1.
+2. Fond (bleu nuit #0D1535 actuel ou noir bleuté TFT #070A0F) : NON TRANCHÉ. Consigne : suivre TFT et juger sur l'ensemble des planches. Astra présente les deux fonds sur les mêmes planches (au minimum planches 0, 1 et 3) pour comparaison globale.
+3. Liveplay : TRANCHÉ, onglets en haut. Pas de panneau d'action ancré en bas.
+4. Parchemin du lecteur de documents (cadré ou sombre) : NON TRANCHÉ. Consigne : à voir de manière globale. Astra propose les deux versions sur la planche 6.
+5. Cyan comme seul accent : TRANCHÉ, non. L'accent dominant est le doré (laiton). Des couleurs sémantiques s'ajoutent selon le sujet : vert pour ajouter, rouge pour supprimer, etc. (voir section 3).
+
+2. DÉCISIONS DE LA SECTION 8 DE P4
+1. Rail vertical façon Réglages pour Liveplay : TRANCHÉ, non. B20 reste valable pour les fenêtres à plusieurs pages (options, aide), jamais pour la fiche Liveplay.
+2. Curseur de souris personnalisé (B23) : TRANCHÉ, non. B23 est retiré du périmètre.
+3. Texture marbrée animée sur les gros boutons (B01, B02) : TRANCHÉ, oui, à condition d'une exécution très propre. Exigences : une seule texture 256 px réutilisée, mouvement lent et continu (12 s), aucun scintillement, pas de banding visible, arrêt automatique avec prefers-reduced-motion, version statique sur mobile.
+4. Bandeaux d'état (B16) : bleu (fermé) et vert (ouvert) tels quels. Roman a conclu par « tel quel ? » : retenu tel quel, à revalider sur les planches si le rendu ne convient pas.
+
+3. CONSÉQUENCES POUR LE DESIGN
+1. Hiérarchie des accents : doré (laiton) en accent principal, blanc cassé pour le texte actif. Le cyan passe en accent secondaire (focus clavier, information, PV temporaires, halo de survol).
+2. Couleurs sémantiques d'action à ajouter au système : vert ajout (valider, ajouter, soigner, acheter), rouge suppression (supprimer, quitter, dégâts), ambre avertissement, bleu information. Chacune en 4 états (repos, survol, pressé, désactivé).
+3. B01 et B02 : Astra présente le bouton primaire en doré (cadre et remplissage) comme version par défaut, la version cyan comme variante. Les variantes vert et rouge existent pour les actions de type ajout et suppression.
+4. B16 reste bleu et vert. Les rouges et les ambres des bandeaux (alerte, verrouillé) suivent les couleurs sémantiques.
+
+4. EFFET SUR LES NOTES V2 (P4, section 7)
+1. L10 (Onglets Liveplay) : la dépendance à la décision 3 est levée. Note V2 inchangée, 86.
+2. V04 (Tokens VTT) : la décision 1 est levée (ronds). Reste vérifié dans le code seulement, note V2 portée à 78.
+3. L06 et X09 : à revalider après le passage au doré dominant, sans changement de note pour l'instant.
+4. Bilan : toujours 19 surfaces sous 80 en V2, aucune par manque de décision sauf J07 (parchemin). Le fond (décision 2) n'a pas d'effet sur les notes tant qu'il n'est pas tranché.
+
+5. À RETENIR POUR LES PLANCHES
+1. Deux fonds comparés (décision 2), deux versions du parchemin (décision 4).
+2. Tokens VTT ronds, tout le reste carré ou chanfreiné (6 px), aucun hexagone.
+3. Aucun rail vertical pour Liveplay, aucun curseur de souris personnalisé.
+4. Boutons primaires animés, version dorée par défaut.
