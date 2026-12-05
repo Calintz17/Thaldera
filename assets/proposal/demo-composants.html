@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Composants Nocturne (proposition)</title>
+<link rel="stylesheet" href="tokens-nocturne.css"><link rel="stylesheet" href="composants-nocturne.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<body class="nx" style="padding:28px;display:grid;gap:26px;max-width:900px">
+<h2 class="cap" style="color:var(--laiton-hi);font-size:14px">Nocturne : composants (B01 à B20), page de démonstration non liée à l'application</h2>
+<section style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button class="b01">Lancer la scène</button><button class="b01" disabled>Lancer la scène</button><button class="b02">Partager</button><button class="b02" disabled>En cours</button></section>
+<section style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="b03">Restaurer</button><button class="b03 plein">Valider</button><button class="b03 danger">Quitter</button><button class="b03" disabled>Désactivé</button>
+<button class="b06">&#10005;</button><button class="b06">?</button><span class="b15">7</span></section>
+<section><div style="display:flex;border-bottom:1px solid var(--laiton-lo)"><button class="b04" aria-selected="false">Atlas</button><button class="b04" aria-selected="true">Explorer</button><button class="b04" aria-selected="false">Savoir</button></div>
+<div><button class="b05" aria-selected="true">Sorts</button><button class="b05">Actions</button><button class="b05">Équipement</button></div></section>
+<section style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><button class="b10" aria-checked="true"></button><button class="b10" aria-checked="false"></button>
+<button class="b11" aria-checked="true"></button><button class="b11" aria-checked="false"></button>
+<input class="b12" type="range" value="70" style="--v:70%"><select class="b13"><option>Auto</option><option>Custom</option></select></section>
+<section style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="b16 ferme">Groupe fermé</div><div class="b16 ouvert">Groupe ouvert</div>
+<div><div class="b17">Ligne de liste</div><div class="b17" aria-selected="true">Ligne sélectionnée</div></div>
+<div><div class="b18"><b class="cap">Lien d'invitation</b><hr>Cliquer pour copier</div></div></section>
+<div class="b20"><div class="rail"><button aria-selected="true">Audio</button><button>Graphique</button><button>Jeu</button></div><div class="corps"><label class="cap">Volume général <input class="b12" type="range" value="40" style="--v:40%"></label><div style="display:flex;gap:10px;justify-content:space-between"><button class="b03">Quitter</button><button class="b03 plein">Valider</button></div></div></div>
+</body></html>

@@ -18,3 +18,12 @@
   --chanfrein:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
   --t-90:90ms;--t-160:160ms;--t-280:280ms;--ease:cubic-bezier(.2,.8,.2,1);
 }
+
+/* Ajouts P4 (addendum boutons et interactions), valeurs échantillonnées sur captures, +/- 10 */
+:root{
+  --fond-fenetre-haut:#14191F;--fond-fenetre-bas:#0C141B;--rail-repos:#1F2326;
+  --cyan-action:#1A95D9;--cyan-action-lo:#228BBC;--cyan-halo:#9FE8F2;
+  --etat-ferme:#162D47;--etat-ouvert:#285422;
+  --tooltip-fond:#101418;--rangee-survol:#1B2736;
+  --avertissement:#F2C94C;
+}

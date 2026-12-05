@@ -1,0 +1,302 @@
+UX/UI THALDERA CODEX, ADDENDUM 2026-12-05 (P4), pour Astra
+Suite des parties P1 (fondations et notes), P2 (fiches détaillées), P3 (transversal, planches, flags).
+Source : 5 nouvelles vidéos de Roman. Ce sont des captures du client Riot (League of Legends / TFT), même direction artistique que les premières captures TFT.
+
+0. LECTURE RAPIDE
+1. Les 5 vidéos couvrent 5 familles que P1 à P3 ne détaillaient pas assez : boutons primaires animés, tabs de navigation, panneau de réglages complet (curseurs, interrupteurs, radios, menus, saisie de touche), pastilles de statut avec tooltips, bandeaux d'état colorés.
+2. P1 à P3 listaient 8 types de contrôles de base. Cet addendum en catalogue 26 (B01 à B26), avec leurs états et leur traduction carrée.
+3. Les notes de P1 à P3 décrivent le codex actuel et ne bougent pas. Une seconde colonne, « proposition V2 », note la proposition de design une fois ces patterns intégrés (section 7).
+4. Dix-neuf surfaces restent sous 80 en V2, avec la raison pour chacune. Aucune note n'a été relevée sans motif.
+5. Rappel de la règle de Roman : pas d'hexagone. Tout ce qui est rond ou hexagonal dans la source devient carré, carré chanfreiné (6 px) ou rectangle à coins en L. Les deux formes à courbe (bouton Find Match en trapèze à fond concave, boutons Play en gélule) sont traduites en rectangles biseautés.
+
+1. INVENTAIRE DES 5 VIDÉOS
+V-A. Réglages (65 s, 916 x 688) : fenêtre modale à rail d'onglets vertical (Audio, Graphics, Gameplay, Social), 4 pages, 120 interactions environ.
+V-B. Bouton PLAY (8 s) : bouton primaire de grande taille, 4 états enchaînés (repos, survol, pressé, sorti).
+V-C. Bouton FIND MATCH (18 s) : bouton de file d'attente en trapèze, états repos, survol, pressé, désactivé « IN QUEUE », plus bouton rond d'annulation.
+V-D. Barre de navigation haute (24 s) : bouton PARTY, pastille d'alerte, 3 onglets texte (LEAGUE, CLASSIC, TFT), sous-navigation (CHAMPIONS, SKINS, EMOTES, RUNES, SPELLS, ITEMS, ICONS), fil « RNG · ARAM: MAYHEM · RANDOM ».
+V-E. Panneau social (12 s) : pastille de monnaie avec +, avatar avec anneau, bandeau d'état « CLOSED PARTY » bleu / « OPEN PARTY » vert, interrupteur à icône, boutons ronds, tooltips, liste « Friend Requests » avec badge 7.
+
+2. CATALOGUE DES BOUTONS ET CONTRÔLES (B01 à B26)
+Pour chaque entrée : observation dans la vidéo, puis traduction Nocturne (carrée). Les couleurs sont des moyennes échantillonnées sur captures compressées, précision environ plus ou moins 10 par canal.
+
+B01 Bouton primaire de grande taille (PLAY, V-B)
+1. Observation : cadre laiton fin double (extérieur ocre, intérieur sombre), fond bleu cyan marbré (environ #1A95D9 à droite, #228BBC à gauche), icône logo à gauche, libellé en capitales blanches à empattements, pointe en flèche à droite. Au survol : liseré intérieur blanc cyan lumineux, texture qui dérive en continu. Pressé : fond plus profond (bleu cobalt), liseré lumineux conservé. Sortie : retour au repos en fondu.
+2. Traduction : rectangle chanfreiné 6 px en haut à droite et en bas à droite (pointe suggérée sans courbe), cadre laiton 2 px, remplissage dégradé cyan-lo vers cyan, texture marbrée en image de fond animée lentement (déplacement du fond 12 s, boucle). Un seul B01 par écran.
+3. États à dessiner : repos, survol, pressé, focus clavier, désactivé, chargement, succès.
+
+B02 Bouton de file (FIND MATCH, V-C)
+1. Observation : trapèze avec bord inférieur concave. Repos : fond teal très sombre (#12404C à #1C2B3D) avec un reflet diagonal clair, liseré bleu fin. Survol : fond cyan vif (#116C90 vers #709CA2 au centre), liseré blanc 2 px, halo extérieur blanc diffus, reflet animé. Désactivé « IN QUEUE » : fond gris foncé quasi plat, texte gris, liseré gris, aucun reflet.
+2. Traduction : rectangle à coins chanfreinés symétriques (6 px haut, 10 px bas). Même logique d'états que B01 pour les actions de file ou de lancement (Lancer la scène, Partager, Entrer en combat). État « en cours » grisé avec libellé de progression.
+3. Règle : le libellé change à l'état désactivé pour dire ce qui se passe (« IN QUEUE » devient par exemple « EN COURS »).
+
+B03 Bouton secondaire contour laiton (EXIT TFT, LEAVE GAME, RESTORE DEFAULTS, UNBLOCK, V-A)
+1. Observation : fond sombre #14191F, cadre laiton 1 px, libellé en petites capitales blanches espacées, hauteur environ 28 px. Survol : fond un ton plus clair, cadre plus brillant.
+2. Traduction : rectangle droit, rayon 0, cadre laiton 1 px, deux tailles (28 et 36 px) et une variante danger (cadre rouge sourd pour Quitter, Supprimer).
+
+B04 Onglet de navigation texte (LEAGUE, CLASSIC, TFT, V-D)
+1. Observation : capitales à empattements, interlettrage large, laiton clair au repos (#C8AA6E environ), blanc au survol et sur l'actif. Au survol, une colonne de lumière douce monte derrière l'onglet. L'actif porte un petit chevron en V sous le texte.
+2. Traduction : même comportement. Le chevron devient un triangle plein de 6 px, la colonne de lumière un dégradé vertical cyan 12 % vers transparent, hauteur de l'onglet.
+
+B05 Sous-navigation à soulignement (CHAMPIONS, SKINS, SPELLS, V-D)
+1. Observation : petites capitales, repos laiton, survol blanc, actif blanc souligné d'un trait de 1 px. Le soulignement de l'actif fait la largeur du mot.
+2. Traduction : identique, trait cyan 2 px pour l'actif. Débordement horizontal : défilement avec fondu de bord (la source coupe net, à corriger).
+
+B06 Bouton icône cerclé (copier le lien, annuler la file, V-C et V-E)
+1. Observation : disque de 28 à 32 px, anneau laiton 2 px, icône blanche ou laiton. Survol : anneau blanc. Pressé : fond un peu plus sombre. Curseur main.
+2. Traduction : carré de 32 px (chanfrein 4 px), anneau laiton 1,5 px, survol anneau blanc cassé (#F0E6D2). Tailles 24, 32, 40.
+
+B07 Icônes de chrome (fermer X, retour chevron, aide ?, info !, engrenage, minimiser)
+1. Observation : X fin laiton en haut à droite de chaque fenêtre, chevron double laiton pour le retour, disque bleu avec « ! » pour une alerte, disque laiton avec « ? » pour l'aide.
+2. Traduction : X, chevron, engrenage en traits 1,5 px laiton. « ! » et « ? » deviennent des carrés pleins 20 px (cyan pour l'alerte, laiton pour l'aide). Cible tactile minimale 40 px par zone invisible.
+
+B08 Paire de confirmation (annuler X / valider coche, V-A)
+1. Observation : deux boutons larges côte à côte, X à gauche (fond sombre, cadre laiton), coche à droite (fond laiton rempli). Le bouton de droite est le primaire.
+2. Traduction : même disposition, X en B03, coche en B03 plein laiton. Entrée valide, Échap annule, focus par défaut sur la coche.
+
+B09 Pastille de compte avec ajout (2256 + 122K, V-E)
+1. Observation : gélule sombre, icône de monnaie laiton, valeur blanche en chiffres gras, bouton + à droite dans un petit rond. Deuxième ligne sans cadre.
+2. Traduction : rectangle 28 px de haut, rayon 0, icône 16 px, valeur en chiffres tabulaires, bouton + carré 20 px. S'applique aux PO, PA, PC, PE, PP de l'équipement et de la boutique.
+
+B10 Interrupteurs
+1. Observation (V-A) : gélule, ON = remplissage cyan avec coche dans le rond de la poignée, OFF = sombre avec croix dans la poignée. La poignée passe d'un côté à l'autre avec glissement court.
+2. Observation (V-E) : interrupteur à icône (silhouette de groupe) dont la poignée change de côté et le rail de couleur (bleu éteint vers vert).
+3. Traduction : rail rectangulaire 40 x 20, poignée carrée 16 px, coche ON (cyan), croix OFF (gris). Version à icône pour les modes (Joueur / MJ, ouvert / fermé).
+
+B11 Radios et choix segmentés (Low, Medium, High, Ultra High, V-A)
+1. Observation : rond laiton avec point plein pour l'actif, libellé à droite en blanc ou gris. Les groupes désactivés passent en gris sombre avec le point conservé.
+2. Traduction : carré 14 px avec carré plein 8 px dedans. Pour 3 à 5 choix courts : segments contigus (plus lisible au toucher).
+
+B12 Curseur de valeur (Global Volume, UI Scale, V-A)
+1. Observation : piste fine grise, partie remplie en dégradé laiton, poignée ronde claire (#E8D9B0), valeur numérique à droite. Au survol ou à la prise, la poignée s'agrandit légèrement et une icône de redimensionnement apparaît.
+2. Traduction : piste 4 px, remplissage laiton-hi vers laiton-md, poignée carrée 14 px, valeur à droite en chiffres tabulaires, pas de saut brusque. Le même composant sert pour le volume de la musique, la taille de grille du VTT et la largeur de panneau.
+
+B13 Liste déroulante (Settings Mode, Display Mode, V-A)
+1. Observation : champ sombre cadre laiton, valeur en petites capitales, chevron à droite. Ouvert : liste attachée sous le champ, ligne survolée plus claire, coche à droite de la valeur choisie. Désactivé : cadre et texte grisés.
+2. Traduction : même mécanique, une seule variante pour tout le codex (Savoir, Patch note, Liveplay et les filtres utilisent B13). Mobile : feuille basse en plein écran.
+
+B14 Champs de saisie
+1. Observation : champ de recherche avec bouton X d'effacement, bouton BLOCK grisé tant que le champ est vide. Champ de touche : petit rectangle central, la touche s'affiche à l'intérieur ; à la capture, une modale « PRESS A KEY TO BIND » s'ouvre avec avertissement jaune si conflit (« Replaces the hotkey for... »).
+2. Traduction : champ rectangle, cadre gris, focus cyan 2 px, X d'effacement visible dès qu'il y a du texte, bouton lié grisé tant que vide. Message de conflit avec triangle jaune (B24).
+
+B15 Badge de compteur (7, V-E)
+1. Observation : petit rectangle plein laiton, chiffre sombre, à droite de la ligne « Friend Requests ». Survol de la ligne : fond de la ligne éclairci.
+2. Traduction : carré plein laiton-hi 18 px, chiffre noir. Sert aux compteurs de journaux, de chips et de notifications.
+
+B16 Bandeau d'état coloré (CLOSED PARTY bleu, OPEN PARTY vert, V-E)
+1. Observation : bandeau pleine largeur, fond dégradé texturé (fermé ≈ #162D47, ouvert ≈ #285422), icône de groupe, libellé en capitales, points de places occupées (1 plein, 4 vides), ligne de mode. Le changement d'état recolore tout le bandeau en un fondu.
+2. Traduction : bandeau rectangle. Fond bleu froid = privé, vert = ouvert, mêmes teintes que les statuts du système. Usages : groupe de joueurs, état de scène (en direct / non partagée), état de séance, verrou de boutique.
+
+B17 Rangée de liste
+1. Observation : texte laiton clair, fond sombre, survol : fond bleu gris plus clair (≈ #1B2736), curseur main. Séparateurs fins.
+2. Traduction : hauteur 40 px, survol fond nuit-2 plus un trait cyan de 2 px à gauche, sélection fond nuit-3 plus trait laiton. Pour Documents, Relations, Explorer, boutique, pistes de musique.
+
+B18 Tooltips
+1. Observation : boîte sombre (#101418) cadre laiton fin, petit triangle de pointe, texte blanc. Variante 2 lignes : titre en capitales, trait de séparation, ligne d'action (« Click to Copy »). Après clic, la deuxième ligne devient « Copied! ».
+2. Traduction : même structure, rectangle chanfreiné, délai d'apparition 300 ms, disparition immédiate. Retour d'action dans le tooltip, sans toast séparé. Sur mobile : appui long, ou ligne d'aide sous le contrôle.
+
+B19 Modale (PRESS A KEY TO BIND)
+1. Observation : voile sombre sur la fenêtre en dessous (le fond reste lisible mais éteint), cadre laiton double, titre en capitales, sous-titre gris, champ, paire de boutons B08.
+2. Traduction : même schéma, voile nuit-0 à 70 %, cadre double laiton (2 px + 1 px, 2 px d'écart). Une modale à la fois, Échap ferme.
+
+B20 Fenêtre à rail d'onglets vertical (Réglages)
+1. Observation : barre de titre en capitales à gauche, X à droite, rail vertical à gauche. Onglet actif : fond dégradé laiton sombre (≈ #514B31 en moyenne), libellé blanc. Onglet repos : texte laiton clair. Survol : fond un peu plus clair. Contenu à droite, défilement interne. Numéro de version discret en bas à gauche.
+2. Traduction : modèle pour Liveplay desktop (rail vertical à gauche à la place des onglets en haut, voir décision 3 de P3) et pour toute fenêtre à plusieurs pages (Options, Aide, Fiche MJ).
+
+B21 Pied d'actions (EXIT TFT, LEAVE GAME, RESTORE DEFAULTS)
+1. Observation : bande basse séparée par un trait, boutons B03 alignés, un à droite isolé.
+2. Traduction : pied de fenêtre, 2 actions à gauche, 1 à droite, séparateur 1 px laiton-lo. Les actions destructives à droite, jamais sous le doigt gauche sur mobile.
+
+B22 Barre de défilement
+1. Observation : barre fine à droite, glissière laiton sombre, pouce clair, visible au survol.
+2. Traduction : 6 px, glissière nuit-3, pouce laiton-md, 10 px au survol. Fondu de 16 px en haut et en bas quand il reste du contenu.
+
+B23 Curseurs de souris
+1. Observation : flèche en pointe de lance métal gris avec tête sombre (au repos), main au-dessus des éléments cliquables (V-C, V-D).
+2. Traduction : option cosmétique pour le site desktop (flèche carrée métal, main laiton). Aucun effet sur mobile. À décider avec Roman (section 8).
+
+B24 Avertissement en ligne
+1. Observation : triangle jaune plein et phrase blanche sous le champ concerné (« Replaces the hotkey for Toggle Settings Menu »).
+2. Traduction : triangle jaune (statut avertissement) 14 px, texte 13 px. Utilisé pour les conflits (deux sorts concentrés, objet déjà accordé, doublon d'initiative).
+
+B25 Indicateur de position (chevron sous l'onglet actif, flèche de repli)
+1. Observation : petit V laiton sous l'onglet actif, repère de menu ouvert.
+2. Traduction : triangle laiton plein 6 px, aussi utilisé pour les accordéons de Documents et de Savoir.
+
+B26 Règle des états désactivés
+1. Observation : tout contrôle désactivé garde sa forme et son libellé, perd son contraste et sa texture (gris), ne réagit plus au survol.
+2. Traduction : opacité 40 %, aucune lueur, curseur par défaut, tooltip explicatif au survol (pourquoi c'est désactivé).
+
+3. TYPOGRAPHIE OBSERVÉE
+1. Titres de fenêtre, boutons, onglets : capitales à empattements humanistes, interlettrage large (environ 8 à 12 % de plus), graisse moyenne à semi-grasse. L'apparence est proche de la police Beaufort de Riot (non libre).
+2. Corps de texte, libellés, valeurs : sans empattement humaniste, taille 11 à 13 px sur la capture, apparence proche de la police Spiegel de Riot (non libre).
+3. Chiffres : tabulaires et gras pour les monnaies et les curseurs.
+4. Équivalents libres pour la proposition : titres Cinzel (déjà dans P1), corps Inter ou Source Sans 3, chiffres Inter tabulaires, texte long Lora. Ajouter un jeu « petites capitales » : Cinzel 11 px, interlettrage 0,12 em, pour B03, B05, B14.
+5. Échelle retenue : 11 (capitales fines), 13 (corps de contrôle), 15 (corps), 18 (titre de bloc), 24 (titre de fenêtre), 40 (héros). Plancher à 12 px pour tout texte lisible sur mobile (corrige le constat 3 de P1).
+
+4. COULEURS ET MATIÈRES OBSERVÉES (à compléter dans tokens-nocturne.css)
+1. Fond de fenêtre : #14191F (haut) vers #0C141B (bas), très léger dégradé vertical.
+2. Rail actif : dégradé laiton sombre, libellé blanc. Rail repos : #1F2326.
+3. Laiton : cadre #C8AA6E (clair), #8C7440 (moyen), #463714 (ombre). Déjà dans les tokens.
+4. Cyan d'action : #1A95D9 à #228BBC (remplissage), halo blanc cyan au survol.
+5. États de groupe : fermé #162D47, ouvert #285422.
+6. Tooltip : fond #101418, cadre laiton 1 px.
+7. Matière : tous les remplissages d'actions utilisent une texture douce (marbrure bleue) et un reflet diagonal. Pour la proposition : un seul fichier de texture, 256 px, réutilisé et animé par déplacement de fond.
+
+5. INTERACTIONS AVANCÉES À REPRODUIRE (UX)
+U01 Survol : la lueur apparaît en moins de 330 ms (échantillonnage à 3 images par seconde), on retient 160 ms. La texture dérive en continu, sans à-coup.
+U02 Pressé : le fond s'assombrit, la lueur reste. Aucun déplacement vertical du bouton.
+U03 Sortie du survol : fondu de 160 ms, jamais de coupure.
+U04 Tabs : l'actif garde blanc et chevron, le survol d'un autre onglet allume sa colonne de lumière sans éteindre l'actif.
+U05 Interrupteurs : la poignée glisse en 160 ms, le rail change de couleur dans le même temps, le survol agrandit légèrement la poignée.
+U06 Curseurs : la valeur à droite se met à jour en direct, la poignée grossit à la prise, un clic sur la piste déplace la poignée.
+U07 Menus : ouverture sous le champ, coche sur la valeur active, clic hors du menu ferme, Échap ferme.
+U08 Saisie de touche : modale dédiée, aperçu en direct de la touche, détection de conflit, deux boutons, Échap annule.
+U09 Tooltips : délai 300 ms, retour d'action dans le tooltip (« Click to Copy » vers « Copied! »), pointe vers l'élément.
+U10 Listes longues : défilement avec en-têtes de section collants (General, Scouting, Shop, Tactician), icône de section en laiton.
+U11 Bascule d'état coloré : le bandeau change de teinte et de libellé dans le même fondu, le tooltip du bouton change aussi (« Open party to friends » devient « Make party invite-only »).
+U12 Boutons désactivés : texte et libellé conservés, tooltip qui explique la cause.
+U13 Zone de survol d'un onglet : tout le bloc est cliquable (pas seulement le texte), cible minimale 40 px de haut.
+U14 Retour de dialogue : après validation, la fenêtre revient à la page précédente avec la valeur mise à jour visible (pas de rechargement).
+
+6. CORRESPONDANCE AVEC LES SURFACES DU CODEX
+G02 barre supérieure : B04, B05, B07, B25, U04, U13
+G03 recherche : B14, B17, B22, U07
+G04 interrupteur Joueur / MJ : B10 (version à icône), B16, U05, U11
+G05 navigation : B04, B05, B25, U01, U04
+G06 menus déroulants : B13, U07
+G07 retour et fermer : B07, B06
+G08 tooltips : B18, U09, U12
+G09 toasts : B18 (retour d'action), B24
+M02 cartes de monde : B17, B16 (verrouillé), B26
+M10 états vides et verrouillés : B16, B26, U12
+J01 Explorer : B13, B14, B15, B17
+J06 documents : B17, B25
+J07 lecteur de document : B19 (cadre), B07, B22
+P01 patch notes : B04, B05, B20
+L02 PV : B12 (même rail), B06
+L03 contrôles de PV : B03, B10, B14, B06
+L04 repos : B03, B08
+L10 onglets : B20 (version desktop), B04
+L11 à L16 onglets : B17, B13, B15, B03
+S03 musique : B12, B06, B17, B10
+S04 stage : B02 (Revenir, Arrêter), B16
+S07 overlay joueur : B07, B02
+S08 boutique : B09, B17, B03, B08, B26
+S10 « Qui es-tu ? » : B17, B08
+V02 barre d'outils : B06, B10, B26
+V03 panneaux d'outils : B20, B12, B11, B13
+V06 menu contextuel : B17, B19
+V10 tiroir : B20, B22
+X05 états : B26, U01 à U03
+X06 mouvement : U01 à U14
+X07 barres : B12, B16 (points de places)
+
+7. NOTES : CODEX ACTUEL ET PROPOSITION V2
+Colonnes : ID, surface, note codex actuel (inchangée, P1), note proposition V2, motif si V2 est sous 80.
+Règle de notation V2 : la proposition est notée sur la complétude du design (états, tailles, formes carrées, logos, mobile) une fois B01 à B26 et U01 à U14 intégrés. Une surface vérifiée uniquement dans le code ne dépasse pas 78 tant qu'une capture n'a pas confirmé le résultat.
+
+G01 | Marque THALDERA CODEX | 78 | 86 |
+G02 | Barre supérieure | 75 | 88 |
+G03 | Recherche + résultats | 77 | 87 |
+G04 | Interrupteur Joueur / MJ | 64 | 86 |
+G05 | Boutons de navigation | 76 | 90 |
+G06 | Menus déroulants | 66 | 88 |
+G07 | Retour / fermer | 71 | 88 |
+G08 | Tooltips | 35 | 86 |
+G09 | Toasts et notifications | 59 | 80 |
+M02 | Cartes de monde | 75 | 84 |
+M03 | Bandeau Le groupe | 75 | 86 |
+M04 | Carte d'atlas + zoom | 70 | 80 |
+M05 | Panneau de fiche | 78 | 85 |
+M06 | Fiche continent ou région | 79 | 84 |
+M07 | Fiche ville ou lieu | 75 | 82 |
+M08 | Fiche PNJ | 72 | 82 |
+M09 | Étiquettes et pins de carte | 65 | 76 | Dépend du rendu sur 3 densités de carte, non capturé en entier
+M10 | États vides, verrouillés, erreur | 59 | 84 |
+J01 | Explorer | 73 | 86 |
+J02 | Journal de quêtes | 76 | 85 |
+J03 | Runes de Philippa | 71 | 82 |
+J04 | Relations | 72 | 83 |
+J05 | Résumé des parties | 74 | 84 |
+J06 | Documents | 72 | 84 |
+J07 | Lecteur de document | 61 | 78 | Décision 4 de P3 non tranchée (parchemin cadré ou sombre)
+J08 | En-tête de journal | 75 | 87 |
+P01 | Menu Patch note + page de version | 69 | 76 | Route non vérifiée en ligne, notée d'après le code
+L01 | En-tête de fiche | 73 | 85 |
+L02 | Bloc PV | 72 | 86 |
+L03 | Contrôles PV | 70 | 86 |
+L04 | Repos court / long / Annuler | 67 | 85 |
+L05 | Bloc des 7 bonus | 73 | 84 |
+L06 | Ressources de combat | 67 | 82 |
+L07 | Caractéristiques | 72 | 83 |
+L08 | Compétences | 70 | 82 |
+L09 | Ligne Équipé | 67 | 80 |
+L10 | Onglets | 70 | 86 | Dépend de la décision 3 de P3 (haut ou bas)
+L11 | Onglet Actions | 68 | 82 |
+L12 | Onglet Sorts | 66 | 81 |
+L13 | Onglet Équipement | 64 | 82 |
+L14 | Onglet Capacités | 68 | 80 |
+L15 | Onglet Fiche | 69 | 82 |
+L16 | Onglet Shapeshift | 64 | 76 | Onglet vérifié dans le code seulement, durée de forme sauvage à confirmer avec Roman
+L17 | Onglet Arsenal | 73 | 82 |
+L18 | Mini fiche (iframe) | 66 | 76 | 4 modes d'iframe, un seul capturé
+L19 | Vue MJ Tour de contrôle | 67 | 82 |
+L20 | Résumé de combat | 64 | 80 |
+L21 | Cartes de sort / objet | 63 | 82 |
+L22 | Fiche sur mobile | 68 | 78 | Seuls l'accueil et la fiche de Jane ont été capturés sur mobile
+S01 | Poste Scène 3 colonnes | 74 | 84 |
+S02 | Panneau Présentation | 72 | 84 |
+S03 | Panneau Musique | 59 | 84 |
+S04 | Stage de partage | 71 | 84 |
+S05 | Cartes joueurs côté MJ | 64 | 82 |
+S06 | Poignée de repli | 64 | 80 |
+S07 | Overlay de scène côté joueur | 68 | 82 |
+S08 | Boutique | 64 | 84 |
+S09 | Initiative flottante | 62 | 78 | Superposition avec le VTT à valider
+S10 | Qui es-tu ? | 63 | 83 |
+V01 | Canvas, grille, brouillard | 73 | 78 | Code seulement
+V02 | Barre d'outils VTT | 60 | 78 | Code seulement, 14 icônes à dessiner
+V03 | Panneaux d'outils | 60 | 78 | Code seulement
+V04 | Tokens | 64 | 76 | Décision 1 de P3 non tranchée (carré ou rond)
+V05 | Barres de PV des tokens | 60 | 78 | Code seulement
+V06 | Menu contextuel | 58 | 78 | Code seulement
+V07 | D20 et jets | 63 | 77 | Code seulement
+V08 | Météo, lampes | 66 | 77 | Code seulement
+V09 | Timer, ping, mesures | 63 | 77 | Code seulement
+V10 | Tiroir, messages | 60 | 78 | Code seulement
+V11 | Effets de sorts | 73 | 78 | Code seulement
+X01 | Système de couleurs | 34 | 88 |
+X02 | Typographie | 39 | 86 |
+X03 | Formes et rayons | 41 | 88 |
+X04 | Iconographie et logos | 42 | 78 | 130 logos à produire, aucun dessiné
+X05 | États d'interaction | 50 | 90 |
+X06 | Mouvement | 55 | 86 |
+X07 | Barres | 50 | 85 |
+X08 | Responsive et tactile | 55 | 80 |
+X09 | Raretés | 60 | 84 |
+
+Bilan V2
+1. Surfaces à 80 ou plus en V2 : 60 sur 79.
+2. Surfaces sous 80 en V2 : 19. Dix sont des surfaces du VTT vérifiées dans le code seulement (V01 à V11 sauf V04), plus P01, L16, L18, L22, S09 et M09 pour la même raison. Trois dépendent d'une décision de Roman (J07, V04) ou d'un travail non fait (X04, 130 logos).
+3. Moyenne codex actuel : 66. Moyenne proposition V2 : 82 (calculées sur les 79 lignes ci-dessus).
+4. Les relèvements s'appuient sur les patterns B et U de la section 6 pour les surfaces qui y figurent, et sur les fondations de P1 (couleurs, formes, états, B03, B17, U01) pour les autres surfaces.
+
+8. DÉCISIONS COMPLÉMENTAIRES POUR ROMAN
+1. Rail vertical de réglages (B20) pour les fiches Liveplay desktop, en plus du choix haut ou bas de la décision 3 de P3.
+2. Curseur de souris personnalisé (B23) : oui ou non.
+3. Texture marbrée animée sur B01 et B02 : oui (impact visuel) ou statique (économie de batterie sur mobile).
+4. Bandeaux d'état colorés (B16) : bleu et vert tels quels, ou teintes Thalderra (indigo et vert marais).
+5. Contraste (calculé sur fond #0C141B) : laiton clair #C8AA6E environ 8:1, gris texte-2 #A09B8C environ 6,7:1, gris texte-3 #5B5A56 environ 2,7:1. Proposition : texte-3 réservé au décoratif (jamais un libellé), texte-2 pour tout libellé secondaire.
+
+9. À PRODUIRE PAR ASTRA (ajouts aux planches de P3, section 7)
+Planche 1 (composants de base) : ajouter B01 à B26 avec tous leurs états, sur fond nuit-1 et nuit-2, 3 tailles chacun.
+Planche 3 (chrome global) : ajouter B04, B05, B25, B07, U04 (tabs et sous-navigation, avec colonne de lumière).
+Planche 15 (mouvement) : ajouter U01 à U14 en storyboards de 4 images.
+Nouvelle planche 17 : fenêtre à rail vertical (B20, B21, B19), 4 pages, modale de saisie de touche, états de conflit.
+Nouvelle planche 18 : pastilles et bandeaux d'état (B09, B15, B16, B18), toutes variantes de couleur.
+
+10. LIMITES
+1. Les vidéos sont des captures du client Riot, compressées et de petite taille (de 308 x 78 à 916 x 688). Les couleurs sont des moyennes à plus ou moins 10 par canal.
+2. Les durées d'animation sont estimées à 30 images par seconde, sans mesure image par image.
+3. Les polices Beaufort et Spiegel sont citées par ressemblance, sans certitude d'identification.
+4. La colonne V2 est une estimation de complétude du design proposé. Elle sera confirmée seulement quand Astra aura produit les planches.
