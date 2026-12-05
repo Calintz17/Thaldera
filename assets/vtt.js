@@ -573,7 +573,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (wxNc.width !== Math.round(cw * dpr) || wxNc.height !== Math.round(ch * dpr)) { wxNc.width = Math.round(cw * dpr); wxNc.height = Math.round(ch * dpr); }
       const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
-      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.05 + .14 * I)})`; n.fillRect(x0, y0, bw, bh);
+      n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.2 + .56 * I)})`; n.fillRect(x0, y0, bw, bh);
       const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); });
       const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
       n.globalCompositeOperation = 'destination-out';

@@ -603,7 +603,7 @@
   }
   function paintGM() {
     const b = $('.sc-gb', gmEl), s = sel(), cx = CX();
-    const conts = cx.DB.filter(e => e.type === 'continent' && !e.locked);
+    const TOP = ['istra', 'thaldera'], conts = cx.DB.filter(e => e.type === 'continent' && !e.locked).sort((a, b) => { const ra = TOP.indexOf(a.id), rb = TOP.indexOf(b.id); return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb) || (a.ordre ?? 99) - (b.ordre ?? 99); });
     const regs = s.c ? kidsOf(s.c, ['region']) : [];
     const parent = s.r || s.c;
     const places = parent ? kidsOf(parent, ['ville', 'evenement', 'lieu', 'organisation', 'clan']) : [];
@@ -655,7 +655,8 @@
     if (node && kind !== 'fx') { const ok = ancIds; items = items.filter(it => { const e = entOfCity(it.city); return e && ok(e).has(node.id); }); }
     const idx = it => ASSETS[kind].indexOf(it);
     if (kind === 'map') {
-      const rows = items.sort((a, b) => a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
+      const TOPC = ['istra', 'thaldera'], rk = it => { const i = TOPC.indexOf(nrm(it.city)); return i < 0 ? 99 : i; };
+      const rows = items.sort((a, b) => rk(a) - rk(b) || a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
         .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && scene.id === it.n ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
       list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Importe-en avec la zone ci-dessus.</p>'; return;
     }

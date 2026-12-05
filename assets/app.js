@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '317';
+const VER = '318';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -260,7 +260,7 @@ function sceneOf(e, q, depth = 0) {
         frames: [], // Atlas territories belong in the explorer, not on the map.
         pins: collectLieux(e).filter(k => k.pos).map(k => ({ id: k.id, ...k.pos, label: k.nom, kind: 'lieu' })).concat(collectVilles(e).filter(k => k.pos).map(k => ({ id: k.id, ...k.pos, label: k.nom, kind: 'ville' }))).concat(collectVoyages(e).filter(k => k.pos).map(k => ({ id: k.id, ...k.pos, label: k.nom, kind: 'ville' })))
       };
-      return e.id === 'manoir-des-ligaments' ? withCast(scene, e) : scene;
+      return e.id === 'manoir-des-ligaments' && depth === 0 ? withCast(scene, e) : scene;
     }
     case 'region':
     case 'faction': {
@@ -879,8 +879,8 @@ async function applyScene(e, q, token) {
   if (token !== TOKEN || applied === false) return;
   S.key = key;
   if (sc.gallery) {
-    const sameGal = S.gal && S.galKey === JSON.stringify(sc.gallery.map(g => g.img + (g.cut ? g.cut.img : '')));
-    if (!sameGal) { showGallery(sc.gallery, e.nom, sc.cutout); S.galKey = JSON.stringify(sc.gallery.map(g => g.img + (g.cut ? g.cut.img : ''))); }
+    const sameGal = S.gal && S.galKey === JSON.stringify(sc.gallery.map(g => g.img + (g.cut ? g.cut.img : '') + (g.ovl || (g.cut && g.cut.ovl) || '')));
+    if (!sameGal) { showGallery(sc.gallery, e.nom, sc.cutout); S.galKey = JSON.stringify(sc.gallery.map(g => g.img + (g.cut ? g.cut.img : '') + (g.ovl || (g.cut && g.cut.ovl) || ''))); }
   } else { clearGal(); S.galKey = null; }
   if (!castG) setCutout(sc.cutout);
 }
@@ -1328,7 +1328,7 @@ function initDocuments() {
 function initExplorer() {
   const btn = $('#ebtn'), box = $('#elog');
   if (!btn || !box) return;
-  const continents = DB.filter(e => e.type === 'continent' && !e.locked);
+  const TOP = ['istra', 'thaldera'], continents = DB.filter(e => e.type === 'continent' && !e.locked).sort((a, b) => { const ra = TOP.indexOf(a.id), rb = TOP.indexOf(b.id); return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb) || (a.ordre ?? 99) - (b.ordre ?? 99); });
   let continent = '', region = '', type = '', term = '';
   const regions = DB.filter(e => (e.type === 'region' || e.type === 'faction') && !e.locked && !e.redirige);
   const types = [['', 'Tout'], ['region', 'Régions'],
