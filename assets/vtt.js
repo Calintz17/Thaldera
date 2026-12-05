@@ -574,24 +574,29 @@
       if (wxNc.width !== Math.round(cw * dpr) || wxNc.height !== Math.round(ch * dpr)) { wxNc.width = Math.round(cw * dpr); wxNc.height = Math.round(ch * dpr); }
       const n = wxNc.getContext('2d'); n.setTransform(dpr, 0, 0, dpr, 0, 0); n.clearRect(0, 0, cw, ch);
       n.globalCompositeOperation = 'source-over'; n.fillStyle = `rgba(8,16,50,${nn * (.2 + .56 * I)})`; n.fillRect(x0, y0, bw, bh);
-      const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); });
+      const lamps = []; S.walls.forEach(w => { if (w.d.k === 'light' && w.d.on !== false) lamps.push(w.d); }); const sight = segsSight();
       const blob = (cx, cy, r, a) => { const gr = n.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.4, `rgba(0,0,0,${a * .72})`); gr.addColorStop(.75, `rgba(0,0,0,${a * .28})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = gr; n.fillRect(cx - r, cy - r, r * 2, r * 2); };
       n.globalCompositeOperation = 'destination-out';
       const pos = lamps.map((d, i) => {
         const r = (+d.r || 40) / 5 * cell() * cam.k, ph = (d.x1 * .013 + d.y1 * .029 + i) % 6.28, bx = cam.x + d.x1 * cam.k, by = cam.y + d.y1 * cam.k;
-        return { r, ph, bx, by };
+        /* la lumiere s'arrete aux murs et portes fermees : meme polygone de vue que le brouillard */
+        const rm = (+d.r || 40) / 5 * cell() * 1.2, poly = visPoly(d.x1, d.y1, rm, sight).map(pt => [cam.x + pt[0] * cam.k, cam.y + pt[1] * cam.k]);
+        return { r, ph, bx, by, poly };
       });
-      pos.forEach(q => { for (let m = 0; m < 3; m++) { const a = wxT * (.45 + m * .17) + q.ph + m * 2.1; blob(q.bx + Math.sin(a) * q.r * .07, q.by + Math.cos(a * 1.1) * q.r * .07, q.r * (1.02 + .05 * Math.sin(wxT * .8 + q.ph + m)) * (m ? .88 : 1.08), m ? .5 : .7); } });
+      const clipTo = (c, poly) => { c.beginPath(); poly.forEach((pt, i) => i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])); c.closePath(); c.clip(); };
+      pos.forEach(q => { n.save(); if (q.poly.length > 2) clipTo(n, q.poly); for (let m = 0; m < 3; m++) { const a = wxT * (.45 + m * .17) + q.ph + m * 2.1; blob(q.bx + Math.sin(a) * q.r * .07, q.by + Math.cos(a * 1.1) * q.r * .07, q.r * (1.02 + .05 * Math.sin(wxT * .8 + q.ph + m)) * (m ? .88 : 1.08), m ? .5 : .7); } n.restore(); });
       n.globalCompositeOperation = 'source-over';
       g.drawImage(wxNc, 0, 0, cw, ch);
       g.globalCompositeOperation = 'lighter';
       pos.forEach(q => {
+        g.save(); if (q.poly.length > 2) clipTo(g, q.poly);
         const fl = .86 + .14 * Math.sin(wxT * 2.3 + q.ph) * Math.sin(wxT * 1.1 + q.ph * 2);
         for (let m = 0; m < 3; m++) {
           const a = wxT * (.4 + m * .21) + q.ph * 1.7 + m * 2.4, cx = q.bx + Math.sin(a) * q.r * .09, cy = q.by + Math.cos(a * 1.2) * q.r * .09, r = q.r * (.7 + .1 * m) * (1 + .04 * Math.sin(wxT * .9 + m + q.ph));
           const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,176,72,${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(255,140,50,${.09 * nn * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
           g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
         }
+        g.restore();
       });
       g.globalCompositeOperation = 'source-over';
     }

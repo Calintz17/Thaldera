@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v319 : nuit : la lumiere des lampes s arrete aux murs et aux portes fermees (meme polygone de vue que le brouillard).
 - v318 : PNJ du Manoir des Ligaments (Kinoleon, Bourpif, Nolbrim) : leur propre visuel s affiche, et le visuel se met a jour quand on passe d un PNJ a un autre dans le meme lieu ; liste Continent : Istra puis Thaldera en tete (explorateur et tableau MJ), maps continentales en tete de la liste Map ; filtre bleu de nuit x4.
 - v317 : nuit : rayon de lune réduit à un filet (léger en intensité Légère, absent à partir de Forte) ; filtre bleu max (Tempête) = ancien niveau Modérée.
 - v316 : nuit : le slider d intensite regle desormais la noirceur du filtre bleu (de clair a fonce) ; le rayon de lune garde une intensite fixe, toujours superpose au voile.
