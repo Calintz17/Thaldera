@@ -281,7 +281,12 @@
           "ruleSource": "PHB 2024",
           "duration": "1 tour",
           "castTime": "1 réaction",
-          "pactonly": true
+          "pactonly": true,
+          "acx": {
+            "k": "add",
+            "v": 5,
+            "turns": 1
+          }
         },
         {
           "n": "Armure d'Agathys",
@@ -4206,7 +4211,12 @@
           "pre": true,
           "ruleSource": "PHB 2024",
           "duration": "1 tour",
-          "castTime": "1 réaction"
+          "castTime": "1 réaction",
+          "acx": {
+            "k": "add",
+            "v": 5,
+            "turns": 1
+          }
         },
         {
           "n": "Image silencieuse",
@@ -4896,7 +4906,13 @@
           "ruleSource": "PHB 2024",
           "duration": "8 h",
           "castTime": "1 action",
-          "pre": false
+          "pre": false,
+          "acx": {
+            "k": "base",
+            "v": 13,
+            "dex": true,
+            "rest": "long"
+          }
         },
         {
           "n": "Protection contre le mal et le bien",
@@ -7446,7 +7462,13 @@
           "sub": "Bonus : CA +2, vol, 1 minute. 1 par repos court ou long",
           "max": 1,
           "reset": "court",
-          "a": "B"
+          "a": "B",
+          "acx": {
+            "k": "add",
+            "v": 2,
+            "turns": 10,
+            "n": "Seiran"
+          }
         },
         {
           "id": "eyes",
@@ -8093,7 +8115,12 @@
           "ruleSource": "PHB 2024",
           "duration": "1 h",
           "castTime": "1 action bonus",
-          "pre": false
+          "pre": false,
+          "acx": {
+            "k": "min",
+            "v": 17,
+            "rest": "court"
+          }
         },
         {
           "n": "Sens animal",

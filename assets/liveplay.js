@@ -240,9 +240,29 @@
     const c = cfgOf(id), st = S(id), it = st.items.find(x => x.id === iid), cat = it && (c.items || []).find(x => x.n === it.n); if (!cat || !cat.roll) return toast('Pas de jet');
     const r = rollStr(cat.roll); return showRoll(id, it.n, [`${r.tot} (${r.det})`], null, r.tot);
   }
+  /* effets temporaires de CA (sorts, aptitudes) : st.acx, duree en tours (1 tour = 30 s reelles) ou jusqu'au repos */
+  const TURN_MS = 30000;
+  const acxLive = st => (st.acx || []).filter(x => !x.until || x.until > Date.now());
+  const acxLabel = a => a.turns ? `${a.turns} tour${a.turns > 1 ? 's' : ''}` : a.rest === 'court' ? '1 h' : '8 h';
+  function startAcx(st, a, name) {
+    st.acx = (st.acx || []).filter(x => x.src !== name);
+    st.acx.push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 99), src: name, n: a.n || name, k: a.k, v: a.v || 0, dex: !!a.dex, until: a.turns ? Date.now() + a.turns * TURN_MS : 0, rest: a.rest || 'long', d: acxLabel(a) });
+    return `, effet de CA : ${a.n || name} (${acxLabel(a)})`;
+  }
+  function acxApply(c, st, acv, parts, unarmored, full) {
+    let v = acv, minv = 0;
+    acxLive(st).forEach(x => {
+      if (x.k === 'add') { v += x.v; parts.push(`${x.n} +${x.v}`); }
+      else if (!full) return;
+      else if (x.k === 'base') { if (unarmored) { const nb = x.v + (x.dex ? abMod(c, 'DEX') : 0); if (nb > acv) { v += nb - acv; parts.push(`${x.n} (base ${nb})`); } else parts.push(`${x.n} sans effet (CA de base supérieure)`); } else parts.push(`${x.n} inactif (armure portée)`); }
+      else if (x.k === 'min') minv = Math.max(minv, x.v);
+    });
+    if (minv) { if (v < minv) { parts.push(`${st.acx.find(x => x.k === 'min').n} (CA portée à ${minv})`); v = minv; } else parts.push(`${st.acx.find(x => x.k === 'min').n} sans effet (CA déjà ≥ ${minv})`); }
+    return v;
+  }
   function acOf(c, st) {
     const f = c.acfx, elx = (st.elixirs || []).filter(x => x.ac), ex = elx.reduce((a, x) => a + x.ac, 0), exp = elx.map(x => `${x.n} +${x.ac}`);
-    if (!f) return { v: c.ca + ex, parts: exp };
+    if (!f) { const pp = exp.slice(), vv = acxApply(c, st, c.ca + ex, pp, false, true); return { v: vv, parts: pp }; }
     let base = f.un, bn = 'Sans armure'; (f.base || []).forEach(([n, v]) => { if (isWorn(c, st, n) && v > base) { base = v; bn = n; } });
     let add = 0; const extra = [];
     (c.gear || []).filter(g => g._lib && g.ac && isWorn(c, st, g.n)).forEach(g => {
@@ -253,7 +273,7 @@
     const heavyOn = (c.gear || []).some(g => isWorn(c, st, g.n) && (((g._lib && g.ac && (g.ac.cat === 'heavy' || g.ac.cat === 'shield'))) || (g.tags || []).includes('bouclier') || ((g.tags || []).includes('armure') && (g.tags || []).includes('lourde')))) || (f.heavy || []).some(n => isWorn(c, st, n));
     (f.add || []).forEach(([n, v, cond]) => { if (!isEq(c, st, n)) return; if (cond === 'nolourd' && heavyOn) { parts.push(`${n} inactif (armure lourde ou bouclier)`); return; } add += v; parts.push(`${n} +${v}`); });
     if (st.hp <= mhp(c, st) / 2) (f.bloody || []).forEach(([n, v]) => { if (bn === n) { add += v; parts.push(`${n} (blessé) +${v}`); } });
-    return { v: base + add + ex, parts: parts.concat(exp) };
+    { const pp = parts.concat(exp), vv = acxApply(c, st, base + add + ex, pp, bn === 'Sans armure', true); return { v: vv, parts: pp }; }
   }
   function spdOf(c, st) {
     const f = c.spd || { base: 30, add: [] }; let v = f.base; const parts = [`base ${f.base}`];
@@ -319,6 +339,7 @@
     if (!Array.isArray(o.prep)) o.prep = [];
     if (!o.seeded) { const seed = (c.items || []).map((it, i) => ({ id: 's' + i, n: it.n, qty: it.qty || 1, max: it.max || 0, used: it.used || 0, note: it.note || '' })); o.items = seed.concat(o.items); o.res = Object.assign({}, (c.init || {}).res || {}, o.res); o.seeded = 1; }
     if (typeof o.note !== 'string') o.note = '';
+    if (!Array.isArray(o.acx)) o.acx = [];
     if (!o.coins) o.coins = { pp: 0, gp: o.gold || 0, ist: 0, sp: 0, cp: 0 };
     syncLib(c, o);
     permas(c).forEach(n => { if (!o.eq.includes(n)) o.eq.push(n); });
@@ -449,7 +470,8 @@
     st.res[key] = Math.max(0, Math.min(r.max, u + d));
     if (st.res[key] === u) return;
     if (key === 'double' && d > 0) { try { const VV = vttOf(); if (VV && VV.shadowClone) VV.shadowClone(id); } catch (e) { /* ignore */ } }
-    return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})`, 'res');
+    const ax = d > 0 && r.acx ? startAcx(st, r.acx, r.acx.n || r.nom) : '';
+    return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})${ax}`, 'res');
   }
   function hpAct(id, type, amt, pre) {
     const c = cfgOf(id), st = S(id); amt = Math.max(0, Math.floor(+amt || 0)); if (!amt) return;
@@ -541,6 +563,7 @@
     st.defenseEffects=[];
     st.items.forEach(it => { if (it.max && type === 'long' && !isConsumable(c,it)) it.used = 0; });
     if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; st.form = null; }
+    if (st.acx) st.acx = st.acx.filter(x => type === 'court' && x.rest === 'long' && x.until === 0);
     { const lim = type === 'long' ? 8 : 1, gone = (st.elixirs || []).filter(x => x.h <= lim); if (gone.length) { st.elixirs = st.elixirs.filter(x => x.h > lim); notes.push('fin : ' + gone.map(x => x.n).join(', ')); } }
     view.confirm = null;
     return say(id, type === 'long' ? 'Repos long' + (notes.length ? ' (' + notes.join(', ') + ')' : '') : 'Repos court', 'rest');
@@ -583,6 +606,7 @@
     if (/^free:double$/.test(pool) || [].concat(sp.res || []).includes('double')) { try { const V = vttOf(); if (V && V.shadowClone) V.shadowClone(id); } catch (e) { /* ignore */ } }
     let extra = '';
     if(sp.defense){st.defenseEffects=(st.defenseEffects||[]).filter(e=>e.spell!==sp.n);st.defenseEffects.push({...sp.defense,source:sp.src,spell:sp.n});extra+=', '+DEF_LABEL[sp.defense.k]+' '+sp.defense.n;}
+    if (sp.acx) extra += startAcx(st, sp.acx, sp.n);
     if (sp.c) { if (st.conc && st.conc !== sp.n) extra = `, abandonne ${st.conc}`; st.conc = sp.n; }
     if (sp.thp) { const a = sp.thp.b + sp.thp.per * Math.max(0, lvl - sp.thp.base); gainTmp(st, a); extra += `, ${a} PV temporaires`; }
     if (sp.heal) {
@@ -654,6 +678,19 @@
     return ` : élixir ${label} actif (${e.d})${extra}`;
   }
   const elixPills = (st, ro) => (st.elixirs || []).map(x => `<span class="lp-elixpill" title="${esc('Élixir : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></svg>${esc(x.n)}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endelix" data-id="${esc(x.id)}" aria-label="Terminer l'élixir ${esc(x.n)}">×</button>`}</span>`).join('');
+  const acxPills = (st, ro) => acxLive(st).map(x => `<span class="lp-elixpill lp-acxpill" title="${esc('Effet de CA : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 2.600v6c0 4.200-3 7.200-7 9-4-1.800-7-4.800-7-9v-6z"/></svg>${esc(x.n)}${x.k === 'add' ? ' +' + x.v : x.k === 'min' ? ' CA ' + x.v : ''}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endacx" data-id="${esc(x.id)}" aria-label="Terminer ${esc(x.n)}">×</button>`}</span>`).join('');
+  let ACXT = null;
+  function acxTick() {
+    clearTimeout(ACXT); const id = view.char; if (!id) return;
+    const st = S(id), nx = (st.acx || []).filter(x => x.until).map(x => x.until);
+    if (!nx.length) return;
+    ACXT = setTimeout(() => {
+      const st2 = S(id), gone = (st2.acx || []).filter(x => x.until && x.until <= Date.now());
+      if (!gone.length) return acxTick();
+      st2.acx = st2.acx.filter(x => !gone.includes(x));
+      save(id, { label: 'Fin de ' + gone.map(x => x.n).join(', '), kind: 'effect' });
+    }, Math.max(50, Math.min(...nx) - Date.now() + 40));
+  }
   function elixPick() {
     const c = view.char && cfgOf(view.char), it = view.elix && c && S(c.id).items.find(x => x.id === view.elix.id), e = it && elixirOf(it);
     if (!e || !e.pick) return '';
@@ -1151,6 +1188,7 @@
     ((c.acfx || {}).form || []).forEach(([n, v]) => { if (isEq(c, st, n)) { acv += v; acp.push(`${n} +${v}`); } });
     (c.gear || []).filter(g => g._lib && g.ac && g.ac.add && !g.ac.cat && isEq(c, st, g.n)).forEach(g => { acv += g.ac.add; acp.push(`${g.n} +${g.ac.add}`); });
     (st.elixirs || []).filter(x => x.ac).forEach(x => { acv += x.ac; acp.push(`${x.n} +${x.ac}`); });
+    acv = acxApply(c, st, acv, acp, false, false);
     const sp = spdParts(b.spd), sv = {};
     [].concat(((c.fiche || {}).sens) || [], b.senses || []).forEach(t => { const m = /^(.*?)\s+(\d+)\s*ft$/.exec(t); if (m) sv[m[1]] = Math.max(sv[m[1]] || 0, +m[2]); });
     const senses = Object.keys(sv).map(k => `${k} ${sv[k]} ft`);
@@ -1379,7 +1417,7 @@
     if (view.mini) return miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb);
     return `<div class="lp-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
-      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}</p></div>
+      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}${acxPills(st, false)}</p></div>
         ${hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct)}
         ${rests}${undoBtn}</header>
       ${rollBanner()}${hb}
@@ -1414,7 +1452,7 @@
     const cards = CFG.chars.map(c => {
       const st = S(c.id), eq = eqNames(c, st);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3></div></div>
-        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="tmpv${st.tmp ? ' on' : ''}" title="PV temporaires">${bg3('temp')}<b>${st.tmp}</b> temp</span>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}<span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
+        <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="tmpv${st.tmp ? ' on' : ''}" title="PV temporaires">${bg3('temp')}<b>${st.tmp}</b> temp</span>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}<span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}${acxPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
         <div class="lp-eqline"><span>Équipé</span><div class="lp-equippedlinks">${equippedLinks(c,st,true)}</div></div>
         <div class="lp-dmslots">${slotRows(c, st, true)}</div>
@@ -1460,7 +1498,7 @@
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
     if (page) { page.scrollTop = top; root.style.setProperty('--lp-vh', page.clientHeight + 'px'); }
     { const tb = root.querySelector('.lp-tabs'), on = tb && tb.querySelector('button.on'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }
-    reapplyPress(); acFx();
+    reapplyPress(); acFx(); acxTick();
     if (keep) { const e = root.querySelector('#' + keep.id); if (e) { e.focus(); if (keep.s != null && e.setSelectionRange && e.type !== 'number') { try { e.setSelectionRange(keep.s, keep.s); } catch (x) { /* ignore */ } } } }
   }
 
@@ -1500,6 +1538,7 @@
     if (!c) return;
     if (a === 'endstatus') { const st = S(c), k = b.dataset.k; if (!(st.status || []).includes(k)) return; st.status = st.status.filter(x => x !== k); return say(c, `Fin du statut ${STATUS_INFO[k][0]}`, 'item'); }
     if (isBlocked(S(c), a)) { toast(`${STATUS_INFO.paralyzed[0]} : aucune action possible tant que le statut dure`); return; }
+    if (a === 'endacx') { const st = S(c), x = (st.acx || []).find(y => y.id === b.dataset.id); if (!x) return; st.acx = st.acx.filter(y => y.id !== x.id); return say(c, `Fin de ${x.n}`, 'effect'); }
     if (a === 'endelix') { const st = S(c), x = (st.elixirs || []).find(y => y.id === b.dataset.id); if (!x) return; st.elixirs = st.elixirs.filter(y => y.id !== x.id); return say(c, `Fin de l'élixir ${x.n}`, 'item'); }
     if (a === 'elixpick') return itemAct(c, 'use', { id: b.dataset.id, pick: b.dataset.v });
     if (a === 'ws-ask') { view.wsc = view.wsc === b.dataset.id ? null : b.dataset.id; return render(); }
