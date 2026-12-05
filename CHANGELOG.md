@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v327 : bloc Bonus : chiffres divises par 2 (18 px) et centres dans l'espace libre sous le libelle ; animation de bouclier sur la tuile CA retiree (planche supprimee). L'aura de Bouclier sur le token de la map reste.
 - v326 : l'aura de Bouclier sur le token de la map disparait avec l'effet de CA de la fiche (apres 30 s ou bouton de fin), en plus de la fin du round d'initiative ; l'expiration au bout de 30 s ne depend plus de la presence du MJ.
 - v325 : effets de CA temporaires : Bouclier (+5, 1 tour = 30 s reelles), Armure du mage (base 13 + DEX, sans armure, jusqu'au repos long), Peau d'ecorce (CA mini 17, jusqu'au repos court), Seiran de Harfang (+2, 10 tours = 5 min). Lances depuis la fiche, la CA se met a jour, une pastille avec bouton de fin apparait, l'effet s'arrete seul a l'echeance ou au repos, et l'animation de bouclier se joue a la hausse.
 - v324 : lampes du VTT : 5 couleurs (jaune par defaut, rouge, vert, bleu, blanc) au choix a la pose et via clic droit sur une lampe ; icones des tuiles bonus de la fiche reduite reparees ; animation de bouclier (planche img/fx/ca-up.png, 12 images) sur la tuile CA quand la CA augmente.

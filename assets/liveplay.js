@@ -1470,22 +1470,6 @@
       <div class="lp-gate">${CFG.chars.map(c => `<a class="lp-who" href="#/live/${esc(c.id)}"><img src="${esc(c.chibi)}" alt=""><span><b>${esc(c.court)}</b><small>${esc(c.classe)}</small></span></a>`).join('')}<a class="lp-who" href="#/live/dm"><span class="lp-dmico">MJ</span><span><b>Tour de contrôle</b><small>Vue d'ensemble de la table</small></span></a></div>`;
   }
 
-  /* animation bouclier au-dessus de la tuile CA quand la CA augmente */
-  const ACPREV = {}; let ACFX = null;
-  function acFx() {
-    if (!root || !view.char) return;
-    const sh = root.querySelector('.lp-sheet'); if (!sh) return;
-    const tile = [...sh.querySelectorAll('.lp-primary .lp-tile, .lp-mtiles .lp-tile')].find(t => { const sp = t.querySelector('span'); return sp && /^CA$/i.test(sp.textContent.trim()); });
-    const b = tile && tile.querySelector('b'); if (!b) return;
-    const v = parseInt(b.textContent, 10), id = view.char; if (isNaN(v)) return;
-    const prev = ACPREV[id]; ACPREV[id] = v;
-    if (prev != null && v > prev) ACFX = { id, t: Date.now() };
-    if (!ACFX || ACFX.id !== id) return;
-    const el = Date.now() - ACFX.t; if (el > 1450) { ACFX = null; return; }
-    tile.classList.add('lp-cafxh');
-    const i = document.createElement('i'); i.className = 'lp-cafx'; i.style.animationDelay = (-el / 1000) + 's'; i.setAttribute('aria-hidden', 'true');
-    tile.appendChild(i); i.addEventListener('animationend', () => i.remove());
-  }
   function render() {
     hideTip();
     if (!root) return;
@@ -1498,7 +1482,7 @@
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
     if (page) { page.scrollTop = top; root.style.setProperty('--lp-vh', page.clientHeight + 'px'); }
     { const tb = root.querySelector('.lp-tabs'), on = tb && tb.querySelector('button.on'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }
-    reapplyPress(); acFx(); acxTick();
+    reapplyPress(); acxTick();
     if (keep) { const e = root.querySelector('#' + keep.id); if (e) { e.focus(); if (keep.s != null && e.setSelectionRange && e.type !== 'number') { try { e.setSelectionRange(keep.s, keep.s); } catch (x) { /* ignore */ } } } }
   }
 
