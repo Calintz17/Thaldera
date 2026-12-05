@@ -879,3 +879,6 @@ html.lp-embed .lp-dmslots .lp-chargepip svg, html.lp-embed .lp-dmslots .lp-charg
 .lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c1 select{display:block!important;padding:0 18px 0 8px!important;text-align:left;text-align-last:left;}
 .lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c2{width:64px!important;flex:none;}
 .lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c2 button{width:64px!important;min-width:0!important;padding:0!important;font-size:12px!important;}
+.lp-mini-sheet .lp-mtiles .lp-tile .ti{width:20px!important;height:20px!important;}
+.lp-mini-sheet .lp-mtiles .lp-tile .ti .lp-bg3{width:20px!important;height:20px!important;transform:scale(.8);transform-origin:center;}
+.lp-mini-sheet .lp-mtiles .lp-tile{grid-template-rows:18px 22px 1fr!important;}

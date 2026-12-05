@@ -1427,3 +1427,9 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 /* v323 : pas de double bordure (cadre du bloc + cadre de chaque ligne) */
 .lp-stats > .lp-srow,.lp-sheet .lp-stats > .lp-srow{border:0!important;background:none!important;}
 .lp-stats > .lp-srow + .lp-srow{border-top:1px solid var(--tdc-478)!important;}
+
+/* v324 : bouclier qui pulse sur la tuile CA quand la CA augmente (planche img/fx/ca-up.png, 12 images de 128 px) */
+.lp-cafxh{position:relative;overflow:visible!important;}
+.lp-cafx{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:5;background:url(../img/fx/ca-up.png) 0 0/1152px 96px no-repeat;animation:lp-cafx 1.4s steps(12) 1 both;}
+@keyframes lp-cafx{from{background-position:0 0}to{background-position:-1152px 0}}
+@media(prefers-reduced-motion:reduce){.lp-cafx{display:none}}

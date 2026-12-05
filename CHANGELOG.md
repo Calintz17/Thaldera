@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v324 : lampes du VTT : 5 couleurs (jaune par defaut, rouge, vert, bleu, blanc) au choix a la pose et via clic droit sur une lampe ; icones des tuiles bonus de la fiche reduite reparees ; animation de bouclier (planche img/fx/ca-up.png, 12 images) sur la tuile CA quand la CA augmente.
 - v323 : fiche reduite : ordre des blocs selon le contexte (map : Sante, Caracteristiques, Ressources, Competences, Monnaies ; PNJ, lieu, doc : Sante, Competences, Caracteristiques, Monnaies, Ressources), tuiles bonus en 7 colonnes egales icone/nom/score, Monnaies alignees (marges, selecteur, Envoyer, Montant, Ajouter), Actions : puces et listes de meme largeur, bouton Lancer reduit. Double bordure supprimee sur Caracteristiques et Jets de sauvegarde. Forme sauvage : toutes les charges reviennent a chaque repos court ou long, texte retire.
 - v322 : bloc Bonus de la fiche (CA, Vitesse, Maitrise, Initiative, Perc. passive, DD, Att.) agrandi : chiffres a 36 px, cases 30 % plus hautes (70 px), chiffres tous centres et sur la meme ligne, 7 cases sur une seule ligne.
 - v321 : fiche de personnage, onglet Fiche : blocs Sens passifs (perception, investigation, intuition), Maîtrises et langues (armures, armes, outils, langues, tirés des PDF) et Notes du joueur (texte libre, bouton Modifier en haut à droite, modifiable par tous, sauvegardé dans l etat du perso).

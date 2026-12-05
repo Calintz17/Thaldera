@@ -312,3 +312,6 @@ video.vtt-img { object-fit: fill; }
 
 /* zones de vent plus transparentes (environ 30 %) */
 .vtt > .vtt-tks .vtt-tk.fx.fxvent img { opacity: .7; }
+.vtt-pop .lampc{flex-wrap:wrap;gap:4px;}
+.vtt-pop .lampc button{flex:1 1 30%;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+.vtt-pop .lampc button i{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35);}

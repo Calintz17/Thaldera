@@ -567,6 +567,8 @@
     const wxNight = w => Math.max(0, Math.min(1, (w - 100) / (NIGHT_MAX - 100)));
     const mixc = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
     let wxNc = null, wxLc = null;
+    const LAMPC = { y: ['Jaune', '#ffe27a', [255, 176, 72], [255, 140, 50]], r: ['Rouge', '#ff5a4d', [255, 70, 56], [230, 40, 40]], g: ['Vert', '#6ee08a', [90, 230, 120], [50, 190, 90]], b: ['Bleu', '#6aa8ff', [80, 150, 255], [50, 110, 235]], w: ['Blanc', '#f1f4ff', [236, 240, 255], [214, 222, 245]] };
+    const lampOf = d => LAMPC[d && d.c] || LAMPC.y;
     function nightPass(g, cw, ch, x0, y0, bw, bh, nn, I) {
       /* 1. voile bleu nuit, 2. trous doux autour des lampes, 3. halo chaud qui ondule */
       if (!wxNc) wxNc = document.createElement('canvas');
@@ -580,7 +582,7 @@
         const r = (+d.r || 40) / 5 * cell() * cam.k, ph = (d.x1 * .013 + d.y1 * .029 + i) % 6.28, bx = cam.x + d.x1 * cam.k, by = cam.y + d.y1 * cam.k;
         /* la lumiere s'arrete aux murs et portes fermees : meme polygone de vue que le brouillard */
         const rm = (+d.r || 40) / 5 * cell() * 1.2, poly = visPoly(d.x1, d.y1, rm, sight).map(pt => [cam.x + pt[0] * cam.k, cam.y + pt[1] * cam.k]);
-        return { r, ph, bx, by, poly };
+        return { r, ph, bx, by, poly, lc: lampOf(d) };
       });
       const clipTo = (c, poly) => { c.beginPath(); poly.forEach((pt, i) => i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])); c.closePath(); c.clip(); };
       /* avec la vision dynamique, la lumiere n'apparait que dans ce que le joueur voit en ce moment (masque du brouillard) */
@@ -604,7 +606,7 @@
         const fl = .86 + .14 * Math.sin(wxT * 2.3 + q.ph) * Math.sin(wxT * 1.1 + q.ph * 2);
         for (let m = 0; m < 3; m++) {
           const a = wxT * (.4 + m * .21) + q.ph * 1.7 + m * 2.4, cx = q.bx + Math.sin(a) * q.r * .09, cy = q.by + Math.cos(a * 1.2) * q.r * .09, r = q.r * (.7 + .1 * m) * (1 + .04 * Math.sin(wxT * .9 + m + q.ph));
-          const gr = c.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,176,72,${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(255,140,50,${.09 * nn * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
+          const gr = c.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${q.lc[2]},${.2 * nn * fl})`); gr.addColorStop(.5, `rgba(${q.lc[3]},${.09 * nn * fl})`); gr.addColorStop(1, `rgba(${q.lc[3]},0)`);
           c.fillStyle = gr; c.fillRect(cx - r, cy - r, r * 2, r * 2);
         }
         c.restore();
@@ -1024,7 +1026,7 @@
       const items = [], wl = gm && at.closest && at.closest('.vtt-wl');
       if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) {
         const up = () => { saveWall(x.id); paintWalls(); };
-        if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); }
+        if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); Object.keys(LAMPC).forEach(k => { if ((x.d.c || 'y') !== k) items.push(['Couleur : ' + LAMPC[k][0], () => { x.d.c = k; up(); }]); }); }
         else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
         items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
       if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.ow) { const zid = tk.dataset.id; items.push(['Supprimer la zone', () => { delTok(zid); sel.delete(zid); paintSel(); }, 'danger']); }
@@ -1149,7 +1151,7 @@
     }
     /* murs, fenetres, portes, lumieres, brouillard */
     let pen = null, penKind = 'wall', penPrev = null, prevFog = false;
-    const penOpts = { lock: false, sec: false, lr: 40 };
+    const penOpts = { lock: false, sec: false, lr: 40, lc: 'y' };
     const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'], light: ['Lampe', '#ffe27a'] };
     const GLY = {
       door: '<rect x="-5" y="-7" width="10" height="14" rx="1"/><circle cx="2.5" cy=".5" r="1" fill="currentColor" stroke="none"/>',
@@ -1171,8 +1173,8 @@
         const d = w.d, c = (WK[d.k] || WK.wall)[1];
         if (d.k === 'light') {
           if (!gm) return;
-          const r = (+d.r || 40) / 5 * cell();
-          h += `<g class="vtt-wl vtt-lamp" data-id="${esc(w.id)}"><circle cx="${d.x1}" cy="${d.y1}" r="${r}" fill="${d.on === false ? 'none' : 'rgba(255,226,122,.08)'}" stroke="${c}" stroke-opacity=".35" stroke-dasharray="${8 / cam.k} ${8 / cam.k}" stroke-width="${1.5 / cam.k}" pointer-events="none"/><circle cx="${d.x1}" cy="${d.y1}" r="${9 / cam.k}" fill="${d.on === false ? '#2a2f3a' : c}" stroke="#0a1220" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:pointer"/></g>`;
+          const r = (+d.r || 40) / 5 * cell(), lcol = lampOf(d)[1];
+          h += `<g class="vtt-wl vtt-lamp" data-id="${esc(w.id)}"><circle cx="${d.x1}" cy="${d.y1}" r="${r}" fill="${d.on === false ? 'none' : lcol + '14'}" stroke="${lcol}" stroke-opacity=".35" stroke-dasharray="${8 / cam.k} ${8 / cam.k}" stroke-width="${1.5 / cam.k}" pointer-events="none"/><circle cx="${d.x1}" cy="${d.y1}" r="${9 / cam.k}" fill="${d.on === false ? '#2a2f3a' : lcol}" stroke="#0a1220" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:pointer"/></g>`;
           return;
         }
         if (gm) {
@@ -1199,14 +1201,14 @@
       if (penKind !== 'wall') { if (penOpts.lock) d.lock = true; if (penOpts.sec) d.sec = true; }
       S.walls.set(id, { id, rev: 0, d }); saveWall(id); paintWalls();
     }
-    function addLight(p) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'light', x1: p.x, y1: p.y, x2: p.x, y2: p.y, r: penOpts.lr, on: true } }); saveWall(id); paintWalls(); }
+    function addLight(p) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'light', x1: p.x, y1: p.y, x2: p.x, y2: p.y, r: penOpts.lr, c: penOpts.lc, on: true } }); saveWall(id); paintWalls(); }
     function popPen() {
       const bt = (k, n) => `<button type="button" data-k="pk" data-v="${k}" class="${penKind === k ? 'on' : ''}">${n}</button>`;
       const ck = (k, label, v) => `<label class="tg"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}><span>${label}</span></label>`;
       const st = (k, v, m, p) => `<span class="st"><button type="button" data-k="${m}" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="${k}" value="${v}" autocomplete="off"><button type="button" data-k="${p}" aria-label="Plus">+</button></span>`;
       pop.innerHTML = `<div class="pg"><b>Vision</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}${bt('light', 'Lampe')}${bt('erase', 'Gomme')}</div>`
         + (penKind === 'door' || penKind === 'win' ? ck('lock', 'Verrouillée', penOpts.lock) + ck('sec', 'Secrète (icône cachée aux joueurs)', penOpts.sec) : '')
-        + (penKind === 'light' ? `<label>Rayon de la lampe (ft)${st('lr', penOpts.lr, 'lrm', 'lrp')}</label>` : '')
+        + (penKind === 'light' ? `<label>Rayon de la lampe (ft)${st('lr', penOpts.lr, 'lrm', 'lrp')}</label><div class="pg"><b>Couleur</b></div><div class="pr pr2 lampc">${Object.keys(LAMPC).map(k => `<button type="button" data-k="lc" data-v="${k}" class="${penOpts.lc === k ? 'on' : ''}" title="${LAMPC[k][0]}"><i style="background:${LAMPC[k][1]}"></i>${LAMPC[k][0]}</button>`).join('')}</div>` : '')
         + `<p class="ph">${penKind === 'erase' ? 'Clique un segment ou une lampe pour le supprimer.' : penKind === 'light' ? 'Clique pour poser une lampe. Clic sur une lampe : allumer ou éteindre.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre.'}</p>
         <div class="pg sep"><b>Brouillard</b></div>${ck('vis', 'Vision dynamique des joueurs', S.opt.vis)}<label>Vision des PJ (ft)${st('vr', S.opt.vr, 'vrm', 'vrp')}</label>${ck('prev', 'Aperçu joueur (moi seul)', prevFog)}<button type="button" data-k="xreset">Réinitialiser l'exploration</button>`;
     }
@@ -1383,6 +1385,7 @@
       if (b.dataset.k === 'mw') { measW = +b.dataset.v; popMeas(); return; }
       if (['tgo', 'tpause', 'tstop'].includes(b.dataset.k)) { V.hooks.timer.act(b.dataset.k === 'tgo' ? 'start' : b.dataset.k === 'tpause' ? 'pause' : 'stop'); setTimeout(popTimer, 120); return; }
       if (['vrm', 'vrp', 'lrm', 'lrp'].includes(b.dataset.k)) { const d = b.dataset.k.endsWith('p') ? 5 : -5; if (b.dataset.k[0] === 'v') { S.opt.vr = Math.max(5, Math.min(300, (+S.opt.vr || 60) + d)); saveMap(); fogQ(); } else penOpts.lr = Math.max(5, Math.min(300, penOpts.lr + d)); popPen(); return; }
+      if (b.dataset.k === 'lc') { penOpts.lc = b.dataset.v; popPen(); return; }
       if (b.dataset.k === 'pk') { penKind = b.dataset.v; pen = null; paintPen(); popPen(); return; }
       if (b.dataset.k === 'col') { S.grid.col = b.dataset.v; paintGrid(); saveMap(); popGrid(); }
       if (b.dataset.k === 'calib') { tool = 'calib'; root.dataset.tool = 'calib'; popGrid(); }
