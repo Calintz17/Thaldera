@@ -853,3 +853,29 @@ html.lp-embed .lp-eqline > span { font-size: clamp(7px, 1vh, 9px); }
 html.lp-embed .lp-eqlink { font-size: clamp(9px, 1.25vh, 11px) !important; }
 html.lp-embed .lp-dmslots .lp-slotlevel { font-size: clamp(9px, 1.25vh, 11px) !important; }
 html.lp-embed .lp-dmslots .lp-chargepip svg, html.lp-embed .lp-dmslots .lp-chargepip img { transform: scale(1.45); transform-origin: center; }
+
+/* v323 fiche reduite : tuiles bonus en 7 colonnes egales (icone / nom / score), monnaies alignees, actions uniformes */
+.lp-mini-sheet .lp-mtiles{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;}
+.lp-mini-sheet .lp-mtiles .lp-tile{display:grid!important;grid-template-rows:16px 22px 1fr!important;justify-items:center!important;align-items:center!important;height:70px!important;min-width:0!important;padding:5px 1px 4px!important;gap:0!important;overflow:hidden;}
+.lp-mini-sheet .lp-mtiles .lp-tile .ti{grid-row:1;display:flex;align-items:center;justify-content:center;width:16px;height:16px;}
+.lp-mini-sheet .lp-mtiles .lp-tile .ti .lp-bg3{width:14px!important;height:14px!important;}
+.lp-mini-sheet .lp-mtiles .lp-tile .lp-eye{width:14px;height:14px;fill:var(--tdc-387);}
+.lp-mini-sheet .lp-mtiles .lp-tile>span{grid-row:2;display:flex!important;align-items:center;justify-content:center;max-width:100%;font-size:8.5px!important;line-height:1.1!important;text-align:center;white-space:normal!important;overflow-wrap:anywhere;}
+.lp-mini-sheet .lp-mtiles .lp-tile>b{grid-row:3;align-self:center;font-size:18px!important;}
+/* monnaies : grille 2 colonnes egales, meme hauteur, marges interieures */
+.lp-mini-sheet .lp-mb.gold .lp-pact{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;padding:12px 14px!important;box-sizing:border-box;align-items:center;}
+.lp-mini-sheet .lp-mb.gold .lp-pact>.lp-pcur{grid-column:1;justify-self:start;}
+.lp-mini-sheet .lp-mb.gold .lp-pact>input{grid-column:2;width:100%!important;max-width:none!important;min-width:0!important;height:30px!important;box-sizing:border-box;}
+.lp-mini-sheet .lp-mb.gold .lp-pact>.lp-pgrp,.lp-mini-sheet .lp-mb.gold .lp-pact>.lp-psend{display:contents!important;}
+.lp-mini-sheet .lp-mb.gold .lp-pact button,.lp-mini-sheet .lp-mb.gold .lp-pact select{width:100%!important;min-width:0!important;height:30px!important;box-sizing:border-box;margin:0!important;}
+/* actions : puce/liste deroulante de meme largeur, bouton reduit */
+.lp-mini-sheet .lp-mb.act .lp-ctl .c1{width:86px;}
+.lp-mini-sheet .lp-mb.act .lp-ctl .c1 .lp-slotchip,.lp-mini-sheet .lp-mb.act .lp-ctl .c1 select{width:86px;box-sizing:border-box;height:28px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;}
+.lp-mini-sheet .lp-mb.act .lp-ctl .c2{width:64px;}
+.lp-mini-sheet .lp-mb.act .lp-ctl .c2 button{width:64px;padding:0!important;font-size:12px!important;}
+.lp-mini-sheet .lp-mb.gold .lp-pact{border:0!important;background:none!important;padding:8px 0 0!important;}
+.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c1{width:96px!important;flex:none;}
+.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c1 .lp-slotchip,.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c1 select{width:96px!important;min-width:96px!important;max-width:96px!important;box-sizing:border-box!important;height:28px!important;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:0 6px!important;}
+.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c1 select{display:block!important;padding:0 18px 0 8px!important;text-align:left;text-align-last:left;}
+.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c2{width:64px!important;flex:none;}
+.lp-mini-sheet .lp-mb.act .lp-spell .lp-ctl .c2 button{width:64px!important;min-width:0!important;padding:0!important;font-size:12px!important;}

@@ -7435,9 +7435,9 @@
         {
           "id": "ws",
           "nom": "Forme sauvage",
-          "sub": "Bonus. Une charge récupérée au repos court",
+          "sub": "Bonus",
           "max": 3,
-          "reset": "ws",
+          "reset": "court",
           "a": "B"
         },
         {
@@ -9926,7 +9926,7 @@
           "n": "Forme sauvage",
           "en": "Wild Shape",
           "grp": "Druide 11",
-          "d": "Action bonus : tu prends une forme de bête apprise, pendant 5 heures. 3 utilisations par repos long, une récupérée par repos court. Formes de Facteur 1 maximum, vol autorisé.",
+          "d": "Action bonus : tu prends une forme de bête apprise, pendant 5 heures. 3 utilisations, toutes récupérées à chaque repos court ou long. Formes de Facteur 1 maximum, vol autorisé.",
           "res": "ws"
         },
         {

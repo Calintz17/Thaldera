@@ -1239,7 +1239,7 @@
     const terr = {}; ((WSJ && WSJ.terrains) || []).forEach(t => { terr[t[0]] = t[1]; });
     const list = (WSJ ? WSJ.beasts : []).filter(b => sel.every(k => wsHas(b, k)) && (!q || nrm0(b.n + ' ' + b.en + ' ' + (b.tags || []).map(t => terr[t] || t).join(' ')).includes(q)));
     const chips = wsFilterList().map(([k, l]) => `<button type="button" class="lp-chip ${sel.includes(k) ? 'on' : ''}" data-act="wsf" data-v="${esc(k)}" aria-pressed="${sel.includes(k)}" title="${esc(l)}">${wsIco(WSKEYICO[k])}${esc(l)}</button>`).join('');
-    const head = `<section class="lp-wshead"><div class="lp-wscount"><b>Forme sauvage</b><span class="lp-wsinline">${gpips(c, r, st.res.ws || 0, false)}</span><small>${left(c, st, 'ws')}/${r.max} restante${r.max > 1 ? 's' : ''}. Durée ${wsHours(c)} h. Une charge revient au repos court.</small></div>${fm ? `<div class="lp-wscur"><span>Transformé : <b>${esc(fm.b.n)}</b> ${fm.f.hp}/${fm.f.max} PV</span><button type="button" data-act="ws-end">Reprendre sa forme</button></div>` : ''}</section>`;
+    const head = `<section class="lp-wshead"><div class="lp-wscount"><b>Forme sauvage</b><span class="lp-wsinline">${gpips(c, r, st.res.ws || 0, false)}</span><small>${left(c, st, 'ws')}/${r.max} restante${r.max > 1 ? 's' : ''}. Durée ${wsHours(c)} h.</small></div>${fm ? `<div class="lp-wscur"><span>Transformé : <b>${esc(fm.b.n)}</b> ${fm.f.hp}/${fm.f.max} PV</span><button type="button" data-act="ws-end">Reprendre sa forme</button></div>` : ''}</section>`;
     return `${head}<div class="lp-hudfilters lp-wsfilters"><input type="search" id="lp-q" value="${esc(view.q)}" placeholder="Rechercher une forme" aria-label="Rechercher une forme"><div class="lp-chips" aria-label="Filtrer les formes">${chips}</div></div>${list.length ? `<div class="lp-wsgrid">${list.map(b => wsCard(c, st, b, fm)).join('')}</div>` : '<p class="lp-empty">Aucune forme ne correspond à ces filtres.</p>'}`;
   }
   function formActions(c, st, fm) {
@@ -1342,16 +1342,15 @@
     const tabs = [['fiche', 'Fiche'], ['actions', 'Actions']].concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : []);
     const tab = tabs.some(t => t[0] === view.tab) ? view.tab : 'fiche';
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
-    const tile = (v, l, ic) => `<div class="lp-tile ${ic === 'per' ? 'nolab' : ''}"><span>${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || ''}${esc(l)}</span><b>${esc(v)}</b></div>`;
+    const tile = (v, l, ic) => `<div class="lp-tile"><i class="ti">${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || '<svg class="lp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z"/></svg>'}</i><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
     const abil = (cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
     const saves = (cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
     const skills = (cv.skills || []).map(k => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
     const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
+    const onMap = !!vttOf();
+    const abBody = `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`, skBody = `<div class="lp-sk6">${skills}</div>`, resBody = `<div class="lp-slots">${slotRows(c, st, false)}</div>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
-      ${bubble('ab', 'Caractéristiques', `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`)}
-      ${bubble('gold', 'Monnaies', purse(S(c.id), c.id))}
-      ${bubble('sk', 'Compétences', `<div class="lp-sk6">${skills}</div>`)}
-      ${bubble('res', 'Ressources', `<div class="lp-slots">${slotRows(c, st, false)}</div>`)}`;
+      ${onMap ? bubble('ab', 'Caractéristiques', abBody) + bubble('res', 'Ressources', resBody) + bubble('sk', 'Compétences', skBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Compétences', skBody) + bubble('ab', 'Caractéristiques', abBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
     const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>

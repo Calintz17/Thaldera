@@ -1423,3 +1423,7 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-primary .lp-r7 .lp-tile span{position:absolute;top:5px;left:0;right:0;height:14px;align-self:auto;}
 .lp-primary .lp-r7 .lp-tile b{grid-row:1;padding-top:6px;}
 .lp-primary .lp-r7 .lp-tile span .lp-bg3{position:static!important;margin:0!important;}
+
+/* v323 : pas de double bordure (cadre du bloc + cadre de chaque ligne) */
+.lp-stats > .lp-srow,.lp-sheet .lp-stats > .lp-srow{border:0!important;background:none!important;}
+.lp-stats > .lp-srow + .lp-srow{border-top:1px solid var(--tdc-478)!important;}
