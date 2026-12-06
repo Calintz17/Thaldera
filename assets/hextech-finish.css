@@ -290,3 +290,42 @@ html.lp-embed[data-ui-theme],html.lp-embed[data-ui-theme] body {overflow-x:hidde
 html.lp-embed[data-ui-theme] .lp-dmwrap,html.lp-embed[data-ui-theme] .lp-dmgrid {gap:8px!important}
 html.lp-embed[data-ui-theme] .lp-dmcard {padding:6px 12px!important;gap:2px!important}
 html.lp-embed[data-ui-theme] .lp-dmcard .lp-dmh {padding-bottom:0}
+
+/* 12. v345 : 50/50 Présentation/Musique, une frame par fiche, frames sur Fiche dépliée et continents, dégradé doré en tête de cadre, cartes d'objets, menus au-dessus de tout */
+html[data-ui-theme] .mj-board .mj-mid .mj-pick,html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:1 1 0!important;height:auto!important;min-height:250px}
+html[data-ui-theme] :is(.lp-stats,.lp-dmcard,.wcrest:not(.locked)) {--fb:var(--panel);--ring:var(--panel-in)}
+html[data-ui-theme] .wcrest.locked {--fb:#12171d;--ring:#0e1319}
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn),.lp-stats,.lp-dmcard,.wcrest) {
+  position:relative;isolation:isolate;border:1px solid var(--hx-frame-edge)!important;border-radius:0!important;
+  box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 4px var(--hx-frame-ring)!important;
+  background:
+    var(--hx-coin) left 4px top 4px/30px 30px no-repeat,
+    var(--hx-coin-br) right 4px bottom 4px/30px 30px no-repeat,
+    linear-gradient(90deg,transparent,#e0b87a 22%,#e0b87a 78%,transparent) left 0 top 0/100% 1px no-repeat,
+    linear-gradient(180deg,transparent,var(--fb)) left 0 top 1px/100% 56px no-repeat,
+    repeating-linear-gradient(135deg,#d9af731c 0 1px,transparent 1px 8px) left 0 top 1px/100% 56px no-repeat,
+    var(--fb)!important
+}
+html[data-ui-theme] :is(.lp-stats,.lp-dmcard,.wcrest)::before,html[data-ui-theme] :is(.lp-stats,.lp-dmcard,.wcrest)::after {content:none!important}
+/* Fiche dépliée : bloc Caractéristiques / Jets */
+html[data-ui-theme] .lp-stats {padding:12px 14px 14px!important}
+html[data-ui-theme] .lp-stats > .lp-srow > h3 {padding-left:26px}
+/* tour de contrôle et vue MJ : une frame par fiche */
+html[data-ui-theme]:not(.lp-embed) .lp-dmgrid {border:0;box-shadow:none;background:none;padding:0;gap:14px}
+html[data-ui-theme]:not(.lp-embed) .lp-dmgrid::before {content:none}
+html[data-ui-theme] .lp-dmcard {padding:14px 16px 12px 22px!important}
+html.lp-embed[data-ui-theme] .lp-dmcard {padding:8px 12px 8px 20px!important}
+html[data-ui-theme] .mj-pane.tour {--fb:var(--panel);--ring:var(--panel-in)}
+html[data-ui-theme] .wcrest {padding-top:18px}
+/* cartes d'objets : bind en haut à droite à côté de la croix, plus de ligne de séparation */
+html[data-ui-theme] .lp-itemcard .lp-chainpos {position:absolute;top:5px;right:6px;z-index:2}
+html[data-ui-theme] .lp-itemcard:has(.lp-xdel) .lp-chainpos {right:28px}
+html[data-ui-theme] .lp-itemcard .lp-chainpos .lp-chain {margin:0}
+html[data-ui-theme] .lp-itemcard:has(.lp-chainpos) .lp-sname {padding-right:56px!important}
+html[data-ui-theme] .lp-itemcard .lp-ctl,html[data-ui-theme] .lp-itemcard .lp-ctl:has(.lp-eqstate.on) {border:0!important;border-top:0!important;margin-top:10px!important;padding:0 0 4px!important}
+html[data-ui-theme] .lp-itemcard {padding-bottom:12px!important}
+html[data-ui-theme] .lp-itemcard .lp-eqstate:empty {display:none}
+/* menus toujours au-dessus de tout le site */
+html[data-ui-theme] .td-menu,html[data-ui-theme] .pnmenu,html[data-ui-theme] #results,.td-menu,.pnmenu,#results {z-index:2147482000!important}
+html[data-ui-theme] .wcrest {padding-bottom:28px!important}
+html[data-ui-theme] .lp-srow > h3 {font-family:'Source Serif 4',Georgia,serif!important;font-size:12px!important;letter-spacing:.04em!important;color:var(--hx-title)!important}

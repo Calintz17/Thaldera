@@ -1188,14 +1188,14 @@
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} tabindex="0" data-tip="${esc(o.tip)}"${o.on!=null?` aria-pressed="${o.on}"`:''}>
       <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
-      <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.chain||''}${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
+      ${o.chain?`<span class="lp-chainpos">${o.chain}</span>`:''}<p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w0 => {
       const w = effW(c, st, w0), fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
       const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
       const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
       const qty=it0?(it0.max?` / ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` / ×${it0.qty}`):'';
-      const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
+      const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':''}${qty}</span>`;
       const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
       const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
       const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
@@ -1213,7 +1213,7 @@
             if(acc){
         /* accessoire porte : meme pied que les armes (etat + bouton Equiper / Ranger), Utiliser en plus quand il a des charges */
         const use=eqd&&it.max?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent||una?'disabled':''}>Utiliser</button>`:'';
-        return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'off'} ${spent?'spent':''} ${una?'unatt':''}`,on:eqd,del:delB(it.id),sum:esc(desc),left:`<span class="lp-eqstate ${eqd?'on':''}">${eqd?'Équipé':'Non équipé'}${it.max?` / ${l}/${it.max}`:''}</span>`,right:use+`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`,tip:'i|'+it.id});
+        return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'off'} ${spent?'spent':''} ${una?'unatt':''}`,on:eqd,del:delB(it.id),sum:esc(desc),left:`<span class="lp-eqstate ${eqd?'on':''}">${eqd?'Équipé':''}${it.max?` / ${l}/${it.max}`:''}</span>`,right:use+`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`,tip:'i|'+it.id});
       }
       const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
         :(L&&L.eq)?(`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`)

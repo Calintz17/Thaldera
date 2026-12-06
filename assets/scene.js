@@ -469,9 +469,10 @@
     const host = panel.parentElement;
     if (!host.clientWidth || !panel.offsetWidth) return;
     panel.classList.add('initiative-positioned');
-    const x = Math.max(0, Math.min(host.clientWidth - panel.offsetWidth, position.x));
-    const y = Math.max(0, Math.min(host.clientHeight - panel.offsetHeight, position.y));
-    Object.assign(panel.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+    const z = panel.getBoundingClientRect().width / panel.offsetWidth || 1;
+    const x = Math.max(0, Math.min(host.clientWidth - panel.offsetWidth * z, position.x));
+    const y = Math.max(0, Math.min(host.clientHeight - panel.offsetHeight * z, position.y));
+    Object.assign(panel.style, { left: x / z + 'px', top: y / z + 'px', right: 'auto', bottom: 'auto' });
     panel.style.setProperty('--initiative-x', x + 'px');
     panel.style.setProperty('--initiative-y', y + 'px');
     return { x, y };
@@ -507,7 +508,7 @@
       const d = shifts[event.key];
       if (!d || !movable() || !event.target.matches(selector)) return;
       event.preventDefault();
-      const p = placeInitiative(panel, { x: panel.offsetLeft + d[0], y: panel.offsetTop + d[1] });
+      const p = placeInitiative(panel, { x: panel.offsetLeft * (panel.getBoundingClientRect().width / panel.offsetWidth || 1) + d[0], y: panel.offsetTop * (panel.getBoundingClientRect().width / panel.offsetWidth || 1) + d[1] });
       if (p) LS.set(key, JSON.stringify(p));
     });
   }
