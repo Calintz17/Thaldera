@@ -1489,7 +1489,7 @@ html[data-ui-theme] .lp-armor-worn .lp-attslot :is(.lp-attname,.lp-attlock,.lp-a
  position:static;inset:auto;min-width:0;white-space:normal;overflow-wrap:anywhere
 }
 html[data-ui-theme] .lp-armor-worn .lp-attname b{white-space:normal;overflow-wrap:anywhere}
-html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px;padding:6px 12px 6px 38px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px!important;padding:6px 12px 6px 38px!important}
 html[data-ui-theme] .lp-mini-sheet .lp-mb{
  position:relative;isolation:isolate;
  background-image:none,var(--hx-corner),var(--hx-corner),var(--hx-corner)
