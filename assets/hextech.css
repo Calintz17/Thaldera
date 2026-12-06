@@ -1362,3 +1362,28 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb.res .lp-gem:not(.pact){
  border:1px solid #589ed2!important;background:linear-gradient(145deg,#244b66,#111c2c 58%,#25475c)!important;
  box-shadow:inset 0 0 4px #58b4f677!important
 }
+/* Atlas, boîtes de consultation et contrôles de diffusion */
+html[data-ui-theme] .efilters {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px
+}
+html[data-ui-theme] .efilter {
+  min-height:36px;padding:4px;line-height:1.2;font-family:var(--ui);
+  background:var(--hx-control);border-color:var(--hx-shadow)
+}
+html[data-ui-theme] .efilter[aria-pressed=true] {
+  background:#392e20;color:#ffe7b6;border-color:var(--hx-metal)
+}
+html[data-ui-theme] :is(.eeyebrow,.etools label,.ekind,.qcount,.qwin header h2,.pn-date) {letter-spacing:normal}
+html[data-ui-theme] .etools :is(select,input) {
+  font:500 14px/1.3 var(--ui);min-height:44px
+}
+html[data-ui-theme] .mj-stbar button {text-align:center;line-height:1.2}
+@media(max-width:600px){
+  html[data-ui-theme] .efilters {grid-template-columns:repeat(3,minmax(0,1fr))}
+  html[data-ui-theme] .etools :is(select,input) {font-size:16px}
+  html[data-ui-theme] .mj-stbar button {flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px}
+}
+@media(max-width:420px){
+  html[data-ui-theme] .etools {grid-template-columns:minmax(0,1fr)}
+  html[data-ui-theme] .etools :is(label,select,input) {grid-column:1!important;grid-row:auto!important}
+}
