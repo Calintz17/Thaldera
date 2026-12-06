@@ -1,4 +1,4 @@
-/* Porcelain UX v235. Presentation only: original journal/GM handlers remain attached to their original IDs. */
+/* Accessible Codex navigation menu. */
 (() => {
   'use strict';
   const root = document.documentElement;

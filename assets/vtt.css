@@ -245,7 +245,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-tk.ff.sel .vtt-ro { display: block; }
 .vtt-tk.ff .vtt-ro { left: 50%; top: calc(-26px / var(--k)); }
 
-.vtt-tk.turn::before { content: ''; position: absolute; inset: calc(-14px / var(--k)); border-radius: 50%; border: calc(3.5px / var(--k)) solid #b6ff3c; box-shadow: 0 0 calc(10px / var(--k)) rgba(182,255,60,.55), inset 0 0 calc(8px / var(--k)) rgba(182,255,60,.25); pointer-events: none; z-index: 1; }
+.vtt-tk.turn::before { content: ''; position: absolute; inset: calc(-14px / var(--k)); border-radius: 50%; border: calc(3.5px / var(--k)) solid #e7ba6b; box-shadow: 0 0 calc(10px / var(--k)) rgba(231,186,107,.55), inset 0 0 calc(8px / var(--k)) rgba(231,186,107,.25); pointer-events: none; z-index: 1; }
 .vtt-glide .vtt-world, .vtt-glide .vtt-wx { transition: transform .5s ease; }
 .vtt-glide .vtt-tk { transition: left .5s ease, top .5s ease; }
 
@@ -315,3 +315,34 @@ video.vtt-img { object-fit: fill; }
 .vtt-pop .lampc{flex-wrap:wrap;gap:4px;}
 .vtt-pop .lampc button{flex:1 1 30%;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
 .vtt-pop .lampc button i{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35);}
+.vtt-tk.fx {--effect-color:#d5b887;--edge-mask:linear-gradient(90deg,transparent 4%,#000 22%,#000 78%,transparent 96%),linear-gradient(0deg,transparent 4%,#000 22%,#000 78%,transparent 96%)}
+.vtt-tk.fx[data-fx-shape=Cercle] {--edge-mask:radial-gradient(circle closest-side,#000 59%,#000c 73%,transparent 95%)}
+.vtt-tk.fx[data-fx-element=Feu]{--effect-color:#ff8b38}
+.vtt-tk.fx[data-fx-element=Eau]{--effect-color:#5cc7e7}
+.vtt-tk.fx[data-fx-element=Foudre]{--effect-color:#91b4ff}
+.vtt-tk.fx[data-fx-element=Glace]{--effect-color:#a1e5fe}
+.vtt-tk.fx[data-fx-element=Magie]{--effect-color:#9c85f5}
+.vtt-tk.fx[data-fx-element=Necro]{--effect-color:#67cf92}
+.vtt-tk.fx[data-fx-element=Poison]{--effect-color:#adc655}
+.vtt-tk.fx[data-fx-element=Radiant]{--effect-color:#f2d579}
+.vtt-tk.fx[data-fx-element=Rose]{--effect-color:#ed8abb}
+.vtt-tk.fx[data-fx-element=Tenebres]{--effect-color:#827594}
+.vtt-tk.fx[data-fx-element=Terre]{--effect-color:#c89661}
+.vtt-tk.fx[data-fx-element=Vent]{--effect-color:#a2e8de}
+.vtt-tk.fx[data-fx-element=Acide]{--effect-color:#a7db57}
+.vtt-tk.fx[data-fx-element=Tonnerre]{--effect-color:#c3b0f2}
+.vtt > .vtt-tks .vtt-tk.fx[data-fx-element]:not([data-fx-element=""]) > img {mask-image:var(--edge-mask);mask-composite:intersect}
+.vtt-fb {border:1px solid color-mix(in srgb,var(--effect-color) 40%,transparent)}
+.vtt-spfx.cast canvas {mask-image:radial-gradient(circle closest-side,#000 67%,#000b 82%,transparent 100%)}
+.vtt-spfx[data-element=Tenebres] .vtt-spfx-tex {mix-blend-mode:normal;filter:brightness(.38) saturate(.5)}
+.vtt-aura[data-effect=bagathys] img,.vtt-aura[data-effect=bshield] img {mask-image:radial-gradient(circle closest-side,transparent 59%,#000 72%,#000 79%,transparent 94%)}
+.vtt-tk.fx:is([data-fx-element=Magie],[data-fx-element=Necro],[data-fx-element=Radiant],[data-fx-element=Rose],[data-fx-element=Terre],[data-fx-element=Tonnerre]) .vtt-fb::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;color:var(--effect-color);
+  background:radial-gradient(ellipse at center,transparent 24%,currentColor 59%,transparent 74%);
+  animation:vtt-magic-front 5.8s linear infinite;opacity:0;pointer-events:none;
+}
+.vtt-tk.fx[data-fx-element=Tonnerre] .vtt-fb::after {animation:vtt-thunder-front 3.8s linear infinite}
+@keyframes vtt-magic-front {0%{scale:.1;opacity:0}27%{opacity:.29}100%{scale:1;opacity:0}}
+@keyframes vtt-thunder-front {0%{scale:1;opacity:0}25%{opacity:.4}42%{scale:.18;opacity:.55}56%{scale:1;opacity:.73}75%,100%{scale:1;opacity:0}}
+@media(prefers-reduced-motion:reduce){.vtt-fb::after{animation:none!important}.vtt-aura img{animation:none!important}}
+.vtt-aura[data-effect=bshield][data-element=Tenebres] img {filter:brightness(.44) saturate(.5)}

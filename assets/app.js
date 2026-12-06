@@ -1,10 +1,10 @@
-/* Thaldera Codex v2
+/* CODEX v2
    Carte persistante, zoom en entonnoir (monde > continent > region > ville > lieu > personnage),
    fiches liees automatiquement, recherche. Aucune dependance, aucune etape de build. */
 (() => {
 'use strict';
 
-const VER = '329';
+const VER = '330';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -913,7 +913,7 @@ window.addEventListener('resize', () => {
 /* ---------- vue monde ---------- */
 function buildWorld() {
   const cont = DB.filter(e => e.type === 'continent').sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
-  worldEl.innerHTML = `<div class="whead"><h1><span>Thaldera</span><strong>Codex</strong></h1><div class="wrule"><i></i></div></div><div class="wgrid">` + cont.map(c => {
+  worldEl.innerHTML = `<div class="whead"><h1><strong>CODEX</strong></h1></div><div class="wgrid">` + cont.map(c => {
     const inner = `<span class="wcr"><img loading="lazy" decoding="async" src="${esc(c.blason ? c.blason.replace('img/blasons/', 'img/blasons/s/') : 'img/blasons/vide.svg')}" alt=""></span><span class="wn">${esc(c.nom)}</span><span class="ws">${esc(c.sousTitre || '')}</span>`;
     return c.locked
       ? `<div class="wcrest locked" id="world-${c.id}" aria-disabled="true">${inner}</div>`
@@ -928,7 +928,7 @@ function worldBar() {
   return h;
 }
 function showWorld() {
-  document.title = 'Thaldera Codex';
+  document.title = 'CODEX';
   sceneEl.classList.add('is-world');
   worldEl.classList.remove('leaving');
   S.entry = null;
@@ -1198,7 +1198,7 @@ async function route() {
   if (contextReturn && contextReturn.id === e.id) {
     panelEl.scrollTop = contextReturn.scrollTop;
   }
-  document.title = e.nom + ' - Thaldera Codex';
+  document.title = e.nom + ' - CODEX';
   await applyScene(e, q, my);
   S.keepCam = false; S.navBusy = false;
   if (S.cut === e.id) { const c = panelEl.querySelector('.cut'); if (c) { const sp = c.nextElementSibling; c.remove(); if (sp && sp.classList.contains('sepline')) sp.remove(); } }
@@ -1286,7 +1286,7 @@ function renderDocumentReader(slug) {
   stageEl.appendChild(reader);
   reader.scrollTop = 0;
   if (!contextual) S.entry = null;
-  document.title = (selected ? selected.titre : 'Documents') + ' - Thaldera Codex';
+  document.title = (selected ? selected.titre : 'Documents') + ' - CODEX';
   if (contextual) {
     // The source fiche remains exactly as-is in the original right column.
     journalMode(null, false);
@@ -1604,12 +1604,12 @@ async function renderPatchNote(slug, my) {
   page.className = 'patchpage';
   page.setAttribute('role', 'region');
   page.setAttribute('aria-label', n.titre);
-  page.innerHTML = `<article><header class="pn-hero"><img class="pn-bg" src="${esc(n.header)}" alt="" decoding="async"><a class="pn-back" href="#/">‹ Retour au Codex</a><div class="pn-hero-in"><span class="pn-kicker">Thaldera Codex</span><h1>${esc(n.titre)}</h1><time class="pn-date">${esc(n.date)}</time></div></header><div class="pn-body"><h2 class="pn-sec">Personnages</h2>${n.persos.map(patchChar).join('')}</div></article>`;
+  page.innerHTML = `<article><header class="pn-hero"><img class="pn-bg" src="${esc(n.header)}" alt="" decoding="async"><a class="pn-back" href="#/">‹ Retour au Codex</a><div class="pn-hero-in"><span class="pn-kicker">CODEX</span><h1>${esc(n.titre)}</h1><time class="pn-date">${esc(n.date)}</time></div></header><div class="pn-body"><h2 class="pn-sec">Personnages</h2>${n.persos.map(patchChar).join('')}</div></article>`;
   stageEl.appendChild(page);
   page.scrollTop = 0;
   const b = $('#pnbtn');
   if (b) b.classList.add('on');
-  document.title = n.titre + ' - Thaldera Codex';
+  document.title = n.titre + ' - CODEX';
 }
 
 /* ---------- liveplay : tableau de bord joueurs et tour de controle ---------- */
@@ -1643,7 +1643,7 @@ async function renderLive(my, sub) {
   page.scrollTop = 0;
   const b = $('#lpbtn');
   if (b) b.classList.add('on');
-  document.title = 'Liveplay - Thaldera Codex';
+  document.title = 'Liveplay - CODEX';
   lpMark(sub.split('?')[0]);
   window.Liveplay.mount(page.firstChild, sub);
 }

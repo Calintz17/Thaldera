@@ -1085,14 +1085,201 @@
     }
   }
 
+  const ARMORY_SLOTS = [
+    ['head','Tête'],['neck','Collier'],['cloak','Cape'],
+    ['weapon','Arme'],['chest','Armure'],['offhand','Main secondaire'],
+    ['gloves','Gants'],['legs','Jambes'],['bag','Sac'],
+    ['ring-left','Anneau I'],['feet','Pieds'],['ring-right','Anneau II'],
+    ['ammo','Munitions']
+  ];
+  const ARMORY_IMAGES = new Set(["arc-des-scories","balance-et-entropie","caput-tauri","chaine-du-serpent-de-fer","dague-d-absorption","demi-plaque-de-pyrrah-forge","fleche-brasier","fragment-d-avarice","horizon-brulee","la-main-du-reliquaire","omen-broken-sky","premiere-flamme","pyrrite-bracers","rapiere-of-drowned-corsair","requiem-de-la-reine-morte","satellite-du-monde-enseveli","scythe-de-la-lithurgie-des-cendres"]);
+  const ARMORY_ICONS = {
+    head:'M4 13v-1a8 8 0 0 1 16 0v7h-5v-6z M12 4v5',
+    neck:'M5 4c0 11 4 12 7 15 3-3 7-4 7-15 M12 14l3 3-3 3-3-3z',
+    cloak:'M8 4h8l5 15-9 2-9-2z M8 4l4 4 4-4',
+    weapon:'M4 20l8-8 M8 12l4 4 M11 11l6-8 4 0v4l-8 6',
+    chest:'M8 4l4 3 4-3 5 4-3 4-2-1v9H8v-9l-2 1-3-4z',
+    offhand:'M12 3l7 3v6c0 4-3 6-7 9-4-3-7-5-7-9V6z M12 7v9',
+    gloves:'M5 12V8h3V5h3v3h3V6h3v5h3v4l-5 5H8z',
+    legs:'M6 4h12l2 16h-5l-3-10-3 10H4z',
+    bag:'M9 7V5a3 3 0 0 1 6 0v2 M6 7h12l3 13H3z M9 13h6v4H9z',
+    ring:'M8 8l4-5 4 5-4 3z M8 9a7 7 0 1 0 8 0',
+    feet:'M8 4h7v8l4 3 1 4H4v-5l4-2z',
+    ammo:'M4 20l15-15 M11 5h8v8 M7 11v6l6 0'
+  };
+  function armoryIcon(slot) {
+    const path = ARMORY_ICONS[slot.startsWith('ring-')?'ring':slot] || ARMORY_ICONS.weapon;
+    return `<svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+  function armorSlot(item, library) {
+    const label = nrm0([item.n, item.type, library.type].filter(Boolean).join(' '));
+    if (/anneau|\bring\b|pickpocket/.test(label)) return 'ring';
+    if (/bouclier|\bshield\b|off.hand/.test(label)) return 'offhand';
+    if (/munition|fleche|carreau|ammunition/.test(label)) return 'ammo';
+    if (/collier|amulette|necklace|pendant/.test(label)) return 'neck';
+    if (/casque|chapeau|hat of|helmet|masque|capuche|couronne/.test(label)) return 'head';
+    if (/cape|cloak|plumage/.test(label)) return 'cloak';
+    if (/gant|glove|bracer|bracelet/.test(label)) return 'gloves';
+    if (/pantalon|jambiere|leggings|pants/.test(label)) return 'legs';
+    if (/botte|\bboots?\b|chaussure/.test(label)) return 'feet';
+    if (/^(sac|bag|besace)\b/.test(label)) return 'bag';
+    if (item.hit != null || library.weapon) return 'weapon';
+    if (item.ac?.base || library.ac?.base || /armor|armure|cuirasse/.test(label)) return 'chest';
+    return '';
+  }
+  function armoryModel(c, st) {
+    const entries = [];
+    function add(item, library, kind, key, on, fixed, tip) {
+      const slot = armorSlot(item, library);
+      if (!slot) return;
+      const slug=nrm0(item.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const image = [item.img, item.image, library.img, library.image].find(src => typeof src === 'string' && /^img\//.test(src)) ||
+        (ARMORY_IMAGES.has(slug)?'img/items/'+slug+'.webp':'');
+      const weapon = library.weapon || item;
+      const staff = /baton|staff|fukuro kaen/.test(nrm0(item.n));
+      const traits = nrm0([item.note, weapon.note, weapon.prop, weapon.properties, library.type].filter(Boolean).join(' '));
+      const twoHanded = /two.handed|deux mains|\b2m\b|\barbalete lourde\b/.test(traits) && !(c.id==='harfang' && staff);
+      const secondary = slot==='weapon' && !twoHanded && !staff && !c.eqExcl && /finesse|light|legere?|dague|dagger|epee courte/.test(traits);
+      entries.push({ id:kind+'|'+key, kind, key, name:item.n, slot, on, fixed, image, twoHanded, secondary, tip, rarity:rarityOf(item,c) });
+    }
+    const gear = [...c.weapons, ...(c.gear || [])].filter(item => ownedGear(c,st,item.n) && !/attaque à mains nues|attaque sournoise/i.test(item.n) && (!item.fixed || item.perma));
+    for (const item of gear) {
+      const held = st.items.find(it => it.n === item.n && it.qty > 0);
+      add(item, (held && libOf(held)) || {}, 'gear', item.n, st.eq.includes(item.n) || item.perma, item.fixed || item.perma, 'w|'+item.n);
+    }
+    for (const it of st.items) {
+      const library = libOf(it);
+      if (it.qty > 0 && library?.eq && !gear.some(item=>item.n===it.n)) add(it,library,'item',it.id,st.libeq.includes(it.id),false,'i|'+it.id);
+    }
+    const occupied = new Map(), pending = [];
+    for (const entry of entries.filter(item=>item.on)) {
+      if (entry.slot === 'ring' || entry.slot === 'weapon') pending.push(entry);
+      else if (!occupied.has(entry.slot)) occupied.set(entry.slot,entry);
+    }
+    for (const entry of pending) {
+      const choices = entry.slot==='ring' ? ['ring-left','ring-right'] :
+        entry.secondary && !pending.some(item=>item.twoHanded) ? ['weapon','offhand'] : ['weapon'];
+      const preferred = st.armorySlots?.[entry.id];
+      const slot = [preferred,...choices].find(key=>choices.includes(key)&&!occupied.has(key));
+      if (slot) occupied.set(slot,entry);
+    }
+    return { entries, occupied };
+  }
+  function canPlaceArmory(model, entry, slot) {
+    const accepts = entry.slot === 'ring' ? slot.startsWith('ring-') : slot === entry.slot || (entry.secondary && slot==='offhand');
+    return accepts && !entry.fixed && !model.occupied.get(slot)?.fixed &&
+      !(slot === 'offhand' && model.entries.some(item=>item.on && item.twoHanded)) &&
+      !(entry.twoHanded && model.entries.some(item=>item.on && (item.slot==='offhand' || item===model.occupied.get('offhand')) && item.fixed));
+  }
+  function applyArmory(id, entryId, slot) {
+    const c=cfgOf(id), st=S(id), model=armoryModel(c,st);
+    const entry=model.entries.find(item=>item.id===entryId);
+    if (!entry || entry.fixed || (slot && !canPlaceArmory(model,entry,slot)) || (!slot && !entry.on)) return;
+    if(slot && model.occupied.get(slot)===entry) return;
+    const displaced = slot ? model.entries.filter(item=>item.on && !item.fixed && item!==entry &&
+      (item===model.occupied.get(slot) || (!['ring','weapon'].includes(entry.slot) && item.slot===entry.slot) ||
+        (entry.twoHanded && (item.slot==='offhand' || item===model.occupied.get('offhand'))) ||
+        (c.eqExcl && entry.slot==='weapon' && item.slot==='weapon' && !item.fixed))) : [];
+    function setEquipped(item,on){
+      const key=item.kind==='gear'?'eq':'libeq';
+      st[key]=st[key].filter(value=>value!==item.key);
+      if(on) st[key].push(item.key);
+    }
+    for(const item of displaced) setEquipped(item,false);
+    setEquipped(entry,Boolean(slot));
+    st.armorySlots={...st.armorySlots};
+    for(const item of displaced) delete st.armorySlots[item.id];
+    if(slot && ['ring','weapon'].includes(entry.slot)) st.armorySlots[entry.id]=slot;
+    else delete st.armorySlots[entry.id];
+    pruneDefenses(c,st);
+    return say(id,slot?`Équipe ${entry.name}`:`Range ${entry.name}`,'eq');
+  }
+  function armoryPanel(c,st,model) {
+    const face = (item, slot) => `<span class="lp-armor-face">${item?.image?`<img src="${esc(item.image)}" alt="">`:`<span class="lp-armor-symbol" aria-hidden="true">${armoryIcon(slot)}</span>`}${item?`<strong>${esc(item.name)}</strong>`:''}</span>`;
+    const cells=ARMORY_SLOTS.map(([slot,label])=>{
+      const item=model.occupied.get(slot), locked=slot==='offhand'&&model.entries.some(entry=>entry.on&&entry.twoHanded);
+      const attrs=item?`data-armor-item="${esc(item.id)}" data-tip="${esc(item.tip)}" draggable="${!item.fixed}"`:'';
+      const chain=item&&attNeeds(c,item.name)?`<span class="lp-armor-chain ${attOn(c,st,item.name)?'on':''}" aria-label="${attOn(c,st,item.name)?'Harmonisé':'Non harmonisé'}">${CHAIN(attOn(c,st,item.name))}</span>`:'';
+      return `<button type="button" class="lp-armor-cell rarity-${item?.rarity||'unknown'}" data-armor-slot="${slot}" ${attrs} aria-label="${esc(label+(item?' : '+item.name:''))}" ${locked?'aria-disabled="true"':''}>${face(item,slot)}${chain}<small>${label}</small><span class="lp-armor-hint">${item?'Remplacer':'Équiper'}</span></button>`;
+    }).join('');
+    const bag=model.entries.filter(item=>!item.on&&!item.fixed).map(item=>`<button type="button" draggable="true" data-armor-item="${esc(item.id)}" data-tip="${esc(item.tip)}" class="lp-armor-cell rarity-${item.rarity}">${face(item,item.slot)}</button>`).join('');
+    return `<section class="lp-block lp-armory"><div><h3>Équipement porté</h3><div class="lp-armor-body">${cells}</div></div><div class="lp-armor-bag" data-armor-bag><h3>Dans le sac</h3><div class="lp-armor-items">${bag}</div><button type="button" data-armor-return aria-disabled="true">Déposer ici pour déséquiper</button></div><span class="lp-armor-status" role="status"></span></section>`;
+  }
+  function bindArmory(root) {
+    let source=null;
+    let model=null;
+    function paint(target) {
+      const m=model;
+      const entry=m?.entries.find(item=>item.id===source);
+      for(const cell of root.querySelectorAll('[data-armor-slot]')){
+        const allowed=Boolean(entry&&canPlaceArmory(m,entry,cell.dataset.armorSlot));
+        cell.classList.toggle('can-place',allowed);
+        cell.classList.toggle('drop-ready',allowed&&cell===target);
+      }
+      const bag=root.querySelector('[data-armor-return]');
+      if(bag){
+        bag.setAttribute('aria-disabled',String(!(entry?.on&&!entry.fixed)));
+        bag.classList.toggle('drop-ready',Boolean(entry?.on&&!entry.fixed&&target===bag));
+      }
+    }
+    function select(id){
+      source=id;
+      model=id && view.char ? armoryModel(cfgOf(view.char),S(view.char)) : null;
+      paint(null);
+      const status=root.querySelector('.lp-armor-status');
+      if(status) status.textContent=id?'Choisissez un emplacement disponible.':'';
+    }
+    root.addEventListener('dragstart',event=>{
+      const cell=event.target.closest('[data-armor-item][draggable=true]');
+      if(!cell)return;
+      select(cell.dataset.armorItem);
+      event.dataTransfer.setData('text/plain',source);
+      event.dataTransfer.effectAllowed='move';
+    });
+    root.addEventListener('dragover',event=>{
+      if(!source)return;
+      const target=event.target.closest('[data-armor-slot], [data-armor-bag]');
+      const drop=target?.matches('[data-armor-bag]')?target.querySelector('[data-armor-return]'):target;
+      paint(drop);
+      if(drop?.classList.contains('drop-ready')){
+        event.preventDefault();
+        event.dataTransfer.dropEffect='move';
+      }
+    });
+    root.addEventListener('drop',event=>{
+      const target=event.target.closest('[data-armor-slot].drop-ready, [data-armor-bag]');
+      if(!source||!target)return;
+      event.preventDefault();
+      const id=source;
+      select(null);
+      applyArmory(view.char,id,target.dataset.armorSlot||'');
+    });
+    root.addEventListener('dragend',()=>select(null));
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('[data-armor-slot], [data-armor-item], [data-armor-return]');
+      if(!button)return;
+      if(source && (button.classList.contains('can-place')||button.matches('[data-armor-return]:not([aria-disabled=true])'))){
+        const id=source;
+        select(null);
+        applyArmory(view.char,id,button.dataset.armorSlot||'');
+      }else if(button.dataset.armorItem && button.draggable) select(button.dataset.armorItem===source?null:button.dataset.armorItem);
+    });
+    root.addEventListener('dblclick',event=>{
+      const button=event.target.closest('[data-armor-slot][data-armor-item][draggable=true]');
+      if(button){select(null);applyArmory(view.char,button.dataset.armorItem,'');}
+    });
+    root.addEventListener('keydown',event=>{if(event.key==='Escape')select(null);});
+  }
+
   function equipPanel(c, st) {
+    const armory=armoryModel(c,st);
     const q=nrm0(view.q.trim()), toks=q?q.split(/\s+/):[], hit=t=>toks.every(k=>t.includes(k));
     const invOf=n=>(st.items||[]).filter(it=>it.n===n&&it.qty>0).map(it=>(libOf(it)||{}).d||'').join(' ');
     const matches=w=>!q||hit(nrm0(w.n+' '+(w.note||'')+' '+(w.arc||'')+' '+invOf(w.n)));
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
-    const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} data-tip="${esc(o.tip)}" data-tipdelay="1000"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' · '+esc(o.sub):''}</small></span></div>${o.del||''}
+    const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} tabindex="0" data-tip="${esc(o.tip)}"${o.on!=null?` aria-pressed="${o.on}"`:''}>
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
       <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.chain||''}${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w0 => {
@@ -1100,29 +1287,33 @@
       const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
       const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
       const qty=it0?(it0.max?` · ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` · x${it0.qty}`):'';
-      const left=`<span class="lp-eqstate ${on?'on':''}">${on?'● ':''}${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
+      const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
       const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
       const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
-      const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
-      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
+      const managed=armory.entries.find(item=>item.kind==="gear"&&item.key===w.n); const right=useBtn||(fx||managed?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
+      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx||managed?'':`data-act="eq" data-key="${esc(w.n)}"`});
     };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
+    const accessories=rest.filter(it=>libOf(it)?.eq && !isConsumable(c,it));
+    const consumables=rest.filter(it=>!accessories.includes(it));
     const itemCard=it=>{
       const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it),l=it.max-it.used,spent=it.max?l<=0:it.qty<=0,eqd=(st.libeq||[]).includes(it.id),rar=rarityOf(cat||it,c);
       const desc=itemDesc(c,it), una=attNeeds(c,it.n)&&!attOn(c,st,it.n);
       const left=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         :`<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
-      const eqLeft=eqd?'<span class="lp-eqstate on">● Équipé</span>':'';
+      const managed=armory.entries.some(item=>item.kind==='item'&&item.key===it.id);
+      const eqLeft=eqd?'<span class="lp-eqstate on">Équipé</span>':'';
       const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
-        :(L&&L.eq)?`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`
+        :(L&&L.eq)?(managed?'':`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`)
         :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent||una?'disabled':''}>Utiliser</button>`;
       return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'fx'} ${spent?'spent':''} ${una?'unatt':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div><h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${armoryPanel(c,st,armory)}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
-      <h4 class="lp-lvh">Consommables<small>${rest.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rest.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>${attBlock(c,st)}`;
+      ${accessories.length?`<h4 class="lp-lvh">Accessoires</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${accessories.map(itemCard).join('')}</div>`:''}
+      <h4 class="lp-lvh">Consommables<small>${consumables.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid lp-consumables">${consumables.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>${attBlock(c,st)}`;
   }
   /* description affichee pour un objet d'inventaire : fiche du perso, sinon bibliotheque (le texte "objet de lore" generique ne masque jamais un vrai effet) */
   function itemDesc(c, it) {
@@ -1409,7 +1600,7 @@
     const formPill = fm ? `<span class="lp-formtab"><button type="button" data-act="tab" data-v="actions" title="Transformé en ${esc(fm.b.n)} (${fm.f.hp}/${fm.f.max} PV). Durée ${wsHours(c)} h."><span>${wsIco('jungle')}${esc(fm.b.n)}</span></button><button type="button" class="x" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
-    const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court">${bg3('rest')}Repos court</button><button type="button" data-act="rest" data-type="long">${im('rest-long')}Repos long</button></div>`;
+    const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19h14 M8 16h8 M12 4v2 M5 10l2 1 M19 10l-2 1 M7 16a5 5 0 0 1 10 0"/></svg>Repos court</button><button type="button" data-act="rest" data-type="long"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 15A7 7 0 0 1 9 6a8 8 0 1 0 8 9z M17 4v6 M14 7h6"/></svg>Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
     const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
     const hpNow = fm ? fm.f.hp : st.hp, hpMax = fm ? fm.f.max : c.hp;
@@ -1417,7 +1608,7 @@
     if (view.mini) return miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb);
     return `<div class="lp-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><aside class="lp-artcol">${fm ? `<img class="lp-portrait lp-formportrait" src="${fm.b.img ? 'img/liveplay/shapeshift/' + esc(fm.b.file) + '.webp' : esc(c.portrait)}" alt="${esc(fm.b.n)}" decoding="async" onerror="this.onerror=null;this.src='${esc(c.portrait)}'"><span class="lp-formname">${esc(fm.b.n)}</span>` : `<img class="lp-portrait" src="${esc(c.portrait)}" alt="${esc(c.nom)}" decoding="async">`}</aside>
     <div class="lp-body">
-      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration">${bg3('concentration')}${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}${acxPills(st, false)}</p></div>
+      <header class="lp-top"><div class="lp-ident"><span class="lp-kicker">${view.fromDM ? 'Fiche ouverte par le MJ' : 'Liveplay'}</span><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : ''}${st.conc ? `<span class="lp-concpill" title="Concentration"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 21 12 12 21 3 12z M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M12 10v4"/></svg>${esc(st.conc)}<button type="button" data-act="endconc" aria-label="Terminer la concentration">×</button></span>` : ''}${elixPills(st, false)}${acxPills(st, false)}</p></div>
         ${hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct)}
         ${rests}${undoBtn}</header>
       ${rollBanner()}${hb}
@@ -1637,6 +1828,7 @@
     if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     if (stale()) return;
+    bindArmory(root);
     root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }

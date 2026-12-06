@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check('balance de Philippa : scene dessinable', page.evaluate("(()=>{const cv=document.createElement('canvas');cv.width=cv.height=300;const c=cv.getContext('2d');const sc=SpellFX.scene({k:'bal'},300,3);[0.2,1.2,1.3,1.6,2.0].forEach(t=>sc.draw(c,t));sc.draw(c,0.9);const d=c.getImageData(0,0,300,300).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>20)n++;return sc.T>2&&sc.T<2.3&&n>500})()"))
     wp = page.evaluate("['Ichi No Kata, Raimei Senkoku : Sentence','Ni No Kata, Raimei Kirameki : Fallen Star','Omen, Forme 2 : ligne','Fire Bolt','Burning Hands'].map(n=>SpellFX.elemOf({en:n}))")
     check('armes : Ruin tonnerre, Omen foudre, Fukuro feu', wp == ['Tonnerre', 'Tonnerre', 'Foudre', 'Feu', 'Feu'], str(wp))
-    check('tonnerre violet, ondes de choc', page.evaluate("SpellFX.PAL.Tonnerre[1]==='#8f6bff' && SpellFX.CFG.Tonnerre.fx==='blast'"))
+    check('tonnerre violet, ondes de choc', page.evaluate("SpellFX.PAL.Tonnerre[1]==='#8f6bff' && SpellFX.CFG.Tonnerre.fx==='shock'"))
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Fireball'})")
     box = page.evaluate("(()=>{const e=document.querySelector('.vtt-tk.pj');if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})()")
     check('token PJ visible', box is not None and box['width'] > 10, str(box))

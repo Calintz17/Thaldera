@@ -13,13 +13,13 @@
     Foudre: ['#f2fbff', '#7fd0ff', '#2b6bff', '#fff27a'],
     Glace: ['#f0ffff', '#8fe6ff', '#2a8ad0', '#d6f6ff'],
     Magie: ['#f6eaff', '#b98cff', '#5b2bd0', '#ffd0ff'],
-    Necro: ['#f1ffe6', '#8fd05d', '#3a1f66', '#c58cff'],
+    Necro: ['#dcffbf', '#68ba58', '#102719', '#9fea7d'],
     Poison: ['#eaf5c0', '#8fb52a', '#3a5210', '#cde86a'],
     Acide: ['#f6ffd6', '#a8ff1a', '#2d8a00', '#e6ff4d'],
     Tonnerre: ['#f2edff', '#8f6bff', '#33198f', '#d2c4ff'],
     Radiant: ['#fffbe0', '#ffe27a', '#d19a1a', '#ffffff'],
     Rose: ['#fff0f6', '#ff8fc0', '#c02a73', '#ffd0e6'],
-    Tenebres: ['#e8dcff', '#7a4fd0', '#1b0f33', '#b58cff'],
+    Tenebres: ['#b2a7c7', '#4b405e', '#060509', '#756478'],
     Terre: ['#f4f0d8', '#a3b556', '#4d5a1e', '#d8c479'],
     Eau: ['#eafcff', '#5cc8ff', '#1a5fb0', '#b8f0ff'],
     Vent: ['#ffffff', '#c8f2f0', '#5aa8b0', '#e8fffb']
@@ -228,23 +228,23 @@
   ].forEach(function (g) { g[1].forEach(function (n) { EL[n] = g[0]; }); });
 
   /* symboles flottants et effet d'accompagnement par element
-     fx : rays, embers, arcs, shock, frost, ripples, streaks, dust, mist, smoke, orbit */
+     fx : rays, embers, arcs, shock, frost, ripples, streaks, dust, mist, smoke, front */
   var CFG = {
     Soin: { sym: ['plus'], fx: 'rays' },
     Radiant: { sym: ['cross'], fx: 'rays' },
     Feu: { sym: ['flame'], fx: 'embers' },
     Foudre: { sym: [], fx: 'arcs' },
-    Tonnerre: { sym: [], fx: 'blast' },
+    Tonnerre: { sym: [], fx: 'shock' },
     Glace: { sym: ['flake', 'flake', 'icicle'], fx: 'frost' },
     Eau: { sym: ['bubble'], fx: 'ripples' },
     Vent: { sym: ['gust'], fx: 'airband' },
     Terre: { sym: ['leaf', 'frag'], fx: 'dust' },
     Poison: { sym: ['fly'], fx: 'mist', buzz: 1 },
-    Acide: { sym: ['bubble', 'drop'], fx: 'mist' },
+    Acide: { sym: ['bubble'], fx: 'mist' },
     Necro: { sym: ['wisp', 'shard'], fx: 'smoke' },
-    Tenebres: { sym: ['moon'], fx: 'smoke' },
-    Magie: { sym: ['star', 'rune'], fx: 'orbit' },
-    Rose: { sym: ['diamond', 'petal'], fx: 'orbit' }
+    Tenebres: { sym: [], fx: 'smoke' },
+    Magie: { sym: [], fx: 'front' },
+    Rose: { sym: [], fx: 'front' }
   };
 
   /* le canvas couvre le token plus CAST_SPAN fois l'ecart de depart de l'anneau (14 px a l'ecran) */
@@ -390,14 +390,6 @@
         poly(c, [[0, -1.3], [0.34, -0.3], [0.05, 0.1], [0, 1.1]], s); c.fillStyle = rgba(P[1], a * 0.45); c.fill();
       });
     },
-    moon: function (c, x, y, s, rot, P, a) {
-      glow(c, x, y, s * 1.5, P[1], a * 0.45);
-      withT(c, x, y, rot, function () {
-        c.save(); c.beginPath(); c.arc(0, 0, s, 0, TAU); c.clip();
-        c.beginPath(); c.arc(0, 0, s, 0, TAU); c.arc(s * 0.42, -s * 0.12, s * 0.8, 0, TAU); c.fillStyle = rgba(P[3], a); c.fill('evenodd'); c.restore();
-        c.strokeStyle = rgba(P[1], a); c.lineWidth = s * 0.1; c.beginPath(); c.arc(0, 0, s, 0.7, 5.6); c.stroke();
-      });
-    },
     petal: function (c, x, y, s, rot, P, a) {
       s *= 0.62;
       glow(c, x, y, s * 1.5, P[1], a * 0.28);
@@ -498,12 +490,24 @@
         c.clearRect(0, 0, N, N);
         /* fond : fumees sombres (necro, tenebres) */
         c.globalCompositeOperation = 'source-over';
-        if (fx === 'smoke') for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; glow(c, q.x, q.y, ps[k].sz * (3 + 5 * q.u), deep, q.al * 0.42); }
+        if (fx === 'smoke') for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; glow(c, q.x, q.y, ps[k].sz * (3 + 5 * q.u), deep, q.al * (o.el === 'Tenebres' ? 0.88 : 0.42)); }
         c.globalCompositeOperation = 'lighter';
         /* energie comprimee dans le token, flash au contact */
         glow(c, R, R, rt * 1.2, mid, 0.5 * tn * (hit ? env(th / 0.25, 0, 1) : 1));
+        if (hit && ['Magie','Necro','Radiant','Rose','Terre'].includes(o.el)) {
+          for (k = 0; k < 3; k++) {
+            var wave = (th - k * 0.12) / 0.54;
+            if (wave <= 0 || wave >= 1) continue;
+            var waveRadius = (rE + gap) * (0.25 + 0.75 * easeOut(wave));
+            ringStroke(c, waveRadius, 0.018, k, lw * 0.45, Math.sin(Math.PI * wave) * 0.6);
+          }
+        }
         if (hit && th < 0.25) {
           glow(c, R, R, rt * (1.15 + 0.9 * easeOut(th / 0.25)), core, 0.85 * (1 - th / 0.25));
+          if (o.el === 'Soin') for (k = 0; k < 8; k++) {
+            var angle = k * TAU / 8, pulse = easeOut(th / 0.25), distance = rC + gap * pulse, fadeHeal = 1 - th / 0.25;
+            plus(c, R + Math.cos(angle) * distance, R + Math.sin(angle) * distance, rt * (0.10 + pulse * 0.09), 0, mid, core, fadeHeal);
+          }
           c.strokeStyle = rgba(core, 0.9 * (1 - th / 0.18)); c.lineWidth = lw * 0.9; if (th < 0.18) { c.beginPath(); c.arc(R, R, rC + (rE - rC) * easeOut(th / 0.18) * 0.9, 0, TAU); c.stroke(); }
         }
         /* anneau : tremblement croissant (forme qui se deforme, centre qui bouge, epaisseur qui pulse) */
@@ -527,8 +531,6 @@
         if (fx === 'embers') {
           for (k = 0; k < ps.length; k++) { q = pp(ps[k], t); if (!q) continue; var fl = 0.7 + 0.3 * Math.sin(t * 25 + ps[k].ph); glow(c, q.x, q.y, ps[k].sz * (1.8 - 1.1 * q.u), colAt(q.u), q.al * 0.95 * fl); glow(c, q.x, q.y, ps[k].sz * 0.5, core, q.al * 0.8 * fl); }
           if (hit) glow(c, R, R, rad * 0.95, deep, 0.2 * env(th / 0.8, 0.1, 0.9));
-        } else if (fx === 'orbit') {
-          for (k = 0; k < ps.length; k++) { p = ps[k]; q = pp(p, t); if (!q) continue; var a2 = p.a + p.sg * q.u * 1.3; star(c, R + Math.cos(a2) * q.d, R + Math.sin(a2) * q.d, p.sz * 1.2 * (0.8 + 0.5 * Math.sin(q.u * Math.PI)), p.ph + t * 1.5, p.ph > 3 ? acc : mid, core, q.al * (0.7 + 0.3 * Math.sin(t * 12 + p.ph))); }
         } else if (fx === 'rays') {
           if (hit && th < 0.7) {
             for (k = 0; k < 20; k++) { var ra = k / 20 * TAU + 0.1, d1 = rad + lw * 0.6, d2 = d1 + gap * (0.5 + 0.9 * ((k * 7) % 5) / 5) * easeOut(th / 0.3); c.strokeStyle = rgba(k % 2 ? acc : core, 0.75 * env(th / 0.7, 0.05, 0.9)); c.lineWidth = Math.max(1, rt * 0.045); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(ra) * d1, R + Math.sin(ra) * d1); c.lineTo(R + Math.cos(ra) * d2, R + Math.sin(ra) * d2); c.stroke(); }
@@ -542,23 +544,6 @@
             if (rg() < 0.5) zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A) * (rad + L), R + Math.sin(A) * (rad + L), rg, Math.max(1, rt * 0.04), mid, core, al3);
             else zig(c, R + Math.cos(A) * rad, R + Math.sin(A) * rad, R + Math.cos(A + dir * 0.32) * rad, R + Math.sin(A + dir * 0.32) * rad, rg, Math.max(1, rt * 0.04), mid, core, al3);
           }
-        } else if (fx === 'blast') {
-          /* souffle explosif : onde pleine, pointes de choc, etincelles projetees */
-          if (hit && th < 0.45) {
-            var bu = th / 0.45, be = easeOut(Math.min(1, th / 0.22)), bo = 1 - bu;
-            var gr = c.createRadialGradient(R, R, rC * 0.5, R, R, rC + (rE + gap * 1.4 - rC) * be);
-            gr.addColorStop(0, rgba(core, 0.85 * bo)); gr.addColorStop(0.45, rgba(mid, 0.5 * bo)); gr.addColorStop(1, rgba(deep, 0));
-            c.fillStyle = gr; c.beginPath(); c.arc(R, R, rC + (rE + gap * 1.4 - rC) * be, 0, TAU); c.fill();
-            var nsp = 14;
-            for (k = 0; k < nsp; k++) {
-              var sa2 = k / nsp * TAU + 0.2, sr = rng(seed + k * 53), w2 = 0.09 + sr() * 0.07, l2 = (1.1 + sr() * 1.4) * gap * be, d0 = rad - lw;
-              c.fillStyle = rgba(k % 2 ? core : acc, 0.85 * bo); c.beginPath();
-              c.moveTo(R + Math.cos(sa2 - w2) * d0, R + Math.sin(sa2 - w2) * d0); c.lineTo(R + Math.cos(sa2) * (d0 + l2), R + Math.sin(sa2) * (d0 + l2)); c.lineTo(R + Math.cos(sa2 + w2) * d0, R + Math.sin(sa2 + w2) * d0); c.closePath(); c.fill();
-            }
-            c.strokeStyle = rgba(core, 0.9 * bo); c.lineWidth = lw * 1.4 * bo + 1; c.beginPath(); c.arc(R, R, rC + (rE + gap * 0.9 - rC) * be, 0, TAU); c.stroke();
-          }
-          for (k = 0; k < ps.length; k++) { p = ps[k]; var bq = (th - 0.02 - (k % 6) * 0.01) / 0.5; if (!hit || bq < 0 || bq > 1) continue; var bd = rC + p.v * 1.6 * easeOut(bq) + gap * 0.3, bl = gap * 0.5 * (1 - bq); c.strokeStyle = rgba(k % 3 ? mid : core, 0.9 * (1 - bq)); c.lineWidth = Math.max(1, p.sz * 0.35); c.lineCap = 'round'; c.beginPath(); c.moveTo(R + Math.cos(p.a) * bd, R + Math.sin(p.a) * bd); c.lineTo(R + Math.cos(p.a) * (bd + bl), R + Math.sin(p.a) * (bd + bl)); c.stroke(); }
-          if (!hit) { glow(c, R, R, rt * (1.1 + 0.15 * Math.sin(t * 60)), mid, 0.35 * tn); }
         } else if (fx === 'airband') {
           /* bandes d'air translucides tres floutees qui tournent autour de l'anneau */
           var fv = hit ? 1 - clamp(th / 0.45, 0, 1) : 1;

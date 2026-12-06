@@ -8,6 +8,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright pillow
+      - name: HEXTECH et armurerie
+        run: CHROME=$(which google-chrome) python3 tests/e2e/hextech.py
       - name: Course Liveplay
         run: CHROME=$(which google-chrome) python3 tests/e2e/race_liveplay.py 400
       - name: Session VTT (60 s)
