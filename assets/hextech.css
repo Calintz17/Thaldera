@@ -1489,8 +1489,15 @@ html[data-ui-theme] .lp-armor-worn .lp-attslot :is(.lp-attname,.lp-attlock,.lp-a
  position:static;inset:auto;min-width:0;white-space:normal;overflow-wrap:anywhere
 }
 html[data-ui-theme] .lp-armor-worn .lp-attname b{white-space:normal;overflow-wrap:anywhere}
-html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px;padding:6px 12px 6px 30px}
-html[data-ui-theme] .lp-mini-sheet .lp-mb{background-position:left 2px top 2px,right 3px bottom 3px,right 3px bottom 3px,right 3px top 3px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px;padding:6px 12px 6px 38px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb{
+ position:relative;isolation:isolate;
+ background-image:none,var(--hx-corner),var(--hx-corner),var(--hx-corner)
+}
+html[data-ui-theme] .lp-mini-sheet .lp-mb::before{
+ content:"";position:absolute;inset:2px auto auto 2px;width:28px;height:28px;z-index:1;
+ pointer-events:none;background:var(--hx-engraving) center/contain no-repeat
+}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl button{
  border-radius:0!important;height:38px!important;min-height:38px!important;
  border-color:var(--hx-edge);box-shadow:inset 0 0 0 1px #080e17
