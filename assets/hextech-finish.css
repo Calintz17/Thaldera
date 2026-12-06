@@ -1,0 +1,184 @@
+/* v341 : finitions. Deux couleurs de panneau partout (#171D24 puis #111A25), cadre gravé unique (celui de l'attunement), listes plates, titres uniformes. */
+html[data-ui-theme] {
+  --panel:#171d24;--panel-in:#111a25;
+  --hx-frame-edge:#ad8451;--hx-frame-ring:#855e3b;
+  --hx-title:#f0d7a3;
+  --hx-coin:url(reliquaire-coin.svg);--hx-coin-br:url(reliquaire-coin-br.svg);
+}
+
+/* 1. Cadre gravé : un seul gabarit. --fb = fond, --ring = filet intérieur */
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn)) {
+  --fb:var(--panel);--ring:var(--panel-in);
+  position:relative;isolation:isolate;
+  border:1px solid var(--hx-frame-edge);border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 4px var(--hx-frame-ring);
+  background:
+    var(--hx-coin) left 4px top 4px/34px 34px no-repeat,
+    var(--hx-coin-br) right 4px bottom 4px/34px 34px no-repeat,
+    radial-gradient(ellipse at 50% 0,#ac794114,transparent 58%),
+    repeating-linear-gradient(135deg,#d9af7305 0 1px,transparent 1px 9px),
+    var(--fb);
+}
+html[data-ui-theme] :is(.lp-mini-sheet .lp-mb,.lp-block,.lp-att)::before,
+html[data-ui-theme] :is(.lp-mini-sheet .lp-mb,.lp-block,.lp-att)::after {content:none}
+
+/* 2. Titres : une seule voix (serif, petites capitales dorées) */
+html[data-ui-theme] :is(
+  .lp-block > h3,.lp-lvh,.lp-mb > h3:first-child,.lp-att > h3,.lp-combatleft > h3,.lp-primary .lp-srow > h3,
+  .mj-pick > .bh,.mj-music > .bh,.mj-init > .bh,.mj-init .bh > span,.vtt-pop > .pg:first-child,.vtt-drawer > .pg:first-child,
+  .lp-pop > h3,.sc-sh > span,.qwin > header,.ewin .ehead) {
+  font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700;line-height:1.25;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title);
+}
+html[data-ui-theme] :is(.lp-block > h3,.lp-lvh,.lp-mb > h3:first-child,.lp-att > h3,.lp-combatleft > h3) small {
+  font:400 11px/1.2 'Inter',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#a9a08c;
+}
+
+/* en-têtes de cadre : pas de bandeau, texte décalé pour laisser voir le coin gravé */
+html[data-ui-theme] :is(.mj-pick > .bh,.mj-music > .bh,.lp-mini-sheet .lp-mb > h3:first-child,.lp-block > h3,.lp-att > h3) {
+  background:none!important;border:0!important;box-shadow:none!important;
+  margin:0 0 8px;padding:5px 12px 5px 38px!important;min-height:26px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+html[data-ui-theme] :is(.mj-pick,.mj-music) {display:flex;flex-direction:column;overflow:hidden;padding:6px 8px 8px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb,html[data-ui-theme] .lp-att {padding:10px 12px 12px}
+html[data-ui-theme] .lp-block:not(.lp-att) {padding:10px 14px 12px}
+html[data-ui-theme] .lp-block:not(.lp-att) > h3:first-child {margin-bottom:6px}
+
+/* 3. Poste MJ : deux cadres distincts, aucun panneau parasite */
+html[data-ui-theme] .mj-board .mj-mid.mj-pane.ctl {background:none;border:0;box-shadow:none;padding:0;gap:10px;border-radius:0}
+html[data-ui-theme] .mj-board .mj-mid .mj-pick {flex:1 1 0;min-height:250px}
+html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:none;height:300px;border-top:1px solid var(--hx-frame-edge);background-color:var(--panel)}
+html[data-ui-theme] .mj-board .mj-side {background:none;border:0;padding:0;box-shadow:none}
+html[data-ui-theme] .mj-side .mj-pane.tour {padding:6px;overflow:hidden}
+html[data-ui-theme] .mj-side .mj-pane.tour iframe,html.lp-embed body,html.lp-embed[data-ui-theme] {background:transparent!important}
+html[data-ui-theme] .mj-board .mj-qb {background:none}
+/* contenu des cadres MJ : un panneau interne #111A25 */
+html[data-ui-theme] :is(.mj-pick .sc-gb,.mj-music .mj-qb) {background:none;border:0;padding:0 4px 2px;gap:6px}
+html[data-ui-theme] .mj-pick .sc-list,html[data-ui-theme] .mj-music .mj-tl {
+  background:var(--panel-in);border:1px solid #2a3340;border-radius:0;padding:2px;gap:0
+}
+html[data-ui-theme] :is(.mj-pick,.mj-music) :is(input,select,.cs-b) {background:var(--panel-in);border-color:#3b4350}
+html[data-ui-theme] .mj-pick .sc-tabs {background:none;border:0;padding:0;gap:4px}
+
+/* 4. Listes : panneau simple, lignes compactes sans effet bouton */
+html[data-ui-theme] :is(.mj-pick .sc-list,.mj-music .mj-tl) :is(.sc-pnj,.mj-trk,.sc-asset,button) {
+  display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;
+  min-height:24px!important;height:24px!important;padding:0 8px!important;margin:0;
+  background:transparent!important;background-image:none!important;
+  border:0!important;border-bottom:1px solid #ffffff0d!important;border-radius:0!important;box-shadow:none!important;
+  color:#d9cfbb;font:500 12.5px/1.2 'Inter',system-ui,sans-serif;text-align:left;
+}
+html[data-ui-theme] :is(.mj-pick .sc-list,.mj-music .mj-tl) :is(.sc-pnj,.mj-trk,.sc-asset,button)::before,
+html[data-ui-theme] :is(.mj-pick .sc-list,.mj-music .mj-tl) :is(.sc-pnj,.mj-trk,.sc-asset,button)::after {content:none!important;background:none!important;animation:none!important}
+html[data-ui-theme] :is(.mj-pick .sc-list,.mj-music .mj-tl) :is(.sc-pnj,.mj-trk,.sc-asset,button):is(:hover,:focus-visible) {background:#b090601f!important;color:#fff3d6}
+html[data-ui-theme] :is(.mj-pick .sc-list,.mj-music .mj-tl) :is(.sc-pnj.live,.mj-trk.on) {background:#b0906030!important;color:#ffe7b6;box-shadow:inset 2px 0 #e0b376!important}
+html[data-ui-theme] .mj-pick .sc-list .t,html[data-ui-theme] .mj-music .mj-trk .n {font-size:12.5px;font-weight:500}
+html[data-ui-theme] .mj-pick .sc-list h4 {margin:6px 8px 2px;font:700 11px/1.2 'Source Serif 4',Georgia,serif;letter-spacing:.04em;color:#c7ab72}
+html[data-ui-theme] .mj-music .mj-als button {background:var(--panel-in)}
+
+/* cartes de la tour de contrôle : panneau interne #111A25 dans le cadre #171D24 */
+html[data-ui-theme] .lp-dmcard {
+  background:var(--panel-in)!important;background-image:none!important;border:1px solid #2c3541!important;border-radius:0!important;
+  box-shadow:none!important;padding:12px 14px!important
+}
+html[data-ui-theme] .lp-dmcard::before,html[data-ui-theme] .lp-dmcard::after {content:none!important}
+html[data-ui-theme] .lp-dmcard .lp-open {margin-top:2px}
+/* onglets de présentation sur une seule ligne lisible */
+html[data-ui-theme] .mj-pick .sc-tabs button {font-size:11px;padding:0;letter-spacing:-.02em;overflow-wrap:normal;word-break:normal;white-space:nowrap;min-width:0}
+html[data-ui-theme] .mj-pick .sc-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* 5. Équipement : listes simples, cadres de rareté, aucune animation, pas d'icône */
+html[data-ui-theme] .lp-itemcard {
+  --armor-color:#a99579;
+  --hx-card-tone:var(--armor-color);
+}
+html[data-ui-theme] .lp-itemcard.rarity-uncommon {--armor-color:#73d39e}
+html[data-ui-theme] .lp-itemcard.rarity-rare {--armor-color:#74aefa}
+html[data-ui-theme] .lp-itemcard.rarity-veryrare {--armor-color:#bf93ed}
+html[data-ui-theme] .lp-itemcard.rarity-legendary {--armor-color:#f6bf66}
+html[data-ui-theme] .lp-itemcard.rarity-artifact {--armor-color:#f8d7a0}
+html[data-ui-theme] .lp-itemcard.rarity-unknown {--armor-color:#8f8aa8}
+html[data-ui-theme] .lp-itemcard {
+  border:1px solid var(--armor-color)!important;border-radius:0!important;padding:10px 12px!important;
+  background:linear-gradient(color-mix(in srgb,var(--armor-color) 8%,transparent),color-mix(in srgb,var(--armor-color) 8%,transparent)),var(--panel-in)!important;
+  box-shadow:inset 0 0 0 2px var(--panel-in),inset 0 0 0 3px color-mix(in srgb,var(--armor-color) 35%,transparent)!important;
+}
+html[data-ui-theme] .lp-itemcard::before {content:none!important;animation:none!important}
+html[data-ui-theme] .lp-itemcard::after {content:none!important}
+html[data-ui-theme] .lp-itemcard .lp-item-emblem {display:none!important}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-sname {display:block!important;padding:0 22px 0 0!important;min-height:0!important}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle {display:grid!important;gap:2px;grid-column:auto;grid-row:auto}
+html[data-ui-theme] .lp-itemcard .lp-cardtitle b {color:#f4ebd6;font-weight:700}
+html[data-ui-theme] .lp-itemcard .lp-rarityname {color:var(--armor-color)}
+/* bouton Équiper / Ranger : toujours présent, couleur de rareté au pied de la carte */
+html[data-ui-theme] .lp-itemcard .lp-cast {border-color:color-mix(in srgb,var(--armor-color) 70%,#000)}
+@media (prefers-reduced-motion:no-preference) {html[data-ui-theme] .lp-itemcard,html[data-ui-theme] .lp-att * {animation:none!important}}
+
+/* 6. Attunement : bloc au-dessus des listes, cadre gravé complet */
+html[data-ui-theme] .lp-att {margin:0 0 14px}
+html[data-ui-theme] .lp-att .lp-attrow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html[data-ui-theme] .lp-att .lp-attslot {
+  position:relative;min-height:78px;padding:14px 8px 8px;border:1px solid var(--rarity,#6d573c);border-radius:0;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;
+  background:
+    linear-gradient(135deg,var(--rarity,#6d573c) 0%,transparent 72%) 0 0/19px 2px no-repeat,
+    radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--rarity,#6d573c) 29%,transparent),transparent 80%),var(--panel-in);
+  box-shadow:inset 0 0 0 3px var(--panel-in),inset 0 0 0 4px #ba96592f
+}
+html[data-ui-theme] .lp-att .lp-attslot::before {
+  content:"";position:absolute;top:3px;left:50%;width:7px;height:7px;rotate:45deg;translate:-50% 0;
+  background:var(--panel-in);border:1px solid var(--rarity,#a57d50);pointer-events:none
+}
+html[data-ui-theme] .lp-att .lp-attslot :is(.lp-attname,.lp-attlock,.lp-attbreak) {position:static;min-width:0;overflow-wrap:anywhere;white-space:normal}
+html[data-ui-theme] .lp-att .lp-attbreak {padding:3px 6px;background:#28241e;color:#ffe4ae;border:1px solid #89653e}
+html[data-ui-theme] .lp-att .lp-attavail {display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;align-items:center;padding:8px 0 2px}
+html[data-ui-theme] .lp-att .lp-attnote {margin:6px 0 0;text-align:left;padding-inline:0 20px}
+html[data-ui-theme] .lp-att > h3 small {margin-left:auto}
+@media (max-width:640px) {html[data-ui-theme] .lp-att .lp-attrow {grid-template-columns:minmax(0,1fr)}}
+
+/* 7. Arsenal du Pacte : cartes hextech x vévé de Gran Brijit, vertes, sans fioritures */
+@container (min-width:761px) {
+  html[data-ui-theme] .lp-ars .lp-ars-table {height:clamp(620px,66cqw,740px)}
+  html[data-ui-theme] .lp-ars .ars-ritual {top:52%}
+  html[data-ui-theme] .lp-ars .lp-pile {top:56%}
+}
+html[data-ui-theme] .lp-ars :is(.lp-acard,.ars-face,.ars-back,.ars-pc,.ars-float,.ars-flipper) {border-radius:3px}
+html[data-ui-theme] .lp-ars .ars-back {
+  background:
+    radial-gradient(ellipse at 50% 50%,#1f4a33 0%,#12271c 52%,#0a130f 100%);
+  border:0
+}
+html[data-ui-theme] .lp-ars .ars-back-orbit,html[data-ui-theme] .lp-ars .ars-back-seal {display:none}
+html[data-ui-theme] .lp-ars .ars-veve-card {width:62%;height:60%;filter:drop-shadow(0 0 7px #79e69170)}
+html[data-ui-theme] .lp-ars .ars-tarot-frame {z-index:5}
+
+/* 8. Mini fiche : titres or, commandes carrées, monnaies identiques à la fiche dépliée */
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child,
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {
+  color:var(--hx-title)!important;font:700 13px/1.25 'Source Serif 4',Georgia,serif!important;letter-spacing:.04em!important;text-transform:uppercase!important
+}
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {font-weight:400!important;font-family:'Inter',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:#a9a08c!important;font-size:11px!important}
+html[data-ui-theme] :is(.lp-mini-sheet,.lp-dmcard,.mj-pick,.mj-music) :is(button,input,select,textarea,.lp-pcoin,[class*="tile"]) {border-radius:0!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoins {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin-bottom:8px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin {
+  display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+  column-gap:6px!important;align-items:center!important;height:auto!important;min-height:46px!important;padding:6px 8px!important;
+  background:var(--panel-in)!important;border:1px solid #3b4350!important;box-shadow:none!important
+}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin.on {border-color:var(--cc)!important;box-shadow:inset 0 0 0 1px var(--cc)!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin .lp-cico {grid-row:1/3!important;width:22px!important;height:22px!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin .lp-pab {font:700 10px/1 'Inter',system-ui,sans-serif!important;letter-spacing:.14em!important;color:var(--cc)!important;align-self:end}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin input {font:700 17px/1.1 'Inter',system-ui,sans-serif!important;height:auto!important;text-align:left!important;align-self:start;color:#f4ebd6!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pact {
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;gap:6px!important;
+  padding:6px 0 0!important;border:0!important;background:none!important;align-items:center
+}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pact > .lp-pcur {grid-column:1;grid-row:1;justify-self:start}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pact > input {grid-column:2;grid-row:1;height:34px!important;background:var(--panel-in)!important;border:1px solid #3b4350!important;font-size:14px!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pact > :is(.lp-pgrp,.lp-psend) {display:contents!important;padding:0!important;border:0!important;margin:0!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pact :is(button,select) {height:34px!important;width:auto!important;min-width:0!important;margin:0!important;font:700 13px 'Inter',system-ui,sans-serif!important;padding:0 14px!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pspend {grid-column:3;grid-row:1;background:#2a2420!important;border:1px solid #997548!important;color:#ffe7b6!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-padd {grid-column:4;grid-row:1;background:#16301f!important;border:1px solid #4f8a63!important;color:#bfeacb!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-psend select {grid-column:1/3;grid-row:2;width:100%!important;background:var(--panel-in)!important;border:1px solid #3b4350!important;color:#f4ebd6!important;padding:0 10px!important}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-psend button {grid-column:3/5;grid-row:2;background:#223a55!important;border:1px solid #5d95bf!important;color:#d4edff!important}

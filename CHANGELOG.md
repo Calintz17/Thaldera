@@ -52,3 +52,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v140 a v159 : Liveplay, HUD, ressources, formes.
 - v118 a v139 : Codex, resumes de parties, notes de patch joueur.
 - Avant v118 : voir l'historique git et `docs/archive/`.
+- v341 : finetuning design : Musique et Presentation en cadres hextech avec listes compactes, panneaux limites a #171D24 / #111A25, equipement refait (bloc attunement en haut, liste d'objets sans icone ni animation, cadre de la couleur de rarete, bouton Equiper/Ranger), Magic Mustache non attunable, titres harmonises, mini fiche (cadres, monnaies identiques a la fiche depliee, boutons carres), Arsenal de Philippa en cartes hextech vert/vevé.

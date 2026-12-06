@@ -3368,13 +3368,12 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Passer inaperçu (attunement)",
+          "note": "Passer inaperçu",
           "d": "Action : se colle au visage, retrait par un autre que toi par Athlétisme DD 17. Les tests d'Intuition contre toi sont à désavantage, et seuls ceux qui t'ont vu la mettre te reconnaissent.",
           "tags": [
             "objet-merveilleux",
             "furtivite",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {

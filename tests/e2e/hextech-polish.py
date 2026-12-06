@@ -48,24 +48,16 @@ with sync_playwright() as p:
         assert page.locator(selector).last.evaluate("(e)=>getComputedStyle(e).borderTopWidth")=="0px"
     page.goto(base+"#/live/philippa",wait_until="load")
     page.locator('[data-v="armes"][role=tab]').click()
-    head=page.locator('[data-armor-slot=head]').bounding_box()
-    feet=page.locator('[data-armor-slot=feet]').bounding_box()
-    assert head["y"] < feet["y"] and abs(head["x"]-feet["x"])<=1
     assert page.locator(".lp-attrow .lp-attslot").count()==3
-    for selector,title in ((".lp-att","h3"),(".lp-combatsummary",".lp-combatleft h3"),(".lp-armor-worn",":scope > h3")):
+    for selector,title in ((".lp-att","h3"),(".lp-combatsummary",".lp-combatleft h3")):
         offset=page.locator(selector).first.evaluate("""(e,selector)=>{const range=document.createRange();range.selectNodeContents(e.querySelector(selector));return range.getBoundingClientRect().left-e.getBoundingClientRect().left}""",title)
         assert offset>=30,(selector,offset)
-    assert "reliquaire-coin.svg" in page.locator(".lp-att").first.evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage")
+    assert "reliquaire-coin.svg" in page.locator(".lp-att").first.evaluate("(e)=>getComputedStyle(e).backgroundImage")
     assert page.locator(".lp-attrow .lp-attlk").count()==0
-    card=page.locator(".lp-itemcard").first
-    emblem=card.locator(".lp-item-emblem").bounding_box()
-    title=card.locator(".lp-cardtitle").bounding_box()
-    assert title["x"] >= emblem["x"]+emblem["width"], (title,emblem)
-    rarity = card.locator('.lp-rarityname').bounding_box()
-    assert rarity["y"] > title["y"] and rarity["x"] >= emblem["x"]+emblem["width"]
-    equipped = page.locator('.lp-itemcard.rarity-veryrare .lp-ctl:has(.lp-eqstate.on)').first
-    assert equipped.evaluate("(e)=>getComputedStyle(e).backgroundColor") == "rgb(191, 147, 237)"
-    assert equipped.locator('.lp-eqstate.on').evaluate("(e)=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
+    assert page.locator(".lp-item-emblem").count()==0
+    card=page.locator(".lp-itemcard.rarity-veryrare").first
+    assert card.evaluate("(e)=>getComputedStyle(e).borderTopColor") != "rgba(0, 0, 0, 0)"
+    assert card.evaluate("(e)=>getComputedStyle(e).animationName") == "none"
     assert page.locator('.lp-combatsummary .lp-recharge').first.evaluate("(e)=>getComputedStyle(e).gridColumnStart")=="4"
     for act in ("dmg","heal","tmp"):
         rule=page.locator(f".lp-hpctl .{act}").evaluate("(e)=>[getComputedStyle(e,'::after').backgroundColor,getComputedStyle(e,'::after').maskImage]")

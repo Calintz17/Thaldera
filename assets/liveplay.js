@@ -970,20 +970,20 @@
     const glyphs=Array.from({length:24},(_,i)=>`<path transform="rotate(${i*15} 300 300)" d="M300 24v11m-4-7 4 5 4-5"/>`).join('');
     return `<svg class="lp-ars-ring" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="300" cy="300" r="288"/><circle cx="300" cy="300" r="258" stroke-dasharray="2 7"/><g>${glyphs}</g><circle cx="300" cy="300" r="239"/></svg>`;
   }
-  function arsFrame(){return '<svg class="ars-tarot-frame" viewBox="0 0 200 325" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x="3" y="3" width="194" height="319" rx="8" stroke="#a1c8a9" stroke-width="1.2"/><path d="M10 28Q10 10 28 10H70Q79 10 84 15L100 10 116 15Q121 10 130 10H172Q190 10 190 28V133Q190 153 184 162.5 190 172 190 192V297Q190 315 172 315H130Q121 315 116 310L100 315 84 310Q79 315 70 315H28Q10 315 10 297V192Q10 172 16 162.5 10 153 10 133Z" stroke="#799b83" stroke-width=".75"/><path d="M100 5 104 10 100 15 96 10Zm0 305 4 5-4 5-4-5ZM5 162.5l5-4 5 4-5 4Zm180 0 5-4 5 4-5 4Z" fill="#b2dbb8"/><path d="M17 28Q17 17 28 17h15m114 0h15q11 0 11 11M17 297q0 11 11 11h15m114 0h15q11 0 11-11" stroke="#c3d6b7" stroke-width=".65"/></svg>';}
+  function arsFrame(){return '<svg class="ars-tarot-frame" viewBox="0 0 200 325" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x="1" y="1" width="198" height="323" stroke="#6fa682" stroke-width="1.2"/><rect x="5.500" y="5.500" width="189" height="314" stroke="#2f5a40" stroke-width="1"/><g stroke="#cdeed3" stroke-width="1.400" stroke-linecap="square"><g><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(0 325) scale(1 -1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(200 325) scale(-1 -1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g></g><path d="M100 2.500 104 7 100 11.500 96 7ZM100 313.500 104 318 100 322.500 96 318Z" fill="#16241b" stroke="#9fd4ac"/></svg>';}
   function arsEnergy(){return '<span class="ars-aura" aria-hidden="true"></span>';}
   function arsFace(w,m){
     const art=w.img?`<img class="ars-weapon" src="${esc(w.img)}" alt="" decoding="async" draggable="false">`:'';
     return `<span class="ars-face" data-arc-art="${ARS_ART[arsKey(w.arc)]??0}"><span class="ars-num">${m[0]}</span><span class="ars-art">${art}</span><span class="ars-caption"><span class="ars-arcane">${m[1]}</span><strong class="ars-name">${esc(w.n)}</strong></span></span>`;
   }
-  function arsBack(){return `<span class="ars-back">${arsFrame()}<i class="ars-back-orbit"></i><img class="ars-veve-card" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><i class="ars-back-seal">✦</i></span>`;}
+  function arsBack(){return `<span class="ars-back">${arsFrame()}<img class="ars-veve-card" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"></span>`;}
   function arsLayout(i,a){
     const rev=a.rev||[],r=rev.indexOf(i),n=a.deck.length||8,remaining=Array.from({length:n},(_,k)=>k).filter(k=>!rev.includes(k)),k=remaining.indexOf(i),count=remaining.length;
     const fan=k-(count-1)/2,step=count>1?Math.min(11.5,72/(count-1)):0;
     const mk=k%4,mfan=mk-1.5;
-    let x=50+fan*step,y=rev.length?77:49,rot=fan*5,dy=Math.abs(fan)*8,scale=rev.length?.71:.88,z=10+k;
+    let x=50+fan*step,y=rev.length?77:56,rot=fan*5,dy=Math.abs(fan)*8,scale=rev.length?.71:.88,z=10+k;
     let mx=50+mfan*22,my=rev.length?(k<4?55:82):(k<4?27:69),mr=mfan*7,ms=.77,mdy=Math.abs(mfan)*4;
-    if(r>=0){x=a.phase==='done'?(a.pick===i?50:(r===0?22:78)):(rev.length===1?50:(r===0?36:64));y=29;rot=0;dy=0;scale=1;z=a.pick===i?40:32+r;mx=a.phase==='done'?(a.pick===i?50:(r===0?22:78)):(rev.length===1?50:(r===0?25:75));my=20;mr=0;ms=1;mdy=0;}
+    if(r>=0){x=rev.length===1?50:(r===0?36:64);y=29;rot=0;dy=0;scale=1;z=a.pick===i?40:32+r;mx=rev.length===1?50:(r===0?25:75);my=20;mr=0;ms=1;mdy=0;}
     return {'--ax':x+'%','--ay':y+'%','--ar':rot+'deg','--ad':dy+'px','--as':scale,'--az':z,'--mx':mx+'%','--my':my+'%','--mr':mr+'deg','--ms':ms,'--md':mdy+'px'};
   }
   function arsStyle(i,a){return Object.entries(arsLayout(i,a)).map(([k,v])=>k+':'+v).join(';');}
@@ -1039,8 +1039,8 @@
     if(!el||!table||!el.animate||!arsMotion())return;
     const cards=[...el.querySelectorAll('.lp-acards .lp-acard')],tr=table.getBoundingClientRect();
     if(!cards.length)return;
-    const cx=tr.left+tr.width/2,cy=tr.top+tr.height*.47,span=Math.min(tr.width*.19,135);
-    const shuffle=1080,flight=560,step=72,animations=[];
+    const cx=tr.left+tr.width/2,cy=tr.top+tr.height*.56,span=Math.min(tr.width*.14,100);
+    const shuffle=520,flight=480,step=55,animations=[];
     // One card DOM, one continuous transform timeline per card. No cloned pile or teleport at deal.
     el.classList.add('dealing');
     cards.forEach((card,i)=>{
@@ -1052,9 +1052,7 @@
       const p=t=>t/total;
       const frames=[
         {offset:0,transform:rest,opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
-        {offset:p(250),transform:stack(side*span,-12-i*.7,side*8,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
-        {offset:p(510),transform:stack(side*span*.42,-32-i*.7,side*3,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
-        {offset:p(790),transform:stack(-side*span*.36,-8-i*.8,-side*4,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
+        {offset:p(shuffle*.45),transform:stack(side*span,-10-i*.7,side*6,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
         {offset:p(shuffle),transform:rest,opacity:1,easing:'linear'}
       ];
       if(i)frames.push({offset:p(shuffle+i*step),transform:rest,opacity:1,easing:'cubic-bezier(.18,.75,.22,1)'});
@@ -1181,112 +1179,6 @@
     return { entries, occupied };
   }
   const MULTI_SLOT = ['ring','weapon','dagger'];
-  function canPlaceArmory(model, entry, slot) {
-    const accepts = entry.accept.includes(slot);
-    return accepts && !entry.fixed && !model.occupied.get(slot)?.fixed &&
-      !(slot === 'offhand' && model.entries.some(item=>item.on && item.twoHanded)) &&
-      !(entry.twoHanded && model.entries.some(item=>item.on && (item.slot==='offhand' || item===model.occupied.get('offhand')) && item.fixed));
-  }
-  function applyArmory(id, entryId, slot) {
-    const c=cfgOf(id), st=S(id), model=armoryModel(c,st);
-    const entry=model.entries.find(item=>item.id===entryId);
-    if (!entry || entry.fixed || (slot && !canPlaceArmory(model,entry,slot)) || (!slot && !entry.on)) return;
-    if(slot && model.occupied.get(slot)===entry) return;
-    const displaced = slot ? model.entries.filter(item=>item.on && !item.fixed && item!==entry &&
-      (item===model.occupied.get(slot) || (!MULTI_SLOT.includes(entry.slot) && item.slot===entry.slot) ||
-        (entry.twoHanded && (item.slot==='offhand' || item===model.occupied.get('offhand'))) ||
-        (c.eqExcl && entry.slot==='weapon' && item.slot==='weapon' && !item.fixed))) : [];
-    function setEquipped(item,on){
-      const key=item.kind==='gear'?'eq':'libeq';
-      st[key]=st[key].filter(value=>value!==item.key);
-      if(on) st[key].push(item.key);
-    }
-    for(const item of displaced) setEquipped(item,false);
-    setEquipped(entry,Boolean(slot));
-    st.armorySlots={...st.armorySlots};
-    for(const item of displaced) delete st.armorySlots[item.id];
-    if(slot && MULTI_SLOT.includes(entry.slot)) st.armorySlots[entry.id]=slot;
-    else delete st.armorySlots[entry.id];
-    pruneDefenses(c,st);
-    return say(id,slot?`Équipe ${entry.name}`:`Range ${entry.name}`,'eq');
-  }
-  function armoryPanel(c,st,model,attunement) {
-    const face = (item, slot) => `<span class="lp-armor-face">${item?.image?`<img src="${esc(item.image)}" alt="">`:`<span class="lp-armor-symbol" aria-hidden="true">${armoryIcon(slot)}</span>`}${item?`<strong>${esc(item.name)}</strong>`:''}</span>`;
-    const cells=ARMORY_SLOTS.map(([slot,label,full])=>{
-      const item=model.occupied.get(slot), locked=slot==='offhand'&&model.entries.some(entry=>entry.on&&entry.twoHanded);
-      const attrs=item?`data-armor-item="${esc(item.id)}" data-tip="${esc(item.tip)}" draggable="${!item.fixed}"`:'';
-      const chain=item&&attNeeds(c,item.name)?`<span class="lp-armor-chain ${attOn(c,st,item.name)?'on':''}" aria-label="${attOn(c,st,item.name)?'Harmonisé':'Non harmonisé'}">${CHAIN(attOn(c,st,item.name))}</span>`:'';
-      return `<button type="button" class="lp-armor-cell rarity-${item?.rarity||'unknown'}" data-armor-slot="${slot}" ${attrs} aria-label="${esc((full||label)+(item?' : '+item.name:''))}" ${locked?'aria-disabled="true"':''}>${face(item,slot)}${chain}<small>${label}</small><span class="lp-armor-hint">${item?'Remplacer':'Équiper'}</span></button>`;
-    }).join('');
-    const bag=model.entries.filter(item=>!item.on&&!item.fixed).map(item=>`<button type="button" draggable="true" data-armor-item="${esc(item.id)}" data-tip="${esc(item.tip)}" class="lp-armor-cell rarity-${item.rarity}">${face(item,item.slot)}</button>`).join('');
-    return `<div class="lp-armory"><section class="lp-block lp-armor-worn"><h3>Équipement porté</h3><div class="lp-armor-body">${cells}</div>${attunement||''}</section><section class="lp-block lp-armor-bag" data-armor-bag><h3>Équipement dans le sac</h3><div class="lp-armor-items">${bag||'<p class="lp-empty">Rien dans le sac.</p>'}</div><button type="button" data-armor-return aria-disabled="true">Déposer ici pour déséquiper</button></section><span class="lp-armor-status" role="status"></span></div>`;
-  }
-  function bindArmory(root) {
-    let source=null;
-    let model=null;
-    function paint(target) {
-      const m=model;
-      const entry=m?.entries.find(item=>item.id===source);
-      for(const cell of root.querySelectorAll('[data-armor-slot]')){
-        const allowed=Boolean(entry&&canPlaceArmory(m,entry,cell.dataset.armorSlot));
-        cell.classList.toggle('can-place',allowed);
-        cell.classList.toggle('drop-ready',allowed&&cell===target);
-      }
-      const bag=root.querySelector('[data-armor-return]');
-      if(bag){
-        bag.setAttribute('aria-disabled',String(!(entry?.on&&!entry.fixed)));
-        bag.classList.toggle('drop-ready',Boolean(entry?.on&&!entry.fixed&&target===bag));
-      }
-    }
-    function select(id){
-      source=id;
-      model=id && view.char ? armoryModel(cfgOf(view.char),S(view.char)) : null;
-      paint(null);
-      const status=root.querySelector('.lp-armor-status');
-      if(status) status.textContent=id?'Choisissez un emplacement disponible.':'';
-    }
-    root.addEventListener('dragstart',event=>{
-      const cell=event.target.closest('[data-armor-item][draggable=true]');
-      if(!cell)return;
-      select(cell.dataset.armorItem);
-      event.dataTransfer.setData('text/plain',source);
-      event.dataTransfer.effectAllowed='move';
-    });
-    root.addEventListener('dragover',event=>{
-      if(!source)return;
-      const target=event.target.closest('[data-armor-slot], [data-armor-bag]');
-      const drop=target?.matches('[data-armor-bag]')?target.querySelector('[data-armor-return]'):target;
-      paint(drop);
-      if(drop?.classList.contains('drop-ready')){
-        event.preventDefault();
-        event.dataTransfer.dropEffect='move';
-      }
-    });
-    root.addEventListener('drop',event=>{
-      const target=event.target.closest('[data-armor-slot].drop-ready, [data-armor-bag]');
-      if(!source||!target)return;
-      event.preventDefault();
-      const id=source;
-      select(null);
-      applyArmory(view.char,id,target.dataset.armorSlot||'');
-    });
-    root.addEventListener('dragend',()=>select(null));
-    root.addEventListener('click',event=>{
-      const button=event.target.closest('[data-armor-slot], [data-armor-item], [data-armor-return]');
-      if(!button)return;
-      if(source && (button.classList.contains('can-place')||button.matches('[data-armor-return]:not([aria-disabled=true])'))){
-        const id=source;
-        select(null);
-        applyArmory(view.char,id,button.dataset.armorSlot||'');
-      }else if(button.dataset.armorItem && button.draggable) select(button.dataset.armorItem===source?null:button.dataset.armorItem);
-    });
-    root.addEventListener('dblclick',event=>{
-      const button=event.target.closest('[data-armor-slot][data-armor-item][draggable=true]');
-      if(button){select(null);applyArmory(view.char,button.dataset.armorItem,'');}
-    });
-    root.addEventListener('keydown',event=>{if(event.key==='Escape')select(null);});
-  }
-
   function equipPanel(c, st) {
     const armory=armoryModel(c,st);
     const q=nrm0(view.q.trim()), toks=q?q.split(/\s+/):[], hit=t=>toks.every(k=>t.includes(k));
@@ -1295,7 +1187,7 @@
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} tabindex="0" data-tip="${esc(o.tip)}"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-item-emblem" aria-hidden="true">${armoryIcon(o.tip.startsWith("w|")?"weapon":"bag")}</span><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
+      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
       <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.chain||''}${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w0 => {
@@ -1306,29 +1198,32 @@
       const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
       const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
       const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
-      const managed=armory.entries.find(item=>item.kind==="gear"&&item.key===w.n); const right=useBtn||(fx||managed?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
-      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx||managed?'':`data-act="eq" data-key="${esc(w.n)}"`});
+      const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
+      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
     };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
     const accessories=rest.filter(it=>armory.entries.some(item=>item.kind==='item'&&item.key===it.id) && !isConsumable(c,it));
     const consumables=rest.filter(it=>!accessories.includes(it));
-    const itemCard=it=>{
+    const itemCard=(it,acc)=>{
       const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it),l=it.max-it.used,spent=it.max?l<=0:it.qty<=0,eqd=(st.libeq||[]).includes(it.id),rar=rarityOf(cat||it,c);
       const desc=itemDesc(c,it), una=attNeeds(c,it.n)&&!attOn(c,st,it.n);
       const left=it.max?`<button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="1" aria-label="Dépenser une charge">−</button><b class="lp-cnt">${l}/${it.max}</b><button type="button" class="lp-stp" data-act="itchg" data-id="${esc(it.id)}" data-d="-1" aria-label="Récupérer une charge" ${isConsumable(c,it)?'disabled':''}>+</button>`
         :`<button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="-1" aria-label="Retirer un">−</button><b class="lp-cnt">x${it.qty}</b><button type="button" class="lp-stp" data-act="itqty" data-id="${esc(it.id)}" data-d="1" aria-label="Ajouter un">+</button>`;
-      const managed=armory.entries.some(item=>item.kind==='item'&&item.key===it.id);
-      const eqLeft=eqd?'<span class="lp-eqstate on">Équipé</span>':'';
+            if(acc){
+        /* accessoire porte : meme pied que les armes (etat + bouton Equiper / Ranger), Utiliser en plus quand il a des charges */
+        const use=eqd&&it.max?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent||una?'disabled':''}>Utiliser</button>`:'';
+        return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'off'} ${spent?'spent':''} ${una?'unatt':''}`,on:eqd,del:delB(it.id),sum:esc(desc),left:`<span class="lp-eqstate ${eqd?'on':''}">${eqd?'Équipé':'Non équipé'}${it.max?` / ${l}/${it.max}`:''}</span>`,right:use+`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`,tip:'i|'+it.id});
+      }
       const right=(L&&L.fx&&L.fx.restoreMax)?`<button type="button" class="lp-cast sm" data-act="libdrink" data-id="${esc(it.id)}" ${it.qty<=0?'disabled':''}>Boire</button>`
-        :(L&&L.eq)?(managed?'':`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`)
+        :(L&&L.eq)?(`<button type="button" class="lp-cast sm" data-act="libeq" data-id="${esc(it.id)}">${eqd?'Ranger':'Équiper'}</button>`)
         :`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(it.id)}" ${spent||una?'disabled':''}>Utiliser</button>`;
       return mini({rar,name:it.n,sub:una?'À attuner':'',chain:chainBtn(c,st,it.n),cls:`${eqd?'on':'fx'} ${spent?'spent':''} ${una?'unatt':''}`,del:delB(it.id),sum:esc(desc),left,right,tip:'i|'+it.id});
     };
     const gl=(c.gear||[]).filter(w=>!w.inventory||st.items.some(it=>it.n===w.n&&it.qty>0)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
-    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${armoryPanel(c,st,armory,attBlock(c,st))}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
+    return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${attBlock(c,st)}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
-      ${accessories.length?`<h4 class="lp-lvh">Accessoires</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${accessories.map(itemCard).join('')}</div>`:''}
+      ${accessories.length?`<h4 class="lp-lvh">Accessoires</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${accessories.map(it=>itemCard(it,true)).join('')}</div>`:''}
       <h4 class="lp-lvh">Consommables<small>${consumables.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid lp-consumables">${consumables.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
   }
   /* description affichee pour un objet d'inventaire : fiche du perso, sinon bibliotheque (le texte "objet de lore" generique ne masque jamais un vrai effet) */
@@ -1844,7 +1739,6 @@
     if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     if (stale()) return;
-    bindArmory(root);
     root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
     root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
