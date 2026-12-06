@@ -642,17 +642,17 @@
     const names = attNames(c, st);
     if (!names.length && !(c.weapons || []).concat(c.gear || [], c.items || []).some(o => attNeeds(c, o.n))) return '';
     const gearOrW = n => (c.weapons || []).concat(c.gear || []).some(x => x.n === n);
-    const slot = n => {
+    const slot = (n, last) => {
       const o = attObj(c, n), it = (st.items || []).find(x => x.n === n && x.qty > 0), fixed = attFixed(c, n), rar = rarityOf(o || it || { n }, c);
       const spec = gearOrW(n) ? 'w|' + n : it ? 'i|' + it.id : '';
-      return `<article class="lp-attslot on rarity-${rar}"><button type="button" class="lp-attname" ${spec && gearOrW(n) ? `data-act="detail" data-spec="${esc(spec)}"` : ''} ${spec ? `data-tip="${esc(spec)}"` : ''}><b>${esc(n)}</b><small>${rarityLabel(rar)}${fixed ? ' · Pacte' : ''}</small></button>${fixed ? '<span class="lp-attlock">Permanent</span>' : `<button type="button" class="lp-attbreak" data-act="att" data-key="${esc(n)}" title="Rompre le lien">Rompre</button>`}</article>`;
+      return `<article class="lp-attslot on rarity-${rar}"><button type="button" class="lp-attname" ${spec && gearOrW(n) ? `data-act="detail" data-spec="${esc(spec)}"` : ''} ${spec ? `data-tip="${esc(spec)}"` : ''}><b>${esc(n)}</b><small>${rarityLabel(rar)}${fixed ? ' · Pacte' : ''}</small></button>${fixed ? '<span class="lp-attlock">Permanent</span>' : `<button type="button" class="lp-attbreak" data-act="att" data-key="${esc(n)}" title="Rompre le lien">Rompre</button>`}<span class="lp-attbind" aria-hidden="true" title="Lié">${CHAIN(true)}</span>${last ? '' : `<span class="lp-attlink" aria-hidden="true"><svg viewBox="0 0 44 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="8" width="18" height="8" rx="4"/><rect x="24" y="8" width="18" height="8" rx="4"/><path d="M14 12h16" stroke-width="2.4"/></g></svg></span>`}</article>`;
     };
     const cells = [], total = ATT_MAX;
-    for (let i = 0; i < total; i++) cells.push(names[i] ? slot(names[i]) : '<article class="lp-attslot free"><b>Emplacement libre</b></article>');
+    for (let i = 0; i < total; i++) cells.push(names[i] ? slot(names[i], !names[i + 1]) : '<article class="lp-attslot free"><b>Emplacement libre</b></article>');
     const cand = [...new Set((c.weapons || []).filter(w => !w.fixed).map(w => w.n).concat((c.gear || []).map(g => g.n), (st.items || []).filter(it => it.qty > 0).map(it => it.n)))].filter(n => attNeeds(c, n) && !attFixed(c, n) && !names.includes(n) && attOwns(c, st, n));
     const full = names.length >= ATT_MAX;
     const avail = cand.length ? `<div class="lp-attavail"><span>À attuner</span>${cand.map(n => `<button type="button" class="lp-attchip" data-act="att" data-key="${esc(n)}" ${full ? 'disabled' : ''} title="${full ? '3 objets attunés au maximum : rompez un lien d\'abord' : 'S\'attuner à cet objet'}">${CHAIN(false)}${esc(n)}</button>`).join('')}</div>` : '';
-    return `<section class="lp-block lp-att"><h3>Attunement<small>${names.length}/${ATT_MAX}</small></h3><div class="lp-attrow">${cells.join('')}</div>${avail}<p class="lp-attnote">Sans attunement, un objet magique perd tous ses pouvoirs : une arme ne fait que ses dégâts de base. À la table, s'attuner demande un repos long.</p></section>`;
+    return `<section class="lp-block lp-att"><h3>Attunement<small>${names.length}/${ATT_MAX}</small></h3><div class="lp-attrow">${cells.join('')}</div>${avail}</section>`;
   }
   function toggleEq(id, name) {
     const st = S(id), c = cfgOf(id), on = st.eq.includes(name);

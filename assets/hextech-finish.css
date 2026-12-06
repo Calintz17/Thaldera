@@ -211,3 +211,49 @@ html[data-ui-theme] .pin:hover .pl,html[data-ui-theme] .pin:focus-visible .pl,ht
 html[data-ui-theme] .pin.hot .pl,html[data-ui-theme] .pin.here .pl {display:block!important}
 html[data-ui-theme] .pin:hover,html[data-ui-theme] .pin:focus-visible {z-index:20!important}
 html[data-ui-theme] .pin.dim {opacity:1!important}
+
+/* 10. Retouches v343 : pied de carte sans bandeau, attunement relié par des chaînes, pins losange or, initiative +15% */
+html[data-ui-theme] .lp-itemcard .lp-ctl,
+html[data-ui-theme] .lp-itemcard .lp-ctl:has(.lp-eqstate.on) {
+  background:none!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--armor-color) 38%,transparent)!important;
+  margin-top:8px!important;padding:8px 0 0!important
+}
+html[data-ui-theme] .lp-itemcard .lp-eqstate,
+html[data-ui-theme] .lp-itemcard .lp-eqstate.on {
+  background:none!important;padding:0!important;font:700 11px 'Inter',system-ui,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;
+  color:#8d95a3!important;display:inline-flex;align-items:center;gap:7px
+}
+html[data-ui-theme] .lp-itemcard .lp-eqstate::before {content:"";width:7px;height:7px;rotate:45deg;border:1px solid #6b7381;background:none;flex:none}
+html[data-ui-theme] .lp-itemcard .lp-eqstate.on {color:var(--armor-color)!important}
+html[data-ui-theme] .lp-itemcard .lp-eqstate.on::before {background:var(--armor-color);border-color:var(--armor-color)}
+html[data-ui-theme] .lp-itemcard .lp-ctl button {
+  background:var(--panel)!important;color:#f4ebd6!important;border:1px solid var(--armor-color)!important;border-radius:0!important
+}
+html[data-ui-theme] .lp-itemcard .lp-ctl button:hover:not(:disabled) {background:color-mix(in srgb,var(--armor-color) 22%,var(--panel))!important}
+
+html[data-ui-theme] .lp-att .lp-attrow {gap:30px!important}
+html[data-ui-theme] .lp-att .lp-attslot {background:var(--panel-in)!important;overflow:visible}
+html[data-ui-theme] .lp-att .lp-attslot .lp-attname {background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:left}
+html[data-ui-theme] .lp-att .lp-attslot.on {grid-template-columns:20px minmax(0,1fr) auto}
+html[data-ui-theme] .lp-att .lp-attbind {grid-column:1;grid-row:1;width:20px;height:20px;color:var(--rarity,#c1985e);display:grid;place-items:center}
+html[data-ui-theme] .lp-att .lp-attbind svg {width:20px;height:20px}
+html[data-ui-theme] .lp-att .lp-attslot.on .lp-attname {grid-column:2;grid-row:1}
+html[data-ui-theme] .lp-att .lp-attslot.on :is(.lp-attbreak,.lp-attlock) {grid-column:3;grid-row:1}
+html[data-ui-theme] .lp-att .lp-attlink {
+  position:absolute;right:-31px;top:50%;translate:0 -50%;width:32px;height:18px;color:#c1985e;z-index:2;pointer-events:none;
+  display:grid;place-items:center;filter:drop-shadow(0 0 3px #000)
+}
+html[data-ui-theme] .lp-att .lp-attlink svg {width:32px;height:18px}
+@media (max-width:640px) {html[data-ui-theme] .lp-att .lp-attlink {display:none} html[data-ui-theme] .lp-att .lp-attrow {gap:10px!important}}
+
+html[data-ui-theme] .pin .pd {
+  rotate:45deg!important;inset:10px!important;border-radius:0!important;
+  background:linear-gradient(135deg,#f3d88e,#b8862d)!important;border:1px solid #2a1c08!important;
+  box-shadow:0 0 0 2px #171d24,0 0 0 3px #d9af73,0 2px 6px #000a!important
+}
+html[data-ui-theme] .pin:hover .pd,html[data-ui-theme] .pin:focus-visible .pd,html[data-ui-theme] .pin.hot .pd {
+  background:linear-gradient(135deg,#fff0b8,#e8b24a)!important;box-shadow:0 0 0 2px #171d24,0 0 0 3px #ffe4ae,0 0 12px #ffc65a99!important
+}
+
+.mj-stage > .mj-init.float {zoom:1.15}
+html[data-ui-theme] .mj-init .bh > span {white-space:nowrap}
