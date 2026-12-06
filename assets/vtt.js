@@ -292,16 +292,16 @@
         D20G.faces.forEach(f => {
           const n = [0, 1, 2].map(i => M[i][0] * f.n[0] + M[i][1] * f.n[1] + M[i][2] * f.n[2]); if (n[2] <= .02) return;
           const lam = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), pa = P[f.v[0]], pb = P[f.v[1]], pc = P[f.v[2]];
-          const k = Math.pow(lam, 1.15), c0 = [16, 27, 66], c1 = [72, 104, 196], col = c0.map((x, i) => Math.round(x + (c1[i] - x) * k));
+          const k = Math.pow(lam, 1.15), c0 = [16, 22, 30], c1 = [111, 77, 41], col = c0.map((x, i) => Math.round(x + (c1[i] - x) * k));
           g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.lineTo(pc[0], pc[1]); g.closePath();
           g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fill();
           if (lam > .72) { g.fillStyle = 'rgba(255,248,220,' + ((lam - .72) * .55) + ')'; g.fill(); }
-          g.strokeStyle = '#d6b676'; g.lineWidth = Math.max(1.6, Rr * .028); g.stroke();
+          g.strokeStyle = '#e8c180'; g.lineWidth = Math.max(1.6, Rr * .028); g.stroke();
           if (done && f === tf) return;
           const cxp = (pa[0] + pb[0] + pc[0]) / 3, cyp = (pa[1] + pb[1] + pc[1]) / 3;
           const ur = [0, 1, 2].map(i => M[i][0] * f.up[0] + M[i][1] * f.up[1] + M[i][2] * f.up[2]), rr = [0, 1, 2].map(i => M[i][0] * f.right[0] + M[i][1] * f.right[1] + M[i][2] * f.right[2]), kf = Rr * .0042;
           g.save(); g.transform(rr[0] * kf, -rr[1] * kf, -ur[0] * kf, ur[1] * kf, cxp, cyp);
-          g.font = "800 100px 'Lora', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = "800 100px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
           const s = String(f.num); g.lineWidth = 9; g.strokeStyle = 'rgba(8,14,36,.85)'; g.strokeText(s, 0, 4); g.fillStyle = 'rgba(244,228,176,' + (.55 + .45 * n[2]) + ')'; g.fillText(s, 0, 4);
           if (f.num === 6 || f.num === 9) { g.fillRect(-34, 52, 68, 7); }
           g.restore();
@@ -1043,7 +1043,7 @@
       pingFx(p); send('ping', p); if (focus) { send('focus', { x, y }); }
     }
     function pingFx(p) {
-      const e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>'; e.style.cssText = `left:${p.x}px;top:${p.y}px;--c:#e6ff00`;
+      const e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>'; e.style.cssText = `left:${p.x}px;top:${p.y}px;--c:#edb86a`;
       fx.appendChild(e); setTimeout(() => e.remove(), 2200);
     }
     function focusTo(p) { centerOn(p.x, p.y); }

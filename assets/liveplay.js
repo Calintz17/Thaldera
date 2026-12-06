@@ -1296,14 +1296,14 @@
     const itemMatch=it=>{const cat=(c.items||[]).find(x=>x.n===it.n),L=libOf(it);return !q||hit(nrm0([it.n,it.note,cat&&cat.d,cat&&cat.note,L&&L.n,L&&(L.alias||[]).join(' '),L&&L.d,L&&L.flavor,L&&L.type].filter(Boolean).join(' ')));};
     /* carte compacte au format des sorts : titre, resume sur 3 lignes, pied de commande ; le texte complet est dans la bulle (1 s de survol) */
     const mini=o=>`<article class="lp-spell lp-hudcard lp-spellplain lp-itemcard rarity-${o.rar} ${o.cls||''}" ${o.click||''} tabindex="0" data-tip="${esc(o.tip)}"${o.on!=null?` aria-pressed="${o.on}"`:''}>
-      <div class="lp-sname"><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
+      <div class="lp-sname"><span class="lp-item-emblem" aria-hidden="true">${armoryIcon(o.tip.startsWith("w|")?"weapon":"bag")}</span><span class="lp-cardtitle"><b>${esc(o.name)}</b><small class="lp-en lp-rarityname">${rarityLabel(o.rar)}${o.sub?' / '+esc(o.sub):''}</small></span></div>${o.del||''}
       <p class="lp-featsummary">${o.sum}</p><div class="lp-ctl"><div class="c1">${o.chain||''}${o.left||''}</div><div class="c2">${o.right||''}</div></div></article>`;
     const delB=id=>`<button type="button" class="lp-xdel" data-act="itdel" data-id="${esc(id)}" aria-label="Supprimer l'objet" title="Supprimer">×</button>`;
     const card = w0 => {
       const w = effW(c, st, w0), fx = w.fixed || w.perma, on = fx || st.eq.includes(w.n), inv=w.inventory?st.items.find(it=>it.n===w.n&&it.qty>0):null;
       const libInv=w._lib?st.items.find(it=>it.n===w.n&&it.qty>0):null, it0=inv||libInv;
       const stat=w.hit||w.dmg?`<b class="lp-wstat">${w.hit?esc(w.hit):''}${w.hit&&w.dmg?' | ':''}${w.dmg?esc(w.dmg):''}</b> `:'';
-      const qty=it0?(it0.max?` · ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` · x${it0.qty}`):'';
+      const qty=it0?(it0.max?` / ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` / ×${it0.qty}`):'';
       const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':'Non équipé'}${qty}</span>`;
       const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
       const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
@@ -1567,8 +1567,8 @@
     return `<div class="lp-hpc${(st.status || []).length ? ' has-st' : ''}"><div class="lp-hpline"><span class="l">${fm ? 'PV de forme' : 'PV'}</span><b>${hpNow}</b><span>/ ${hpMax}</span>${fm ? `<small class="lp-hploss lp-hbase" title="PV de Harfang, intacts sous la forme">Harfang ${st.hp}/${c.hp}</small>` : ''}${!fm && st.hpLoss ? `<small class="lp-hploss" title="PV perdus : ni soins ni repos ne les rendent">−${st.hpLoss} perdus</small>` : ''}</div>
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           ${(st.status || []).length ? `<div class="lp-stline">${statusPills(st)}</div>` : ''}
-          <div class="lp-tline"><span class="l">${bg3('temp')}Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
-          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg">${bg3('slashing')}Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal">${bg3('heal')}Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp">${bg3('temp')}Temp</button></div></div>`;
+          <div class="lp-tline"><span class="l"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 3-3 6-8 9-5-3-8-6-8-9V6z M12 7v8m-4-4h8"/></svg>Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
+          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5m-2-2 4 4m0-4 7-10h3v3l-9 8 M17 13l1 3 3 1"/></svg>Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10-9-10z M12 7v10M7 12h10"/></svg>Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 3-3 6-8 9-5-3-8-6-8-9V6z M12 7v8m-4-4h8"/></svg>Temp</button></div></div>`;
   }
   /* Mini-fiche (panneau de scene) : bulles titrees, une ligne par action, minimum vital pour jouer et lancer les des. */
   function miniShape(c, st) {
@@ -1619,7 +1619,7 @@
     const cf = view.confirm;
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19h14 M8 16h8 M12 4v2 M5 10l2 1 M19 10l-2 1 M7 16a5 5 0 0 1 10 0"/></svg>Repos court</button><button type="button" data-act="rest" data-type="long"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 15A7 7 0 0 1 9 6a8 8 0 1 0 8 9z M17 4v6 M14 7h6"/></svg>Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
-    const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u">↶ Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
+    const undoBtn = `<button type="button" class="lp-undo" data-act="undo" ${lastH ? '' : 'disabled'} title="${lastH ? 'Annuler : ' + esc(lastH.label) : 'Rien à annuler'}"><span class="u"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-5 5 5 5 M4 10h10a5 5 0 1 1 0 10h-2"/></svg>Annuler</span><small>${lastH ? esc(lastH.label) : 'aucune action'}</small></button>`;
     const hpNow = fm ? fm.f.hp : st.hp, hpMax = fm ? fm.f.max : c.hp;
     const pct = Math.max(0, Math.min(100, hpNow / hpMax * 100)), lostPct = fm ? 0 : Math.max(0, Math.min(100 - pct, (st.hpLoss || 0) / c.hp * 100));
     if (view.mini) return miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb);
