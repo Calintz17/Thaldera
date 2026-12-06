@@ -88,7 +88,7 @@
       const q = qtyOf(it, v), p = priceOf(it, v), out = q <= 0;
       const priceCell = gm
         ? `<span class="sc-pe"><input type="text" inputmode="numeric" data-act="price" data-id="${esc(it.id)}" value="${p ? p.v : ''}" aria-label="Prix"><select data-act="cur" data-id="${esc(it.id)}">${['pp', 'gp', 'ist', 'sp', 'cp'].map(k => `<option value="${k}"${p && p.k === k ? ' selected' : ''}>${abOf(k)}</option>`).join('')}</select></span>`
-        : (p ? `<button type="button" class="sc-buy" data-act="buy" data-id="${esc(it.id)}"${out ? ' disabled' : ''}>Acheter <b>${p.v} ${p.ab}</b></button>` : '<span>-</span>');
+        : (p ? `<button type="button" class="sc-buy" data-act="buy" data-id="${esc(it.id)}"${out ? ' disabled' : ''}><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h6l-1 4c3 2 5 4 5 7 0 3-3 4-7 4s-7-1-7-4c0-3 2-5 5-7z M9 13h6m-3-3v6"/></svg>Acheter <b>${p.v} ${p.ab}</b></button>` : '<span>-</span>');
       const qtyCell = gm ? `<input type="text" inputmode="numeric" data-act="qty" data-id="${esc(it.id)}" value="${q}" aria-label="Quantité">` : String(q);
       return `<tr class="rarity-${esc(it.rarity || 'common')}${out ? ' out' : ''}"><td class="n"><b>${esc(it.n)}</b><small>${esc(it.type || '')}</small></td><td>${esc(it.flavor || '')}</td><td>${esc(it.d || '')}</td><td class="q">${qtyCell}</td><td class="p">${priceCell}</td></tr>`;
     }).join('');

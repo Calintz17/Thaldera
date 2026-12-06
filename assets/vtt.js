@@ -367,7 +367,7 @@
     const SHIELD_E = { philippa: 'Necro', harfang: 'Rose', jane: 'Tenebres' };
     const AURAS = { 'Pass without Trace': ['Tenebres', 30], 'Aura of Vitality': ['Radiant', 30], 'Conjure Minor Elementals': ['Feu', 15], 'Conjure Woodland Beings': ['Rose', 10], 'Antilife Shell': ['Magie', 10], 'Warding Wind': ['Vent', 10] };
     /* animation de lancement par-dessus le token du lanceur (vue du dessus), vue par toute la table */
-    const TEXEL = new Set(['Feu', 'Foudre', 'Glace', 'Magie', 'Necro', 'Poison', 'Radiant', 'Rose', 'Tenebres', 'Terre', 'Eau', 'Vent']);
+    const TEXEL = new Set(['Feu', 'Foudre', 'Glace', 'Magie', 'Necro', 'Poison', 'Radiant', 'Rose', 'Tenebres', 'Terre', 'Eau', 'Vent', 'Acide']);
     function sfxPos(el, box) {
       if (!el._sfx || !box) return;
       const sz = (+box.w || cell()) * cam.k;
@@ -386,7 +386,7 @@
         const D2 = ((+(tokenBoxes.get(el) || {}).w || cell()) * cam.k + 2 * SpellFX.CAST_SPAN * 14) * .75;
         SpellFX.play(b2.firstChild, { k: 'bal', N: Math.max(256, Math.min(640, Math.round(D2 * Math.min(2, window.devicePixelRatio || 1) * 0.6))) }, () => { b2.remove(); el._sfx = (el._sfx || []).filter(x => x !== b2); if (!el._sfx.length) el._sfx = null; });
       }
-      const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; tks.appendChild(b);
+      const b = document.createElement('div'); b.className = 'vtt-spfx'; b.innerHTML = '<canvas></canvas>'; b._cast = o.k === 'cast'; b.dataset.element = o.e || ''; b.classList.toggle('cast', b._cast); tks.appendChild(b);
       (el._sfx = el._sfx || []).push(b); const bx = tokenBoxes.get(el); sfxPos(el, bx);
       const po = { k: o.k, e: o.e };
       if (b._cast) { const sz = (+(bx || {}).w || cell()) * cam.k, half = sz / 2 + SpellFX.CAST_SPAN * 14; po.N = Math.max(256, Math.min(640, Math.round(2 * half * Math.min(2, window.devicePixelRatio || 1) / 2))); po.rtf = (sz / 2) / half; po.gf = 14 / half; }
@@ -449,7 +449,7 @@
     function auraPos(el, box) {
       if (!el._aus || !box) return;
       Object.keys(el._aus).forEach(k => {
-        const au = el._aus[k], D = (2 * (au._r || 20) / 5 * cell() / .76) * cam.k;
+        const au = el._aus[k], shield = k === 'bshield' || k === 'bagathys'; const D = shield ? (box.w * cam.k + 16) / .76 : (2 * (au._r || 20) / 5 * cell() / .76) * cam.k;
         au.style.left = (cam.x + box.x * cam.k - D / 2) + 'px'; au.style.top = (cam.y + box.y * cam.k - D / 2) + 'px'; au.style.width = au.style.height = D + 'px';
       });
     }
@@ -472,7 +472,7 @@
         if (!au) { au = document.createElement('div'); au.className = 'vtt-aura'; au.innerHTML = '<img alt="" draggable="false">'; tks.insertBefore(au, tks.firstChild); el._aus[x.k] = au; }
         const own = AUO.includes(x.e), src = own ? 'img/fx/aura/' + x.e + '.webp?v=' + ASV : 'img/fx/' + x.e + ' - Cercle.webp?v=' + ASV, im = au.firstChild; au.classList.toggle('own', own); au.classList.toggle('bub', !!x.bub);
         if (im.getAttribute('src') !== src) im.src = src;
-        au._r = x.r; au.style.opacity = x.op ? String(x.op) : ''; au.classList.toggle('fogged', el.classList.contains('fogged'));
+        au.dataset.effect = x.k; au.dataset.element = x.e; au._r = x.r; au.style.opacity = x.op ? String(x.op) : ''; au.classList.toggle('fogged', el.classList.contains('fogged'));
       });
       auraPos(el, tokenBoxes.get(el));
     }
@@ -884,8 +884,8 @@
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
-      { const fbOn = !!d.fx && /Feu - (Carre|Cercle|Mur)/i.test(decodeURIComponent(String(d.src || ''))); let fb = $('.vtt-fb', el);
-        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : d.mur ? '2.2% / 7.9%' : '7.9%'; } else if (fb) fb.remove(); }
+      { const zone = d.fx && /(?:^|\/)([A-Za-z]+) - (Carre|Cercle|Mur)\./i.exec(decodeURIComponent(String(d.src || ''))); const fbOn = Boolean(zone); el.dataset.fxElement = zone ? zone[1] : ''; el.dataset.fxShape = zone ? zone[2] : ''; let fb = $('.vtt-fb', el);
+        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '2px'; } else if (fb) fb.remove(); }
       if (d.fx) fxStack(); else el.style.zIndex = 1000 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';

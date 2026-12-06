@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <filter id="aura" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.08"/>
+      <feGaussianBlur stdDeviation="1.64" result="soft"/>
+      <feFlood flood-color="#d08037" flood-opacity=".82"/>
+      <feComposite in2="soft" operator="in"/>
+    </filter>
+    <filter id="aura-inner" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius=".46"/>
+      <feGaussianBlur stdDeviation=".51" result="gold"/>
+      <feFlood flood-color="#ffbf68" flood-opacity=".92"/>
+      <feComposite in2="gold" operator="in"/>
+    </filter>
+    <g id="branche" fill="none" stroke="currentColor" stroke-width=".71" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-108V-55M-6-103l6-6 6 6-6 6zM-22-81h44M-16-74 0-92l16 18M-14-86q-9-11-12-2-2 5 4 5m36-3q9-11 12-2 2 5-4 5M-10-66q-10 5-12-3t9-4m23 7q10 5 12-3t-9-4"/>
+      <path d="M-32-66v12m-6-6h12m-10-4 8 8m0-8-8 8M32-66v12m-6-6h12m-10-4 8 8m0-8-8 8"/>
+    </g>
+
+  <g id="roue" transform="translate(120 120)" fill="none" stroke="#fff2cd" color="#fff2cd">
+    <path d="M0-114 29-110 57-99 81-81 99-57 110-29 114 0 110 29 99 57 81 81 57 99 29 110 0 114-29 110-57 99-81 81-99 57-110 29-114 0-110-29-99-57-81-81-57-99-29-110z" stroke-width=".58"/><circle r="110" stroke-width=".52"/>
+    <circle r="101" stroke-width=".75" stroke-dasharray="2 4"/>
+    <circle r="53" stroke-width=".65"/><path d="M-65 0h-10m5-5v10M65 0h10m-5-5v10M-44-44l-7-7m0 7 7-7M44-44l7-7m-7 0 7 7M-44 44l-7 7m0-7 7 7M44 44l7 7m-7 0 7-7" opacity=".8" stroke-width=".65"/><circle r="48" stroke-width=".65"/>
+    <use href="#branche"/><use href="#branche" transform="rotate(72)"/><use href="#branche" transform="rotate(144)"/><use href="#branche" transform="rotate(216)"/><use href="#branche" transform="rotate(288)"/>
+    <path d="M0-45 26 36-42-13h84L-26 36z" stroke-width=".8" opacity=".58"/>
+    <path d="M0-29v53m-17 0h34M-29-12l29-7 29 7M-29-12l-10 21h20zM29-12l-10 21h20z" stroke-width=".71"/>
+  </g>
+  </defs>
+  <use href="#roue" filter="url(#aura)"/>
+  <use href="#roue" filter="url(#aura-inner)"/>
+  <use href="#roue"/>
+</svg>
