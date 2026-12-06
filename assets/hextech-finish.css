@@ -257,3 +257,36 @@ html[data-ui-theme] .pin:hover .pd,html[data-ui-theme] .pin:focus-visible .pd,ht
 
 .mj-stage > .mj-init.float {zoom:1.15}
 html[data-ui-theme] .mj-init .bh > span {white-space:nowrap}
+
+/* 11. v344 : Musique plus grande, tour de contrôle et vue MJ des fiches dans le même grand cadre (en-tête, coins, fond rayé, 3 fiches séparées) */
+html[data-ui-theme] .mj-board .mj-mid .mj-pick {flex:1 1 0;min-height:250px}
+html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:1.15 1 0;height:auto;min-height:340px}
+html[data-ui-theme] .mj-side .mj-pane.tour {display:flex;flex-direction:column;padding:6px 8px 8px}
+html[data-ui-theme] .mj-pane.tour > .bh {
+  flex:none;background:none!important;border:0!important;box-shadow:none!important;margin:0 0 8px;padding:5px 12px 5px 38px!important;min-height:26px;box-sizing:border-box;
+  display:flex;align-items:center;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title)
+}
+html[data-ui-theme] .mj-pane.tour iframe {flex:1 1 0;min-height:0;background:transparent!important}
+html.lp-embed[data-ui-theme] .lp-body,html.lp-embed[data-ui-theme] .lp {padding:2px!important;background:transparent!important}
+html.lp-embed[data-ui-theme] .lp-dmwrap,html.lp-embed[data-ui-theme] .lp-dmgrid {gap:10px!important;background:transparent!important}
+/* vue MJ plein écran : le bloc des 3 fiches prend le même cadre */
+html[data-ui-theme]:not(.lp-embed) .lp-dmgrid {
+  --fb:var(--panel);--ring:var(--panel-in);position:relative;gap:12px;padding:44px 14px 14px;
+  border:1px solid var(--hx-frame-edge);border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 4px var(--hx-frame-ring);
+  background:
+    var(--hx-coin) left 4px top 4px/34px 34px no-repeat,
+    var(--hx-coin-br) right 4px bottom 4px/34px 34px no-repeat,
+    radial-gradient(ellipse at 50% 0,#ac794114,transparent 58%),
+    repeating-linear-gradient(135deg,#d9af7305 0 1px,transparent 1px 9px),
+    var(--fb)
+}
+html[data-ui-theme]:not(.lp-embed) .lp-dmgrid::before {
+  content:"Personnages";position:absolute;left:38px;top:12px;font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title)
+}
+html.lp-embed[data-ui-theme] .lp-dmwrap,html.lp-embed[data-ui-theme] .lp-dmgrid {height:auto!important;min-height:calc(100vh - 6px)}
+html.lp-embed[data-ui-theme] .lp-dmcard {flex:1 1 auto!important;overflow:visible!important;justify-content:flex-start!important;padding:10px 14px!important}
+html.lp-embed[data-ui-theme],html.lp-embed[data-ui-theme] body {overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#855e3b transparent}
+html.lp-embed[data-ui-theme] .lp-dmwrap,html.lp-embed[data-ui-theme] .lp-dmgrid {gap:8px!important}
+html.lp-embed[data-ui-theme] .lp-dmcard {padding:6px 12px!important;gap:2px!important}
+html.lp-embed[data-ui-theme] .lp-dmcard .lp-dmh {padding-bottom:0}
