@@ -1226,21 +1226,21 @@ html[data-ui-theme] .vtt-tools button:is([data-t=ping],[data-t=d20]) {color:#ecc
 html[data-ui-theme] .lp-mini-sheet .lp-mb {padding:8px;min-width:0}
 html[data-ui-theme] .lp-mini-sheet .lp-mb h3:first-child {margin:0 0 8px;padding:5px 8px;border:0}
 html[data-ui-theme] :is(.lp-mini-sheet,.lp-combatsummary,.lp-dmcard) .lp-combatrow {
-  display:grid!important;grid-template-columns:minmax(0,37%) minmax(0,1fr) max-content;gap:6px;min-height:26px;height:auto;
+  display:grid!important;grid-template-columns:minmax(0,37%) minmax(0,1fr) max-content!important;gap:6px;min-height:26px;height:auto;
   align-items:center;justify-content:start;padding:3px 4px;
 }
 html[data-ui-theme] :is(.lp-mini-sheet,.lp-combatsummary,.lp-dmcard) .lp-combatrow .lp-slotlevel {
-  white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25;min-width:0;
+  white-space:normal!important;overflow:visible;overflow-wrap:anywhere;line-height:1.25;min-width:0;
 }
 html[data-ui-theme] :is(.lp-mini-sheet,.lp-combatsummary,.lp-dmcard) .lp-combatrow .lp-slotgems {
-  justify-content:flex-start;justify-self:start;display:flex;flex-wrap:wrap;gap:3px;min-width:0;
+  justify-content:flex-start;justify-self:stretch;display:flex;flex-wrap:wrap;gap:3px;min-width:0;
 }
-html[data-ui-theme] .lp-combatrow .lp-recharge {grid-column:2/-1;justify-self:start}
+html[data-ui-theme] .lp-combatrow .lp-recharge {grid-column:2/-1!important;grid-row:2!important;justify-self:start}
 html[data-ui-theme] .lp-combatrow .lp-recharge:empty {display:none}
 html.lp-embed[data-ui-theme] .lp-dmcard {gap:6px;padding:9px!important}
 html.lp-embed[data-ui-theme] .lp-dmcard .lp-dmh {height:auto;min-height:43px;align-items:center}
 html.lp-embed[data-ui-theme] .lp-dmcard .lp-open {height:28px!important;border-radius:0;padding:0 7px!important;background:var(--hx-control)}
-html.lp-embed[data-ui-theme] .lp-dmslots .lp-combatrow {width:100%!important;height:auto!important;grid-template-columns:minmax(65px,36%) minmax(0,1fr)}
+html.lp-embed[data-ui-theme] .lp-dmslots .lp-combatrow {width:100%!important;height:auto!important;grid-template-columns:minmax(65px,34%) minmax(0,1fr)!important}
 html.lp-embed[data-ui-theme] .lp-dmcard .lp-tbar:not(.on) {display:none!important}
 html.lp-embed[data-ui-theme] .lp-dmcard .lp-eqline {padding:0;min-height:0!important;margin:0}
 html[data-ui-theme] :is(.lp-hpc,.lp-mini-sheet) .lp-hpctl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
