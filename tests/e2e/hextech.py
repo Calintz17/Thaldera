@@ -1,5 +1,5 @@
 """CODEX controls, armory and screen geometry against local fixtures."""
-from common import browser, serve, sync_playwright
+from common import browser, enter_mj, serve, sync_playwright
 
 base = serve(port=8818)
 names = ["Anneau de Parfum", "Anneau du Cercle Protecteur", "Anneau du Lourd Mensonge"]
@@ -65,4 +65,25 @@ with sync_playwright() as p:
     assert page.locator("#lpmenu").is_visible()
     assert not errors, errors
     b.close()
-print("CODEX: destination des anneaux, remplacement, sac, 16 vues sans débordement, ressources carrées et menu Liveplay.")
+
+    b, ctx, page = browser(p, gm=True)
+    for width in (320, 375, 820, 1024, 1440):
+        page.set_viewport_size({"width":width,"height":920})
+        page.goto(base + "#/", wait_until="load")
+        page.locator(".wcrest").first.wait_for()
+        nav = page.locator(".top .nav :is(a,button):visible").evaluate_all(
+            "(items)=>items.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})")
+        assert len(nav) >= 5 and max(w for w,h in nav)-min(w for w,h in nav) <= 1, (width,nav)
+        assert len({h for w,h in nav}) == 1, (width,nav)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        page.goto(base + "#/live/harfang", wait_until="load")
+        page.locator('[data-act="tab"][data-v="shape"]').click()
+        assert page.locator(".lp-wscard").count() > 0
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,"shapeshift")
+    page.goto(base + "#/", wait_until="load")
+    enter_mj(page)
+    tabs = page.locator(".sc-tabs button:visible").evaluate_all(
+        "(items)=>items.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})")
+    assert len(tabs) == 6 and len({h for w,h in tabs}) == 1 and max(w for w,h in tabs)-min(w for w,h in tabs) <= 1, tabs
+    b.close()
+print("CODEX: destination des anneaux, remplacement, sac, 16 vues sans débordement, ressources carrées, navigation, Shapeshift et Présentation MJ.")

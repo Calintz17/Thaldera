@@ -57,7 +57,7 @@ Base `d22f8ef` (v329). Version des ressources v330.
 
 ### Résultats
 
-- 57 captures en Chrome et 16 vues Liveplay contrôlées sans débordement horizontal. Les emplacements de ressources mesurés sont carrés.
+- 57 captures en Chrome et 16 vues Liveplay contrôlées sans débordement horizontal. Les emplacements de ressources mesurés sont carrés. Hauteurs et largeurs mesurées sur la navigation à 320, 375, 820, 1 024 et 1 440 px et dans la Présentation MJ. La passe à 320 px a conduit à fixer la hauteur des boutons de navigation mobile à 44 px.
 - Course Liveplay avec 800 ms de latence simulée. Zéro erreur JavaScript, deux clients et trois canaux actifs.
-- Stress VTT sur 8 secondes avec 40 tokens, 20 murs et 8 auras. 59,5 FPS au cinquième centile, 0,7 Mo de croissance du tas et zéro erreur. Les chiffres caractérisent ce scénario local.
+- Stress VTT sur 60 secondes avec 40 tokens, 20 murs et 8 auras. 59,5 FPS au cinquième centile, 0,8 Mo de croissance du tas et zéro erreur. Les chiffres caractérisent ce scénario local.
 - 843 fiches valides, 45 ensembles de documents et 940 références visuelles contrôlées. Aucune source visuelle référencée manquante ou illisible. Les points cartographiques et les portraits basse définition remontés par l’audit de contenu restent des sujets éditoriaux.
