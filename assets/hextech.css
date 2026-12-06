@@ -1387,3 +1387,119 @@ html[data-ui-theme] .mj-stbar button {text-align:center;line-height:1.2}
   html[data-ui-theme] .etools {grid-template-columns:minmax(0,1fr)}
   html[data-ui-theme] .etools :is(label,select,input) {grid-column:1!important;grid-row:auto!important}
 }
+/* v333 — finitions Liveplay et scène */
+html[data-ui-theme] .sc-tabs button{white-space:normal;overflow-wrap:anywhere;line-height:1.12;min-width:0}
+html[data-ui-theme] :is(.sc-list,.mj-music) :is(.sc-asset,.mj-trk,button[data-g=pick],button[data-g=mplay]),
+html[data-ui-theme] .sc-list button{
+ border:0!important;box-shadow:none!important;background:transparent
+}
+html[data-ui-theme] :is(.sc-list,.mj-music) :is(.mj-trk,.sc-asset,button):is(:hover,:focus-visible,.on,[aria-pressed=true]){
+ background:#b0906026;outline-offset:-2px;border-color:transparent;box-shadow:none
+}
+html[data-ui-theme] .mj-stage > .mj-init.float,
+html[data-ui-theme] .sc-ini {
+ background:#101923df;border:0;border-radius:0;box-shadow:none;color:var(--hx-ink);
+}
+html[data-ui-theme] .sc-ini {pointer-events:auto}
+html[data-ui-theme] :is(.mj-init.float .bh,.sc-ini .si-r){
+ cursor:grab;touch-action:none;user-select:none;background:transparent;border:0;
+ color:var(--hx-ink);letter-spacing:normal
+}
+html[data-ui-theme] :is(.mj-init.float .bh,.sc-ini .si-r):active{cursor:grabbing}
+html[data-ui-theme] :is(.mj-init.float,.sc-ini) :is(.in-row.cur,.si-row.cur){
+ border-color:transparent;background:#e7ba6b18;box-shadow:none;border-radius:0
+}
+html[data-ui-theme] .mj-init.float .bh{
+ display:grid;grid-template-columns:24px 24px minmax(0,1fr);gap:4px;padding:4px 6px;align-items:center
+}
+html[data-ui-theme] .mj-init.float .bh span{grid-column:3;grid-row:1}
+html[data-ui-theme] .mj-init.float .bh :is(.in-ed,.in-x){
+ grid-row:1;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:0;background:transparent;
+ box-shadow:none;font-size:16px;line-height:1
+}
+html[data-ui-theme] .mj-init.float .bh .in-ed{grid-column:1;color:#e8c180}
+html[data-ui-theme] .mj-init.float .bh .in-x{grid-column:2;color:#fac0b9}
+@media(max-width:860px){
+ html[data-ui-theme] .mj-stage .mj-init.float.initiative-positioned{
+  right:auto!important;bottom:auto!important;width:min(176px,64%)!important
+ }
+ html[data-ui-theme] .mj-stage .mj-init.float.initiative-positioned{left:var(--initiative-x,0px)!important;top:var(--initiative-y,0px)!important}
+}
+html[data-ui-theme] :is(.lp-combatsummary,.lp-mini-sheet) .lp-combatrow{
+ grid-template-columns:minmax(0,1fr) minmax(24px,32%) minmax(26px,max-content) minmax(0,53px)!important
+}
+html[data-ui-theme] :is(.lp-combatsummary,.lp-mini-sheet) .lp-combatrow .lp-recharge{
+ grid-column:4!important;grid-row:1!important;justify-self:end;text-align:right;white-space:normal!important;
+ font-size:10px!important;line-height:1.15
+}
+html[data-ui-theme] :is(.lp-combatsummary,.lp-mini-sheet) .lp-combatrow .lp-resourcecount{grid-column:3!important;justify-self:end}
+html[data-ui-theme] .lp-hpctl button.dmg{--veve-ink:#8f2f28}
+html[data-ui-theme] .lp-hpctl button.heal{--veve-ink:#276b4a}
+html[data-ui-theme] .lp-hpctl button.tmp{--veve-ink:#285781}
+html[data-ui-theme] :is(button,a,.sc-drop):is(.danger,.stop:not(.back),.dmg){--veve-ink:#8f2f28}
+html[data-ui-theme] :is(button,a,.sc-drop):is(.good,.heal,.go){--veve-ink:#276b4a}
+html[data-ui-theme] :is(button,a,.sc-drop):is(.tmp,.primary-blue){--veve-ink:#285781}
+html[data-ui-theme] :is(.lp-cast,.lp-addobj,.top .nav a,.top .nav .qbtn,a.wcrest,.lp-open,.sc-drop,.mj-stbar button,.lp-hpctl button,.lp-undo,.vtt-pop [data-k=pk])::after {
+ background-color:var(--veve-ink,transparent);
+}
+html[data-ui-theme] :is(.lp-cast,.lp-addobj,.top .nav a,.top .nav .qbtn,a.wcrest,.lp-open,.sc-drop,.mj-stbar button,.lp-hpctl button,.lp-undo,.vtt-pop [data-k=pk]):is(.danger,.stop:not(.back),.dmg,.good,.heal,.go,.tmp,.primary-blue)::after{
+ background-image:none;mask:url(roue-veve.svg) center/contain no-repeat
+}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-sname{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr);height:auto!important;min-height:36px!important;max-height:none!important;padding:0 12px 0 0!important;gap:7px;align-items:start;overflow:visible
+}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{
+ position:static!important;inset:auto;transform:none;min-width:0;display:grid!important;gap:4px
+}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-item-emblem{grid-column:1;grid-row:1}
+html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{grid-column:2;grid-row:1}
+html[data-ui-theme] .lp-itemcard .lp-eqstate{padding:3px 6px}
+html[data-ui-theme] .lp-itemcard .lp-eqstate.on{
+ background:var(--hx-card-tone);color:color-mix(in srgb,var(--hx-card-tone) 32%,#0a1119);border-radius:0
+}
+html[data-ui-theme] .lp-armor-body{
+ grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:
+ ". . head . ." ". cloak neck bag ." "weapon gloves chest offhand dagger"
+ ". ringl legs ringr ammo" ". . feet . .";grid-auto-rows:minmax(66px,auto)
+}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="head"]{grid-area:head}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="cloak"]{grid-area:cloak}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="neck"]{grid-area:neck}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="bag"]{grid-area:bag}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="weapon"]{grid-area:weapon}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="gloves"]{grid-area:gloves}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="chest"]{grid-area:chest}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="offhand"]{grid-area:offhand}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="dagger"]{grid-area:dagger}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="ring-left"]{grid-area:ringl}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="legs"]{grid-area:legs}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="ring-right"]{grid-area:ringr}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="ammo"]{grid-area:ammo}
+html[data-ui-theme] .lp-armor-body [data-armor-slot="feet"]{grid-area:feet}
+html[data-ui-theme] .lp-armor-worn .lp-att{
+ margin-top:12px;padding:10px;border:1px solid var(--hx-shadow);border-radius:0;
+ background:linear-gradient(135deg,#242d34,#101923 58%);box-shadow:inset 0 0 0 2px #0a1119
+}
+html[data-ui-theme] .lp-armor-worn .lp-attrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html[data-ui-theme] .lp-armor-worn .lp-attslot{
+ border:1px solid var(--rarity,var(--hx-shadow));border-radius:0;min-width:0;min-height:58px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;padding:6px
+}
+html[data-ui-theme] .lp-armor-worn .lp-attslot :is(.lp-attname,.lp-attlock,.lp-attbreak){
+ position:static;inset:auto;min-width:0;white-space:normal;overflow-wrap:anywhere
+}
+html[data-ui-theme] .lp-armor-worn .lp-attname b{white-space:normal;overflow-wrap:anywhere}
+html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px;padding:6px 12px 6px 30px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb{background-position:left 2px top 2px,right 3px bottom 3px,right 3px bottom 3px,right 3px top 3px}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl button{
+ border-radius:0!important;height:38px!important;min-height:38px!important;
+ border-color:var(--hx-edge);box-shadow:inset 0 0 0 1px #080e17
+}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .dmg{background:linear-gradient(#512f2d,#261821);color:#ffd2c9}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .heal{background:linear-gradient(#294839,#112a26);color:#c4f6da}
+html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .tmp{background:linear-gradient(#263f56,#162535);color:#d4edff}
+@media(max-width:560px){
+ html[data-ui-theme] .lp-armor-worn .lp-attrow{grid-template-columns:minmax(0,1fr)}
+ html[data-ui-theme] .lp-sheet .lp-consumables .lp-itemcard .lp-sname{grid-template-columns:14px minmax(0,1fr);padding-right:0!important;gap:3px}
+ html[data-ui-theme] .lp-sheet .lp-consumables .lp-itemcard .lp-item-emblem{inline-size:14px;block-size:14px}
+}

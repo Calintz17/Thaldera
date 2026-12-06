@@ -76,3 +76,13 @@ Base du health check et de l’inventaire v331 conservée. La seconde passe ajou
 | 8 · Inventaire | Cartes d’objet avec emblème à gauche, coins métalliques, fond de rareté, panneau de commandes et grille de cinq consommables. |
 
 Le banc navigateur couvre les dimensions et pictogrammes de santé, l’alignement des ressources, l’état rose animé de Philippa, le panneau Vision, le ping et le D20. Le test d’armurerie v331 conserve l’emplacement Dague et les opérations existantes. Les tests utilisent des données simulées.
+
+## Finitions demandées | v333
+
+- Présentation sans libellé coupé et listes d’assets et de pistes sans encadrement individuel.
+- Cadres gravés conservés sur les cartes des personnages.
+- Initiative avec commandes alignées à gauche et tour actif marqué par un fond translucide et un losange. Déplacement à la souris, au toucher ou aux flèches depuis l’en-tête. Les positions Joueur et MJ restent propres à l’appareil.
+- Recharge dans une colonne à droite du compteur. Vévé teinté sur les commandes animées rouges, vertes et bleues.
+- Cartes d’objet avec titre et rareté à droite de l’emblème, statut espacé et teinte de rareté sur Équipé.
+- Équipement porté en silhouette et harmonisation sur un cadre unique avec trois emplacements.
+- Mini-fiche avec marge autour des coins gravés et commandes de santé communes à la fiche pleine.

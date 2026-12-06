@@ -631,7 +631,6 @@
     return say(id, on ? `Rompt son lien avec ${name}` : `S'attune à ${name}`, 'eq');
   }
   const CHAIN = on => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="8.500" width="12" height="7" rx="3.500" transform="rotate(-40 8.500 12)"/><rect x="${on ? 9.500 : 11}" y="8.500" width="12" height="7" rx="3.500" transform="rotate(-40 ${on ? 15.500 : 17})"${on ? '' : ' opacity=".6"'}/></svg>`;
-  const LINK = on => `<svg viewBox="0 0 34 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"${on ? '' : ' stroke-dasharray="3 3"'}><rect x="1.500" y="2" width="17" height="10" rx="5"/><rect x="14.500" y="4" width="18" height="6" rx="3"/></svg>`;
   function chainBtn(c, st, name) {
     if (!attNeeds(c, name)) return '';
     const fixed = attFixed(c, name), on = attOn(c, st, name), full = !on && attNames(c, st).length >= ATT_MAX;
@@ -649,7 +648,7 @@
       return `<article class="lp-attslot on rarity-${rar}"><button type="button" class="lp-attname" ${spec && gearOrW(n) ? `data-act="detail" data-spec="${esc(spec)}"` : ''} ${spec ? `data-tip="${esc(spec)}"` : ''}><b>${esc(n)}</b><small>${rarityLabel(rar)}${fixed ? ' · Pacte' : ''}</small></button>${fixed ? '<span class="lp-attlock">Permanent</span>' : `<button type="button" class="lp-attbreak" data-act="att" data-key="${esc(n)}" title="Rompre le lien">Rompre</button>`}</article>`;
     };
     const cells = [], total = ATT_MAX;
-    for (let i = 0; i < total; i++) cells.push(`<i class="lp-attlk ${names[i] ? 'on' : ''}">${LINK(!!names[i])}</i>` + (names[i] ? slot(names[i]) : '<article class="lp-attslot free"><b>Emplacement libre</b><small>Aucun objet lié</small></article>'));
+    for (let i = 0; i < total; i++) cells.push(names[i] ? slot(names[i]) : '<article class="lp-attslot free"><b>Emplacement libre</b></article>');
     const cand = [...new Set((c.weapons || []).filter(w => !w.fixed).map(w => w.n).concat((c.gear || []).map(g => g.n), (st.items || []).filter(it => it.qty > 0).map(it => it.n)))].filter(n => attNeeds(c, n) && !attFixed(c, n) && !names.includes(n) && attOwns(c, st, n));
     const full = names.length >= ATT_MAX;
     const avail = cand.length ? `<div class="lp-attavail"><span>À attuner</span>${cand.map(n => `<button type="button" class="lp-attchip" data-act="att" data-key="${esc(n)}" ${full ? 'disabled' : ''} title="${full ? '3 objets attunés au maximum : rompez un lien d\'abord' : 'S\'attuner à cet objet'}">${CHAIN(false)}${esc(n)}</button>`).join('')}</div>` : '';

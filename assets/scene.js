@@ -336,7 +336,7 @@
       <aside class="mj-side"><div class="mj-pane tour"><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
-    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
+    iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh" tabindex="0" aria-label="Déplacer l’initiative avec les flèches"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
     iniEl.classList.toggle('edit', LS.get('lp-ini-edit') === '1'); iniDrag();
     document.body.appendChild(boardEl);
     document.body.classList.add('mj-open');
@@ -464,27 +464,55 @@
 
   /* ---------- initiative ---------- */
   /* le bloc flotte au-dessus de la map (poste MJ), deplacable par son titre ; position memorisee */
-  function iniPlace() {
-    const st = iniEl && iniEl.parentNode; if (!st || !iniEl.classList.contains('float')) return;
-    let p = null; try { p = JSON.parse(LS.get('lp-ini-pos') || 'null'); } catch (e) { p = null; }
-    if (!p) { iniEl.style.left = ''; iniEl.style.top = ''; return; }
-    const W = st.clientWidth, H = st.clientHeight, w = iniEl.offsetWidth || 180, h = iniEl.offsetHeight || 120;
-    iniEl.style.right = 'auto'; iniEl.style.left = Math.max(0, Math.min(W - w, p.x)) + 'px'; iniEl.style.top = Math.max(0, Math.min(H - 40, p.y)) + 'px';
+  function placeInitiative(panel, position) {
+    if (!panel?.parentElement || !position) return;
+    const host = panel.parentElement;
+    if (!host.clientWidth || !panel.offsetWidth) return;
+    panel.classList.add('initiative-positioned');
+    const x = Math.max(0, Math.min(host.clientWidth - panel.offsetWidth, position.x));
+    const y = Math.max(0, Math.min(host.clientHeight - panel.offsetHeight, position.y));
+    Object.assign(panel.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+    panel.style.setProperty('--initiative-x', x + 'px');
+    panel.style.setProperty('--initiative-y', y + 'px');
+    return { x, y };
+  }
+  function restoreInitiative(panel, key) {
+    try { placeInitiative(panel, JSON.parse(LS.get(key) || 'null')); } catch { /* ancienne position invalide */ }
+  }
+  function iniPlace() { restoreInitiative(iniEl, 'lp-ini-pos'); }
+  function bindInitiativeDrag(panel, selector, key, movable) {
+    let drag;
+    panel.addEventListener('pointerdown', event => {
+      if (!movable() || event.button !== 0 || !event.target.closest(selector) || event.target.closest('button')) return;
+      const rect = panel.getBoundingClientRect();
+      drag = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
+      panel.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    panel.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const host = panel.parentElement, rect = host.getBoundingClientRect();
+      drag.position = placeInitiative(panel, { x: event.clientX - rect.left - host.clientLeft - drag.x, y: event.clientY - rect.top - host.clientTop - drag.y });
+    });
+    const finish = event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (drag.position) LS.set(key, JSON.stringify(drag.position));
+      drag = null;
+    };
+    panel.addEventListener('pointerup', finish);
+    panel.addEventListener('lostpointercapture', finish);
+    panel.addEventListener('pointercancel', finish);
+    panel.addEventListener('keydown', event => {
+      const shifts = { ArrowLeft: [-12,0], ArrowRight: [12,0], ArrowUp: [0,-12], ArrowDown: [0,12] };
+      const d = shifts[event.key];
+      if (!d || !movable() || !event.target.matches(selector)) return;
+      event.preventDefault();
+      const p = placeInitiative(panel, { x: panel.offsetLeft + d[0], y: panel.offsetTop + d[1] });
+      if (p) LS.set(key, JSON.stringify(p));
+    });
   }
   function iniDrag() {
-    const hd = $('header.bh', iniEl); let g = null;
-    hd.addEventListener('pointerdown', ev => {
-      if (!iniEl.classList.contains('float') || ev.target.closest('button')) return;
-      const st = iniEl.parentNode, r = iniEl.getBoundingClientRect(), sr = st.getBoundingClientRect();
-      g = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, sr }; hd.setPointerCapture(ev.pointerId); ev.preventDefault();
-    });
-    hd.addEventListener('pointermove', ev => {
-      if (!g) return; const st = iniEl.parentNode, W = st.clientWidth, H = st.clientHeight;
-      const x = Math.max(0, Math.min(W - iniEl.offsetWidth, ev.clientX - g.sr.left - g.dx)), y = Math.max(0, Math.min(H - 40, ev.clientY - g.sr.top - g.dy));
-      iniEl.style.right = 'auto'; iniEl.style.left = x + 'px'; iniEl.style.top = y + 'px'; g.p = { x, y };
-    });
-    const up = () => { if (g && g.p) LS.set('lp-ini-pos', JSON.stringify(g.p)); g = null; };
-    hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+    bindInitiativeDrag(iniEl, 'header.bh', 'lp-ini-pos', () => iniEl.classList.contains('float'));
   }
   const iDown = x => { const V = window.__vtt; return !!(V && V.isDown && V.isDown(x.tk, x.pj)); };
   let init = { r: 1, cur: '', l: [], on: false }, irev = -1;
@@ -530,8 +558,9 @@
     if (!ovEl) return;
     let el = $('.sc-ini', ovEl);
     if (!(isMap() && init.on && init.l.length)) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement('div'); el.className = 'sc-ini'; $('.sc-main', ovEl).appendChild(el); }
-    el.innerHTML = `<div class="si-r">Round ${init.r}</div>` + iSorted().map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
+    if (!el) { el = document.createElement('div'); el.className = 'sc-ini'; $('.sc-main', ovEl).appendChild(el); bindInitiativeDrag(el, '.si-r', 'lp-ini-player-pos', () => true); }
+    el.innerHTML = `<div class="si-r" tabindex="0" aria-label="Déplacer l’initiative avec les flèches">Round ${init.r}</div>` + iSorted().map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
+    restoreInitiative(el, 'lp-ini-player-pos');
   }
   function paintInit() {
     paintPlayerInit();
