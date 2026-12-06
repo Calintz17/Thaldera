@@ -24,11 +24,13 @@ with sync_playwright() as p:
     page.goto(base, wait_until="load")
     player = page.locator(".sc-ini")
     player.wait_for()
+    assert player.evaluate("""e=>{const r=document.createRange();r.selectNodeContents(e.querySelector('.si-r'));return r.getBoundingClientRect().left-e.getBoundingClientRect().left}""") >= 29
     drag(page, player.locator(".si-r"), player, "lp-ini-player-pos")
     assert player.locator(".si-row.cur").evaluate("(e)=>getComputedStyle(e).borderColor") == "rgba(0, 0, 0, 0)"
     enter_mj(page)
     mj = page.locator(".mj-init.float")
     mj.wait_for()
+    assert mj.evaluate("""e=>{const r=document.createRange();r.selectNodeContents(e.querySelector('header > span'));return r.getBoundingClientRect().left-e.getBoundingClientRect().left}""") >= 32
     assert mj.evaluate("(e)=>getComputedStyle(e).borderTopWidth") == "1px"
     assert "reliquaire-coin.svg" in mj.evaluate("(e)=>getComputedStyle(e).backgroundImage")
     drag(page, mj.locator("header"), mj, "lp-ini-pos")
@@ -50,6 +52,9 @@ with sync_playwright() as p:
     feet=page.locator('[data-armor-slot=feet]').bounding_box()
     assert head["y"] < feet["y"] and abs(head["x"]-feet["x"])<=1
     assert page.locator(".lp-attrow .lp-attslot").count()==3
+    for selector,title in ((".lp-att","h3"),(".lp-combatsummary",".lp-combatleft h3"),(".lp-armor-worn",":scope > h3")):
+        offset=page.locator(selector).first.evaluate("""(e,selector)=>{const range=document.createRange();range.selectNodeContents(e.querySelector(selector));return range.getBoundingClientRect().left-e.getBoundingClientRect().left}""",title)
+        assert offset>=30,(selector,offset)
     assert "reliquaire-coin.svg" in page.locator(".lp-att").first.evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage")
     assert page.locator(".lp-attrow .lp-attlk").count()==0
     card=page.locator(".lp-itemcard").first
