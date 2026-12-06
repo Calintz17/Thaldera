@@ -1023,8 +1023,10 @@ html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip):hover {transform:n
 }
 /* Armory uses the same item colours as the list and shop. */
 @property --armor-orbit {syntax:"<angle>";inherits:false;initial-value:0deg}
-.lp-armory {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px}
-.lp-armor-body,.lp-armor-items {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+.lp-armory {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px;align-items:start}
+.lp-armory > .lp-block {margin:0}
+.lp-armor-body {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-content:start}
+.lp-armor-items {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
 .lp-armor-bag {min-width:0}
 .lp-armor-cell {
   --armor-color:var(--td-softline);
@@ -1060,7 +1062,7 @@ html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip):hover {transform:n
 .lp-armor-status {grid-column:1/-1;min-height:1em}
 .lp-armory [data-armor-return] {width:100%;margin-top:8px;padding:8px;background:#191e26;color:var(--codex-ink);border:1px dashed var(--frame-border);border-radius:2px}
 .lp-consumables {grid-template-columns:repeat(5,minmax(0,1fr))!important}
-@media(max-width:860px){.lp-armory{grid-template-columns:1fr}}
+@media(max-width:1100px){.lp-armory{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){:is(.lp-armor-cell,.lp-itemcard)::before{animation:none!important}}
 .codex-glyph {width:17px;height:17px;flex:none;vertical-align:middle;fill:none;stroke:#dfb66e;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 html[data-ui-theme] .top .nav .codex-glyph {stroke:#dfb66e}
@@ -1097,12 +1099,31 @@ html[data-ui-theme] .lp-armory .lp-armor-hint {font-size:12px}
   html[data-ui-theme] .lp-armor-cell{min-block-size:94px}
 }
 
-.lp-armor-body,.lp-armor-items {grid-auto-rows:104px}
+.lp-armor-items {grid-auto-rows:104px}
+.lp-armor-body {grid-auto-rows:66px}
+/* cases du porte : moitie de la surface precedente, nom sur 2 lignes, libelle d'emplacement en pied */
+.lp-armor-body .lp-armor-cell {padding:3px 2px;grid-template-rows:1fr auto}
+.lp-armor-body .lp-armor-face {gap:1px}
+.lp-armor-body .lp-armor-face img,.lp-armor-body .lp-armor-symbol {inline-size:20px;block-size:20px;font-size:16px}
+.lp-armor-body .lp-armor-symbol svg {width:17px;height:17px}
+.lp-armor-body .lp-armor-face strong {font-size:10px;line-height:1.1;-webkit-line-clamp:2}
+.lp-armor-body .lp-armor-cell small {font-size:9px;line-height:1;opacity:.75}
+.lp-armor-body .lp-armor-chain {inline-size:14px;block-size:14px;right:2px;top:2px}
+.lp-armor-body .lp-armor-chain svg {inline-size:11px;block-size:11px}
+.lp-armor-body .lp-armor-hint {font-size:9px!important;inset:auto 1px 1px;padding:1px}
+/* attunement range en pied du cadre porte */
+html[data-ui-theme] .lp-armor-worn .lp-att {margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--frame-border);border-radius:0;background:none;box-shadow:none}
+.lp-armor-worn .lp-att .lp-attrow {gap:0;margin:8px 0 2px}
+.lp-armor-worn .lp-att .lp-attlk {width:22px}
+.lp-armor-worn .lp-att .lp-attslot {padding:6px 8px}
+.lp-armor-worn .lp-att .lp-attname {padding-right:0;padding-top:16px}
+.lp-armor-worn .lp-att .lp-attname b {white-space:normal;overflow-wrap:anywhere;font-size:12.5px}
+.lp-armor-worn .lp-att .lp-attbreak,.lp-armor-worn .lp-att .lp-attlock {top:5px;right:6px}
+.lp-armor-items .lp-armor-face strong {font-size:13px;overflow-wrap:break-word;hyphens:auto}
 .lp-armor-cell {min-block-size:0;block-size:100%}
 .lp-armor-face strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .lp-armor-symbol {display:grid;place-items:center}
 .lp-armor-symbol svg {width:23px;height:23px;stroke:var(--armor-color)}
-.lp-armor-cell[data-armor-slot=ammo] {grid-column:2}
 .lp-armor-cell.can-place:focus-visible {outline:2px solid #edc480}
 html[data-ui-theme] .lp-itemcard {position:relative;isolation:isolate;border-inline-start-color:var(--armor-color,#726040)}
 html[data-ui-theme] :is(.vtt-tools,.vtt-tools button,.mj-tabs button) {border-radius:2px}
@@ -1110,7 +1131,8 @@ html[data-ui-theme] .vtt-tools hr {display:none}
 html[data-ui-theme] .vtt-tools button svg {width:var(--control-icon);height:var(--control-icon)}
 .lp-ars .ars-veve-card{animation-duration:272s}
 @media(max-width:860px) {
-  .lp-armor-body,.lp-armor-items {grid-auto-rows:96px}
+  .lp-armor-items {grid-auto-rows:96px}
+  .lp-armor-body {grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:66px}
   .lp-consumables {grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
   .lp-consumables .lp-itemcard {padding:4px;gap:3px;min-width:0}
   .lp-consumables .lp-itemcard .lp-ctl {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
@@ -1146,3 +1168,8 @@ html[data-ui-theme] .sc-shop th {letter-spacing:normal}
 html[data-ui-theme] .sc-shop tbody tr {background:linear-gradient(90deg,color-mix(in srgb,var(--rarity) 13%,#111a25),#111a25 57%)}
 html[data-ui-theme] .sc-buy {min-height:var(--control);border-radius:2px}
 html[data-ui-theme] .lp-armor-chain {z-index:2}
+
+/* le sac prend la hauteur du cadre porte et defile en interne : il reste a portee pendant un glisser-deposer */
+.lp-armory {align-items:stretch}
+.lp-armor-bag {contain:size;overflow:auto;overscroll-behavior:contain;min-height:320px}
+@media (max-width:1100px) {.lp-armor-bag {contain:none;overflow:visible;min-height:0}}

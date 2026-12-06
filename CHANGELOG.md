@@ -2,6 +2,7 @@
 
 Resume par tranche de versions (les commits du depot portent le detail).
 
+- v331 : molette de nouveau fonctionnelle sur les fiches perso (le zoom de la carte ou du VTT n'avale plus le defilement apres un changement de page) ; inventaire du personnage refait : 14 emplacements 2 fois plus petits dont une Dague, deux cadres "Equipement porte" et "Equipement dans le sac", attunement deplace en bas du cadre porte sans la photo du joueur, toutes les pieces des 3 personnages rattachees a un emplacement, armes a deux mains de Philippa jouables avec son gantelet de pacte, sac a hauteur du cadre porte avec defilement interne.
 - v329 : foudre ancree en haut de la map : le point de depart de chaque eclair est desormais sur le bord haut de l image (plus jamais au milieu).
 - v328 : meteo pluie (intensite 80 et plus) : une foudre tombe par intermittence rare (au plus toutes les 10 s, environ une fois sur deux des flashs) en meme temps que le flash blanc. Trace en polygones avec branches, trois couches (halo bleu clair flou, couche bleu-blanc, coeur blanc fin), 0,7 s maximum avec double coup.
 - v327 : bloc Bonus : chiffres divises par 2 (18 px) et centres dans l'espace libre sous le libelle ; animation de bouclier sur la tuile CA retiree (planche supprimee). L'aura de Bouclier sur le token de la map reste.

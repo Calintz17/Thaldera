@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page.goto(base + "#/live/jane", wait_until="load")
     page.locator('[data-act="tab"][data-v="armes"]').click()
     slots = page.locator("[data-armor-slot]")
-    assert slots.count() == 13
+    assert slots.count() == 14
     assert page.locator('[data-armor-slot="chest"] .lp-armor-chain.on').count() == 1
     left = page.locator('[data-armor-slot="ring-left"]')
     right = page.locator('[data-armor-slot="ring-right"]')
@@ -33,6 +33,7 @@ with sync_playwright() as p:
     assert right.locator(".lp-armor-hint").is_visible()
     assert right.locator(".lp-armor-face").evaluate("(e) => getComputedStyle(e).opacity") == "0.33"
     bag.dispatch_event("dragend")
+    right.scroll_into_view_if_needed()
     bag.drag_to(right)
     assert right.get_attribute("data-armor-item") == "item|ring-2"
     assert page.locator('[data-armor-bag] [data-armor-item="item|ring-1"]').count() == 1

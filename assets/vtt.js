@@ -914,7 +914,7 @@
 
     /* gestes */
     let gesture = null, lastDrag = 0, lp = null, lpT = 0, rpan = null, rpanEnd = 0;
-    root.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
+    root.addEventListener('wheel', ev => { if (ev.target.closest('.vtt-drawer,.vtt-pop,.vtt-menu')) return; ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
     root.addEventListener('contextmenu', ev => { ev.preventDefault(); if (rpan && rpan.moved || Date.now() - rpanEnd < 350) return; openMenu(ev); });
     root.addEventListener('pointerup', ev => { if (rpan && ev.pointerId === rpan.id) { rpanEnd = rpan.moved ? Date.now() : 0; rpan = null; } });
     root.addEventListener('pointercancel', ev => { if (rpan && ev.pointerId === rpan.id) rpan = null; });

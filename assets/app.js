@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '330';
+const VER = '331';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -1746,6 +1746,8 @@ async function boot() {
   const live = () => S.map && !S.map.stack && !S.gal && S.map.rect && S.map.info;
   stageEl.addEventListener('wheel', ev => {
     if (!live()) return;
+    /* une fiche (Liveplay, documents, patch notes) defile normalement : la molette ne zoome la carte que hors de ces pages */
+    if (document.body.classList.contains('live-reading') || ev.target.closest('.livepage,.patchpage,.docreader,.world')) return;
     ev.preventDefault();
     const L = S.map, r = L.rect, info = L.info;
     measure();
