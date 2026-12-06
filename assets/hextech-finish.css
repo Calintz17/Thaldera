@@ -182,3 +182,32 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pspend {grid-column:3;grid-ro
 html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-padd {grid-column:4;grid-row:1;background:#16301f!important;border:1px solid #4f8a63!important;color:#bfeacb!important}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-psend select {grid-column:1/3;grid-row:2;width:100%!important;background:var(--panel-in)!important;border:1px solid #3b4350!important;color:#f4ebd6!important;padding:0 10px!important}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-psend button {grid-column:3/5;grid-row:2;background:#223a55!important;border:1px solid #5d95bf!important;color:#d4edff!important}
+
+/* 9. Pins de carte : un seul carré propre (monde et villes) + infobulle hextech au survol / focus sur tous */
+html[data-ui-theme] .pin .in {width:30px!important;height:30px!important}
+html[data-ui-theme] .pin .in::before {content:none!important;display:none!important;animation:none!important}
+html[data-ui-theme] .pin .pd {
+  inset:9px!important;rotate:none!important;border-radius:0!important;transform:none!important;
+  background:linear-gradient(135deg,#f3e6c4,#cfae72)!important;border:1px solid #1a1208!important;
+  box-shadow:0 0 0 2px #171d24,0 0 0 3px #c1985e,0 2px 6px #000a!important;transition:background .12s,box-shadow .12s!important
+}
+html[data-ui-theme] .pin:hover .pd,html[data-ui-theme] .pin:focus-visible .pd,html[data-ui-theme] .pin.hot .pd {
+  background:linear-gradient(135deg,#fff0c8,#f0c878)!important;box-shadow:0 0 0 2px #171d24,0 0 0 3px #ffe4ae,0 0 10px #ffd48a88!important;outline:none!important
+}
+html[data-ui-theme] .pin.here .pd {background:linear-gradient(135deg,#d9ecff,#7fb4e3)!important;box-shadow:0 0 0 2px #171d24,0 0 0 3px #8cc0ee,0 0 10px #6fb0ee66!important}
+html[data-ui-theme] .pin .pl {
+  display:none!important;position:absolute!important;left:50%!important;right:auto!important;top:calc(100% + 6px)!important;transform:translateX(-50%)!important;
+  width:max-content!important;min-width:0!important;max-width:min(240px,70vw)!important;box-sizing:border-box;
+  white-space:normal!important;text-align:center!important;overflow-wrap:break-word;
+  font:700 12px/1.3 'Inter',system-ui,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;color:#f4ebd6!important;text-shadow:none!important;
+  padding:7px 14px!important;border:1px solid var(--hx-frame-edge)!important;border-radius:0!important;pointer-events:none;z-index:30;
+  box-shadow:inset 0 0 0 2px #171d24,inset 0 0 0 3px var(--hx-frame-ring),0 4px 12px #000a!important;
+  background:
+    var(--hx-coin) left 1px top 1px/16px 16px no-repeat,
+    var(--hx-coin-br) right 1px bottom 1px/16px 16px no-repeat,
+    #171d24!important
+}
+html[data-ui-theme] .pin:hover .pl,html[data-ui-theme] .pin:focus-visible .pl,html[data-ui-theme] .pin:focus-within .pl,
+html[data-ui-theme] .pin.hot .pl,html[data-ui-theme] .pin.here .pl {display:block!important}
+html[data-ui-theme] .pin:hover,html[data-ui-theme] .pin:focus-visible {z-index:20!important}
+html[data-ui-theme] .pin.dim {opacity:1!important}

@@ -53,3 +53,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v118 a v139 : Codex, resumes de parties, notes de patch joueur.
 - Avant v118 : voir l'historique git et `docs/archive/`.
 - v341 : finetuning design : Musique et Presentation en cadres hextech avec listes compactes, panneaux limites a #171D24 / #111A25, equipement refait (bloc attunement en haut, liste d'objets sans icone ni animation, cadre de la couleur de rarete, bouton Equiper/Ranger), Magic Mustache non attunable, titres harmonises, mini fiche (cadres, monnaies identiques a la fiche depliee, boutons carres), Arsenal de Philippa en cartes hextech vert/vevé.
+- v342 : pins de carte unifies (carre hextech propre sur le monde et dans les villes), infobulle hextech au survol et au focus sur tous les pins, texte centre et sans debordement.
