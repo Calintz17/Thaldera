@@ -5,7 +5,7 @@ OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 data = {'vtt_map': [{'id': 'tm', 'rev': 1, 'data': {'grid': {'size': 70, 'x': 0, 'y': 0}, 'opt': {'hp': True, 'vis': False, 'vr': 60}}}],
         'vtt_token': [{'id': f't{i}', 'rev': 1, 'data': {'x': 300 + (i % 6) * 90, 'y': 300 + (i // 6) * 90, 'w': 70, 'n': f'Mob {i}', 'src': 'img/tokens/chouette-r.webp', 'hc': 20, 'hm': 30, 'al': 'aen'[i % 3]}} for i in range(12)],
         'vtt_wall': [{'id': f'w{i}', 'rev': 1, 'data': {'x1': 200 + i * 30, 'y1': 200, 'x2': 200 + i * 30, 'y2': 500, 'k': 'wall'}} for i in range(10)],
-        'live_scene': [{'id': 'main', 'rev': 3, 'data': {'k': 'land', 'n': 1, 't': 'Test', 's': [{'img': 'img/paysages/port-doelan/arrivee-de-nuit.webp', 'src': 'img/paysages/port-doelan/arrivee-de-nuit.webp', 't': 'Arrivee', 'n': 'Arrivee'}]}}]}
+        'live_scene': [{'id': 'main', 'rev': 3, 'data': {'k': 'land', 'n': 1, 't': 'Test', 's': [{'img': 'img/cartes/port-doelan.webp', 'src': 'img/cartes/port-doelan.webp', 't': 'Arrivee', 'n': 'Arrivee'}]}}]}
 base = serve(port=8813)
 def go(page, h, wait=1100): page.evaluate(f"location.hash='{h}'"); page.wait_for_timeout(wait)
 def shot(page, name): page.evaluate("window.scrollTo(0,0)"); page.wait_for_timeout(150); page.screenshot(path=f'{OUT}/{name}.png')

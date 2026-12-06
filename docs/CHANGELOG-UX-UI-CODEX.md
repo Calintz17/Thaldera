@@ -61,3 +61,18 @@ Base `d22f8ef` (v329). Version des ressources v330.
 - Course Liveplay avec 800 ms de latence simulée. Zéro erreur JavaScript, deux clients et trois canaux actifs.
 - Stress VTT sur 60 secondes avec 40 tokens, 20 murs et 8 auras. 59,5 FPS au cinquième centile, 0,8 Mo de croissance du tas et zéro erreur. Les chiffres caractérisent ce scénario local.
 - 843 fiches valides, 45 ensembles de documents et 940 références visuelles contrôlées. Aucune source visuelle référencée manquante ou illisible. Les points cartographiques et les portraits basse définition remontés par l’audit de contenu restent des sujets éditoriaux.
+
+## Deuxième passe Hextech | v332
+
+Base du health check et de l’inventaire v331 conservée. La seconde passe ajoute des angles gravés et des bordures métalliques aux panneaux de scène, de Vision, de contrôle MJ et aux fiches. Les fenêtres, l’armurerie, le lecteur et les marchands reprennent la même finition.
+
+| Capture signalée | Correction |
+| --- | --- |
+| 1 · Poste MJ | Commandes de présentation, recherche, import, liste, musique et ouverture de fiche en géométrie carrée. Cartes MJ compactes, sans espace distribué artificiellement entre les PV et l’équipement. Ressources sur des lignes à départ commun. |
+| 2 · Vision | Cadre gravé, cinq commandes équilibrées en deux lignes et compteur aligné. |
+| 3 et 4 · VTT | D20 en métal sombre et or chaud. Ping ambre, centre et anneaux accordés. Trajectoires et déclencheurs conservés. |
+| 5 · Fiche pliée | Modules encadrés, icônes de santé redessinées, commandes égales et ressources alignées à gauche. |
+| 6 et 7 · Fiche pleine | Cases de statistiques homogènes, noms de ressources multilignes et Annuler avec pictogramme et libellé séparé. |
+| 8 · Inventaire | Cartes d’objet avec emblème à gauche, coins métalliques, fond de rareté, panneau de commandes et grille de cinq consommables. |
+
+Le banc navigateur couvre les dimensions et pictogrammes de santé, l’alignement des ressources, l’état rose animé de Philippa, le panneau Vision, le ping et le D20. Le test d’armurerie v331 conserve l’emplacement Dague et les opérations existantes. Les tests utilisent des données simulées.
