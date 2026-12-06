@@ -20,6 +20,11 @@ with sync_playwright() as p:
     assert actions.locator('.codex-glyph').count()==3
     starts=mini.locator('.lp-mb.res .lp-slotgems').evaluate_all("(els)=>els.map(e=>Math.round(e.getBoundingClientRect().x))")
     assert len(starts)>1 and max(starts)-min(starts)<=1, starts
+    compact=mini.locator('.lp-mb.res .lp-combatrow').evaluate_all("""rows=>rows.filter(r=>r.querySelector('.lp-recharge').textContent==='Long rest').map(r=>{
+      const row=r.getBoundingClientRect(), rest=r.querySelector('.lp-recharge').getBoundingClientRect();
+      return [row.height,Math.abs(row.top+row.height/2-rest.top-rest.height/2),row.right-rest.right];
+    })""")
+    assert compact and all(h<=28 and center<=1 and room>=4 for h,center,room in compact), compact
     pact=mini.locator('.lp-gem.pact').first
     assert pact.evaluate("(e)=>getComputedStyle(e).borderTopColor")=="rgb(213, 81, 211)"
     assert pact.evaluate("(e)=>getComputedStyle(e,'::before').animationName")=="hx-pact"

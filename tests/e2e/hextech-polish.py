@@ -10,7 +10,7 @@ data = {"live_scene": [
 def drag(page, handle, panel, key):
     old = panel.bounding_box()
     box = handle.bounding_box()
-    x, y = box["x"] + box["width"] - 19, box["y"] + box["height"]/2
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"]/2
     page.mouse.move(x, y)
     page.mouse.down()
     page.mouse.move(x - 60, y + 32, steps=8)
@@ -32,6 +32,9 @@ with sync_playwright() as p:
     drag(page, mj.locator("header"), mj, "lp-ini-pos")
     buttons=mj.locator("header button").evaluate_all("(els)=>els.map(e=>{const r=e.getBoundingClientRect();return [r.y,r.width,r.height]})")
     assert len({tuple(b) for b in buttons})==1, buttons
+    right = mj.locator("header .in-x").bounding_box()
+    next_button = mj.locator('.in-nav [data-g=inext]').bounding_box()
+    assert abs(right["x"]-next_button["x"]) <= 1, (right,next_button)
     page.locator('.sc-tabs button').evaluate_all("(els)=>els.forEach(e=>{if(e.scrollWidth>e.clientWidth+1)throw Error(e.textContent)})")
     page.evaluate("""() => {
       const row=document.createElement('button');row.className='sc-pnj sc-map';row.textContent='Exemple';document.querySelector('.sc-list').appendChild(row);
@@ -45,6 +48,7 @@ with sync_playwright() as p:
     feet=page.locator('[data-armor-slot=feet]').bounding_box()
     assert head["y"] < feet["y"] and abs(head["x"]-feet["x"])<=1
     assert page.locator(".lp-attrow .lp-attslot").count()==3
+    assert "reliquaire-coin.svg" in page.locator(".lp-att").first.evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage")
     assert page.locator(".lp-attrow .lp-attlk").count()==0
     card=page.locator(".lp-itemcard").first
     emblem=card.locator(".lp-item-emblem").bounding_box()
