@@ -1454,8 +1454,11 @@ html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-item-emblem{grid-column:1;grid-row:1}
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{grid-column:2;grid-row:1}
 html[data-ui-theme] .lp-itemcard .lp-eqstate{padding:3px 6px}
+html[data-ui-theme] .lp-itemcard .lp-ctl:has(.lp-eqstate.on){
+ background:var(--hx-card-tone)
+}
 html[data-ui-theme] .lp-itemcard .lp-eqstate.on{
- background:var(--hx-card-tone);color:color-mix(in srgb,var(--hx-card-tone) 32%,#0a1119);border-radius:0
+ background:transparent;color:color-mix(in srgb,var(--hx-card-tone) 32%,#0a1119)
 }
 html[data-ui-theme] .lp-armor-body{
  grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:

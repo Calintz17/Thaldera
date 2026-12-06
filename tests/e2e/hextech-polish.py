@@ -56,7 +56,9 @@ with sync_playwright() as p:
     assert title["x"] >= emblem["x"]+emblem["width"], (title,emblem)
     rarity = card.locator('.lp-rarityname').bounding_box()
     assert rarity["y"] > title["y"] and rarity["x"] >= emblem["x"]+emblem["width"]
-    assert page.locator('.lp-itemcard .lp-eqstate.on').first.evaluate("(e)=>getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
+    equipped = page.locator('.lp-itemcard.rarity-veryrare .lp-ctl:has(.lp-eqstate.on)').first
+    assert equipped.evaluate("(e)=>getComputedStyle(e).backgroundColor") == "rgb(191, 147, 237)"
+    assert equipped.locator('.lp-eqstate.on').evaluate("(e)=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
     assert page.locator('.lp-combatsummary .lp-recharge').first.evaluate("(e)=>getComputedStyle(e).gridColumnStart")=="4"
     for act in ("dmg","heal","tmp"):
         rule=page.locator(f".lp-hpctl .{act}").evaluate("(e)=>[getComputedStyle(e,'::after').backgroundColor,getComputedStyle(e,'::after').maskImage]")
