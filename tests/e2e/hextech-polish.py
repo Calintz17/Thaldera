@@ -29,6 +29,8 @@ with sync_playwright() as p:
     enter_mj(page)
     mj = page.locator(".mj-init.float")
     mj.wait_for()
+    assert mj.evaluate("(e)=>getComputedStyle(e).borderTopWidth") == "1px"
+    assert "reliquaire-coin.svg" in mj.evaluate("(e)=>getComputedStyle(e).backgroundImage")
     drag(page, mj.locator("header"), mj, "lp-ini-pos")
     buttons=mj.locator("header button").evaluate_all("(els)=>els.map(e=>{const r=e.getBoundingClientRect();return [r.y,r.width,r.height]})")
     assert len({tuple(b) for b in buttons})==1, buttons

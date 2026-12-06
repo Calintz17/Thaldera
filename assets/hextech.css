@@ -1531,10 +1531,12 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb.res .lp-resourcecount{justify-self:end
   grid-template-columns:minmax(0,1fr) minmax(0,29%) 23px 57px!important;gap:3px!important
  }
 }
-html[data-ui-theme] .sc-ini{
- border:1px solid #9c7647;padding:8px;
+html[data-ui-theme] .sc-ini{padding:8px}
+html[data-ui-theme] .sc-ini,
+html[data-ui-theme] .mj-stage > .mj-init.float{
+ border:1px solid #b28a55;
  background:
- var(--hx-corner) 2px 2px/20px 2px no-repeat,
+ url(reliquaire-coin.svg) left 3px top 3px/24px 24px no-repeat,
  var(--hx-corner) 2px 2px/2px 20px no-repeat,
  var(--hx-corner) right 2px bottom 2px/20px 2px no-repeat,
  var(--hx-corner) right 2px bottom 2px/2px 20px no-repeat,
