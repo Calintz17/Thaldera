@@ -127,7 +127,10 @@ html.lp-mini body::before, html.lp-mini body::after, html.lp-mini #scene::before
 .lp-mb.res .lp-slots { display: flex; flex-direction: column; gap: 2px; }
 .lp-mb.res .lp-slots * { font-size: 12.5px !important; }
 /* actions : une ligne par action */
-.lp-mb.act .lp-hudfilters, .lp-mb.act .lp-hudlegend, .lp-mb.act .lp-formnote { display: none !important; }
+.lp-mb.act .lp-hudlegend, .lp-mb.act .lp-formnote, .lp-mb.act .lp-hudfilters .lp-chips { display: none !important; }
+/* Recherche d'actions : meme place (en haut) et meme style que la fiche depliee */
+.lp-mini-sheet .lp-mb.act .lp-hudfilters { display: flex; margin: 0 0 8px !important; }
+.lp-mini-sheet .lp-mb.act .lp-hudfilters input[type=search] { height: 38px; width: 100%; flex: 1 1 100%; padding: 0 10px; border-radius: 4px; border: 1px solid var(--tdc-555); background: var(--tdc-161); color: var(--tdc-525); font: 500 14px var(--body); }
 .lp-mb.act .lp-actionband { margin: 0 0 6px; }
 .lp-mb.act .lp-actionheading, .lp-mb.act .lp-lvh { margin: 8px 0 4px !important; font-size: 11px !important; font-weight: 700 !important; color: var(--tdc-387) !important; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
 .lp-mb.act .lp-actionheading small { font-weight: 500; }
