@@ -69,3 +69,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v355 : VTT, repères sur les maps : clic droit MJ > Poser un repère ici (nom libre), visible des joueurs par défaut ; clic droit sur un repère : renommer, cacher aux joueurs (MJ seul, affiché en pointillés), supprimer. Persistant et synchronisé entre sessions. Coordonnées normalisées (nx, ny) identiques à celles de l'atlas. Atlas : carte du temple Balam Jaguar masquée (champ cache sur la carte), légende corrigée.
 - v356 : repères VTT plus discrets : losange (comme les pins de l'atlas), texte plus petit et coupé sur 2 ou 3 lignes aux espaces (ex : Temple de / Balam Serpent).
 - v357 : poste MJ, onglet Landscape : grille unique de vignettes carrées, 3 par ligne, titre dans la vignette (2 lignes max, coupé si besoin), sans titres de section ; toujours rangées par ville ou lieu.
+- v358 : repères VTT : losange un peu plus grand, texte centré sous le losange.
