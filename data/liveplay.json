@@ -3342,12 +3342,11 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Espionne quelqu'un à distance (attunement)",
-          "d": "Attunement. Sending (25 mots) vers la pierre jumelle, 1 fois par aube. Refuse les mensonges : la pierre reste inerte 24 h.",
+          "note": "Espionne quelqu'un à distance",
+          "d": "Sending (25 mots) vers la pierre jumelle, 1 fois par aube. Refuse les mensonges : la pierre reste inerte 24 h.",
           "tags": [
             "objet-merveilleux",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
@@ -3355,12 +3354,11 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Espionne quelqu'un à distance (attunement)",
+          "note": "Espionne quelqu'un à distance",
           "d": "Statue liée à un cristal vert. 1 fois par jour, action : Scrying (DD 15) sur le même plan.",
           "tags": [
             "objet-merveilleux",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
@@ -3381,14 +3379,13 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "note": "Respirer en milieu toxique (attunement)",
+          "note": "Respirer en milieu toxique",
           "d": "Respire normalement dans les environnements toxiques (Terres Désolées d'Aven, vapeurs, miasme nécrotique, cendres). Inefficace sous l'eau et dans le vide. À nettoyer toutes les 24 h : au-delà, désavantage aux JS de CON contre le poison, puis hors d'usage à 48 h.",
           "tags": [
             "objet-merveilleux",
             "vetement",
             "masque",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
@@ -3396,11 +3393,10 @@
           "qty": 1,
           "max": 0,
           "used": 0,
-          "d": "Attunement. 1 fois par repos long, relance un test d'Acrobaties raté pour garder l'équilibre. Les chats te trouvent apaisant.",
+          "d": "1 fois par repos long, relance un test d'Acrobaties raté pour garder l'équilibre. Les chats te trouvent apaisant.",
           "tags": [
             "bijou",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
