@@ -10850,7 +10850,7 @@
     "attitude": "neutre",
     "histoire": [],
     "img": "img/pnj/onaya.webp?v=362",
-    "ovl": "img/presentations/ovl/onaya.webp?v=362",
+    "ovl": "img/presentations/ovl/onaya.webp",
     "pres": "img/presentations/onaya.webp?v=362"
   },
   {
@@ -11348,7 +11348,7 @@
     "histoire": [],
     "locked": true,
     "pres": "img/presentations/ahkun.webp?v=362",
-    "ovl": "img/presentations/ovl/ahkun.webp?v=362"
+    "ovl": "img/presentations/ovl/ahkun.webp"
   },
   {
     "id": "temple-du-serpent",
@@ -11508,7 +11508,7 @@
     "histoire": [],
     "locked": true,
     "pres": "img/presentations/guerriers-crocodiles.webp?v=362",
-    "ovl": "img/presentations/ovl/guerriers-crocodiles.webp?v=362"
+    "ovl": "img/presentations/ovl/guerriers-crocodiles.webp"
   },
   {
     "id": "sentier-de-la-jungle",
@@ -11627,7 +11627,7 @@
     "histoire": [],
     "locked": true,
     "pres": "img/presentations/hommes-araignees.webp?v=362",
-    "ovl": "img/presentations/ovl/hommes-araignees.webp?v=362"
+    "ovl": "img/presentations/ovl/hommes-araignees.webp"
   },
   {
     "id": "antre-de-la-mere",
@@ -11703,7 +11703,32 @@
     "histoire": [],
     "locked": true,
     "pres": "img/presentations/chevaucheurs-manaru.webp?v=362",
-    "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp?v=362"
+    "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp"
+  },
+  {
+    "id": "envoyes-du-tribunal",
+    "type": "pnj",
+    "nom": "Les envoyés du Tribunal",
+    "titre": "Ils lâchent pas l'affaire",
+    "parent": "uruzal",
+    "lieu": "uruzal",
+    "statut": "vivant",
+    "resume": "Trois envoyés du Tribunal de Chair à Uruzal.",
+    "connu": [
+      "Ils sont trois, envoyés par le Tribunal de Chair, et ils ne lâchent pas l'affaire."
+    ],
+    "tailleAsset": "groupe",
+    "img": "img/pnj/envoyes-du-tribunal.webp",
+    "attitude": "hostile",
+    "teinte": "#c9b23a",
+    "alias": [
+      "envoyés du Tribunal",
+      "envoyés du Tribunal de Chair"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/envoyes-du-tribunal.webp",
+    "ovl": "img/presentations/ovl/envoyes-du-tribunal.webp"
   },
   {
     "id": "combat-contre-ahalkun",
