@@ -11677,6 +11677,31 @@
     "ovl": "img/presentations/ovl/manaru.webp"
   },
   {
+    "id": "chevaucheurs-manaru",
+    "type": "pnj",
+    "nom": "Les chevaucheurs de Manaru",
+    "titre": "Cavaliers d'Ozhal",
+    "parent": "dock-d-ozhal",
+    "lieu": "dock-d-ozhal",
+    "statut": "vivant",
+    "resume": "Les trois chevaucheurs qui montent les Manaru d'Ozhal pour remonter le Nahur.",
+    "connu": [
+      "Ils sont trois, au dock d'Ozhal, et chevauchent les Manaru qui remontent le Nahur."
+    ],
+    "img": "img/pnj/chevaucheurs-manaru.webp",
+    "attitude": "neutre",
+    "teinte": "#c9b23a",
+    "alias": [
+      "chevaucheurs",
+      "chevaucheurs d'Ozhal",
+      "cavaliers de Manaru"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/chevaucheurs-manaru.webp",
+    "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp"
+  },
+  {
     "id": "combat-contre-ahalkun",
     "type": "lieu",
     "nom": "Le combat contre Ahalkun",

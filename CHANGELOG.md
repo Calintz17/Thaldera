@@ -70,3 +70,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v356 : repères VTT plus discrets : losange (comme les pins de l'atlas), texte plus petit et coupé sur 2 ou 3 lignes aux espaces (ex : Temple de / Balam Serpent).
 - v357 : poste MJ, onglet Landscape : grille unique de vignettes carrées, 3 par ligne, titre dans la vignette (2 lignes max, coupé si besoin), sans titres de section ; toujours rangées par ville ou lieu.
 - v358 : repères VTT : losange un peu plus grand, texte centré sous le losange.
+- v359 : nouveau PNJ Les chevaucheurs de Manaru (Uruzal, dock d'Ozhal) : asset, visuel de présentation et calque, même fond qu'Ozhal ; fiche masquée (locked) comme Ozhal.
