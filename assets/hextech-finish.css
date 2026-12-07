@@ -361,7 +361,7 @@ html[data-ui-theme] .lp-arx .ax-card {
   container-type:inline-size;perspective:1100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   border-radius:calc(var(--rw)*.071);will-change:transform;transition:transform .75s cubic-bezier(.22,.8,.25,1)
 }
-html[data-ui-theme] .lp-arx.snap .ax-card {transition:none!important}
+html[data-ui-theme] .lp-arx.snap :is(.ax-card,.ax-flipper,.ax-float) {transition:none!important}
 html[data-ui-theme] .lp-arx .ax-card[aria-disabled="true"] {cursor:default}
 html[data-ui-theme] .lp-arx.busy .ax-card {pointer-events:none}
 html[data-ui-theme] .lp-arx .ax-card:focus-visible {outline:2px solid #aef2c0;outline-offset:4px}
