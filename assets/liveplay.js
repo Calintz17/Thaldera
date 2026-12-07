@@ -1246,9 +1246,10 @@
       const qty=it0?(it0.max?` / ${Math.max(0,it0.max-it0.used)}/${it0.max}`:` / ×${it0.qty}`):'';
       const left=`<span class="lp-eqstate ${on?'on':''}">${w.perma?'Permanent':on?'Équipé':''}${qty}</span>`;
       const una=attNeeds(c,w.n)&&!attOn(c,st,w.n);
-      const useBtn=inv&&on&&(inv.max||isConsumable(c,inv))?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
+      const cons=!!(inv&&isConsumable(c,inv));
+      const useBtn=inv&&(cons||on&&inv.max)?`<button type="button" class="lp-cast sm" data-act="ituse" data-id="${esc(inv.id)}" ${(inv.max&&inv.used>=inv.max)||una?'disabled':''}>Utiliser</button>`:'';
       const right=useBtn||(fx?'':`<button type="button" class="lp-cast sm" data-act="eq" data-key="${esc(w.n)}">${on?'Ranger':'Équiper'}</button>`);
-      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left,right,tip:'w|'+w.n,click:fx?'':`data-act="eq" data-key="${esc(w.n)}"`});
+      return mini({rar:rarityOf(w,c),name:w.n,sub:una?'À attuner':'',chain:chainBtn(c,st,w.n),cls:`${on?'on':'off'} ${fx?'fx':''} ${una?'unatt':''}`,on:cons?null:on,del:libInv?delB(libInv.id):'',sum:stat+esc(dcify(c,w.note)),left:cons?`<span class="lp-eqstate">${qty.replace(/^ \/ /,'')}</span>`:left,right,tip:'w|'+w.n,click:fx||cons?'':`data-act="eq" data-key="${esc(w.n)}"`});
     };
     const wl = c.weapons.filter(w=>!w.fixed&&!/attaque à mains nues|attaque sournoise/i.test(w.n)).filter(matches).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c)), ne = eqNames(c, st).filter(n => c.weapons.some(w => w.n === n)).length;
     const rest=(st.items||[]).filter(it=>{const g=inventoryGear(c,it.n);if(g)return false;const L=libOf(it);return !(L&&(L.weapon||L.ac||L.spd));}).filter(itemMatch).sort((a,b)=>rarityRank(b,c)-rarityRank(a,c));
@@ -1273,7 +1274,7 @@
     return `<div class="lp-eqbar">${searchBar(view.q,'Rechercher dans mon inventaire','lp-narrow')}<button type="button" class="lp-addobj" data-act="libopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter un nouvel objet</button></div>${attBlock(c,st)}<h4 class="lp-lvh">Armes<small>${ne} équipée${ne > 1 ? 's' : ''}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${wl.map(card).join('')}</div>
       ${(c.gear||[]).length?`<h4 class="lp-lvh">Objets équipables</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${gl.map(card).join('')}</div>`:''}
       ${accessories.length?`<h4 class="lp-lvh">Accessoires</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${accessories.map(it=>itemCard(it,true)).join('')}</div>`:''}
-      <h4 class="lp-lvh">Consommables<small>${consumables.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid lp-consumables">${consumables.map(itemCard).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
+      <h4 class="lp-lvh">Consommables<small>${consumables.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid lp-consumables">${consumables.map(it=>itemCard(it)).join('')||'<p class="lp-empty">Aucun objet.</p>'}</div>`;
   }
   /* description affichee pour un objet d'inventaire : fiche du perso, sinon bibliotheque (le texte "objet de lore" generique ne masque jamais un vrai effet) */
   function itemDesc(c, it) {
