@@ -346,3 +346,12 @@ video.vtt-img { object-fit: fill; }
 @keyframes vtt-thunder-front {0%{scale:1;opacity:0}25%{opacity:.4}42%{scale:.18;opacity:.55}56%{scale:1;opacity:.73}75%,100%{scale:1;opacity:0}}
 @media(prefers-reduced-motion:reduce){.vtt-fb::after{animation:none!important}.vtt-aura img{animation:none!important}}
 .vtt-aura[data-effect=bshield][data-element=Tenebres] img {filter:brightness(.44) saturate(.5)}
+
+/* distance parcourue pendant le déplacement d'un token */
+.vtt-dl { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.vtt-dl[hidden] { display: none; }
+.vtt-dl svg { position: absolute; left: 0; top: 0; }
+.vtt-dl line { stroke: #e0b87a; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; opacity: .9; }
+.vtt-dl circle { fill: #e0b87a; }
+.vtt-dl b { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 3px 9px; background: #171d24; border: 1px solid #ad8451; box-shadow: inset 0 0 0 2px #111a25, 0 3px 10px #000a; font: 700 14px/1.2 'Source Serif 4', Georgia, serif; color: #f0d7a3; }
+.vtt-dl b small { font: 500 11px 'Inter', system-ui, sans-serif; color: #a9a08c; }

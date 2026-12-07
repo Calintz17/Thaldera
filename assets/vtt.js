@@ -201,8 +201,8 @@
         ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
-      <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-msg"></div></div>`;
-    const root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), wxEl = $('.vtt-wx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+      <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-dl" hidden></div><div class="vtt-msg"></div></div>`;
+    const dl = $('.vtt-dl', host), root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), wxEl = $('.vtt-wx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
@@ -990,6 +990,7 @@
           if (now - lastDrag > 50) send('drag', { id: o.id, x: t.d.x, y: t.d.y });
         });
         if (now - lastDrag > 50) lastDrag = now;
+        showDrag(g);
       } else if (g.type === 'rz2') {
         const t = S.tokens.get(g.id); if (!t) return;
         const c = cell(), fr = t.d.fr || 1, a = -(+t.d.rot || 0) * Math.PI / 180, dx = w.x - t.d.x, dy = w.y - t.d.y;
@@ -1017,6 +1018,7 @@
       }
     });
     const end = ev => {
+      dl.hidden = true;
       lp = null; clearTimeout(lpT);
       ptrs.delete(ev.pointerId);
       const g = gesture; if (!g) return;
@@ -1359,6 +1361,16 @@
       return { ft: Math.round(d / c * 5 * 10) / 10, line: true, label: Math.round(d / c * 5 * 10) / 10 + ' ft' };
     }
     const inPoly = (x, y, poly) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
+    /* distance parcourue pendant le déplacement d'un token : trait depuis le point de départ et pastille au-dessus du token (1 case = 5 ft) */
+    function showDrag(g) {
+      const o = g.orig[0], t = o && S.tokens.get(o.id), el = t && els.get(o.id);
+      if (!t || !el) { dl.hidden = true; return; }
+      const r = rect(), er = el.getBoundingClientRect(), X = x => x * cam.k + cam.x, Y = y => y * cam.k + cam.y;
+      const c = cell(), cases = Math.hypot(t.d.x - o.x, t.d.y - o.y) / c, ft = Math.round(cases * 5 / 5) * 5;
+      const ax = X(o.x), ay = Y(o.y), bx = X(t.d.x), by = Y(t.d.y);
+      dl.hidden = false;
+      dl.innerHTML = `<svg width="${r.width}" height="${r.height}"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle cx="${ax}" cy="${ay}" r="4"/></svg><b style="left:${er.left - r.left + er.width / 2}px;top:${er.top - r.top - 8}px">${ft} ft<small>${Math.round(cases * 10) / 10} case${cases >= 2 ? 's' : ''}</small></b>`;
+    }
     function renderMeas() {
       els.forEach(el => el.classList.remove('mh'));
       const list = [meas, remoteM].filter(Boolean);
