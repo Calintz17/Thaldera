@@ -10992,7 +10992,7 @@
         "ton": "neutre"
       }
     ],
-    "img": "img/pnj/le-passeur-de-balam.webp",
+    "img": "img/pnj/le-passeur-de-balam.webp?v=367",
     "attitude": "neutre",
     "teinte": "#3d4a3a",
     "citation": {
@@ -11007,8 +11007,8 @@
         "legende": "Le Balam Kaal"
       }
     ],
-    "pres": "img/presentations/le-passeur.webp",
-    "ovl": "img/presentations/ovl/le-passeur.webp"
+    "pres": "img/presentations/le-passeur.webp?v=367",
+    "ovl": "img/presentations/ovl/le-passeur.webp?v=367"
   },
   {
     "id": "le-passeur-traversee",
@@ -11036,7 +11036,7 @@
         "ton": "neutre"
       }
     ],
-    "img": "img/pnj/le-passeur-de-balam.webp",
+    "img": "img/pnj/le-passeur-de-balam.webp?v=367",
     "attitude": "neutre",
     "teinte": "#3d4a3a",
     "citation": {
@@ -11045,8 +11045,8 @@
     },
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/le-passeur-traversee.webp",
-    "ovl": "img/presentations/ovl/le-passeur-traversee.webp"
+    "pres": "img/presentations/le-passeur-traversee.webp?v=367",
+    "ovl": "img/presentations/ovl/le-passeur-traversee.webp?v=367"
   },
   {
     "id": "ahalkun",
