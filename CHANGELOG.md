@@ -74,3 +74,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v360 : images haute qualité pour Les guerriers-crocodiles, Onaya et Ahkun ; visuels de présentation et calques régénérés (Onaya reçoit sa présentation).
 - v361 : Les guerriers-crocodiles : asset multiple affiché quasi pleine page dans la présentation (nouveau réglage tailleAsset "groupe", utilisable pour tout groupe).
 - v362 : présentation quasi pleine page (tailleAsset groupe) aussi pour Les hommes-araignées et Les chevaucheurs de Manaru.
+- v363 : correctif d'affichage : les images de PNJ modifiées (chevaucheurs de Manaru, guerriers-crocodiles, hommes-araignées, Onaya, Ahkun) portent un suffixe de version pour contourner le cache du navigateur.

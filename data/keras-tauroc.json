@@ -10849,9 +10849,9 @@
     ],
     "attitude": "neutre",
     "histoire": [],
-    "img": "img/pnj/onaya.webp",
-    "ovl": "img/presentations/ovl/onaya.webp",
-    "pres": "img/presentations/onaya.webp"
+    "img": "img/pnj/onaya.webp?v=362",
+    "ovl": "img/presentations/ovl/onaya.webp?v=362",
+    "pres": "img/presentations/onaya.webp?v=362"
   },
   {
     "id": "sel-yaxal",
@@ -11338,7 +11338,7 @@
     "alias": [
       "Akhun"
     ],
-    "img": "img/pnj/ahkun.webp",
+    "img": "img/pnj/ahkun.webp?v=362",
     "attitude": "neutre",
     "teinte": "#2a2a2a",
     "citation": {
@@ -11347,8 +11347,8 @@
     },
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/ahkun.webp",
-    "ovl": "img/presentations/ovl/ahkun.webp"
+    "pres": "img/presentations/ahkun.webp?v=362",
+    "ovl": "img/presentations/ovl/ahkun.webp?v=362"
   },
   {
     "id": "temple-du-serpent",
@@ -11502,13 +11502,13 @@
       "guerrier crocodile"
     ],
     "tailleAsset": "groupe",
-    "img": "img/pnj/guerrier-crocodile.webp",
+    "img": "img/pnj/guerrier-crocodile.webp?v=362",
     "attitude": "hostile",
     "teinte": "#3a5a3a",
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/guerriers-crocodiles.webp",
-    "ovl": "img/presentations/ovl/guerriers-crocodiles.webp"
+    "pres": "img/presentations/guerriers-crocodiles.webp?v=362",
+    "ovl": "img/presentations/ovl/guerriers-crocodiles.webp?v=362"
   },
   {
     "id": "sentier-de-la-jungle",
@@ -11621,13 +11621,13 @@
       "hommes araignées"
     ],
     "tailleAsset": "groupe",
-    "img": "img/pnj/hommes-araignees.webp",
+    "img": "img/pnj/hommes-araignees.webp?v=362",
     "attitude": "hostile",
     "teinte": "#6a3a3a",
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/hommes-araignees.webp",
-    "ovl": "img/presentations/ovl/hommes-araignees.webp"
+    "pres": "img/presentations/hommes-araignees.webp?v=362",
+    "ovl": "img/presentations/ovl/hommes-araignees.webp?v=362"
   },
   {
     "id": "antre-de-la-mere",
@@ -11692,7 +11692,7 @@
       "Ils sont trois, au dock d'Ozhal, et chevauchent les Manaru qui remontent le Nahur."
     ],
     "tailleAsset": "groupe",
-    "img": "img/pnj/chevaucheurs-manaru.webp",
+    "img": "img/pnj/chevaucheurs-manaru.webp?v=362",
     "attitude": "neutre",
     "teinte": "#c9b23a",
     "alias": [
@@ -11702,8 +11702,8 @@
     ],
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/chevaucheurs-manaru.webp",
-    "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp"
+    "pres": "img/presentations/chevaucheurs-manaru.webp?v=362",
+    "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp?v=362"
   },
   {
     "id": "combat-contre-ahalkun",

@@ -107,9 +107,9 @@ def jobs(by, only):
         if only and i not in only: continue
         o = ov.get(i, {})
         land = o.get('paysage') or landscape(by, e)
-        if not land or PH in land or not (ROOT / land).exists() or not (ROOT / e['img']).exists():
+        if not land or PH in land or not (ROOT / land).exists() or not (ROOT / e['img'].split('?')[0]).exists():
             skipped.append(i); continue
-        out.append(dict(id=i, paysage=land, pnj=e['img'], titre=o.get('titre') or clean(e['nom']), sous=o.get('sous') or subtitle(by, e, short),
+        out.append(dict(id=i, paysage=land, pnj=e['img'].split('?')[0], titre=o.get('titre') or clean(e['nom']), sous=o.get('sous') or subtitle(by, e, short),
                         couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe'))
     return out, skipped
 
@@ -128,8 +128,8 @@ def ovl_jobs(by, only):
             for k, f in enumerate(steps):
                 if f.get('img') and (ROOT / f['img']).exists():
                     out.append(dict(base, id=f'{i}__{k}', pnj=f['img'], sous=f.get('label') or ''))
-        elif e.get('img') and (ROOT / e['img']).exists():
-            out.append(dict(base, id=i, pnj=e['img'], sous=o.get('sous') or subtitle(by, e, short)))
+        elif e.get('img') and (ROOT / e['img'].split('?')[0]).exists():
+            out.append(dict(base, id=i, pnj=e['img'].split('?')[0], sous=o.get('sous') or subtitle(by, e, short)))
     return out
 
 async def render(items, overlay=False):
