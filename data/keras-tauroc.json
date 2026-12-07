@@ -11717,6 +11717,12 @@
     "connu": [
       "Ils sont trois, envoyés par le Tribunal de Chair, et ils ne lâchent pas l'affaire."
     ],
+    "galerie": [
+      {
+        "img": "img/paysages/uruzal/arrivee.webp",
+        "legende": "Uruzal"
+      }
+    ],
     "tailleAsset": "groupe",
     "img": "img/pnj/envoyes-du-tribunal.webp",
     "attitude": "hostile",
