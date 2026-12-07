@@ -2371,8 +2371,7 @@
             "finesse",
             "perforant",
             "rapier",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         }
       ],
@@ -2619,22 +2618,20 @@
         },
         {
           "n": "Hat of Refuge",
-          "note": "Objet merveilleux rare, attunement. Immunité à Bannissement. Évasion arcanique (1 par repos) : quand une attaque te touche ou que tu dois faire un jet de DEX, réaction pour disparaître dans le chapeau. Tu réapparais à la fin de ton prochain tour à la place du chapeau (ou à côté).",
+          "note": "Objet merveilleux rare. Immunité à Bannissement. Évasion arcanique (1 par repos) : quand une attaque te touche ou que tu dois faire un jet de DEX, réaction pour disparaître dans le chapeau. Tu réapparais à la fin de ton prochain tour à la place du chapeau (ou à côté).",
           "tags": [
             "objet-merveilleux",
             "vetement",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
           "n": "Pyrrite Bracers",
-          "note": "Objet merveilleux rare, attunement. +1 CA, cumulable avec l'armure.",
+          "note": "Objet merveilleux rare. +1 CA, cumulable avec l'armure.",
           "img": "img/items/pyrrite-bracers.webp",
           "tags": [
             "objet-merveilleux",
-            "magique",
-            "harmonisation"
+            "magique"
           ]
         },
         {
@@ -6687,20 +6684,7 @@
             "consommable"
           ]
         },
-        {
-          "n": "Lathander's Relic",
-          "qty": 1,
-          "max": 1,
-          "used": 0,
-          "note": "",
-          "d": "Attunement (culte de Lathandre). 1 fois par jour : quand tu lances un sort de niveau 1 à 5 qui soigne ou inflige du radiant, relance-le gratuitement au même niveau en réaction.",
-          "equipable": true,
-          "tags": [
-            "objet-merveilleux",
-            "magique",
-            "harmonisation"
-          ]
-        },
+
         {
           "n": "Orbe de Vision Distante",
           "qty": 1,
@@ -9933,7 +9917,6 @@
             "contondant",
             "quarterstaff",
             "magique",
-            "harmonisation",
             "a-charges"
           ],
           "base": {

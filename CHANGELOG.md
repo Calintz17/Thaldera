@@ -59,3 +59,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v345 : Presentation/Musique 50/50, une frame par fiche MJ, frames sur la fiche depliee et les continents, degrade dore en tete de cadre, cartes d'objets (bind en haut a droite, sans libelle non equipe ni separateur), bind seulement pour objets attunables, drag Initiative corrige sous zoom, menus au-dessus de tout.
 - v346 : bloc Monnaies de la fiche depliee encadre (hextech) et place au-dessus des Notes.
 - v347 : attunement retire pour Echo de Guede Nibo, Scry Totem, Masque Voile-Peste et Pendentif du petit ronron.
+- v348 : attunement limite a La main du Reliquaire pour Philippa (pacte), Baton de l'Assistant retire de l'attunement de Harfang, doublon Lathander's Relic retire des objets de Jane.
