@@ -84,7 +84,7 @@
 .vtt-fog { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
 .vtt-tk.fogged { display: none; }
 .vtt-wi { pointer-events: all; cursor: pointer; }
-.vtt-pin { pointer-events: all; cursor: default; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.vtt-pin { pointer-events: all; cursor: default; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .vtt-pin text { paint-order: stroke; }
 .vtt-wi.shake .ic { animation: vshake .4s; }
 @keyframes vshake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-8deg); } 40% { transform: translateX(5px) rotate(8deg); } 60% { transform: translateX(-4px) rotate(-5deg); } 80% { transform: translateX(3px) rotate(4deg); } }

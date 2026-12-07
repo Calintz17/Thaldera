@@ -1218,10 +1218,18 @@
       return `<g class="vtt-wi vtt-wl" data-id="${esc(w.id)}" transform="translate(${mx} ${my}) scale(${sk})"><g class="ic"><circle r="13" fill="#0a1220" fill-opacity=".92" stroke="${c}" stroke-width="2"${d.sec ? ' stroke-dasharray="3 3"' : ''}/><g stroke="${c}" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" color="${c}" transform="scale(.9)">${g}</g>${d.lock && !d.open ? `<g transform="translate(9 9)" stroke="#ff7a86" color="#ff7a86" stroke-width="1.4" fill="none"><circle r="6.5" fill="#0a1220" stroke="#ff7a86"/><g transform="scale(.75)">${GLY.lock}</g></g>` : ''}</g></g>`;
     }
     /* reperes : epingles posees par le MJ (lieux a retenir). Coordonnees normalisees nx, ny = memes que les pos de l'atlas. */
+    function pinLines(n) {
+      const ws = n.split(/\s+/).filter(Boolean); if (n.length <= 14 || ws.length < 2) return [n];
+      const best = k => { /* coupe en k lignes aux espaces, en equilibrant la longueur */
+        if (k === 2) { let b = null; for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), c = ws.slice(i).join(' '), m = Math.max(a.length, c.length); if (!b || m < b.m) b = { m, l: [a, c] }; } return b; }
+        const t = Math.ceil(n.length / k), l = []; let cur = ''; ws.forEach(x => { if (cur && (cur + ' ' + x).length > t && l.length < k - 1) { l.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; }); l.push(cur); return { m: Math.max(...l.map(x => x.length)), l };
+      };
+      const b2 = best(2); return b2.m <= 17 || ws.length < 3 ? b2.l : best(3).l;
+    }
     function pinSvg(w) {
-      const d = w.d, sk = 1 / cam.k, hid = !!d.gm, n = String(d.n || ''), tw = Math.round(n.length * 6.8 + 18), c = hid ? '#9aa6b8' : '#e8c46a';
-      const lab = n ? `<g transform="translate(17 -27)"><rect width="${tw}" height="22" rx="4" fill="#0a1220" fill-opacity=".9" stroke="${c}" stroke-opacity=".7" stroke-width="1"${hid ? ' stroke-dasharray="3 3"' : ''}/><text x="9" y="15" fill="#f4ead2" font-size="12.5" font-weight="600" style="font-family:inherit">${esc(n)}</text></g>` : '';
-      return `<g class="vtt-wl vtt-pin${hid ? ' hid' : ''}" data-id="${esc(w.id)}" transform="translate(${d.x1} ${d.y1}) scale(${sk})"${hid ? ' opacity=".7"' : ''}><path d="M0 0C-8 -11 -12 -17 -12 -23a12 12 0 1 1 24 0c0 6 -4 12 -12 23z" fill="#0a1220" stroke="${c}" stroke-width="2.2"${hid ? ' stroke-dasharray="4 3"' : ''}/><circle cy="-23" r="4.5" fill="${c}"/>${hid ? '<path d="M-6 -29L6 -17" stroke="#0a1220" stroke-width="3.4" stroke-linecap="round"/><path d="M-6 -29L6 -17" stroke="#ff7a86" stroke-width="1.8" stroke-linecap="round"/>' : ''}${lab}</g>`;
+      const d = w.d, sk = 1 / cam.k, hid = !!d.gm, c = hid ? '#9aa6b8' : '#e8c46a', ls = d.n ? pinLines(String(d.n)) : [], lh = 12, tw = Math.round(Math.max(0, ...ls.map(x => x.length)) * 5.7 + 12), th = ls.length * lh + 6;
+      const lab = ls.length ? `<g transform="translate(11 ${-th / 2})"><rect width="${tw}" height="${th}" rx="3" fill="#0a1220" fill-opacity=".8"${hid ? ` stroke="${c}" stroke-opacity=".6" stroke-dasharray="3 3"` : ''}/><text font-size="10.5" font-weight="600" fill="#f1e7cc" style="font-family:inherit">${ls.map((x, i) => `<tspan x="6" y="${lh * (i + 1) - 1}">${esc(x)}</tspan>`).join('')}</text></g>` : '';
+      return `<g class="vtt-wl vtt-pin${hid ? ' hid' : ''}" data-id="${esc(w.id)}" transform="translate(${d.x1} ${d.y1}) scale(${sk})"${hid ? ' opacity=".75"' : ''}><path d="M0 -6.5L6.5 0L0 6.5L-6.5 0Z" fill="${hid ? '#0a1220' : c}" stroke="#0a1220" stroke-width="1.6" stroke-linejoin="round"${hid ? ` style="stroke:${c};stroke-dasharray:2.5 2"` : ''}/>${hid ? '<path d="M-5 5L5 -5" stroke="#ff7a86" stroke-width="1.6" stroke-linecap="round"/>' : ''}${lab}</g>`;
     }
     function addPin(w, label) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'pin', x1: w.x, y1: w.y, x2: w.x, y2: w.y, n: label, gm: false, nx: +(w.x / (W || 1)).toFixed(4), ny: +(w.y / (H || 1)).toFixed(4) } }); saveWall(id); paintWalls(); }
     function paintWalls() {
