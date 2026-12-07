@@ -670,7 +670,9 @@
     const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
     const places = descendants(node);
     if (s.tab === 'land') {
-      const groups = places.filter(p => p.galerie && p.galerie.some(g => !/jeu-bulak/.test(g.img)) && fit(p.nom)).map(p => `<section><h4>${esc(p.nom)}</h4><div class="sc-grid">${p.galerie.map((g, i) => /jeu-bulak/.test(g.img) ? '' : `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(g.legende || p.nom)}"><img loading="lazy" decoding="async" src="${esc(g.img)}" alt=""><span>${esc(g.legende || '')}</span></button>`).join('')}</div></section>`);
+      /* une seule grille carree (3 par ligne), rangee par lieu, titre dans la vignette */
+      const cells = places.filter(p => p.galerie && p.galerie.some(g => !/jeu-bulak/.test(g.img)) && fit(p.nom)).flatMap(p => p.galerie.map((g, i) => /jeu-bulak/.test(g.img) ? '' : `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(p.nom + (g.legende ? ' : ' + g.legende : ''))}"><img loading="lazy" decoding="async" src="${esc(g.img)}" alt=""><span>${esc(g.legende || p.nom)}</span></button>`));
+      const groups = cells.length ? [`<div class="sc-grid sc-landgrid">${cells.join('')}</div>`] : [];
       list.innerHTML = groups.join('') || '<p class="sc-empty">Aucun landscape ici.</p>';
       return;
     }
