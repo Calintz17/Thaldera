@@ -1536,7 +1536,6 @@
       <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${ficheExtra(c, st)}
-      ${purse(st, c.id)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
   }
   const ago = iso => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? 'à l\'instant' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' j'; };
@@ -1548,6 +1547,7 @@
     const ed = view.noteEdit === c.id, txt = ed ? (view.noteDraft != null ? view.noteDraft : st.note) : st.note;
     return `${pt.length ? `<section class="lp-block lp-passives"><h3>Sens passifs</h3><div class="lp-pgrid">${pt.map(x => `<div class="lp-tile"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div></section>` : ''}
       ${grp.length ? `<section class="lp-block lp-prof"><h3>Maîtrises et langues</h3><dl>${grp.map(g => `<div><dt>${g[0]}</dt><dd>${g[1].map(esc).join(', ')}</dd></div>`).join('')}</dl></section>` : ''}
+      ${purse(st, c.id)}
       <section class="lp-block lp-note"><div class="lp-noteh"><h3>Notes</h3><button type="button" class="lp-noteb" data-act="noteedit">${ed ? 'Valider' : 'Modifier'}</button></div>${ed ? `<textarea class="lp-notetx" id="lp-note" rows="6" placeholder="Notes du joueur">${esc(txt)}</textarea>` : txt.trim() ? `<p class="lp-notetxt">${esc(txt)}</p>` : '<p class="lp-empty">Aucune note.</p>'}</section>`;
   }
   function dmView() {

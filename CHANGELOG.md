@@ -57,3 +57,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v343 : retouches : pied des cartes d'objets sans bandeau, attunement relie par des chaines (icone chaine par objet, phrase retiree), pins de carte en losange or, bloc Initiative agrandi de 15%.
 - v344 : bloc Musique agrandi, tour de controle et vue MJ des fiches dans le grand cadre hextech (en-tete Personnages, coins graves, fond raye, 3 fiches separees).
 - v345 : Presentation/Musique 50/50, une frame par fiche MJ, frames sur la fiche depliee et les continents, degrade dore en tete de cadre, cartes d'objets (bind en haut a droite, sans libelle non equipe ni separateur), bind seulement pour objets attunables, drag Initiative corrige sous zoom, menus au-dessus de tout.
+- v346 : bloc Monnaies de la fiche depliee encadre (hextech) et place au-dessus des Notes.
