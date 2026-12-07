@@ -73,3 +73,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v359 : nouveau PNJ Les chevaucheurs de Manaru (Uruzal, dock d'Ozhal) : asset, visuel de présentation et calque, même fond qu'Ozhal ; fiche masquée (locked) comme Ozhal.
 - v360 : images haute qualité pour Les guerriers-crocodiles, Onaya et Ahkun ; visuels de présentation et calques régénérés (Onaya reçoit sa présentation).
 - v361 : Les guerriers-crocodiles : asset multiple affiché quasi pleine page dans la présentation (nouveau réglage tailleAsset "groupe", utilisable pour tout groupe).
+- v362 : présentation quasi pleine page (tailleAsset groupe) aussi pour Les hommes-araignées et Les chevaucheurs de Manaru.
