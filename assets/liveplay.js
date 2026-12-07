@@ -950,135 +950,184 @@
     'World': ['XXI', 'THE WORLD', 'ring', 'Orbite'],
     'Hanged Man': ['XII', 'THE HANGED MAN', 'tri', '']
   };
-  const ARS_HALO = {
-    circle: '<circle cx="50" cy="50" r="40"/>',
-    diamond: '<path d="M50 6 94 50 50 94 6 50z"/>',
-    crown: '<path d="M10 78 6 28l24 20 20-34 20 34 24-20-4 50z"/>',
-    star: '<path d="m50 4 11 30 32-1-26 19 10 31-27-18-27 18 10-31L7 33l32 1z"/>',
-    arch: '<path d="M10 92V50a40 40 0 0 1 80 0v42z"/>',
-    twin: '<circle cx="36" cy="50" r="30"/><circle cx="64" cy="50" r="30"/>',
-    sun: '<circle cx="50" cy="50" r="28"/><path d="M50 2v14M50 84v14M2 50h14M84 50h14M16 16l10 10M74 74l10 10M84 16 74 26M26 74 16 84"/>',
-    ring: '<circle cx="50" cy="50" r="40" fill="none" stroke-width="9"/>',
-    tri: '<path d="M8 12h84L50 92z"/>'
-  };
   const arsKey = a => String(a || '').replace(/^The\s+/i, '').trim();
   function arsPool(c) { return (c.weapons || []).filter(w => w.arc && !w.perma && ARS_META[arsKey(w.arc)]); }
   function arsFixed(c) { return (c.weapons || []).find(w => w.arc && w.perma && ARS_META[arsKey(w.arc)]); }
   // Eight text-free illustrated tarot backgrounds, packed into one opaque WebP atlas.
   const ARS_ART={Death:0,Empress:1,Star:2,Chariot:3,Lovers:4,Sun:5,World:6,'Hanged Man':7};
-  function arsRing(){
-    const glyphs=Array.from({length:24},(_,i)=>`<path transform="rotate(${i*15} 300 300)" d="M300 24v11m-4-7 4 5 4-5"/>`).join('');
-    return `<svg class="lp-ars-ring" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="300" cy="300" r="288"/><circle cx="300" cy="300" r="258" stroke-dasharray="2 7"/><g>${glyphs}</g><circle cx="300" cy="300" r="239"/></svg>`;
+  /* etat purement visuel (jamais sauvegarde) */
+  let arsHold=false,arsStack=false,arsBusy=false,arsLit=false,arsW=0,arsRO=null,arsTm=[];
+  const arsLater=(f,ms)=>{arsTm.push(setTimeout(f,ms));};
+  const arsClear=()=>{arsTm.forEach(clearTimeout);arsTm=[];};
+  /* cadre hextech : or gravé, filets verts incrustés, coins et gemmes. Format 240x390, contour arrondi. */
+  const ARS_COR='<path d="M5 46V28a23 23 0 0 1 23-23h18" stroke="#d9af73" stroke-width="3"/><path d="M11 40V30a19 19 0 0 1 19-19h10" stroke="#7ff0b0" stroke-width="1.2" stroke-opacity=".85"/><path d="M22 22l5 5-5 5-5-5z" fill="#1a4a33" stroke="#e0b87a" stroke-width="1.2"/><path d="M22 25l2.200 2.200L22 29.400l-2.200-2.200z" fill="#7ff0b0" stroke="none"/>';
+  const ARS_MID='<path d="M120 1.500l12 10-12 10-12-10z" fill="#1a4a33" stroke="#e0b87a" stroke-width="1.600"/><path d="M120 6.500l5.500 5-5.500 5-5.500-5z" fill="#7ff0b0" stroke="none"/><path d="M96 11.500h-14M144 11.500h14" stroke="#7ff0b0" stroke-width="1.200" stroke-opacity=".7"/>';
+  function arsFrame(){
+    return '<svg class="ax-frame" viewBox="0 0 240 390" fill="none" aria-hidden="true">'
+      +'<rect x="1.500" y="1.500" width="237" height="387" rx="17" stroke="#ad8451" stroke-width="3"/>'
+      +'<rect x="5.200" y="5.200" width="229.600" height="379.600" rx="13.500" stroke="#855e3b" stroke-width="1.600"/>'
+      +'<rect x="9" y="9" width="222" height="372" rx="10" stroke="#e0b87a" stroke-opacity=".5" stroke-width=".9"/>'
+      +'<rect x="12.500" y="12.500" width="215" height="365" rx="7.500" stroke="#2f9a63" stroke-width="1.300"/>'
+      +ARS_COR+'<g transform="translate(240 0) scale(-1 1)">'+ARS_COR+'</g><g transform="translate(0 390) scale(1 -1)">'+ARS_COR+'</g><g transform="translate(240 390) scale(-1 -1)">'+ARS_COR+'</g>'
+      +ARS_MID+'<g transform="translate(0 390) scale(1 -1)">'+ARS_MID+'</g>'
+      +'<path d="M6 195l6 6-6 6M234 195l-6 6 6 6" stroke="#e0b87a" stroke-width="1.400"/></svg>';
   }
-  function arsFrame(){return '<svg class="ars-tarot-frame" viewBox="0 0 200 325" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x="1" y="1" width="198" height="323" stroke="#6fa682" stroke-width="1.2"/><rect x="5.500" y="5.500" width="189" height="314" stroke="#2f5a40" stroke-width="1"/><g stroke="#cdeed3" stroke-width="1.400" stroke-linecap="square"><g><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(0 325) scale(1 -1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g><g transform="translate(200 325) scale(-1 -1)"><path d="M2 44V16L16 2h28M7 38V19L19 7h20"/></g></g><path d="M100 2.500 104 7 100 11.500 96 7ZM100 313.500 104 318 100 322.500 96 318Z" fill="#16241b" stroke="#9fd4ac"/></svg>';}
-  function arsEnergy(){return '<span class="ars-aura" aria-hidden="true"></span>';}
   function arsFace(w,m){
-    const art=w.img?`<img class="ars-weapon" src="${esc(w.img)}" alt="" decoding="async" draggable="false">`:'';
-    return `<span class="ars-face" data-arc-art="${ARS_ART[arsKey(w.arc)]??0}"><span class="ars-num">${m[0]}</span><span class="ars-art">${art}</span><span class="ars-caption"><span class="ars-arcane">${m[1]}</span><strong class="ars-name">${esc(w.n)}</strong></span></span>`;
+    const art=w.img?`<img class="ax-weapon" src="${esc(w.img)}" alt="" decoding="async" draggable="false">`:'';
+    return `<span class="ax-face" data-art="${ARS_ART[arsKey(w.arc)]??0}"><img class="ax-fveve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><span class="ax-num">${m[0]}</span><span class="ax-art">${art}</span><span class="ax-cap"><span class="ax-arc">${m[1]}</span><strong class="ax-name">${esc(w.n)}</strong></span><i class="ax-flash"></i>${arsFrame()}</span>`;
   }
-  function arsBack(){return `<span class="ars-back">${arsFrame()}<img class="ars-veve-card" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"></span>`;}
-  function arsLayout(i,a){
-    const rev=a.rev||[],r=rev.indexOf(i),n=a.deck.length||8,remaining=Array.from({length:n},(_,k)=>k).filter(k=>!rev.includes(k)),k=remaining.indexOf(i),count=remaining.length;
-    const fan=k-(count-1)/2,step=count>1?Math.min(11.5,72/(count-1)):0;
-    const mk=k%4,mfan=mk-1.5;
-    let x=50+fan*step,y=rev.length?77:56,rot=fan*5,dy=Math.abs(fan)*8,scale=rev.length?.71:.88,z=10+k;
-    let mx=50+mfan*22,my=rev.length?(k<4?55:82):(k<4?27:69),mr=mfan*7,ms=.77,mdy=Math.abs(mfan)*4;
-    if(r>=0){x=rev.length===1?50:(r===0?36:64);y=29;rot=0;dy=0;scale=1;z=a.pick===i?40:32+r;mx=rev.length===1?50:(r===0?25:75);my=20;mr=0;ms=1;mdy=0;}
-    return {'--ax':x+'%','--ay':y+'%','--ar':rot+'deg','--ad':dy+'px','--as':scale,'--az':z,'--mx':mx+'%','--my':my+'%','--mr':mr+'deg','--ms':ms,'--md':mdy+'px'};
+  function arsBack(){return `<span class="ax-back"><img class="ax-bveve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false">${arsFrame()}</span>`;}
+  function arsCan(i,a){return a.phase==='idle'||(a.phase==='pick'&&!a.rev.includes(i))||(a.phase==='choose'&&a.rev.includes(i));}
+  /* geometrie : tout est calcule depuis la largeur de la scene */
+  function arsGeo(W){
+    const rw=Math.round(Math.max(104,Math.min(W*.4,210))),rh=Math.round(rw*1.625);
+    const fw=Math.round(Math.max(58,Math.min(W*.17,150))),fh=Math.round(fw*1.625),arc=Math.round(fh*.16);
+    return {W,rw,rh,fw,fh,arc,sc:fw/rw,ds:Math.min(.85,fw/rw*1.4),H:Math.round(rh+fh+arc+90)};
   }
-  function arsStyle(i,a){return Object.entries(arsLayout(i,a)).map(([k,v])=>k+':'+v).join(';');}
-  function arsClass(i,a){const flip=a.rev.includes(i);return ['lp-acard',flip?'flip':'',a.phase==='choose'&&flip?'choosable':'',a.pick===i?'chosen':'',a.pick!=null&&a.pick!==i?'dim':'',a.phase==='choose'&&!flip?'muted':''].filter(Boolean).join(' ');}
-  function arsCan(i,a){return (a.phase==='pick'&&!a.rev.includes(i))||(a.phase==='choose'&&a.rev.includes(i));}
-  function arsCard(w,i,a){
-    const flip=a.rev.includes(i),can=arsCan(i,a);
-    return `<button type="button" class="${arsClass(i,a)}" style="${arsStyle(i,a)}" data-act="ars-card" data-i="${i}" aria-label="${flip?esc(w.n):'Carte '+(i+1)}" aria-disabled="${!can}" tabindex="${can?0:-1}"><span class="ars-float"><span class="ars-flipper">${arsBack()}${arsFace(w,ARS_META[arsKey(w.arc)])}</span>${arsEnergy()}</span></button>`;
+  /* pose d'une carte : x,y depuis le centre de la scene, rotation, echelle, z, retard */
+  function arsPose(i,a,g,n){
+    const rev=a.rev||[],ri=rev.indexOf(i),settled=a.phase==='done'&&!arsHold;
+    const deck=(z)=>({x:(i-n/2)*.55,y:22-i*.7,r:((i*37)%7-3)*.9,s:g.ds,z:z??i,d:0});
+    if(arsStack||a.phase==='idle')return deck();
+    if(settled){
+      if(i===a.pick)return {x:0,y:-8,r:0,s:.88,z:300,d:380};
+      const o=deck();o.d=(i%n)*40;return o;
+    }
+    if(ri>=0){
+      const two=rev.length>1;
+      return {x:two?(ri?1:-1)*(g.rw/2+10):0,y:-g.H/2+12+g.rh/2,r:0,s:1,z:100+ri,d:0};
+    }
+    const fan=[];for(let k=0;k<n;k++)if(!rev.includes(k))fan.push(k);
+    const k=fan.indexOf(i),m=fan.length,t=m>1?k/(m-1)*2-1:0;
+    const half=Math.min((g.W-g.fw)/2-10,(m-1)*g.fw*.34);
+    return {x:t*half,y:g.H/2-14-g.fh/2+t*t*g.arc,r:t*12,s:g.sc,z:k+1,d:k*45};
+  }
+  function arsCard(w,i){
+    return `<button type="button" class="ax-card" data-act="ars-draw" data-i="${i}" aria-label="Carte ${i+1}" aria-disabled="false"><img class="ax-spinveve" src="img/ui/veve-gran-brijit.webp" alt="" aria-hidden="true"><i class="ax-boom"></i><span class="ax-float"><span class="ax-flipper">${arsBack()}${arsFace(w,ARS_META[arsKey(w.arc)])}</span></span></button>`;
   }
   function arsNote(a,st){
-    if(a.phase==='idle')return 'Action bonus : mélange le paquet et révèle deux arcanes.';
+    if(a.phase==='idle')return 'Action bonus : touche le paquet pour le mélanger et révéler deux arcanes.';
     if(a.phase==='pick')return `Révèle ${2-a.rev.length} carte${2-a.rev.length>1?'s':''} de ton choix.`;
     if(a.phase==='choose')return "Choisis l'arme à invoquer.";
     return st&&!st.eq.includes(a.name)?`${esc(a.name||'')} a été invoquée, puis rangée.`:`${esc(a.name||'')} est invoquée. Durée : une heure.`;
   }
-  /* toutes les cartes de l'arsenal, faces visibles, en galerie sous le tirage */
+  /* toutes les cartes de l'arsenal, faces visibles */
   function arsGallery(c){
     const list=arsPool(c).concat(arsFixed(c)?[arsFixed(c)]:[]);
     if(!list.length)return '';
-    return `<div class="ars-gal"><h3>Toutes tes cartes</h3><div class="ars-gal-grid">${list.map(w=>`<div class="lp-acard flip ars-gc" title="${esc(w.n)}"><span class="ars-float"><span class="ars-flipper">${arsBack()}${arsFace(w,ARS_META[arsKey(w.arc)])}</span></span></div>`).join('')}</div></div>`;
+    return `<div class="ax-block ax-gal"><h3>Toutes tes cartes</h3><div class="ax-gal-grid">${list.map(w=>`<div class="ax-gc" title="${esc(w.n)}">${arsFace(w,ARS_META[arsKey(w.arc)])}</div>`).join('')}</div></div>`;
   }
   function arsenalPanel(c,st){
     const pool=arsPool(c);
     let a=st.ars=st.ars||{phase:'idle',deck:[],rev:[],pick:null};
     if(a.phase!=='idle'&&((a.deck||[]).length!==pool.length||new Set(a.deck).size!==pool.length||a.deck.some(n=>!pool.some(w=>w.n===n))))a=st.ars={phase:'idle',deck:[],rev:[],pick:null};
-    const cards=a.phase==='idle'?'':a.deck.map((n,i)=>arsCard(pool.find(w=>w.n===n),i,a)).join('');
-    const pile=Array.from({length:pool.length},(_,i)=>`<i class="ars-pc" style="--pi:${i}">${arsBack()}</i>`).join('');
-    return `<section class="lp-ars" data-phase="${a.phase}" data-revealed="${a.rev.length}"><header class="lp-ars-head"><span class="ars-kicker">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2><p class="lp-ars-note" role="status" aria-live="polite">${arsNote(a,st)}</p><span class="ars-progress">${a.rev.length} / 2 arcanes révélés</span></header>
-      <div class="lp-ars-table"><div class="ars-ritual" aria-hidden="true">${arsRing()}<img class="ars-ritual-veve" src="img/ui/veve-gran-brijit.webp" alt=""></div><div class="lp-acards">${cards}</div><button type="button" class="lp-pile" data-act="ars-draw" aria-label="Mélanger et distribuer">${pile}<span class="ars-cta">Mélanger et tirer</span></button></div>
-      <footer class="lp-ars-foot">${a.phase==='idle'?'':'<button type="button" class="lp-cast sm" data-act="ars-draw">Nouveau tirage</button>'}</footer>${arsGallery(c)}</section>`;
+    const order=a.phase==='idle'?pool:a.deck.map(n=>pool.find(w=>w.n===n));
+    queueMicrotask(()=>arsSync(true));
+    return `<section class="lp-arx" data-phase="${a.phase}" data-revealed="${a.rev.length}"><div class="ax-block ax-main"><header class="ax-head"><span class="ax-kicker">Loi de l'Équilibre</span><h2>Arsenal du Pacte</h2><p class="ax-note" role="status" aria-live="polite">${arsNote(a,st)}</p><span class="ax-progress">${a.rev.length} / 2 arcanes révélés</span></header>
+      <div class="ax-stage">${order.map((w,i)=>arsCard(w,i)).join('')}</div>
+      <footer class="ax-foot"><button type="button" class="lp-cast heal ax-new" data-act="ars-draw">Nouveau tirage</button></footer></div>${arsGallery(c)}</section>`;
   }
-  function arsSync(){
-    const st=S(view.char),a=st.ars,el=root.querySelector('.lp-ars');if(!el)return;
+  function arsSync(snap){
+    const el=root&&root.querySelector('.lp-arx');if(!el)return;
+    const cfg=cfgOf('philippa'),st=S(view.char),a=st&&st.ars;if(!a||!cfg)return;
+    const stage=el.querySelector('.ax-stage'),W=stage.clientWidth;if(!W)return;
+    const cards=[...stage.querySelectorAll('.ax-card')],n=cards.length,g=arsGeo(W);
+    arsW=W;el.style.setProperty('--rw',g.rw+'px');stage.style.height=g.H+'px';
     el.dataset.phase=a.phase;el.dataset.revealed=a.rev.length;
-    el.querySelectorAll('.lp-acards .lp-acard').forEach(n=>{
-      const i=+n.dataset.i,flip=a.rev.includes(i),can=arsCan(i,a);
-      n.className=arsClass(i,a);Object.entries(arsLayout(i,a)).forEach(([k,v])=>n.style.setProperty(k,v));
-      n.setAttribute('aria-label',flip?a.deck[i]:'Carte '+(i+1));n.setAttribute('aria-disabled',String(!can));n.tabIndex=can?0:-1;
+    if(snap)el.classList.add('snap');
+    cards.forEach(card=>{
+      const i=+card.dataset.i,p=arsPose(i,a,g,n),settled=a.phase==='done'&&!arsHold;
+      const flip=!arsStack&&a.phase!=='idle'&&a.rev.includes(i)&&!(settled&&i!==a.pick);
+      card.style.width=g.rw+'px';card.style.height=g.rh+'px';
+      card.style.transform=`translate(-50%,-50%) translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.r.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
+      card.style.zIndex=p.z;card.style.transitionDelay=snap?'0ms':p.d+'ms';
+      card.classList.toggle('flip',flip);
+      card.classList.toggle('choosable',!arsStack&&a.phase==='choose'&&a.rev.includes(i));
+      card.classList.toggle('chosen',a.pick===i);
+      card.classList.toggle('lit',a.phase==='done'&&a.pick===i&&(!arsHold||arsLit));
+      const can=!arsStack&&arsCan(i,a);
+      card.dataset.act=a.phase==='idle'?'ars-draw':'ars-card';
+      card.setAttribute('aria-label',flip?a.deck[i]:'Carte '+(i+1));card.setAttribute('aria-disabled',String(!can));card.tabIndex=can?0:-1;
     });
-    const nt=el.querySelector('.lp-ars-note');if(nt)nt.innerHTML=arsNote(a,st);
-    const pg=el.querySelector('.ars-progress');if(pg)pg.textContent=a.rev.length+' / 2 arcanes révélés';
+    const nt=el.querySelector('.ax-note');if(nt)nt.innerHTML=arsNote(a,st);
+    const pg=el.querySelector('.ax-progress');if(pg)pg.textContent=a.rev.length+' / 2 arcanes révélés';
+    if(snap){void el.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('snap')));}
+    if(typeof ResizeObserver==='function'){
+      if(!arsRO)arsRO=new ResizeObserver(()=>{const s=root&&root.querySelector('.lp-arx .ax-stage');if(s&&Math.abs(s.clientWidth-arsW)>1)arsSync(true);});
+      arsRO.disconnect();arsRO.observe(stage);
+    }
   }
   function arsMotion(){return typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}
   function arsBurst(host,x,y,n){
     if(!arsMotion()||!host||!host.isConnected)return;
-    for(let k=0;k<n;k++){const p=document.createElement('i');p.className='ars-spark';const ang=Math.random()*Math.PI*2,dist=30+Math.random()*65;p.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.round(Math.cos(ang)*dist)}px;--dy:${Math.round(Math.sin(ang)*dist-15)}px;--t:${(.55+Math.random()*.45).toFixed(2)}s`;host.appendChild(p);setTimeout(()=>p.remove(),1100);}
+    for(let k=0;k<n;k++){const p=document.createElement('i');p.className='ax-spark';const ang=Math.random()*Math.PI*2,dist=40+Math.random()*110;p.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.round(Math.cos(ang)*dist)}px;--dy:${Math.round(Math.sin(ang)*dist)}px;--t:${650+Math.round(Math.random()*500)}ms`;host.appendChild(p);setTimeout(()=>p.remove(),1300);}
   }
-  function arsPulse(el,n,count){if(!el||!n||!arsMotion())return;const b=n.getBoundingClientRect(),r=el.getBoundingClientRect();arsBurst(el,b.left+b.width/2-r.left,b.top+b.height/2-r.top,count);}
+  function arsPulse(stage,n,count){if(!stage||!n)return;const b=n.getBoundingClientRect(),r=stage.getBoundingClientRect();arsBurst(stage,b.left+b.width/2-r.left,b.top+b.height/2-r.top,count);}
+  function arsUnlock(el){arsBusy=false;if(el&&el.isConnected)el.classList.remove('busy');}
   function arsDraw(cfg){
-    const pool=arsPool(cfg).slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    S(cfg.id).ars={phase:'pick',deck:pool.map(w=>w.n),rev:[],pick:null};saveQuiet(cfg.id);render();
-    const el=root&&root.querySelector('.lp-ars'),table=el&&el.querySelector('.lp-ars-table');
-    if(!el||!table||!el.animate||!arsMotion())return;
-    const cards=[...el.querySelectorAll('.lp-acards .lp-acard')],tr=table.getBoundingClientRect();
-    if(!cards.length)return;
-    const cx=tr.left+tr.width/2,cy=tr.top+tr.height*.56,span=Math.min(tr.width*.14,100);
-    const shuffle=520,flight=480,step=55,animations=[];
-    // One card DOM, one continuous transform timeline per card. No cloned pile or teleport at deal.
-    el.classList.add('dealing');
-    cards.forEach((card,i)=>{
-      const b=card.getBoundingClientRect(),dx=cx-b.left-b.width/2,dy=cy-b.top-b.height/2;
-      const final=getComputedStyle(card).transform,mat=new DOMMatrixReadOnly(final==='none'?undefined:final);
-      const angle=Math.atan2(mat.b,mat.a)*180/Math.PI,scale=Math.hypot(mat.a,mat.b)||1,side=i<cards.length/2?-1:1;
-      const stack=(x,y,r,s=1)=>`translate(${dx+x}px,${dy+y}px) ${final} rotate(${r-angle}deg) scale(${s/scale})`;
-      const rest=stack(-i*.8,-i*.8,0,.84),total=shuffle+i*step+flight;
-      const p=t=>t/total;
-      const frames=[
-        {offset:0,transform:rest,opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
-        {offset:p(shuffle*.45),transform:stack(side*span,-10-i*.7,side*6,.84),opacity:1,easing:'cubic-bezier(.4,0,.2,1)'},
-        {offset:p(shuffle),transform:rest,opacity:1,easing:'linear'}
-      ];
-      if(i)frames.push({offset:p(shuffle+i*step),transform:rest,opacity:1,easing:'cubic-bezier(.18,.75,.22,1)'});
-      else frames[frames.length-1].easing='cubic-bezier(.18,.75,.22,1)';
-      frames.push({offset:1,transform:final,opacity:1});
-      animations.push(card.animate(frames,{duration:total,fill:'both'}));
-    });
-    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{animations.forEach(a=>a.cancel());if(el.isConnected)el.classList.remove('dealing');});
+    if(arsBusy)return;arsClear();
+    const old=S(cfg.id).ars,el0=root&&root.querySelector('.lp-arx');
+    const start=()=>{
+      const pool=arsPool(cfg).slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+      arsHold=false;arsLit=false;
+      S(cfg.id).ars={phase:'pick',deck:pool.map(w=>w.n),rev:[],pick:null};saveQuiet(cfg.id);
+      if(!arsMotion()){arsStack=false;render();return;}
+      arsStack=true;arsBusy=true;render();
+      const el=root.querySelector('.lp-arx'),stage=el&&el.querySelector('.ax-stage');if(!el||!stage||!el.animate){arsStack=false;arsSync(true);arsBusy=false;return;}
+      el.classList.add('busy');
+      // melange : deux passes, les moities du paquet s'ecartent et se rejoignent
+      requestAnimationFrame(()=>{
+        const cards=[...stage.querySelectorAll('.ax-float')],d=Math.round(parseFloat(getComputedStyle(el).getPropertyValue('--rw'))*.62)||80;
+        cards.forEach((f,i)=>{const s=i%2?1:-1,o=s*d,r=s*7;
+          f.animate([{transform:'none',offset:0},{transform:`translateX(${o}px) rotate(${r}deg)`,offset:.22},{transform:'none',offset:.44},{transform:`translateX(${-o*.8}px) rotate(${-r}deg)`,offset:.66},{transform:'none',offset:.88},{transform:'none',offset:1}],{duration:900,delay:i*28,easing:'cubic-bezier(.4,0,.2,1)'});});
+      });
+      arsLater(()=>{arsStack=false;arsSync();},1150);
+      arsLater(()=>arsUnlock(el),1150+cards2(el)*45+800);
+    };
+    const cards2=el=>el.querySelectorAll('.ax-card').length;
+    if(old&&old.phase!=='idle'&&el0){
+      // le paquet se reforme d'abord : carte choisie comprise, tout retourne dans le deck
+      arsStack=true;arsBusy=true;el0.classList.add('busy');arsHold=false;arsSync();arsLater(start,950);
+    }else start();
+  }
+  /* finale : la carte choisie tourne sur elle-meme (vévé), detonation, l'arme s'illumine, le reste retourne dans le deck */
+  function arsFinale(){
+    if(!arsMotion()){arsHold=false;arsSync();return;}
+    arsHold=true;arsLit=false;arsBusy=true;arsClear();
+    arsLater(()=>{
+      const el=root&&root.querySelector('.lp-arx'),card=el&&el.querySelector('.ax-card.chosen'),stage=el&&el.querySelector('.ax-stage');
+      if(!card){arsHold=false;arsBusy=false;arsSync();return;}
+      el.classList.add('busy');card.classList.add('spin');
+      const fl=card.querySelector('.ax-flipper'),ft=card.querySelector('.ax-float');
+      fl.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(1260deg)'}],{duration:1500,easing:'cubic-bezier(.5,0,.2,1)'});
+      ft.animate([{transform:'scale(1)'},{transform:'scale(1.1)',offset:.55},{transform:'scale(1)'}],{duration:1500,easing:'ease-in-out'});
+      arsLater(()=>{
+        const c=root&&root.querySelector('.lp-arx .ax-card.chosen');if(!c)return;
+        arsLit=true;c.classList.remove('spin');c.classList.add('boom','lit');
+        c.querySelector('.ax-float').animate([{transform:'scale(1)'},{transform:'scale(1.14)',offset:.25},{transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.3,1)'});
+        arsPulse(c.closest('.ax-stage'),c,40);
+      },1480);
+      arsLater(()=>{arsHold=false;arsSync();},2650);
+      arsLater(()=>{arsLit=false;arsUnlock(root&&root.querySelector('.lp-arx'));},2650+9*40+1000);
+    },40);
   }
   function arsClick(act,b){
     const c=view.char,cfg=cfgOf(c);if(!cfg||c!=='philippa')return;
     const a=S(c).ars=S(c).ars||{phase:'idle',deck:[],rev:[],pick:null};
-    if(root.querySelector('.lp-ars.dealing'))return;
+    if(arsBusy)return;
     if(act==='ars-draw')return arsDraw(cfg);
     if(act!=='ars-card')return;
-    const i=+b.dataset.i,el=root.querySelector('.lp-ars');if(!el||!Number.isInteger(i)||i<0||i>=a.deck.length)return;
+    const i=+b.dataset.i,el=root.querySelector('.lp-arx');if(!el||!Number.isInteger(i)||i<0||i>=a.deck.length)return;
     if(a.phase==='pick'&&!a.rev.includes(i)&&a.rev.length<2){
       a.rev.push(i);if(a.rev.length===2)a.phase='choose';arsSync();saveQuiet(c);
-      if(arsMotion()){b.classList.add('revealing');setTimeout(()=>{if(b.isConnected)arsPulse(el,b,15);},360);setTimeout(()=>b.classList.remove('revealing'),850);}
+      const stage=el.querySelector('.ax-stage');
+      if(arsMotion())arsLater(()=>{const n=root&&root.querySelector(`.lp-arx .ax-card[data-i="${i}"]`);if(n)arsPulse(stage,n,16);},620);
       return;
     }
     if(a.phase==='choose'&&a.rev.includes(i)){
-      a.pick=i;a.phase='done';a.name=a.deck[i];
+      a.pick=i;a.phase='done';a.name=a.deck[i];arsHold=arsMotion();arsLit=false;
       if(!S(c).eq.includes(a.name))toggleEq(c,a.name);else{saveQuiet(c);render();}
-      const host=root&&root.querySelector('.lp-ars'),chosen=host&&host.querySelector('.lp-acard.chosen');
-      if(chosen&&arsMotion()){chosen.classList.add('invoking');arsPulse(host,chosen,28);setTimeout(()=>{if(chosen.isConnected)arsPulse(host,chosen,14);},420);}
+      arsFinale();
     }
   }
 

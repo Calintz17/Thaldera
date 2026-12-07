@@ -137,22 +137,6 @@ html[data-ui-theme] .lp-att .lp-attnote {margin:6px 0 0;text-align:left;padding-
 html[data-ui-theme] .lp-att > h3 small {margin-left:auto}
 @media (max-width:640px) {html[data-ui-theme] .lp-att .lp-attrow {grid-template-columns:minmax(0,1fr)}}
 
-/* 7. Arsenal du Pacte : cartes hextech x vévé de Gran Brijit, vertes, sans fioritures */
-@container (min-width:761px) {
-  html[data-ui-theme] .lp-ars .lp-ars-table {height:clamp(620px,66cqw,740px)}
-  html[data-ui-theme] .lp-ars .ars-ritual {top:52%}
-  html[data-ui-theme] .lp-ars .lp-pile {top:56%}
-}
-html[data-ui-theme] .lp-ars :is(.lp-acard,.ars-face,.ars-back,.ars-pc,.ars-float,.ars-flipper) {border-radius:3px}
-html[data-ui-theme] .lp-ars .ars-back {
-  background:
-    radial-gradient(ellipse at 50% 50%,#1f4a33 0%,#12271c 52%,#0a130f 100%);
-  border:0
-}
-html[data-ui-theme] .lp-ars .ars-back-orbit,html[data-ui-theme] .lp-ars .ars-back-seal {display:none}
-html[data-ui-theme] .lp-ars .ars-veve-card {width:62%;height:60%;filter:drop-shadow(0 0 7px #79e69170)}
-html[data-ui-theme] .lp-ars .ars-tarot-frame {z-index:5}
-
 /* 8. Mini fiche : titres or, commandes carrées, monnaies identiques à la fiche dépliée */
 html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child,
 html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {
@@ -345,3 +329,104 @@ html[data-ui-theme] .lp-sheet > * .lp-purse,html[data-ui-theme] .lp-main .lp-pur
 }
 html[data-ui-theme] .lp-main .lp-purse > .lp-lvh {padding:5px 12px 5px 26px!important;margin:0 0 8px!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:space-between}
 html[data-ui-theme] .lp-main .lp-purse > .lp-lvh small {font:400 11px 'Inter',system-ui,sans-serif;text-transform:none;letter-spacing:0;color:#a9a08c}
+
+/* 14. v349 Arsenal du Pacte : tarot hextech or et vert, paquet central, éventail, tirage animé */
+html[data-ui-theme] .lp-arx {display:grid;gap:14px;margin:0}
+html[data-ui-theme] .lp-arx .ax-block {
+  --fb:var(--panel);--ring:var(--panel-in);position:relative;isolation:isolate;padding:12px 16px 16px;box-sizing:border-box;
+  border:1px solid var(--hx-frame-edge);border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 4px var(--hx-frame-ring);
+  background:
+    var(--hx-coin) left 4px top 4px/30px 30px no-repeat,
+    var(--hx-coin-br) right 4px bottom 4px/30px 30px no-repeat,
+    linear-gradient(90deg,transparent,#e0b87a 22%,#e0b87a 78%,transparent) left 0 top 0/100% 1px no-repeat,
+    linear-gradient(180deg,transparent,var(--fb)) left 0 top 1px/100% 56px no-repeat,
+    repeating-linear-gradient(135deg,#d9af731c 0 1px,transparent 1px 8px) left 0 top 1px/100% 56px no-repeat,
+    var(--fb)
+}
+html[data-ui-theme] .lp-arx .ax-head {display:grid;justify-items:center;gap:3px;text-align:center;padding:2px 34px 0}
+html[data-ui-theme] .lp-arx .ax-kicker {font:600 11px/1.2 'Inter',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8fd9ad}
+html[data-ui-theme] .lp-arx .ax-head h2 {margin:0;font:700 22px/1.2 'Source Serif 4',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--hx-title)}
+html[data-ui-theme] .lp-arx .ax-note {margin:2px 0 0;min-height:2.8em;font:400 13px/1.4 'Inter',system-ui,sans-serif;color:#c9c0ac}
+html[data-ui-theme] .lp-arx .ax-progress {font:500 11px/1.2 'Inter',system-ui,sans-serif;letter-spacing:.08em;color:#a9a08c}
+html[data-ui-theme] .lp-arx .ax-gal > h3 {margin:0 0 10px;padding:4px 34px;font:700 13px/1.25 'Source Serif 4',Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title)}
+html[data-ui-theme] .lp-arx .ax-gal-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 16px;padding:4px 6px 2px;justify-items:center}
+html[data-ui-theme] .lp-arx .ax-gc {position:relative;width:100%;max-width:210px;aspect-ratio:2/3.25;container-type:inline-size}
+html[data-ui-theme] .lp-arx .ax-gc .ax-face {transform:none;box-shadow:0 8px 16px #000a}
+
+/* scène */
+html[data-ui-theme] .lp-arx .ax-stage {position:relative;width:100%;margin-top:8px}
+html[data-ui-theme] .lp-arx .ax-card {
+  position:absolute;left:50%;top:50%;padding:0;margin:0;border:0;background:none;color:inherit;cursor:pointer;
+  container-type:inline-size;perspective:1100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  border-radius:calc(var(--rw)*.071);will-change:transform;transition:transform .75s cubic-bezier(.22,.8,.25,1)
+}
+html[data-ui-theme] .lp-arx.snap .ax-card {transition:none!important}
+html[data-ui-theme] .lp-arx .ax-card[aria-disabled="true"] {cursor:default}
+html[data-ui-theme] .lp-arx.busy .ax-card {pointer-events:none}
+html[data-ui-theme] .lp-arx .ax-card:focus-visible {outline:2px solid #aef2c0;outline-offset:4px}
+html[data-ui-theme] .lp-arx :is(.ax-float,.ax-flipper) {position:absolute;inset:0;display:block;border-radius:7.1cqw}
+html[data-ui-theme] .lp-arx .ax-float {box-shadow:0 10px 22px #000b;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,filter .25s}
+html[data-ui-theme] .lp-arx .ax-flipper {transform-style:preserve-3d;transition:transform .8s cubic-bezier(.25,.68,.2,1)}
+html[data-ui-theme] .lp-arx .ax-card.flip .ax-flipper {transform:rotateY(180deg)}
+html[data-ui-theme] .lp-arx :is(.ax-face,.ax-back) {
+  position:absolute;inset:0;display:block;overflow:hidden;box-sizing:border-box;border-radius:7.1cqw;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden
+}
+html[data-ui-theme] .lp-arx .ax-face {transform:rotateY(180deg);background:#0b1c13 center/cover no-repeat}
+html[data-ui-theme] .lp-arx .ax-face[data-art="0"] {background-image:url(../img/ui/arsenal-card-0.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="1"] {background-image:url(../img/ui/arsenal-card-1.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="2"] {background-image:url(../img/ui/arsenal-card-2.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="3"] {background-image:url(../img/ui/arsenal-card-3.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="4"] {background-image:url(../img/ui/arsenal-card-4.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="5"] {background-image:url(../img/ui/arsenal-card-5.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="6"] {background-image:url(../img/ui/arsenal-card-6.webp)}
+html[data-ui-theme] .lp-arx .ax-face[data-art="7"] {background-image:url(../img/ui/arsenal-card-7.webp)}
+html[data-ui-theme] .lp-arx .ax-face::after {content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 70%,#050c09d6 100%)}
+html[data-ui-theme] .lp-arx .ax-back {background:radial-gradient(ellipse at 50% 50%,#1f4a33 0%,#12271c 52%,#0a130f 100%)}
+html[data-ui-theme] .lp-arx .ax-bveve {position:absolute;left:50%;top:50%;width:66%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px #79e69190);pointer-events:none}
+html[data-ui-theme] .lp-arx .ax-frame {position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+html[data-ui-theme] .lp-arx .ax-fveve {position:absolute;left:50%;top:44%;width:84%;transform:translate(-50%,-50%);opacity:.2;mix-blend-mode:screen;filter:drop-shadow(0 0 6px #79e69160);z-index:1;pointer-events:none}
+html[data-ui-theme] .lp-arx .ax-num {position:absolute;top:7.4%;left:0;right:0;z-index:3;text-align:center;font:600 8.6cqw/1 'Source Serif 4',Georgia,serif;letter-spacing:.1em;color:var(--hx-title);text-shadow:0 1px 5px #000}
+html[data-ui-theme] .lp-arx .ax-art {position:absolute;inset:17% 10% 25%;z-index:2;display:grid;place-items:center;min-width:0;min-height:0}
+html[data-ui-theme] .lp-arx .ax-weapon {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 6px #000a)}
+html[data-ui-theme] .lp-arx .ax-cap {position:absolute;left:11%;right:11%;bottom:7.5%;height:16%;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.4cqw;align-content:center;text-align:center}
+html[data-ui-theme] .lp-arx .ax-arc {font:600 4.3cqw/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;color:#8fd9ad;text-shadow:0 1px 4px #000}
+html[data-ui-theme] .lp-arx .ax-name {display:grid;align-items:center;font:600 7.4cqw/1.1 'Source Serif 4',Georgia,serif;color:#f3e6c8;text-wrap:balance;text-shadow:0 1px 4px #000}
+html[data-ui-theme] .lp-arx .ax-flash {position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:radial-gradient(circle,#effff4 0%,#7ff0b0 38%,transparent 72%)}
+
+/* états */
+html[data-ui-theme] .lp-arx .ax-card.choosable .ax-float {animation:axPulse 2.8s ease-in-out infinite}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-float {box-shadow:0 0 0 1px #8ff0b4,0 0 30px #3fe58a70,0 12px 24px #000b}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-weapon {filter:drop-shadow(0 0 4px #c4ffd9) drop-shadow(0 0 16px #35d27a);animation:axLit 2.6s ease-in-out infinite}
+@media (hover:hover) {
+  html[data-ui-theme] .lp-arx:not([data-phase="idle"]) .ax-card[aria-disabled="false"]:hover {z-index:90!important}
+  html[data-ui-theme] .lp-arx:not([data-phase="idle"]) .ax-card[aria-disabled="false"]:hover .ax-float {transform:translateY(-9%);box-shadow:0 0 0 1px #8ff0b4,0 0 24px #3fe58a55,0 12px 24px #000b}
+  html[data-ui-theme] .lp-arx[data-phase="idle"] .ax-card:hover .ax-float {filter:brightness(1.2)}
+}
+html[data-ui-theme] .lp-arx .ax-spinveve {position:absolute;left:50%;top:50%;width:150%;transform:translate(-50%,-50%);opacity:0;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 18px #5effa3)}
+html[data-ui-theme] .lp-arx .ax-card.spin .ax-spinveve {animation:axSpin 1.5s ease-in-out}
+html[data-ui-theme] .lp-arx .ax-boom {position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;border-radius:50%;box-sizing:border-box;opacity:0;pointer-events:none;z-index:7;border:3px solid #d2ffe0;box-shadow:0 0 36px #5effa3,inset 0 0 28px #5effa3;transform:translate(-50%,-50%) scale(0)}
+html[data-ui-theme] .lp-arx .ax-card.boom .ax-boom {animation:axBoom .85s ease-out}
+html[data-ui-theme] .lp-arx .ax-card.boom .ax-flash {animation:axFlash .7s ease-out}
+html[data-ui-theme] .lp-arx .ax-spark {position:absolute;width:4px;height:4px;border-radius:50%;background:#d6ffe4;box-shadow:0 0 8px #5effa3;pointer-events:none;z-index:400;animation:axSpark var(--t) ease-out forwards}
+@keyframes axPulse {0%,100%{box-shadow:0 0 0 1px #8ff0b4,0 0 12px #3fe58a40,0 10px 22px #000b}50%{box-shadow:0 0 0 1px #c4ffd9,0 0 28px #3fe58a88,0 10px 22px #000b}}
+@keyframes axLit {0%,100%{filter:drop-shadow(0 0 3px #c4ffd9) drop-shadow(0 0 10px #35d27a)}50%{filter:drop-shadow(0 0 6px #e6fff0) drop-shadow(0 0 24px #4ff09a)}}
+@keyframes axSpin {0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.5)}25%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) rotate(240deg) scale(1.35)}}
+@keyframes axBoom {0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
+@keyframes axFlash {0%{opacity:.95}100%{opacity:0}}
+@keyframes axSpark {from{opacity:1;transform:scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+
+/* bouton : même bouton vert animé que Soins, centré, au plus la largeur d'une carte */
+html[data-ui-theme] .lp-arx .ax-foot {display:flex;justify-content:center;padding:12px 0 2px}
+html[data-ui-theme] .lp-arx[data-phase="idle"] .ax-foot {display:none}
+html[data-ui-theme] .lp-arx .lp-cast.heal.ax-new {
+  --hx-edge:#5b9e7d;width:var(--rw,150px);min-width:max-content;max-width:100%;height:36px;min-height:36px;padding:2px 14px;
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  color:#c4f6da;background:linear-gradient(#294839,#112a26);border:1px solid #5b9e7d;font:700 13px 'Inter',system-ui,sans-serif
+}
+html[data-ui-theme] .lp-arx .lp-cast.heal.ax-new:hover {color:#e6fff0;background:linear-gradient(#32594a,#163530)}
+@media (prefers-reduced-motion:reduce) {
+  html[data-ui-theme] .lp-arx *,html[data-ui-theme] .lp-arx *::before,html[data-ui-theme] .lp-arx *::after {animation:none!important;transition:none!important}
+  html[data-ui-theme] .lp-arx .ax-spark {display:none}
+}

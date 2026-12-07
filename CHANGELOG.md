@@ -60,3 +60,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v346 : bloc Monnaies de la fiche depliee encadre (hextech) et place au-dessus des Notes.
 - v347 : attunement retire pour Echo de Guede Nibo, Scry Totem, Masque Voile-Peste et Pendentif du petit ronron.
 - v348 : attunement limite a La main du Reliquaire pour Philippa (pacte), Baton de l'Assistant retire de l'attunement de Harfang, doublon Lathander's Relic retire des objets de Jane.
+- v349 : Arsenal de Philippa refait sur la base hextech : cartes de tarot aux coins arrondis avec cadre or et filets verts, vevé de Gran Brijit sous l'arme, paquet central qui se déplie en éventail adaptatif, deux cartes révélées en haut, la carte choisie tourne sur elle-même (vevé), détonation, l'arme s'illumine, le reste retourne dans le paquet ; Nouveau tirage (bouton vert animé centré) reforme le paquet ; blocs tirage et Toutes tes cartes encadrés.

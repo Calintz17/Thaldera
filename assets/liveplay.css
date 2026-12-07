@@ -1044,64 +1044,6 @@ body>.lp-tip p {margin:5px 0;}
 
 /* v198 Arsenal : les arcanes de Gran Brijit */
 .lp-tabs.t6{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
-.lp-ars{position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;padding:22px 10px 12px;border:1px solid #324c40;border-radius:10px;background:radial-gradient(ellipse at 50% 42%,var(--tdc-659) 0%,var(--tdc-660) 35%,var(--tdc-661) 68%,var(--tdc-662) 100%);color:var(--tdc-663);box-sizing:border-box}
-.lp-ars .lp-ars-head{text-align:center;position:relative;z-index:2}
-.lp-ars .ars-kicker{display:block;color:var(--tdc-558);font:500 10px/1.3 'Inter',system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase}
-.lp-ars .lp-ars-head h2{margin:8px 0 5px;color:var(--tdc-664);font:500 30px/1.2 Georgia,serif;letter-spacing:.10em;text-transform:uppercase}
-.lp-ars .lp-ars-note{margin:0;color:var(--tdc-665);font:italic 15px/1.35 Georgia,serif}
-.lp-ars .ars-progress{display:block;color:var(--tdc-666);font:500 10px/1.4 'Inter',system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;margin-top:8px}
-.lp-ars .lp-ars-table{--card-w:clamp(180px,23cqw,290px);position:relative;width:100%;height:clamp(660px,72cqw,820px);isolation:isolate;overflow:visible}
-.lp-ars .ars-ritual{position:absolute;left:50%;top:43%;width:min(76%,620px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
-.lp-ars .lp-ars-ring,.lp-ars .ars-ritual-veve{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.lp-ars .lp-ars-ring{color:var(--tdc-667);opacity:.22;stroke-width:1.15;animation:ars198Orbit 92s linear infinite}
-.lp-ars .ars-ritual-veve{inset:18%;width:64%;height:64%;opacity:.13;filter:drop-shadow(0 0 12px #61d691);animation:ars198Veve 9s ease-in-out infinite}
-@keyframes ars198Orbit{to{transform:rotate(360deg)}}
-@keyframes ars198Veve{0%,100%{opacity:.12;transform:rotate(-4deg)}50%{opacity:.23;transform:rotate(4deg)}}
-.lp-ars .lp-acards{position:absolute;inset:0}
-.lp-ars .lp-acard{position:absolute;left:var(--ax);top:var(--ay);width:var(--card-w);aspect-ratio:2/3.25;padding:0;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;perspective:1200px;z-index:var(--az);transform:translate(-50%,-50%) translateY(var(--ad)) rotate(var(--ar)) scale(var(--as));transition:left .74s cubic-bezier(.19,1,.22,1),top .74s cubic-bezier(.19,1,.22,1),transform .74s cubic-bezier(.19,1,.22,1),opacity .45s;outline-offset:3px;box-sizing:border-box}
-.lp-ars .ars-float,.lp-ars .ars-flipper{position:absolute;inset:0;display:block;border-radius:inherit}
-.lp-ars .ars-float{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 12px 25px var(--tdc-271)}
-.lp-ars .ars-flipper{transform-style:preserve-3d;transition:transform .8s cubic-bezier(.25,.68,.2,1)}
-.lp-ars .lp-acard.flip .ars-flipper{transform:rotateY(180deg)}
-.lp-ars .ars-face,.lp-ars .ars-back{display:block;position:absolute;inset:0;border:1px solid #708b76;border-radius:10px;overflow:hidden;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.lp-ars .ars-face{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 42%,#263d2e 0%,#16241f 37%,#101a17 71%,#0b1210 100%)}
-.lp-ars .ars-back{background:radial-gradient(ellipse at 50% 48%,#254632 0%,#13241b 44%,#101916 76%,#0b100f 100%)}
-.lp-ars .ars-back-orbit{position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #84bc9266;border-radius:50%;box-sizing:border-box}
-.lp-ars .ars-back-orbit::after{content:"";position:absolute;inset:8px;border:1px dotted #a7d6a38c;border-radius:50%}
-.lp-ars .ars-veve-card{position:absolute;left:50%;top:50%;width:67%;height:65%;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 0 9px #79e69186)}
-.lp-ars .ars-back-seal{position:absolute;bottom:9%;left:0;right:0;text-align:center;color:#a6c69d;font:normal 13px Georgia,serif}
-.lp-ars .ars-num{position:absolute;top:6%;left:10%;right:10%;text-align:center;color:var(--tdc-675);font:500 21px/1 Georgia,serif;letter-spacing:.14em;text-shadow:0 1px 5px var(--tdc-46)}
-.lp-ars .ars-art{position:absolute;inset:14% 6% 25%;display:grid;place-items:center;min-width:0;min-height:0}
-.lp-ars .ars-weapon{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:none!important;opacity:1!important;transform:none!important;pointer-events:none}
-.lp-ars .ars-caption{position:absolute;left:8%;right:8%;bottom:6%;height:18%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;align-items:center;text-align:center;box-sizing:border-box;border-top:1px solid var(--tdc-676);padding-top:7px;background:linear-gradient(180deg,var(--tdc-677),var(--tdc-678))}
-.lp-ars .ars-arcane{font:500 11px/1.1 Georgia,serif;letter-spacing:.13em;color:var(--tdc-679);white-space:normal}
-.lp-ars .ars-name{font:500 clamp(13px,1.35cqw,18px)/1.13 Georgia,serif;color:var(--tdc-141);overflow-wrap:normal;hyphens:auto;text-shadow:0 1px 4px var(--tdc-46)}
-.lp-ars .lp-acard[aria-disabled="true"]{cursor:default}
-.lp-ars .lp-acard.muted{opacity:1;pointer-events:none}
-.lp-ars .lp-acard.dim{opacity:1;pointer-events:none}
-.lp-ars .lp-acard.choosable .ars-float,.lp-ars .lp-acard.chosen .ars-float{box-shadow:0 0 0 1px #91e3ae,0 0 24px #65d79765,0 14px 26px #0009;animation:ars198Glow 3s ease-in-out infinite}
-.lp-ars .lp-acard.choosable .ars-face,.lp-ars .lp-acard.chosen .ars-face{border-color:#b1e6b7}
-.lp-ars .lp-acard.invoking .ars-float{animation:ars198Invoke 1.05s cubic-bezier(.2,.7,.25,1) both,ars198Glow 3s 1.05s ease-in-out infinite}
-@keyframes ars198Glow{0%,100%{box-shadow:0 0 0 1px #91e3ae,0 0 17px #65d79750,0 14px 26px #0009}50%{box-shadow:0 0 0 1px #c5f8c9,0 0 32px #65d7978c,0 14px 26px #0009}}
-@keyframes ars198Arc{0%{stroke-dashoffset:0;opacity:.1}14%{opacity:.85}27%{opacity:.28}41%{opacity:.85}62%{opacity:.18}84%{opacity:.72}100%{stroke-dashoffset:-164;opacity:.1}}
-@keyframes ars198Invoke{0%{transform:scale(.97);box-shadow:0 0 0 1px #d1ffdf,0 0 90px #6aff9d88}42%{transform:translateY(-9px) scale(1.035);box-shadow:0 0 0 2px #e0ffde,0 0 58px #92ffafbb}100%{transform:none;box-shadow:0 0 0 1px #91e3ae,0 0 24px #65d79765}}
-@media(hover:hover){.lp-ars .lp-acard[aria-disabled="false"]:hover{z-index:60}.lp-ars .lp-acard[aria-disabled="false"]:hover .ars-float{transform:translateY(-24px) scale(1.045);box-shadow:0 0 0 1px #b1f8c4,0 0 33px #5effa377,0 12px 27px #0009}.lp-ars .lp-acard.flip[aria-disabled="false"]:hover .ars-float{transform:translateY(-8px) scale(1.035)}.lp-ars .lp-pile:hover{filter:drop-shadow(0 0 22px #75ff9a85)}}
-.lp-ars .lp-acard:focus-visible{z-index:61;outline:2px solid #aef2c0}
-.lp-ars .lp-pile:focus-visible{outline:2px solid var(--tdc-682);outline-offset:8px}
-.lp-ars .lp-pile{position:absolute;left:50%;top:47%;width:calc(var(--card-w)*.88);aspect-ratio:2/3.25;transform:translate(-50%,-50%);display:none;box-sizing:border-box;padding:0;border:0;background:none;cursor:pointer;z-index:60;transition:filter .25s}
-.lp-ars[data-phase="idle"] .lp-pile,.lp-ars .lp-pile.show{display:block}
-.lp-ars .ars-pc{display:block;position:absolute;inset:0;border-radius:10px;box-shadow:0 4px 8px var(--tdc-195);transform:translate(calc(var(--pi)*-1px),calc(var(--pi)*-1px))}
-.lp-ars .ars-cta{position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%);color:var(--tdc-683);font:500 13px/1.2 'Inter',system-ui,sans-serif;letter-spacing:.07em;white-space:nowrap;padding:9px 16px;border:1px solid var(--tdc-684);border-radius:5px;background:var(--tdc-685)}
-.lp-ars .lp-pile.show .ars-cta{display:none}
-.lp-ars.dealing .lp-acards,.lp-ars.dealing .lp-ars-foot,.lp-ars.dealing .lp-pile{pointer-events:none}
-.lp-ars.dealing .lp-acard{transition:none!important}
-.lp-ars .ars-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--tdc-686);box-shadow:0 0 6px var(--tdc-687);pointer-events:none;z-index:80;animation:ars198Spark var(--t) ease-out forwards}
-@keyframes ars198Spark{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
-.lp-ars .lp-ars-foot{display:flex;justify-content:flex-end;align-items:center;min-height:35px;padding:0 6px;position:relative;z-index:70}
-.lp-ars .lp-ars-foot .lp-cast{min-height:36px}
-@container(max-width:760px){.lp-ars .lp-ars-table{--card-w:clamp(145px,37cqw,255px);height:clamp(630px,120cqw,820px)}.lp-ars .lp-acard{left:var(--mx);top:var(--my);transform:translate(-50%,-50%) translateY(var(--md)) rotate(var(--mr)) scale(var(--ms))}.lp-ars .ars-name{font-size:clamp(12px,2.1cqw,17px)}.lp-ars .ars-num{font-size:17px}.lp-ars .ars-arcane{font-size:10px}.lp-ars .ars-ritual{top:38%;width:95%}}
-@container(max-width:420px){.lp-ars .lp-ars-table{--card-w:44cqw;height:590px}.lp-ars .lp-ars-head h2{font-size:23px}.lp-ars .ars-name{font-size:12px}.lp-ars .ars-arcane{font-size:8px}.lp-ars .ars-caption{gap:2px;padding-top:4px;height:22%;bottom:6%}.lp-ars .ars-art{bottom:29%}.lp-ars .ars-num{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.lp-ars *,.lp-ars *::before,.lp-ars *::after{animation:none!important;transition:none!important}.lp-ars .ars-electric,.lp-ars .ars-spark{display:none}}
 /* v199 Liveplay mobile iOS : scroll, onglets, en-tete, popups, zoom des champs */
 @media (max-width: 900px) {
   html:has(body.live-reading) { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
@@ -1131,52 +1073,8 @@ body>.lp-tip p {margin:5px 0;}
 }
 
 /* v200 Arsenal: illustrated tarot, independent canonical artwork and typography */
-.lp-ars .ars-tarot-frame{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-.lp-ars .ars-face,.lp-ars .ars-back{border:0;border-radius:10px}
-.lp-ars .ars-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 49%,transparent 42%,#04100b45 85%);z-index:1}
-.lp-ars .ars-num{top:5%;font:500 clamp(20px,3cqw,38px)/1 Georgia,serif;letter-spacing:.08em;color:var(--tdc-266);z-index:3;text-shadow:0 2px 6px var(--tdc-46)}
-.lp-ars .ars-face>.ars-arcane{position:absolute;top:15%;left:7%;right:7%;text-align:center;z-index:3;font:500 clamp(9px,1.05cqw,14px)/1.15 Georgia,serif;letter-spacing:.14em;color:#a9d5af;text-shadow:0 1px 5px #000}
-.lp-ars .ars-art{inset:21% 5% 21%;z-index:2}
-.lp-ars .ars-weapon{object-fit:contain;filter:none!important;opacity:1!important;transform:none!important}
-.lp-ars .ars-caption{left:7%;right:7%;bottom:5%;height:15%;z-index:3;grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:6px 3px 1px;border-top:1px solid var(--tdc-689);background:linear-gradient(180deg,var(--tdc-690),var(--tdc-691))}
-.lp-ars .ars-name{font:500 clamp(13px,1.65cqw,20px)/1.12 Georgia,serif;text-wrap:balance;overflow-wrap:normal;color:var(--tdc-321)}
-.lp-ars .ars-back{background:radial-gradient(ellipse at 50% 48%,#254632 0%,#13241b 44%,#101916 76%,#07120d 100%)}
-.lp-ars .ars-back-orbit{border-color:#9fc4a37a}
-.lp-ars .ars-back-orbit::after{border-color:#92bb9580}
-.lp-ars .ars-aura{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 12px var(--tdc-693),0 0 32px var(--tdc-694);transition:opacity .25s}
-.lp-ars .lp-acard.choosable .ars-aura,.lp-ars .lp-acard.chosen .ars-aura,.lp-ars .lp-acard.revealing .ars-aura{opacity:1;animation:ars200Aura 3.2s ease-in-out infinite}
-@keyframes ars200Aura{0%,100%{opacity:.48;transform:scale(1)}50%{opacity:.95;transform:scale(1.012)}}
-.lp-ars .lp-acard.choosable .ars-float,.lp-ars .lp-acard.chosen .ars-float{animation:none;box-shadow:0 0 0 1px #91e3ae,0 12px 26px #0009}
-.lp-ars .lp-acard.invoking .ars-float{animation:ars198Invoke 1.05s cubic-bezier(.2,.7,.25,1) both}
-.lp-ars.dealing .lp-acard{will-change:transform;pointer-events:none}
-.lp-ars.dealing .ars-float{transition:none!important}
-@media(hover:hover){.lp-ars .lp-acard[aria-disabled="false"]:hover .ars-aura{opacity:1}}
-@container(max-width:760px){.lp-ars .ars-num{font-size:clamp(20px,4cqw,30px)}.lp-ars .ars-face>.ars-arcane{font-size:clamp(8px,1.6cqw,12px)}.lp-ars .ars-name{font-size:clamp(12px,2.1cqw,17px)}}
-@container(max-width:420px){.lp-ars .ars-num{font-size:19px}.lp-ars .ars-face>.ars-arcane{font-size:8px;letter-spacing:.08em}.lp-ars .ars-name{font-size:11px}.lp-ars .ars-caption{height:20%;bottom:5%}.lp-ars .ars-art{bottom:26%}}
-@media(prefers-reduced-motion:reduce){.lp-ars .ars-aura{animation:none!important;transition:none!important}}
 
 /* v201 Arsenal: actual illustrated raster backgrounds; opaque inactive cards */
-.lp-ars .ars-face{background-color:#0b1c13;background-image:url('../img/ui/arsenal-tarot-atlas.webp?v=201');background-size:400% 200%;background-repeat:no-repeat;border:1px solid #6c9778}
-.lp-ars .ars-face[data-arc-art="0"]{background-position:0% 0%}
-.lp-ars .ars-face[data-arc-art="1"]{background-position:33.333333% 0%}
-.lp-ars .ars-face[data-arc-art="2"]{background-position:66.666667% 0%}
-.lp-ars .ars-face[data-arc-art="3"]{background-position:100% 0%}
-.lp-ars .ars-face[data-arc-art="4"]{background-position:0% 100%}
-.lp-ars .ars-face[data-arc-art="5"]{background-position:33.333333% 100%}
-.lp-ars .ars-face[data-arc-art="6"]{background-position:66.666667% 100%}
-.lp-ars .ars-face[data-arc-art="7"]{background-position:100% 100%}
-.lp-ars .ars-face::after{background:linear-gradient(180deg,#07110d44 0%,transparent 23%,transparent 76%,#07110d4d 100%);z-index:1}
-.lp-ars .ars-num{top:4.5%;left:0;right:0;font:500 clamp(20px,2.4cqw,31px)/1 Georgia,serif;text-shadow:0 1px 5px var(--tdc-46),0 0 12px var(--tdc-46);color:var(--tdc-56)}
-.lp-ars .ars-art{inset:19% 6% 20%;z-index:2}
-.lp-ars .ars-caption{left:6%;right:6%;bottom:4%;height:13%;border:0;padding:2px 4px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:3px;background:none}
-.lp-ars .ars-caption .ars-arcane{font:500 clamp(8px,.9cqw,12px)/1 Georgia,serif;letter-spacing:.13em;color:var(--tdc-695);white-space:normal;text-shadow:0 1px 4px var(--tdc-46)}
-.lp-ars .ars-caption .ars-name{font:500 clamp(12px,1.35cqw,18px)/1.08 Georgia,serif;text-shadow:0 1px 4px var(--tdc-46);color:var(--tdc-54)}
-.lp-ars .ars-back{background-color:#0d1d14;background-image:radial-gradient(ellipse at 50% 48%,#254632 0%,#13241b 44%,#101916 76%,#07120d 100%)}
-.lp-ars .lp-acard.muted,.lp-ars .lp-acard.dim{opacity:1!important;pointer-events:none}
-.lp-ars .lp-acard.muted .ars-back::after,.lp-ars .lp-acard.dim .ars-back::after,.lp-ars .lp-acard.dim .ars-face::after{content:"";position:absolute;inset:0;background:#030d08a6;border-radius:inherit;pointer-events:none;z-index:6}
-.lp-ars .lp-acard.dim .ars-aura,.lp-ars .lp-acard.muted .ars-aura{opacity:0}
-@container(max-width:760px){.lp-ars .ars-caption .ars-name{font-size:clamp(11px,1.8cqw,16px)}.lp-ars .ars-caption .ars-arcane{font-size:clamp(8px,1.4cqw,11px)}}
-@container(max-width:420px){.lp-ars .ars-num{font-size:18px}.lp-ars .ars-caption{bottom:4%;height:16%;gap:2px}.lp-ars .ars-caption .ars-name{font-size:10px}.lp-ars .ars-caption .ars-arcane{font-size:8px;letter-spacing:.06em}.lp-ars .ars-art{bottom:23%}}
 /* v205 Liveplay mobile : la scene du site a touch-action:none (pan/zoom de la carte). Dans la fiche, le doigt doit pouvoir defiler. */
 body.live-reading .stage, body.live-reading #scene .stage, body.live-reading .livepage { touch-action: pan-y pinch-zoom !important; }
 body.live-reading .livepage { touch-action: manipulation !important; }
@@ -1304,10 +1202,6 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 /* palette des status (v276) */
 .lp-stpill.s-bane { --sc: #b58cff; } .lp-stpill.s-cursed { --sc: #7a3fd6; } .lp-stpill.s-hex { --sc: #d046e8; } .lp-stpill.s-burning { --sc: #ff3b30; } .lp-stpill.s-paralyzed { --sc: #ffffff; } .lp-stpill.s-charmed { --sc: #ff82b8; } .lp-stpill.s-blinded { --sc: #3b82ff; } .lp-stpill.s-poisoned { --sc: #4ddb4d; } .lp-stpill.s-unsettled { --sc: #3fd0c0; } .lp-stpill.s-grappled { --sc: #ff9f43; }
 
-.lp-ars .ars-gal { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(112,139,118,.35); }
-.lp-ars .ars-gal h3 { margin: 0 0 16px; font: 600 13px/1 Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: #a9d5af; }
-.lp-ars .ars-gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
-.lp-ars .ars-gal .lp-acard { position: relative; left: auto; top: auto; width: 100%; transform: none; cursor: default; pointer-events: none; }
 
 /* v279 : retour visuel sur les boutons de lancer */
 .lp-cast, [data-act="cast"] { transition: filter .15s, box-shadow .15s, transform .08s; }
