@@ -11501,6 +11501,7 @@
     "alias": [
       "guerrier crocodile"
     ],
+    "tailleAsset": "groupe",
     "img": "img/pnj/guerrier-crocodile.webp",
     "attitude": "hostile",
     "teinte": "#3a5a3a",

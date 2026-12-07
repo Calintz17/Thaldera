@@ -10,6 +10,7 @@ Sortie : img/presentations/<id>.webp (1600 x 1200).
 Le paysage suit la regle du Codex : galerie du PNJ, sinon celle de son lieu, sinon la plus proche.
 Le sous-titre vient du titre du PNJ (tools/presentation/sous-titres.json pour les titres trop longs),
 complete par le lieu quand le titre est court. Surcharges par id : tools/presentation/overrides.json.
+"tailleAsset": "mini" (petit) ou "groupe" (asset multiple, quasi pleine page) dans la fiche.
 Polices : tools/presentation/fonts (fichiers locaux non publies, repli sur des polices libres).
 """
 import asyncio, colorsys, glob, json, os, re, sys
@@ -109,7 +110,7 @@ def jobs(by, only):
         if not land or PH in land or not (ROOT / land).exists() or not (ROOT / e['img']).exists():
             skipped.append(i); continue
         out.append(dict(id=i, paysage=land, pnj=e['img'], titre=o.get('titre') or clean(e['nom']), sous=o.get('sous') or subtitle(by, e, short),
-                        couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini'))
+                        couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe'))
     return out, skipped
 
 def ovl_jobs(by, only):
@@ -121,7 +122,7 @@ def ovl_jobs(by, only):
         if e.get('type') != 'pnj' or (only and i not in only): continue
         o = ov.get(i, {})
         base = dict(titre=o.get('titre') or clean(e['nom']), couleur=o.get('couleur'),
-                    cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini')
+                    cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe')
         steps = e.get('etapes') or (e.get('formes') if e.get('formes') and len(e['formes']) > 1 else None)
         if steps:
             for k, f in enumerate(steps):
@@ -154,7 +155,7 @@ async def render(items, overlay=False):
                   const a=document.getElementById('bg'),b=document.getElementById('pnj');
                   b.onload=ok;b.onerror=ok;b.src=pnj;
                   if(!ovl){a.onload=ok;a.onerror=ok;a.src=bg;}})""",
-                    [(ROOT / it['paysage']).resolve().as_uri() if not overlay else '', pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else None, overlay])
+                    [(ROOT / it['paysage']).resolve().as_uri() if not overlay else '', pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else '1100px' if it.get('groupe') else None, overlay])
                 await pg.wait_for_timeout(150)
                 d = OVL if overlay else OUT
                 png = d / (it['id'] + '.png')
