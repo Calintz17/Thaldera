@@ -679,9 +679,13 @@
       g.restore();
     }
     V.stormBolt = () => { wxBolt = boltMake(); wxFlash = Math.max(wxFlash, 1); };
+    let wxLow = false, wxCost = 0;
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
       wxRaf = requestAnimationFrame(wxTick);
+      /* machine lente : si une image de météo coûte plus de 10 ms de script, on passe à ~30 images/s (retour à 60 sous 5 ms) ; le mouvement suit le temps réel, rien ne ralentit */
+      if (wxLow && now - wxLast < 30) return;
+      const w0 = performance.now(); queueMicrotask(() => { wxCost = wxCost * .85 + (performance.now() - w0) * .15; if (wxCost > 10) wxLow = true; else if (wxCost < 5) wxLow = false; });
       const dt = Math.min(.05, (now - wxLast) / 1000); wxLast = now; wxT += dt;
       const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = root.clientWidth, ch = root.clientHeight;
       if (wxc.width !== Math.round(cw * dpr) || wxc.height !== Math.round(ch * dpr)) { wxc.width = Math.round(cw * dpr); wxc.height = Math.round(ch * dpr); }
@@ -700,15 +704,17 @@
         const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1700, Math.round((250 + I * 1500) * area));
         const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : R * rnd(.96, 1.04), k: rnd(.6, 1.4), sz: rnd(.7, 1.5), al: rnd(.5, 1) });
         while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N;
-        const sp = R * (.55 + wl * 1.3 + I * .35);
+        const sp = R * (.55 + wl * 1.3 + I * .35), bk = [];
         wxParts.forEach(q => {
           const u = q.r / R; q.r -= sp * q.k * (.25 + u * 1.5) * dt;
           if (q.r < R * .015) { Object.assign(q, mk(false)); return; }
           const L = (3 + u * 34 * (.6 + wl * .8)) * sc * q.k, hw = (.45 + u * 2.1 * (.7 + I * .6)) * sc * q.sz, ca = Math.cos(q.a), sa = Math.sin(q.a), hr = q.r, tr = q.r + L;
           const hx = cx + ca * hr, hy = cy + sa * hr, tx = cx + ca * tr, ty = cy + sa * tr, nx = -sa, ny = ca;
-          g.fillStyle = `rgba(${col},${al * q.al * Math.min(1, .35 + u * 1.2)})`;
-          g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx + nx * hw, hy + ny * hw); g.arc(hx, hy, hw, q.a + Math.PI / 2, q.a + Math.PI * 1.5, false); g.closePath(); g.fill();
+          /* gouttes regroupées par niveau d'opacité (1/12) : un seul tracé et un seul remplissage par niveau au lieu d'un par goutte */
+          const lv = Math.round(al * q.al * Math.min(1, .35 + u * 1.2) * 12); if (lv < 1) return;
+          const P = bk[lv] || (bk[lv] = new Path2D()); P.moveTo(tx, ty); P.lineTo(hx + nx * hw, hy + ny * hw); P.arc(hx, hy, hw, q.a + Math.PI / 2, q.a + Math.PI * 1.5, false); P.closePath();
         });
+        bk.forEach((P, lv) => { if (P) { g.fillStyle = `rgba(${col},${lv / 12})`; g.fill(P); } });
         if (I >= .8) {
           if (!wxNext) wxNext = wxT + rnd(1.5, 4);
           if (wxT >= wxNext) { wxFlash = 1; if (!wxBolt && wxT - wxBoltLast > 10 && Math.random() < .4) { wxBolt = boltMake(); wxBoltLast = wxT; } wxNext = wxT + rnd(2.5, 7) * (1.3 - I * .6); if (Math.random() < .4) setTimeout(() => { wxFlash = Math.max(wxFlash, .7); }, 160); }
@@ -1369,7 +1375,7 @@
       const c = cell(), cases = Math.hypot(t.d.x - o.x, t.d.y - o.y) / c, ft = Math.round(cases * 5 / 5) * 5;
       const ax = X(o.x), ay = Y(o.y), bx = X(t.d.x), by = Y(t.d.y);
       dl.hidden = false;
-      dl.innerHTML = `<svg width="${r.width}" height="${r.height}"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle cx="${ax}" cy="${ay}" r="4"/></svg><b style="left:${er.left - r.left + er.width / 2}px;top:${er.top - r.top - 8}px">${ft} ft<small>${Math.round(cases * 10) / 10} case${cases >= 2 ? 's' : ''}</small></b>`;
+      dl.innerHTML = `<svg width="${r.width}" height="${r.height}"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle cx="${ax}" cy="${ay}" r="4"/></svg><b style="left:${er.left - r.left + er.width / 2}px;top:${er.top - r.top - 8}px">${ft} ft</b>`;
     }
     function renderMeas() {
       els.forEach(el => el.classList.remove('mh'));

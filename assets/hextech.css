@@ -1010,13 +1010,14 @@ html[data-ui-theme] :is(.lp-gem:not(.pact),.lp-headpip:has(.i-slot),.lp-pip:not(
   box-shadow:0 0 6px rgb(var(--slot-rgb)/.75);
   background:rgb(var(--slot-rgb)/.48);
 }
-html[data-ui-theme] :is(.lp-gem:not(.pact),.lp-headpip:has(.i-slot),.lp-pip:not(.pact),.lp-chargepip):not(.used)::before {animation:codex-slot 2.1s ease-in-out infinite alternate}
+/* pulsation : seul l'opacité varie (animée par le compositeur, aucun repaint du thread principal) ; l'état clair est l'état de base */
+html[data-ui-theme] :is(.lp-gem:not(.pact),.lp-headpip:has(.i-slot),.lp-pip:not(.pact),.lp-chargepip):not(.used)::before {box-shadow:0 0 8px rgb(var(--slot-rgb)/1);background:rgb(var(--slot-rgb)/.9);animation:codex-slot 2.1s ease-in-out infinite alternate}
 html[data-ui-theme] :is(.lp-gem:not(.pact),.lp-headpip:has(.i-slot),.lp-chargepip) > * {display:none}
 html[data-ui-theme] :is(.lp-chargepip,.lp-gp:has(.lp-neutralpip)){--slot-rgb:231 184 102}
 html[data-ui-theme] .lp-gp .lp-neutralpip {width:8px;height:8px;border-radius:1px;background:#d6ad66}
 html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip).used {filter:grayscale(1);opacity:.45}
 html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip):hover {transform:none;filter:brightness(1.2)}
-@keyframes codex-slot {to{box-shadow:0 0 8px rgb(var(--slot-rgb)/1);background:rgb(var(--slot-rgb)/.9)}}
+@keyframes codex-slot {from{opacity:.5}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   html[data-ui-theme] :is(.lp-cast,.lp-addobj,.top .nav a,.top .nav .qbtn,a.wcrest)::after,
   html[data-ui-theme] :is(.lp-gem,.lp-headpip,.lp-pip,.lp-chargepip)::before {animation:none!important}
@@ -1264,8 +1265,8 @@ html[data-ui-theme] :is(.lp-gem.pact,.lp-pip.pact,.lp-headpip:has(.i-pact))::bef
   content:"";width:6px;height:6px;rotate:45deg;border:1px solid #ef91ec;background:#d551d3;box-shadow:0 0 5px #d551d3;
 }
 html[data-ui-theme] :is(.lp-gem.pact,.lp-headpip:has(.i-pact)) > * {display:none}
-html[data-ui-theme] :is(.lp-gem.pact,.lp-pip.pact,.lp-headpip:has(.i-pact)):not(.used)::before {animation:hx-pact 2.1s ease-in-out infinite alternate}
-@keyframes hx-pact {to{box-shadow:0 0 8px #f28cf1;background:#ef91ec}}
+html[data-ui-theme] :is(.lp-gem.pact,.lp-pip.pact,.lp-headpip:has(.i-pact)):not(.used)::before {box-shadow:0 0 8px #f28cf1;background:#ef91ec;animation:hx-pact 2.1s ease-in-out infinite alternate}
+@keyframes hx-pact {from{opacity:.5}to{opacity:1}}
 
 html[data-ui-theme] .lp-itemcard{
   --hx-card-tone:var(--armor-color,#a99579);
