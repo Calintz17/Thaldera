@@ -1075,9 +1075,10 @@
       const items = [], wl = gm && at.closest && at.closest('.vtt-wl');
       if (wl && !tk) { const x = S.walls.get(wl.dataset.id); if (x) {
         const up = () => { saveWall(x.id); paintWalls(); };
-        if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); Object.keys(LAMPC).forEach(k => { if ((x.d.c || 'y') !== k) items.push(['Couleur : ' + LAMPC[k][0], () => { x.d.c = k; up(); }]); }); }
+        if (x.d.k === 'pin') { if (gm) { items.push(['Renommer le repère', () => { const n = window.prompt('Nom du repère', x.d.n || ''); if (n != null) { x.d.n = n.trim(); up(); } }]); items.push([x.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (MJ seul)', () => { x.d.gm = !x.d.gm; up(); }]); items.push(['Supprimer le repère', () => delWall(x.id), 'danger']); } }
+        else if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); Object.keys(LAMPC).forEach(k => { if ((x.d.c || 'y') !== k) items.push(['Couleur : ' + LAMPC[k][0], () => { x.d.c = k; up(); }]); }); }
         else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
-        items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
+        if (x.d.k !== 'pin') items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
       if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.ow) { const zid = tk.dataset.id; items.push(['Supprimer la zone', () => { delTok(zid); sel.delete(zid); paintSel(); }, 'danger']); }
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
@@ -1105,6 +1106,7 @@
       } else if (!tk && !wl) {
         items.push(['Ping ici', () => doPing(w.x, w.y, false)]);
         if (gm) items.push(['Focus ping : recentrer tous les joueurs', () => doPing(w.x, w.y, true)]);
+        if (gm) items.push(['Poser un repère ici…', () => { const n = window.prompt('Nom du repère (ex : Auberge du Cormoran)', ''); if (n != null && n.trim()) addPin(w, n.trim()); }]);
       }
       if (!items.length) return;
       const mb = (it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`;
@@ -1201,7 +1203,7 @@
     /* murs, fenetres, portes, lumieres, brouillard */
     let pen = null, penKind = 'wall', penPrev = null, prevFog = false;
     const penOpts = { lock: false, sec: false, lr: 40, lc: 'y' };
-    const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'], light: ['Lampe', '#ffe27a'] };
+    const WK = { wall: ['Mur', '#ff9a4d'], win: ['Fenêtre', '#6fd3ff'], door: ['Porte', '#f2d78d'], light: ['Lampe', '#ffe27a'], pin: ['Repère', '#e8c46a'] };
     const GLY = {
       door: '<rect x="-5" y="-7" width="10" height="14" rx="1"/><circle cx="2.5" cy=".5" r="1" fill="currentColor" stroke="none"/>',
       doorO: '<path d="M-5 -7L3 -5v14l-8-2z"/><path d="M-5 -7V7"/>',
@@ -1215,11 +1217,19 @@
       const g = d.k === 'door' ? (d.open ? GLY.doorO : GLY.door) : (d.open ? GLY.winO : GLY.win);
       return `<g class="vtt-wi vtt-wl" data-id="${esc(w.id)}" transform="translate(${mx} ${my}) scale(${sk})"><g class="ic"><circle r="13" fill="#0a1220" fill-opacity=".92" stroke="${c}" stroke-width="2"${d.sec ? ' stroke-dasharray="3 3"' : ''}/><g stroke="${c}" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" color="${c}" transform="scale(.9)">${g}</g>${d.lock && !d.open ? `<g transform="translate(9 9)" stroke="#ff7a86" color="#ff7a86" stroke-width="1.4" fill="none"><circle r="6.5" fill="#0a1220" stroke="#ff7a86"/><g transform="scale(.75)">${GLY.lock}</g></g>` : ''}</g></g>`;
     }
+    /* reperes : epingles posees par le MJ (lieux a retenir). Coordonnees normalisees nx, ny = memes que les pos de l'atlas. */
+    function pinSvg(w) {
+      const d = w.d, sk = 1 / cam.k, hid = !!d.gm, n = String(d.n || ''), tw = Math.round(n.length * 6.8 + 18), c = hid ? '#9aa6b8' : '#e8c46a';
+      const lab = n ? `<g transform="translate(17 -27)"><rect width="${tw}" height="22" rx="4" fill="#0a1220" fill-opacity=".9" stroke="${c}" stroke-opacity=".7" stroke-width="1"${hid ? ' stroke-dasharray="3 3"' : ''}/><text x="9" y="15" fill="#f4ead2" font-size="12.5" font-weight="600" style="font-family:inherit">${esc(n)}</text></g>` : '';
+      return `<g class="vtt-wl vtt-pin${hid ? ' hid' : ''}" data-id="${esc(w.id)}" transform="translate(${d.x1} ${d.y1}) scale(${sk})"${hid ? ' opacity=".7"' : ''}><path d="M0 0C-8 -11 -12 -17 -12 -23a12 12 0 1 1 24 0c0 6 -4 12 -12 23z" fill="#0a1220" stroke="${c}" stroke-width="2.2"${hid ? ' stroke-dasharray="4 3"' : ''}/><circle cy="-23" r="4.5" fill="${c}"/>${hid ? '<path d="M-6 -29L6 -17" stroke="#0a1220" stroke-width="3.4" stroke-linecap="round"/><path d="M-6 -29L6 -17" stroke="#ff7a86" stroke-width="1.8" stroke-linecap="round"/>' : ''}${lab}</g>`;
+    }
+    function addPin(w, label) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'pin', x1: w.x, y1: w.y, x2: w.x, y2: w.y, n: label, gm: false, nx: +(w.x / (W || 1)).toFixed(4), ny: +(w.y / (H || 1)).toFixed(4) } }); saveWall(id); paintWalls(); }
     function paintWalls() {
       wallsEl.setAttribute('width', W || 1); wallsEl.setAttribute('height', H || 1);
       let h = '';
       S.walls.forEach(w => {
         const d = w.d, c = (WK[d.k] || WK.wall)[1];
+        if (d.k === 'pin') { if (d.gm && !gm) return; h += pinSvg(w); return; }
         if (d.k === 'light') {
           if (!gm) return;
           const r = (+d.r || 40) / 5 * cell(), lcol = lampOf(d)[1];
@@ -1239,7 +1249,7 @@
     const paintPen = () => { penPrev = null; paintWalls(); };
     function penPt(x, y, free) {
       let best = null, bd = 12 / cam.k;
-      S.walls.forEach(w => { if (w.d.k === 'light') return; [[w.d.x1, w.d.y1], [w.d.x2, w.d.y2]].forEach(p => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = { x: p[0], y: p[1] }; } }); });
+      S.walls.forEach(w => { if (w.d.k === 'light' || w.d.k === 'pin') return; [[w.d.x1, w.d.y1], [w.d.x2, w.d.y2]].forEach(p => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = { x: p[0], y: p[1] }; } }); });
       if (best) return best;
       if (S.grid.on && !free) { const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0; return { x: Math.round((x - ox) / c) * c + ox, y: Math.round((y - oy) / c) * c + oy }; }
       return { x: Math.round(x), y: Math.round(y) };

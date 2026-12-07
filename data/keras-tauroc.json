@@ -6437,7 +6437,8 @@
       {
         "id": "temple-jaguar",
         "img": "img/cartes/tzakar-temple-jaguar.webp",
-        "legende": "Tzakar, le temple du Jaguar de Balam"
+        "cache": true,
+        "legende": "Tzakar, le temple Balam Jaguar"
       }
     ],
     "pos": {

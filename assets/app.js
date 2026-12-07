@@ -37,7 +37,7 @@ async function load() {
   const idx = await (await fetch('data/index.json?v=' + VER)).json();
   const parts = await Promise.all(idx.fichiers.map(f => fetch('data/' + f + '?v=' + VER).then(r => r.json())));
   DB = parts.flat();
-  DB.forEach(e => { BY[e.id] = e; });
+  DB.forEach(e => { if (e.cartes) e.cartes = e.cartes.filter(c => !c.cache); BY[e.id] = e; }); /* carte avec "cache": true = masquee aux joueurs */
   DB.forEach(e => {
     if (e.parent && BY[e.parent] && !e.locked) (KIDS[e.parent] ||= []).push(e);
     if (e.type === 'pnj' && !e.locked) {
