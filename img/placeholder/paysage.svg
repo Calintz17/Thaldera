@@ -14,15 +14,11 @@
 <g stroke="url(#edge)" stroke-width="5" stroke-linecap="round"><path d="M640 30H760M840 30H960M640 1170H760M840 1170H960"/></g>
 <g transform="translate(800 30)"><path d="M0 -14L22 0L0 14L-22 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="3"/><circle r="5" fill="#35d6a0"/></g>
 <g transform="translate(800 1170)"><path d="M0 -14L22 0L0 14L-22 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="3"/><circle r="5" fill="#35d6a0"/></g>
+<g transform="translate(0 40)">
 <polygon points="1050.0,560.0 925.0,776.5 675.0,776.5 550.0,560.0 675.0,343.5 925.0,343.5" fill="#0a1119" fill-opacity=".55" stroke="#c19a5e" stroke-opacity=".28" stroke-width="2" stroke-dasharray="6 12"/>
 <polygon points="1015.0,560.0 907.5,746.2 692.5,746.2 585.0,560.0 692.5,373.8 907.5,373.8" fill="#0d1620" fill-opacity=".8" stroke="url(#edge)" stroke-width="7" stroke-linejoin="round"/>
 <polygon points="990.0,560.0 895.0,724.5 705.0,724.5 610.0,560.0 705.0,395.5 895.0,395.5" fill="none" stroke="#c19a5e" stroke-opacity=".5" stroke-width="2"/>
 <polygon points="942.9,642.5 800.0,725.0 657.1,642.5 657.1,477.5 800.0,395.0 942.9,477.5" fill="none" stroke="#35d6a0" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="30 12"/>
 <g transform="translate(1015.0 560.0)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g><g transform="translate(907.5 746.2)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g><g transform="translate(692.5 746.2)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g><g transform="translate(585.0 560.0)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g><g transform="translate(692.5 373.8)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g><g transform="translate(907.5 373.8)"><path d="M0 -15L15 0L0 15L-15 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/><circle r="5" fill="#35d6a0"/></g>
-<g fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-<path d="M650 640L745 500L800 575L870 465L950 640Z"/><path d="M620 640H980"/></g>
-<circle cx="905" cy="440" r="26" fill="none" stroke="#35d6a0" stroke-width="6" stroke-opacity=".85"/>
-<g fill="#c19a5e" fill-opacity=".9" font-family="Cinzel, 'Trajan Pro', Georgia, serif" text-anchor="middle"><text x="800" y="880" font-size="46" letter-spacing="14">PAYSAGE À VENIR</text></g>
-<g stroke="#c19a5e" stroke-opacity=".6" stroke-width="3"><path d="M520 925H700M900 925H1080"/></g>
-<g transform="translate(800 925)"><path d="M0 -10L16 0L0 10L-16 0Z" fill="url(#gold)" stroke="#2a1d10" stroke-width="2"/></g>
+</g>
 </svg>

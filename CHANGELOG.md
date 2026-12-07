@@ -77,3 +77,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v363 : correctif d'affichage : les images de PNJ modifiées (chevaucheurs de Manaru, guerriers-crocodiles, hommes-araignées, Onaya, Ahkun) portent un suffixe de version pour contourner le cache du navigateur.
 - v364 : nouveau groupe Les envoyés du Tribunal (Uruzal) : asset, présentation pleine page sur la vue d'arrivée de la ville, titre Envoyés du Tribunal, sous-titre Ils lâchent pas l'affaire ; fiche masquée (locked).
 - v365 : nouvelle planche hextech pour les absences de fond (paysage à venir : cadre or chanfreiné, coins losange, hexagone et montagnes, incrustations vertes, 4:3) ; Les envoyés du Tribunal reçoivent le fond d'Uruzal.
+- v366 : planche hextech des fonds manquants : texte et dessin de montagne retirés, hexagone recentré.

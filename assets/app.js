@@ -147,7 +147,7 @@ function cachedScene(e, query) {
   return sc;
 }
 const sceneEl = $('#scene'), stageEl = $('#stage'), panelEl = $('#panel'), worldEl = $('#world');
-const PH_LAND = { img: 'img/placeholder/paysage.svg?v=365', legende: '', ph: true };
+const PH_LAND = { img: 'img/placeholder/paysage.svg?v=366', legende: '', ph: true };
 const PH_SIL = 'img/placeholder/silhouette.svg';
 const S = { map: null, gal: null, entry: null, key: '', cut: null, W: 0, H: 0 };
 const RETURN_TO = new Map();
