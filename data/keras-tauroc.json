@@ -11011,44 +11011,6 @@
     "ovl": "img/presentations/ovl/le-passeur.webp?v=367"
   },
   {
-    "id": "le-passeur-traversee",
-    "type": "pnj",
-    "nom": "Le Passeur (traversée)",
-    "titre": "Seul homme à bord du Balam Kaal",
-    "parent": "balam-kaal",
-    "lieu": "balam-kaal",
-    "statut": "vivant",
-    "resume": "Seul homme visible à bord du Balam Kaal, il barre le navire et encaisse les passagers.",
-    "connu": [
-      "Il demande trois mille pièces pour le groupe et accepte l'or, les gemmes et le jade brut. Il ne demande ni nom, ni raison, ni destination.",
-      "Pendant les vingt et un jours de traversée, il reste à la barre, une main à plat sur le bois. On ne le voit jamais dormir.",
-      "Il dit tenir la barre et écouter ce qui est gravé dans les os, plus gardien que capitaine.",
-      "Il avertit le groupe de rester à l'avant et de ne pas descendre sous le pont.",
-      "Il laisse le groupe jouer au Bulak avec lui le soir du quinzième jour.",
-      "Quand Ahalkun attaque, il ne quitte pas la barre et ne combat pas. Il indique de frapper ce qui tient, pas ce qui bouge.",
-      "À Uruzal, il amarre, indique le ponton, ne redescend pas et ne dit pas au revoir."
-    ],
-    "alias": [],
-    "relations": [
-      {
-        "cible": "balam-kaal",
-        "type": "Barre le",
-        "ton": "neutre"
-      }
-    ],
-    "img": "img/pnj/le-passeur-de-balam.webp?v=367",
-    "attitude": "neutre",
-    "teinte": "#3d4a3a",
-    "citation": {
-      "texte": "Je tiens la barre et j'écoute ce qui est gravé dans les os. Je suis plus un gardien qu'un capitaine.",
-      "qui": "Le Passeur"
-    },
-    "histoire": [],
-    "locked": true,
-    "pres": "img/presentations/le-passeur-traversee.webp?v=367",
-    "ovl": "img/presentations/ovl/le-passeur-traversee.webp?v=367"
-  },
-  {
     "id": "ahalkun",
     "type": "pnj",
     "nom": "Ahalkun",

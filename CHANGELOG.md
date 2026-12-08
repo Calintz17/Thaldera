@@ -79,3 +79,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v365 : nouvelle planche hextech pour les absences de fond (paysage à venir : cadre or chanfreiné, coins losange, hexagone et montagnes, incrustations vertes, 4:3) ; Les envoyés du Tribunal reçoivent le fond d'Uruzal.
 - v366 : planche hextech des fonds manquants : texte et dessin de montagne retirés, hexagone recentré.
 - v367 : image HD pour Le Passeur (et Le Passeur, traversée) ; visuels de présentation et calques régénérés.
+- v368 : fiche en doublon Le Passeur (traversée) supprimée (la fiche Le Passeur reste).
