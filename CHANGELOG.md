@@ -81,3 +81,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v367 : image HD pour Le Passeur (et Le Passeur, traversée) ; visuels de présentation et calques régénérés.
 - v368 : fiche en doublon Le Passeur (traversée) supprimée (la fiche Le Passeur reste).
 - v369 : Les Ouvriers de la Raffinerie (asset de groupe, grand format) et Corin Mallow, avec le fond de la raffinerie d'huile (aux quais d'Uruzal).
+- v370 : numéro de version des données relevé pour forcer le rechargement (Ouvriers de la Raffinerie, Corin Mallow).
