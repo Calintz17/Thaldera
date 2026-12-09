@@ -27,5 +27,17 @@
     "sous": "Ils lâchent pas l'affaire",
     "paysage": "img/paysages/uruzal/arrivee.webp",
     "cote": "gauche"
+  },
+  "ouvriers-raffinerie": {
+    "titre": "Les Ouvriers de la Raffinerie",
+    "sous": "Ne mettez pas d'huile sur le feu",
+    "paysage": "img/paysages/uruzal/raffinerie.webp",
+    "cote": "gauche"
+  },
+  "corin-mallow": {
+    "titre": "Corin Mallow",
+    "sous": "Pas la grande forme",
+    "paysage": "img/paysages/uruzal/raffinerie.webp",
+    "cote": "gauche"
   }
 }

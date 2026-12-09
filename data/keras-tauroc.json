@@ -10851,7 +10851,7 @@
     "histoire": [],
     "img": "img/pnj/onaya.webp?v=362",
     "ovl": "img/presentations/ovl/onaya.webp",
-    "pres": "img/presentations/onaya.webp?v=362"
+    "pres": "img/presentations/onaya.webp"
   },
   {
     "id": "sel-yaxal",
@@ -11007,7 +11007,7 @@
         "legende": "Le Balam Kaal"
       }
     ],
-    "pres": "img/presentations/le-passeur.webp?v=367",
+    "pres": "img/presentations/le-passeur.webp",
     "ovl": "img/presentations/ovl/le-passeur.webp?v=367"
   },
   {
@@ -11309,7 +11309,7 @@
     },
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/ahkun.webp?v=362",
+    "pres": "img/presentations/ahkun.webp",
     "ovl": "img/presentations/ovl/ahkun.webp"
   },
   {
@@ -11469,7 +11469,7 @@
     "teinte": "#3a5a3a",
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/guerriers-crocodiles.webp?v=362",
+    "pres": "img/presentations/guerriers-crocodiles.webp",
     "ovl": "img/presentations/ovl/guerriers-crocodiles.webp"
   },
   {
@@ -11588,7 +11588,7 @@
     "teinte": "#6a3a3a",
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/hommes-araignees.webp?v=362",
+    "pres": "img/presentations/hommes-araignees.webp",
     "ovl": "img/presentations/ovl/hommes-araignees.webp"
   },
   {
@@ -11664,7 +11664,7 @@
     ],
     "histoire": [],
     "locked": true,
-    "pres": "img/presentations/chevaucheurs-manaru.webp?v=362",
+    "pres": "img/presentations/chevaucheurs-manaru.webp",
     "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp"
   },
   {
@@ -11697,6 +11697,75 @@
     "locked": true,
     "pres": "img/presentations/envoyes-du-tribunal.webp",
     "ovl": "img/presentations/ovl/envoyes-du-tribunal.webp"
+  },
+  {
+    "id": "ouvriers-raffinerie",
+    "nom": "Les Ouvriers de la Raffinerie",
+    "titre": "Ne mettez pas d'huile sur le feu",
+    "type": "pnj",
+    "parent": "quais-d-uruzal",
+    "lieu": "quais-d-uruzal",
+    "statut": "vivant",
+    "galerie": [
+      {
+        "img": "img/paysages/uruzal/raffinerie.webp",
+        "legende": "La raffinerie d'huile de baleine"
+      }
+    ],
+    "resume": "Durmel, Zuyen, Chaxum, Tiberan et Ixmara travaillent à la raffinerie d'huile de baleine des quais d'Uruzal.",
+    "connu": [
+      "Cinq ouvriers de la raffinerie d'huile de baleine, de gauche à droite : Durmel (nain de There'Duun), Zuyen (native), Chaxum (natif), Tiberan (homme de Keras Tauroc) et Ixmara (native).",
+      "Ils travaillent pour Corin Mallow, le patron de la raffinerie."
+    ],
+    "tailleAsset": "groupe",
+    "img": "img/pnj/ouvriers-raffinerie.webp",
+    "attitude": "neutre",
+    "teinte": "#c9b23a",
+    "alias": [
+      "ouvriers de la raffinerie",
+      "ouvriers",
+      "travailleurs de la raffinerie",
+      "Durmel",
+      "Zuyen",
+      "Chaxum",
+      "Tiberan",
+      "Ixmara"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/ouvriers-raffinerie.webp",
+    "ovl": "img/presentations/ovl/ouvriers-raffinerie.webp"
+  },
+  {
+    "id": "corin-mallow",
+    "nom": "Corin Mallow",
+    "titre": "Pas la grande forme",
+    "type": "pnj",
+    "parent": "quais-d-uruzal",
+    "lieu": "quais-d-uruzal",
+    "statut": "vivant",
+    "galerie": [
+      {
+        "img": "img/paysages/uruzal/raffinerie.webp",
+        "legende": "La raffinerie d'huile de baleine"
+      }
+    ],
+    "resume": "Patron de la raffinerie d'huile de baleine des quais d'Uruzal.",
+    "connu": [
+      "Corin Mallow dirige la raffinerie d'huile de baleine des quais d'Uruzal. Il a une mine épuisée, des lunettes brisées et du sang sur ses manches."
+    ],
+    "img": "img/pnj/corin-mallow.webp",
+    "attitude": "neutre",
+    "teinte": "#c9b23a",
+    "alias": [
+      "Mr Mallow",
+      "Mallow",
+      "patron de la raffinerie"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/corin-mallow.webp",
+    "ovl": "img/presentations/ovl/corin-mallow.webp"
   },
   {
     "id": "combat-contre-ahalkun",
