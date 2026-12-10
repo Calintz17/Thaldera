@@ -117,7 +117,7 @@
   const diceIcon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">' + DI[k] + '</svg>';
   const parseMod = x => { const n = parseInt(String(x == null ? '' : x).replace(/\s/g, '').replace('−', '-'), 10); return isFinite(n) ? Math.max(-999, Math.min(999, n)) : 0; };
   /* styles de des par lanceur : interrupteur general, a passer a true apres validation de la planche */
-  const PSTY = false, styOf = () => (PSTY && !isGM() && ['phil', 'harf', 'jane'][['philippa', 'harfang', 'jane'].indexOf(me())]) || 'gm';
+  const PSTY = true, styOf = () => (PSTY && !isGM() && ['phil', 'harf', 'jane'][['philippa', 'harfang', 'jane'].indexOf(me())]) || 'gm';
   /* lancer local puis diffusion : le tirage se fait ici (crypto), tout le monde rejoue la meme animation.
      rows = [{f, q, m}] : plusieurs types de des dans un seul lancer, un modificateur par ligne */
   function throwDice(fx, rows) {
