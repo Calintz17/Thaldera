@@ -1328,3 +1328,11 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 @media(max-width:900px){.lp-primary .lp-r7 .lp-tile b{font-size:18px!important;}}
 
 .lp-stpill.s-prone { --sc: #c9a46a; } .lp-stpill.s-morphed { --sc: #5fd0c4; } .lp-stpill.s-confused { --sc: #f0d24a; }
+
+/* iPad et tactile : cibles de 44 px minimum pour l'attunement et les boutons d'action des objets */
+@media (pointer: coarse) {
+  .lp-chain { width: 44px; height: 44px; padding: 10px; }
+  .lp-attchip, .lp-attbreak { min-height: 44px; padding-left: 12px; padding-right: 12px; }
+  .lp-cast, .lp-poolpick { min-height: 40px; }
+  .lp-chain, .lp-attchip, .lp-attbreak, .lp-cast { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}

@@ -733,7 +733,12 @@
     if (a === 'seam') { const off = boardEl.classList.toggle('side-off'); LS.set('lp-gm-side', off ? '0' : '1'); return; }
     if (a === 'pane') { LS.set('lp-gm-pane', b.dataset.v); boardEl.querySelectorAll('.mj-tabs button').forEach(x => x.classList.toggle('on', x === b)); return layout(); }
     if (a === 'map') { const m = ASSETS.map[+b.dataset.i]; if (!m) return; return push({ k: 'map', id: m.n, t: m.label + ', ' + m.city, s: [{ i: m.url, o: '', c: m.label }], n: 0 }); }
-    if (a === 'tok') { if (!(window.__vtt && window.__vtt.mounted())) return toast('Lance d\'abord une map'); const d = tokOf(b); return d && window.__vtt.addToken(d); }
+    if (a === 'tok') {
+      if (!(window.__vtt && window.__vtt.mounted())) return toast('Lance d\'abord une map'); const d = tokOf(b); if (!d) return;
+      /* tactile : pas de glisser-deposer fiable sur iPad, on arme le token puis on touche la map pour le poser */
+      if (window.matchMedia && matchMedia('(pointer: coarse)').matches && window.__vtt.armToken) { const on = window.__vtt.armToken(d); boardEl.querySelectorAll('.sc-tk.armed').forEach(x => x.classList.remove('armed')); if (on) b.classList.add('armed'); return; }
+      return window.__vtt.addToken(d);
+    }
     if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: loopPref(), from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
     if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });

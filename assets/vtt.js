@@ -254,6 +254,12 @@
     V.unmount(); view = build(host);
   };
   V.addToken = (d, at) => view && view.add(d, at);
+  /* pose tactile : le prochain toucher sur la map depose le token arme (un second toucher sur la meme vignette annule) */
+  V.armed = null;
+  V.armToken = d => {
+    if (V.armed && V.armed.src === d.src && V.armed.n === d.n) { V.armed = null; toast('Pose annulée'); return false; }
+    V.armed = d; toast('Touche la map pour poser « ' + (d.n || 'token') + ' »'); return true;
+  };
   V.count = () => S.tokens.size;
   V.tokenList = () => [...S.tokens.values()].filter(t => !t.d.fx).map(t => ({ id: t.id, n: t.d.n || '', pj: t.d.pj || '', gm: !!t.d.gm }));
   V.fxList = () => [...S.tokens.values()].filter(t => t.d.fx).map(t => Object.assign({ grid: S.grid }, t.d));
@@ -1509,6 +1515,12 @@
     });
 
     /* glisser-deposer depuis la bibliotheque */
+    root.addEventListener('pointerdown', ev => {
+      if (!V.armed || !gm || ev.target.closest('.vtt-tools,.vtt-pop,.vtt-menu,.vtt-drawer')) return;
+      ev.stopPropagation(); ev.preventDefault(); const d = V.armed; V.armed = null;
+      document.querySelectorAll('.sc-tk.armed').forEach(x => x.classList.remove('armed'));
+      add(d, toWorld(ev.clientX, ev.clientY));
+    }, true);
     root.addEventListener('dragover', ev => { if (gm && ev.dataTransfer && [...ev.dataTransfer.types].includes('application/x-vtt-token')) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } });
     root.addEventListener('drop', ev => {
       if (!gm) return;
