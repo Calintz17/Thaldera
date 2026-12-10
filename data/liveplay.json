@@ -669,7 +669,7 @@
           "t": "Action",
           "p": "Selon l'arme",
           "c": false,
-          "d": "Colonne de 10 ft de rayon, jet de DEX DD 17 : 4d6 nécrotique.",
+          "d": "Colonne de 10 ft de rayon, jet de DEX DD 17 : 4d6 nécrotique (moitié si réussi).",
           "src": "Requiem de la Reine-Morte",
           "grp": "Pouvoirs d'armes Tarot"
         },
@@ -679,7 +679,7 @@
           "t": "Action",
           "p": "60 ft",
           "c": false,
-          "d": "Ligne de 60 ft, jet de DEX DD 17 : 5d8 nécrotique.",
+          "d": "Ligne de 60 ft, jet de DEX DD 17 : 5d8 nécrotique (moitié si réussi).",
           "src": "Requiem de la Reine-Morte",
           "grp": "Pouvoirs d'armes Tarot"
         },
@@ -699,7 +699,7 @@
           "t": "Action",
           "p": "30 ft",
           "c": false,
-          "d": "Jet de CON : 8d8 nécrotique. Emplacement de pacte de niveau 4 ou supérieur.",
+          "d": "Jet de CON DD 17 : 8d8 nécrotique (moitié si réussi). Emplacement de pacte de niveau 4 ou supérieur.",
           "src": "La main du Reliquaire",
           "pactonly": true,
           "grp": "Pouvoirs d'armes Tarot",
@@ -2206,7 +2206,7 @@
           "n": "Balance et Entropie",
           "arc": "The Lovers",
           "hit": "+11",
-          "dmg": "1d4+7 perçant",
+          "dmg": "1d4+5 perçant",
           "note": "Dague de pacte. Finesse, Light, Thrown (20/60), Nick. Orgueil : 2 attaques. Entropie : 1 attaque en action bonus. Sneak Attack 3d6 une fois par tour (avantage ou allié au contact).",
           "pw": [
             {
@@ -3178,7 +3178,7 @@
           "qty": 1,
           "max": 1,
           "used": 0,
-          "note": "Soins",
+          "note": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV.",
           "roll": "2d4+2",
           "d": "Action bonus, boire ou donner à une créature à 5 ft : rend 2d4+2 PV.",
           "tags": [
@@ -4066,26 +4066,6 @@
           "max": 1,
           "reset": "long",
           "d": "Touché par l'ombre : tu lances Invisibilité sans emplacement, 1 fois par repos long. Incantation en INT."
-        },
-        {
-          "id": "bisection",
-          "nom": "La Mâchoire : Bisection",
-          "sub": "1 par repos long",
-          "max": 1,
-          "reset": "long",
-          "src": "La Mâchoire",
-          "a": "A",
-          "d": "Pouvoir de La Mâchoire, 1 fois par repos long."
-        },
-        {
-          "id": "dechirure",
-          "nom": "La Mâchoire : Déchirure",
-          "sub": "Réaction, 1 par repos long",
-          "max": 1,
-          "reset": "long",
-          "src": "La Mâchoire",
-          "a": "R",
-          "d": "Réaction, pouvoir de La Mâchoire, 1 fois par repos long."
         },
         {
           "id": "venom",
@@ -5728,22 +5708,6 @@
           }
         },
         {
-          "n": "La Mâchoire",
-          "hit": "+9",
-          "dmg": "1d6+5 perforant",
-          "note": "Épée courte martiale, Finesse, Light, Vex. Vex : avantage à ta prochaine attaque contre la créature touchée.",
-          "pw": [],
-          "tags": [
-            "arme",
-            "legere",
-            "corps-a-corps",
-            "martiale",
-            "finesse",
-            "perforant",
-            "shortsword"
-          ]
-        },
-        {
           "n": "Dagger of Venom",
           "hit": "+10",
           "dmg": "1d4+6 perforant",
@@ -6685,7 +6649,6 @@
             "consommable"
           ]
         },
-
         {
           "n": "Orbe de Vision Distante",
           "qty": 1,
@@ -9450,7 +9413,7 @@
           "t": "Action",
           "p": "Contact",
           "c": true,
-          "d": "Concentration. Touche une créature consentante et choisis un type de dégâts : acide, contondant, froid, feu, foudre, nécrotique, perforant, poison, psychique, radiant, tranchant ou tonnerre. Pendant 1 minute (concentration), elle réduit de 1d4 les dégâts de ce type, au maximum une fois par tour.",
+          "d": "Concentration. Touche une créature consentante et choisis un type de dégâts : acide, contondant, froid, feu, foudre, nécrotique, perforant, poison, radiant, tranchant ou tonnerre. Pendant 1 minute (concentration), elle réduit de 1d4 les dégâts de ce type, au maximum une fois par tour.",
           "lst": "druide",
           "ruleSource": "PHB 2024",
           "duration": "1 min",
@@ -9490,7 +9453,7 @@
           "en": "Spare the Dying",
           "lv": 0,
           "t": "Action",
-          "p": "15 ft",
+          "p": "60 ft",
           "c": false,
           "d": "Une créature à 0 PV et vivante à 60 ft (niveau 11) devient stable.",
           "lst": "druide",
