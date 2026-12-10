@@ -119,13 +119,13 @@
   /* lancer local puis diffusion : le tirage se fait ici (crypto), tout le monde rejoue la meme animation */
   function throwDice(fx, faces, mod) {
     const d = window.__dice; if (!d || !fx) return false;
-    const now = Date.now(); if (!isGM() && now < diceCool) return false; diceCool = now + 3000;
+    const now = Date.now(); if (now < diceCool) return false; diceCool = now + 350;
     const p = { set: faces.map(f => ({ f, v: d.rollN(f) })), mod: mod | 0, t: now };
     send('roll', p); d.play(fx, p); return true;
   }
   function tossCoin(fx) {
     const d = window.__dice; if (!d || !fx) return false;
-    const now = Date.now(); if (!isGM() && now < diceCool) return false; diceCool = now + 3000;
+    const now = Date.now(); if (now < diceCool) return false; diceCool = now + 350;
     const a = new Uint8Array(1); crypto.getRandomValues(a); const v = a[0] & 1;
     send('roll', { coin: v, t: now }); d.coin(fx, { v, t: now }); return true;
   }
@@ -136,7 +136,7 @@
     let ty = [4, 6, 8, 10, 12, 20].includes(sv.f) ? sv.f : 20;
     el.innerHTML = '<div class="dc-row">' + [4, 6, 8, 10, 12, 20].map(f => `<button type="button" data-f="${f}" title="d${f}"${gm && f === ty ? ' class="sel"' : ''}>${diceIcon(f)}<span>d${f}</span></button>`).join('') + `<button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button></div>`
       + (gm ? `<div class="dc-gm"><label>Qté<input data-q type="number" min="1" max="40" value="${Math.max(1, Math.min(40, sv.q | 0 || 1))}"></label><label>Mod<input data-m type="text" inputmode="text" placeholder="+0" value="${sv.m ? (sv.m > 0 ? '+' : '') + sv.m : ''}"></label><button type="button" class="dc-go" data-go>Lancer</button></div><p class="dc-hint">Le total s'affiche à toute la table.</p>` : '');
-    const done = () => { el.hidden = true; if (btn) { btn.classList.remove('on'); if (!gm) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 3000); } } };
+    const done = () => { el.hidden = true; if (btn) btn.classList.remove('on'); };
     const go = () => {
       const q = Math.max(1, Math.min(40, parseInt(el.querySelector('[data-q]').value, 10) || 1)), m = parseMod(el.querySelector('[data-m]').value);
       LS.set('lp-dice', JSON.stringify({ f: ty, q, m }));
@@ -410,7 +410,7 @@
       const d = { fx: 1, ins: 1, ti: turnKey(), src: new URL('img/fx/' + encodeURIComponent(z.el + ' - ' + nm + '.webp'), location.href).href + '?v=' + ASV, n: '', x: 0, y: 0, w, pj: '', ow: pj, sp: en, gm: false, rot: 0, fr: k === 'c' || k === 'q' ? sh : fr, shp: k === 'c' ? 'c' : k === 'm' ? 'm' : k === 'k' ? 'k' : 's', z: Date.now() % 100000000 };
       if (k === 'm') { d.mur = 1; d.h = c * (z.t || 5) / 5 / .76; }
       if (!(V.initOn && S.turn)) d.exp = Date.now() + 90000;
-      const q = snapD(d, src.d.x + (k === 'm' ? len / 2 : k === 'q' ? len / 2 : 0), src.d.y); d.x = q.x; d.y = q.y;
+      const edge = (+src.d.w || c) / 2, q = snapD(d, src.d.x + (k === 'm' ? len / 2 : k === 'q' ? len / 2 : k === 'k' ? edge : 0), src.d.y); d.x = q.x; d.y = q.y;
       S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id);
       toast('Zone posée sur le lanceur : déplace-la et oriente-la, elle disparaît à la fin du tour');
       return true;
@@ -896,7 +896,7 @@
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
       { const zone = d.fx && /(?:^|\/)([A-Za-z]+) - (Carre|Cercle|Mur|Cone)\./i.exec(decodeURIComponent(String(d.src || ''))); const fbOn = Boolean(zone); el.dataset.fxElement = zone ? zone[1] : ''; el.dataset.fxShape = zone ? zone[2] : ''; let fb = $('.vtt-fb', el);
-        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; if (zone[2].toLowerCase() === 'cone') { fb.classList.add('cone'); if (!fb.firstChild) fb.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,50 96,4 96,96" vector-effect="non-scaling-stroke"/></svg>'; fb.style.width = fb.style.height = '100%'; fb.style.borderRadius = '0'; } else { fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '2px'; } } else if (fb) fb.remove(); }
+        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; if (zone[2].toLowerCase() === 'cone') { fb.classList.add('cone'); if (!fb.firstChild) fb.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,50 96,27 96,73" vector-effect="non-scaling-stroke"/></svg>'; fb.style.width = fb.style.height = '100%'; fb.style.borderRadius = '0'; } else { fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '2px'; } } else if (fb) fb.remove(); }
       if (d.fx) fxStack(); else el.style.zIndex = 1000 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';
@@ -912,7 +912,7 @@
       const w = +t.d.w || cell(); positionToken(el, { x: p.x, y: p.y, w, h: t.d.mur ? +t.d.h || cell() : 0 });
     }
     function add(d, at) {
-      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * (d.mur ? 6 : 4) / (d.fr || 1) : cell());
+      const r = rect(), c = at || toWorld(r.left + r.width / 2, r.top + r.height / 2), w = d.w || (d.fx ? cell() * (d.shp === 'k' ? 6 : d.mur ? 6 : 4) / (d.fr || 1) : cell());
       if (d.pj) { const ex = [...S.tokens.values()].find(t => t.d.pj === d.pj); if (ex) { toast(d.n + ' est déjà sur la map'); centerOn(ex.d.x, ex.d.y); return; } }
       let n = d.n || '';
       if (!d.pj && !d.fx && n) { const same = [...S.tokens.values()].filter(t => (t.d.n || '').replace(/ \d+$/, '') === n).length; if (same) n = n + ' ' + (same + 1); }
@@ -1197,7 +1197,7 @@
       pop.hidden = false;
       { const el = els.get(id), r = rect(), b = el ? el.getBoundingClientRect() : null;
         if (b) { pop.style.left = Math.max(8, Math.min(r.width - 270, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 140, b.top - r.top - 20)) + 'px'; } }
-      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<input type="text" inputmode="text" data-k="hpc" value="${t.d.hc == null ? '' : t.d.hc}" placeholder="PV" autocomplete="off"></label><p class="ph hp-help">Un nombre fixe les PV. Avec un signe, le calcul part des PV actuels : <b>-12</b>, <b>+12</b>, <b>*2</b>, <b>/2</b>. Le token passe en rouge à 0.</p><div class="hp-ops">${['-', '+', '*', '/'].map(o => `<button type="button" data-hpop="${o}" aria-label="Opération ${o}">${o === '*' ? '×' : o === '/' ? '÷' : o === '-' ? '−' : '+'}</button>`).join('')}</div><p class="hp-prev" aria-live="polite"></p>`;
+      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<input type="text" inputmode="text" data-k="hpc" value="${t.d.hc == null ? '' : t.d.hc}" placeholder="PV" autocomplete="off"></label><p class="hp-prev" aria-live="polite"></p>`;
       const inp = pop.querySelector('input'); if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 30);
     }
     /* saisie de PV : "12" fixe, "-12" retire, "+12" ajoute, "*2" multiplie, "/2" divise (arrondi a l'entier inferieur) */

@@ -213,7 +213,7 @@
     const R = Math.max(34, Math.min(62, Math.min(W, H) * .075)), TH = R * .2, cx = W / 2, ex = cx, ey = H / 2 + R * 1.1;
     const x0 = cx + (rand() - .5) * W * .5, y0 = H - R * 1.4, peak = Math.min(H * .5, 280);
     const TA = 1.4, turns = 7 + Math.floor(rand() * 3), PHI = yes ? turns * 2 * Math.PI : (turns * 2 + 1) * Math.PI, t0 = performance.now(), tilt0 = (rand() - .5) * .5;
-    const word = document.createElement('b'); word.className = 'd20-n'; word.textContent = yes ? 'YES' : 'NO'; word.style.fontSize = Math.max(44, Math.min(120, Math.min(W, H) * .17)) + 'px'; word.style.top = (ey - R * 3.6) + 'px'; box.appendChild(word);
+    const word = document.createElement('b'); word.className = 'd20-n'; word.textContent = yes ? 'YES' : 'NO'; word.style.fontSize = Math.round(R * .62) + 'px'; word.style.top = (ey + R * .04) + 'px'; word.style.letterSpacing = '.06em'; word.style.pointerEvents = 'none'; box.appendChild(word);
     let landed = 0, ring = 0;
     const face = (img, imgH, a, rr) => {
       const gr = g.createRadialGradient(-rr * .35, -rr * .4, rr * .1, 0, 0, rr * 1.05);
