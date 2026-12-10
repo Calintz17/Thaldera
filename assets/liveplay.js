@@ -361,6 +361,10 @@
     const lsn = c.spells.filter(x => x.lst).map(x => x.n);
     if (!o.gv) { const old = Array.isArray(s && s.prep) ? s.prep : []; o.prep = c.spells.filter(x => x.lst && x.pre).map(x => x.n).concat(old.filter(n => lsn.includes(n))); o.prep = o.prep.filter((n, i, a) => a.indexOf(n) === i); o.gv = 150; }
     if (!Array.isArray(o.prep)) o.prep = [];
+    { const REN = { 'Invocation de fée': 'Invocation de Miren' }; /* sorts renommes : l'etat deja sauvegarde suit */
+      o.prep = o.prep.map(n => REN[n] || n).filter((n, i, a) => a.indexOf(n) === i);
+      if (REN[o.conc]) o.conc = REN[o.conc];
+      Object.keys(REN).forEach(k => { if (o.used && k in o.used) { o.used[REN[k]] = o.used[k]; delete o.used[k]; } if (Array.isArray(o.acx)) o.acx.forEach(x => { if (x.src === k) x.src = REN[k]; }); }); }
     if (!o.seeded) { const seed = (c.items || []).map((it, i) => ({ id: 's' + i, n: it.n, qty: it.qty || 1, max: it.max || 0, used: it.used || 0, note: it.note || '' })); o.items = seed.concat(o.items); o.res = Object.assign({}, (c.init || {}).res || {}, o.res); o.seeded = 1; }
     if (typeof o.note !== 'string') o.note = '';
     if (!Array.isArray(o.acx)) o.acx = [];
