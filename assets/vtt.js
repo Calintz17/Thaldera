@@ -116,11 +116,17 @@
   };
   const diceIcon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">' + DI[k] + '</svg>';
   const parseMod = x => { const n = parseInt(String(x == null ? '' : x).replace(/\s/g, '').replace('−', '-'), 10); return isFinite(n) ? Math.max(-999, Math.min(999, n)) : 0; };
-  /* lancer local puis diffusion : le tirage se fait ici (crypto), tout le monde rejoue la meme animation */
-  function throwDice(fx, faces, mod) {
+  /* styles de des par lanceur : interrupteur general, a passer a true apres validation de la planche */
+  const PSTY = false, styOf = () => (PSTY && !isGM() && ['phil', 'harf', 'jane'][['philippa', 'harfang', 'jane'].indexOf(me())]) || 'gm';
+  /* lancer local puis diffusion : le tirage se fait ici (crypto), tout le monde rejoue la meme animation.
+     rows = [{f, q, m}] : plusieurs types de des dans un seul lancer, un modificateur par ligne */
+  function throwDice(fx, rows) {
     const d = window.__dice; if (!d || !fx) return false;
     const now = Date.now(); if (now < diceCool) return false; diceCool = now + 350;
-    const p = { set: faces.map(f => ({ f, v: d.rollN(f) })), mod: mod | 0, t: now };
+    const set = [], mods = [];
+    rows.forEach(r => { for (let i = 0; i < r.q && set.length < 40; i++) set.push({ f: r.f, v: d.rollN(r.f) }); if (r.m) mods.push(r.m | 0); });
+    if (!set.length) return false;
+    const p = { set, mod: mods.reduce((a, b) => a + b, 0), mods, t: now, sty: styOf() };
     send('roll', p); d.play(fx, p); return true;
   }
   function tossCoin(fx) {
@@ -129,29 +135,32 @@
     const a = new Uint8Array(1); crypto.getRandomValues(a); const v = a[0] & 1;
     send('roll', { coin: v, t: now }); d.coin(fx, { v, t: now }); return true;
   }
-  /* panneau : joueurs = un de par clic ; MJ = quantite, type (logo du de), modificateur */
+  /* panneau : lignes "type (logo) / quantite / modificateur", un + pour en ajouter, un seul bouton Lancer (joueurs et MJ) */
   function dicePanel(getFx, btn) {
-    const gm = isGM(), el = document.createElement('div'); el.className = 'vtt-dice'; el.hidden = true;
+    const el = document.createElement('div'); el.className = 'vtt-dice'; el.hidden = true;
+    const TY = [4, 6, 8, 10, 12, 20], okF = f => TY.includes(f);
     let sv = {}; try { sv = JSON.parse(LS.get('lp-dice') || '{}') || {}; } catch (e) { sv = {}; }
-    let ty = [4, 6, 8, 10, 12, 20].includes(sv.f) ? sv.f : 20;
-    el.innerHTML = '<div class="dc-row">' + [4, 6, 8, 10, 12, 20].map(f => `<button type="button" data-f="${f}" title="d${f}"${gm && f === ty ? ' class="sel"' : ''}>${diceIcon(f)}<span>d${f}</span></button>`).join('') + `<button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button></div>`
-      + (gm ? `<div class="dc-gm"><label>Qté<input data-q type="number" min="1" max="40" value="${Math.max(1, Math.min(40, sv.q | 0 || 1))}"></label><label>Mod<input data-m type="text" inputmode="text" placeholder="+0" value="${sv.m ? (sv.m > 0 ? '+' : '') + sv.m : ''}"></label><button type="button" class="dc-go" data-go>Lancer</button></div><p class="dc-hint">Le total s'affiche à toute la table.</p>` : '');
-    const done = () => { el.hidden = true; if (btn) btn.classList.remove('on'); };
-    const go = () => {
-      const q = Math.max(1, Math.min(40, parseInt(el.querySelector('[data-q]').value, 10) || 1)), m = parseMod(el.querySelector('[data-m]').value);
-      LS.set('lp-dice', JSON.stringify({ f: ty, q, m }));
-      if (throwDice(getFx(), Array(q).fill(ty), m)) done();
+    let rows = (Array.isArray(sv.rows) ? sv.rows : []).filter(r => r && okF(r.f)).slice(0, 6).map(r => ({ f: r.f, q: Math.max(1, Math.min(40, r.q | 0 || 1)), m: parseMod(r.m) }));
+    if (!rows.length) rows = [{ f: 20, q: 1, m: 0 }];
+    const mtxt = m => m ? (m > 0 ? '+' : '') + m : '';
+    const rowHtml = (r, i) => `<div class="dc-line" data-i="${i}"><div class="dc-types">${TY.map(f => `<button type="button" data-f="${f}" title="d${f}"${f === r.f ? ' class="sel"' : ''}>${diceIcon(f)}</button>`).join('')}</div><input data-q type="number" min="1" max="40" value="${r.q}" aria-label="Quantité"><input data-m type="text" inputmode="text" placeholder="+0" value="${mtxt(r.m)}" aria-label="Modificateur">${rows.length > 1 ? '<button type="button" class="dc-x" data-x title="Retirer la ligne">&times;</button>' : '<span class="dc-x"></span>'}</div>`;
+    const draw = () => {
+      el.innerHTML = `<div class="dc-head"><span>Dé / Qté / Mod</span><button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button></div><div class="dc-rows">${rows.map(rowHtml).join('')}</div>`
+        + `<div class="dc-foot">${rows.length < 6 ? '<button type="button" class="dc-add" data-add title="Ajouter un autre type de dé">+</button>' : ''}<button type="button" class="dc-go" data-go>Lancer</button></div>`;
     };
+    const read = () => { el.querySelectorAll('.dc-line').forEach(ln => { const r = rows[+ln.dataset.i]; if (!r) return; r.q = Math.max(1, Math.min(40, parseInt(ln.querySelector('[data-q]').value, 10) || 1)); r.m = parseMod(ln.querySelector('[data-m]').value); }); };
+    const done = () => { el.hidden = true; if (btn) btn.classList.remove('on'); };
+    const go = () => { read(); LS.set('lp-dice', JSON.stringify({ rows })); if (throwDice(getFx(), rows)) done(); };
+    draw();
     el.addEventListener('click', ev => {
       ev.stopPropagation();
       const b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.coin !== undefined) { if (tossCoin(getFx())) done(); }
-      else if (b.dataset.go !== undefined) go();
-      else if (b.dataset.f) {
-        const f = +b.dataset.f;
-        if (gm) { ty = f; el.querySelectorAll('.dc-row [data-f]').forEach(x => x.classList.toggle('sel', +x.dataset.f === f)); }
-        else if (throwDice(getFx(), [f], 0)) done();
-      }
+      if (b.dataset.coin !== undefined) { if (tossCoin(getFx())) done(); return; }
+      if (b.dataset.go !== undefined) { go(); return; }
+      read();
+      if (b.dataset.add !== undefined) { rows.push({ f: 6, q: 1, m: 0 }); draw(); }
+      else if (b.dataset.x !== undefined) { rows.splice(+b.closest('.dc-line').dataset.i, 1); draw(); }
+      else if (b.dataset.f) { rows[+b.closest('.dc-line').dataset.i].f = +b.dataset.f; draw(); }
     });
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) { ev.preventDefault(); go(); } });
     return el;
@@ -846,7 +855,7 @@
     /* effets : l'accroche se fait sur la forme encadree (pas sur la boite de l'image), bords pile sur les lignes de la grille */
     function snapD(d, x, y) {
       if (!S.grid.on || !d.fx) return snap(x, y, +d.w || cell());
-      if (d.shp === 'k') { const c0 = cell(); return { x: Math.round((x - (+S.grid.ox || 0)) / c0) * c0 + (+S.grid.ox || 0), y: Math.round((y - (+S.grid.oy || 0)) / c0) * c0 + (+S.grid.oy || 0) }; }
+      if (d.shp === 'k') return { x, y };
       const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0, fr = d.fr || 1;
       let wi = (+d.w || c) * fr, hi = d.mur ? (+d.h || c) * .76 : wi; const r = (((+d.rot || 0) % 180) + 180) % 180;
       if (r > 44 && r < 136) { const q = wi; wi = hi; hi = q; }
