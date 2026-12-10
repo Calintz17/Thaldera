@@ -38,7 +38,6 @@
   /* vol : statut manuel 'fly' (liste des status, affiche seulement ombre et ailes) ou automatique si le PJ se concentre sur Vol ou l'Invocation de Miren */
   const FLYC = ['Invocation de Miren', 'Vol', 'Fly'];
   const isFly = d => { if (statusOf(d).includes('fly')) return true; const st = d.pj && S.chars[d.pj]; return !!(st && st.conc && FLYC.includes(st.conc)); };
-  const WING = '<svg viewBox="0 0 64 30" aria-hidden="true"><defs><linearGradient id="wgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d49a"/><stop offset="1" stop-color="#a9783f"/></linearGradient></defs><path d="M30 17C25 9 15 5 2 3c4 3 6 6 7 9-3-1-5-1-7 0 5 2 8 5 10 9-2-.5-4-.4-5.500.2C13 25 20 27 30 24z" fill="url(#wgg)" stroke="#5a3b1c" stroke-width="1" stroke-linejoin="round"/><path d="M34 17c5-8 15-12 28-14-4 3-6 6-7 9 3-1 5-1 7 0-5 2-8 5-10 9 2-.5 4-.4 5.500.2C51 25 44 27 34 24z" fill="url(#wgg)" stroke="#5a3b1c" stroke-width="1" stroke-linejoin="round"/><path d="M10 11c6 0 12 2 18 8M54 11c-6 0-12 2-18 8" stroke="#1a4a33" stroke-width="1" fill="none" opacity=".7"/><path d="M32 8l5 8-5 8-5-8z" fill="#1a4a33" stroke="#e0b87a" stroke-width="1.400"/><path d="M32 12l2.200 4-2.200 4-2.200-4z" fill="#7ff0b0"/></svg>';
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
   V.initOn = false;
   S.turn = null;
@@ -901,8 +900,8 @@
       const sts = statusOf(d).filter(k => k !== 'fly'), stEl = $('.vtt-st', el), sk = sts.join(',');
       if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
       { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);
-        if (fl && !sh) { sh = document.createElement('i'); sh.className = 'vtt-fsh'; el.insertBefore(sh, el.firstChild); const wg = document.createElement('i'); wg.className = 'vtt-wg'; wg.title = 'En vol'; wg.innerHTML = WING; el.appendChild(wg); }
-        else if (!fl && sh) { sh.remove(); const wg = $('.vtt-wg', el); if (wg) wg.remove(); } }
+        if (fl && !sh) { sh = document.createElement('i'); sh.className = 'vtt-fsh'; el.insertBefore(sh, el.firstChild); }
+        else if (!fl && sh) sh.remove(); }
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });

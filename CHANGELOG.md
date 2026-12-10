@@ -100,3 +100,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v386 : indicateur de vol (ombre portée au sol, token soulevé, ailes hextech, statut En vol sans pastille, auto avec Vol ou Invocation de Miren), menu clic droit à sous-menus au survol, recap attaque et pouvoirs sur les cartes de l'arsenal de Philippa.
 - v387 : état Liveplay déjà sauvegardé migré après le renommage (Invocation de fée devient Invocation de Miren dans les sorts préparés, la concentration et les usages).
 - v388 : menu clic droit, Aura et Status passent en sous-menus au survol (cellules alignées, modifiables sans fermer le menu).
+- v389 : ailes de l'indicateur de vol retirées (l'ombre suffit).
