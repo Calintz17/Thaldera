@@ -9164,13 +9164,16 @@
           "t": "Action",
           "p": "60 ft",
           "c": true,
-          "d": "Concentration, 10 minutes. Tu invoques un esprit de taille M du Féerie dans un espace libre visible à 60 ft. À l'apparition, attaque de sort au corps à corps contre une créature à 5 ft de lui : 3d12 psychique + modificateur d'incantation, et la cible est effrayée jusqu'au début de ton prochain tour. Action bonus aux tours suivants : téléporter l'esprit de 30 ft et refaire l'attaque. +1d12 par niveau d'emplacement au-dessus du niveau 6.",
+          "d": "Concentration, 1 minute. Tu invoques ton Miren, un esprit de taille M de la Féerie, dans un espace libre visible à 60 ft. Il est intangible et ne peut pas être ciblé. À l'apparition, attaque de sort au corps à corps contre une créature à 5 ft de lui : 3d12 psychique + modificateur d'incantation, et la cible est effrayée jusqu'au début de ton prochain tour. Action bonus aux tours suivants : téléporter l'esprit de 30 ft et refaire l'attaque. +1d12 par niveau d'emplacement au-dessus du niveau 6.\nSURCHARGE ÉLÉMENTAIRE : tant que tu maintiens la concentration, chaque sort que tu lances avec un emplacement compte comme lancé 2 niveaux au-dessus du niveau de l'emplacement dépensé (dégâts, soins, cibles et rayons en plus, maximum niveau 9). L'emplacement dépensé ne change pas. Ne s'applique pas aux cantrips, aux pouvoirs d'objets ni aux sorts à usage quotidien. Lancer un sort à concentration met fin au Miren.\nINVESTITURE DE MÉLORA : tant que tu maintiens la concentration, tu gagnes une vitesse de vol de 30 ft (sans vol stationnaire) et les jets d'attaque à distance contre toi ont le désavantage.",
           "pre": true,
           "en": "Conjure Fey",
           "lst": "druide",
           "ruleSource": "PHB 2024",
-          "duration": "10 min",
-          "castTime": "1 action"
+          "duration": "1 min",
+          "castTime": "1 action",
+          "surch": 2,
+          "fly": 30,
+          "flyn": "Investiture de Mélora"
         },
         {
           "n": "Orientation",

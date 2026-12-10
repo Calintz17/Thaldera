@@ -193,11 +193,27 @@
   const UP = { 'hellish rebuke': '1d10', 'thunderwave': '1d8', 'heat metal': '1d8', 'dissonant whispers': '1d6', 'vampiric touch': '1d6', 'flaming sphere': '1d6', 'mind spike': '1d8', 'burning hands': '1d6', 'blight': '1d8', 'staggering smite': '1d6', 'moonbeam': '1d10', 'call lightning': '1d10', 'ice knife': '1d6', 'armor of agathys': '' };
   const coinsDef = [['pp', 'Platine', 'PP'], ['gp', 'Or', 'PO'], ['ist', "Monnaie d'Istra", 'MI'], ['sp', 'Argent', 'PA'], ['cp', 'Cuivre', 'PC']];
   const gpOf = st => ((st.coins || {}).gp) || 0;
-  function poolLvl(c, sp, cur) {
+  /* Surcharge Elementaire (Invocation de fee de Harfang) : tant que la concentration porte sur un sort marque surch,
+     chaque sort lance avec un emplacement compte comme lance de surch niveaux plus haut (max 9). Hors cantrips, pouvoirs d'objets, usages quotidiens, rituels, sorts a concentration. */
+  function surchOf(c, st, sp, cur) {
+    const cs = st && st.conc && (c.spells || []).find(x => x.n === st.conc);
+    if (!cs || !cs.surch || !cur || !/^\d+$/.test(cur.k)) return 0;
+    if (!(sp.lv > 0) || sp.surch || sp.c || sp.src || sp.cost || sp.lim || sp.res || sp.alt || sp.ritual) return 0;
+    return cs.surch;
+  }
+  function poolLvl(c, sp, cur, st) {
     if (!cur) return sp.lv;
     if (cur.k === 'pact') return c.pact.lvl;
-    if (/^\d+$/.test(cur.k)) return +cur.k;
+    if (/^\d+$/.test(cur.k)) return Math.min(9, +cur.k + surchOf(c, st, sp, cur));
     return sp.lv;
+  }
+  /* texte des effets par niveau qui ne sont pas des des : cibles, PV, rayon, etc. */
+  function perLevelNote(sp, lv) {
+    const dl = lv - sp.lv; if (!(dl > 0)) return '';
+    if (sp.en === 'Dispel Magic') return `met fin automatiquement aux sorts de niveau ${lv} ou moins`;
+    const m = /\+\s*(\d+)\s+([^.;]*?)\s*par niveau/.exec(sp.d || ''); if (!m) return '';
+    const what = m[2].replace(/\s+d'emplacement.*$/, '').replace(/\s+supérieur.*$/, '').trim();
+    return `+${m[1] * dl} ${what}`.replace(/\+(\d+) cible\b/, (x, n) => '+' + n + (n > 1 ? ' cibles' : ' cible'));
   }
   function spellDice(c, sp, lvl) {
     if (sp.heal) { const h = sp.heal, n = h.n + h.pn * Math.max(0, lvl - h.base); return { n, f: h.d, flat: h.b, mult: 1, heal: true }; }
@@ -223,7 +239,7 @@
   function showRoll(id, title, lines, label, big) { view.roll = { char: id, title, lines, big: big == null ? '' : big }; return say(id, label || `${title} : ${lines.join(', ')}`, 'roll'); }
   function atkLine(mod) { const r = rd(20); return { txt: `Toucher ${r + mod} (d20 ${r}${signed(mod)})`, nat: r, tot: r + mod }; }
   function jetSpell(id, sp) {
-    const c = cfgOf(id), st = S(id), pk = pickPool(c, st, sp), lvl = poolLvl(c, sp, pk.cur), L = []; let big = null;
+    const c = cfgOf(id), st = S(id), pk = pickPool(c, st, sp), lvl = poolLvl(c, sp, pk.cur, st), L = []; let big = null;
     if (sp.atk || /attaque de sort/i.test(sp.d)) { const a = atkLine(c.atk); L.push(a.txt + (a.nat === 20 ? ' (critique)' : '')); big = a.tot; }
     const x = spellDice(c, sp, lvl); if (x) { const r = rollSum(x); L.push(`${x.heal ? 'Soins' : 'Dégâts'} ${r.tot} (${diceStr(x)} [${r.rs.join(', ')}])`); big = r.tot; }
     if (!L.length) return toast('Pas de jet pour ce sort');
@@ -285,6 +301,8 @@
     const f = c.spd || { base: 30, add: [] }; let v = f.base; const parts = [`base ${f.base}`];
     (f.add || []).forEach(([n, x]) => { if (isEq(c, st, n)) { v += x; parts.push(`${n} +${x}`); } });
     (c.gear || []).filter(g => g._lib && g.spd && isEq(c, st, g.n)).forEach(g => { v += g.spd; parts.push(`${g.n} ${g.spd}`); });
+    const cs = st.conc && (c.spells || []).find(x => x.n === st.conc && x.fly);
+    if (cs) { parts.push(`Vol ${cs.fly} ft sans vol stationnaire (${cs.flyn || cs.n})`, 'Attaques à distance contre toi : désavantage'); return { v, parts, sub: `Vol ${cs.fly} ft` }; }
     return { v, parts };
   }
   const featType = f => /action bonus/i.test(f.d) ? 'Action bonus' : /réaction/i.test(f.d) ? 'Réaction' : /^action\b|en action\b/i.test(f.d) ? 'Action' : '';
@@ -296,7 +314,7 @@
     let h = `<h3>${esc(sp.n)}</h3>${sp.en ? `<span class="lp-en">${esc(sp.en)}</span>` : ''}<p class="lp-pm">${sp.lv ? 'Niveau ' + sp.lv : 'Cantrip'}<i class="gap"></i>${esc(sp.t==='Hors combat'?(sp.castTime||'Temps d’incantation variable'):sp.t)}${sp.p ? '<i class="gap"></i>' + esc(sp.p) : ''}${sp.c ? '<i class="gap"></i>Concentration' : ''}</p>`;
     h += `<p class="lp-originline">${esc(spellSource(c,sp))}</p>`;
     h += `<p>${nl(dcify(c, sp.d))}</p>`; if(sp.ruleSource||sp.duration)h+=`<p class="lp-pm">${esc([sp.ruleSource,sp.duration,sp.ritual?'Rituel (+10 min)':''].filter(Boolean).join(' / '))}</p>`;
-    if (st && sp.lv >= 0) { const pk = pickPool(c, st, sp), lv = poolLvl(c, sp, pk.cur), x = spellDice(c, sp, lv); if (x && sp.lv > 0 && lv > sp.lv) h += `<p class="lp-hl">Au niveau ${lv} : ${diceStr(x)}</p>`; }
+    if (st && sp.lv >= 0) { const pk = pickPool(c, st, sp), lv = poolLvl(c, sp, pk.cur, st), sb = surchOf(c, st, sp, pk.cur), x = spellDice(c, sp, lv); if (sp.lv > 0 && lv > sp.lv) { const note = perLevelNote(sp, lv), bits = [x ? diceStr(x) : '', note].filter(Boolean); if (bits.length || sb) h += `<p class="lp-hl">Au niveau ${lv}${sb ? ' (Surcharge Élémentaire +' + sb + ')' : ''}${bits.length ? ' : ' + bits.join(', ') : ''}</p>`; } }
     return h;
   }
   function tipHtml(spec,context) {
@@ -607,7 +625,7 @@
     else if (pool === 'cost') { st.res[sp.cost.res] = (st.res[sp.cost.res] || 0) + sp.cost.n; cost = ['stones','echo'].includes(sp.cost.res)?`1 utilisation quotidienne : ${resOf(c,sp.cost.res).nom}`:`${sp.cost.n} charge${sp.cost.n > 1 ? 's' : ''} ${resOf(c, sp.cost.res).nom}`; }
     else if (pool === 'pact') { if(sp.pactlimit)st.res[sp.pactlimit]=(st.res[sp.pactlimit]||0)+1; st.pact += 1; lvl = c.pact.lvl; cost = `pacte niveau ${lvl}`; }
     else if (pool === 'ritual') cost = 'rituel, sans emplacement';
-    else if (pool !== 'cantrip') { st.slots[pool] = used(st, pool) + 1; lvl = +pool; cost = `emplacement niveau ${pool}`; }
+    else if (pool !== 'cantrip') { st.slots[pool] = used(st, pool) + 1; lvl = +pool; cost = `emplacement niveau ${pool}`; const sb = surchOf(c, st, sp, { k: String(pool) }); if (sb) { lvl = Math.min(9, lvl + sb); cost += `, Surcharge Élémentaire : lancé niveau ${lvl}`; } }
     if (sp.lim) st.used[sp.n] = 1;
     if (/^free:double$/.test(pool) || [].concat(sp.res || []).includes('double')) { try { const V = vttOf(); if (V && V.shadowClone) V.shadowClone(id); } catch (e) { /* ignore */ } }
     let extra = '';
@@ -901,7 +919,7 @@
     if(sp.cost&&!extra)extra=resetCaption(resOf(c,sp.cost.res));
     if(cur?.k==='ritual')extra='+10 min, hors combat';
     let btn=limUsed&&!inactive?`<button type="button" class="lp-cast lp-reset" data-act="unspend" data-key="${esc(key)}" title="Restaurer ce sort">Restaurer</button>`:`<button type="button" class="lp-cast" data-act="cast" data-key="${esc(key)}" ${spent?'disabled':''}>Lancer</button>`;
-    if(inAction&&!inactive&&!spent&&!active&&!sp.heal&&(sp.atk||/attaque de sort/i.test(sp.d||'')||spellDice(c,sp,poolLvl(c,sp,cur))))btn=`<button type="button" class="lp-cast lp-jet" data-act="jetsp" data-key="${esc(key)}" title="Jet d'attaque et dégâts">Jet</button>`+btn;
+    if(inAction&&!inactive&&!spent&&!active&&!sp.heal&&(sp.atk||/attaque de sort/i.test(sp.d||'')||spellDice(c,sp,poolLvl(c,sp,cur,st))))btn=`<button type="button" class="lp-cast lp-jet" data-act="jetsp" data-key="${esc(key)}" title="Jet d'attaque et dégâts">Jet</button>`+btn;
     if(active)btn=`<button type="button" class="lp-cast lp-endspell" data-act="endspell" data-key="${esc(key)}" title="Terminer le sort (durée en jeu : ${esc(sp.duration||'')})">Terminer</button>`;
     if(!inAction){
       src=`<span class="lp-slotchip ${inactive?'off':''}">${notEquipped?'Non équipé':unprepared?'Non préparé':sp.lst?'Préparé':sp.src?'Via équipement':'Permanent'}</span>`;
