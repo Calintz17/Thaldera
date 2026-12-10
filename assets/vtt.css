@@ -434,3 +434,10 @@ video.vtt-img { object-fit: fill; }
 .vtt-tools .vtt-dice button, .vtt-tools button[data-t="d20"] { transition: transform .08s, filter .12s, background .12s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .vtt-tools .vtt-dice button:not(:disabled):hover { filter: brightness(1.25); }
 .vtt-tools .vtt-dice button:not(:disabled):active, .vtt-tools button[data-t="d20"]:active { transform: scale(.9); filter: brightness(1.5); }
+.vtt-tools .vtt-dice .dc-types button { flex-direction: column; gap: 0; min-height: 46px; }
+.vtt-tools .vtt-dice .dc-types button span { font-size: 10px; font-weight: 700; letter-spacing: 0; }
+@media (pointer: coarse) { .vtt-tools .vtt-dice .dc-types button { min-height: 54px; } .vtt-tools .vtt-dice .dc-types button span { font-size: 11px; } .vtt-tools .vtt-dice { width: min(340px, calc(100vw - 80px)); } .vtt-dice .dc-line input { min-height: 40px; font-size: 16px; } .vtt-tools .vtt-dice .dc-go, .vtt-tools .vtt-dice .dc-add { min-height: 46px; } .vtt-tools .vtt-dice .dc-x { min-height: 40px; width: 30px; } }
+/* tablette en portrait / petit ecran : la barre d'outils defile et rognerait le panneau, il devient un volet fixe en bas de l'ecran */
+@media (pointer: coarse) and (max-width: 900px) {
+  .vtt-tools .vtt-dice.vtt-dice { position: fixed; top: auto !important; left: 50%; right: auto; bottom: 10px; transform: translateX(-50%); width: min(430px, calc(100vw - 16px)); z-index: 70; background: #0d1522; box-shadow: 0 -6px 28px rgba(0,0,0,.6); }
+}

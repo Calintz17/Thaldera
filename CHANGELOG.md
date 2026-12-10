@@ -94,3 +94,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v380 : styles de dés par lanceur activés (Philippa vévé Gran Brijit, Harfang vent et cerisiers, Jane sang et arcane), le MJ garde les dés colorés
 - v381 : fin de lancer en vrai roulé (rotation qui décélère, rebonds), étiquette d4/d6/... au-dessus de chaque dé, la valeur reste sur le dé et la somme s'affiche au milieu puis +MOD = total sur plusieurs secondes avec légende Modificateur, retour visuel des boutons de dés, style de dé porté par le lanceur
 - v382 : total affiché 2 fois plus petit, calcul sous le total 4 fois plus petit, étiquettes d4/d6 seulement jusqu'à 4 dés
+- v383 : étiquette d4/d6/... retirée des dés lancés et ajoutée sur les boutons du panneau, panneau de dés en volet fixe sur tablette en portrait (la barre d'outils défilante le rognait)

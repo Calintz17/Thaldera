@@ -293,12 +293,6 @@
       const M = qMat(q), Rr = D.rr * (1 + h / 700) * (1 + (fin - 1) * sm(b));
       { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
       paintDie(g, D.G, M, px, py - h * .12, Rr, D.lk, { fx: N <= 12 });
-      /* etiquette du type de de, lisible par-dessus la forme */
-      if (N > 4) return;
-      const lf = Math.max(11, Math.min(20, Rr * .36)), tx = 'd' + D.d.f; g.font = "700 " + lf + "px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const tw = g.measureText(tx).width + lf * .9, ty = py - h * .12 - Rr * 1.22;
-      g.fillStyle = 'rgba(8,12,22,.82)'; g.strokeStyle = D.lk.edge; g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(px - tw / 2, ty - lf * .8, tw, lf * 1.6, lf * .8) : g.rect(px - tw / 2, ty - lf * .8, tw, lf * 1.6); g.fill(); g.stroke();
-      g.fillStyle = '#f4e4b0'; g.fillText(tx, px, ty + 1);
     }
     let last = 0;
     const step = now => {
