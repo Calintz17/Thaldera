@@ -130,7 +130,7 @@
     if (!ovEl) buildOv();
     paint();
   }
-  function closeOv() { const V = window.__vtt; if (V && ovEl && V.host() && ovEl.contains(V.host())) V.unmount(); if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
+  function closeOv() { const V = window.__vtt; if (V && V.unmountLite && ovEl) V.unmountLite(ovEl); if (V && ovEl && V.host() && ovEl.contains(V.host())) V.unmount(); if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
   function buildOv() {
     ovEl = document.createElement('div');
     ovEl.id = 'sc-ov';
@@ -164,7 +164,8 @@
   function paint() {
     ovEl.classList.toggle('map', isMap());
     { const dc = scene.k === 'doc'; if (ovEl.classList.contains('doc') !== dc) { ovEl.classList.toggle('doc', dc); sizeFrame(); } }
-    if (isMap()) { mapIn($('.sc-vtt', ovEl)); paintPlayerInit(); if (gmEl) paintGMState(); return; }
+    if (isMap()) { if (window.__vtt && window.__vtt.unmountLite) window.__vtt.unmountLite(ovEl); mapIn($('.sc-vtt', ovEl)); paintPlayerInit(); if (gmEl) paintGMState(); return; }
+    if (!isGM() && window.__vtt && window.__vtt.mountLite) window.__vtt.mountLite($('.sc-frame', ovEl));
     if (window.__vtt && window.__vtt.host() === $('.sc-vtt', ovEl)) window.__vtt.unmount();
     const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
     const bgs = $('.sc-bgs', ovEl), ovls = $('.sc-ovls', ovEl);
@@ -317,7 +318,7 @@
     if (isGM() && onBoard()) openBoard(); else closeBoard();
     show();
   }
-  function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = pickEl = musEl = iniEl = null; document.body.classList.remove('mj-open'); } }
+  function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.unmountLite) V.unmountLite(boardEl); if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = pickEl = musEl = iniEl = null; document.body.classList.remove('mj-open'); } }
   function openBoard() {
     if (boardEl) return;
     if (!CX() || !CX().DB.length) { setTimeout(() => { if (isGM() && onBoard()) openBoard(); }, 400); return; }
@@ -382,6 +383,7 @@
     const V = window.__vtt;
     if (showMap) { mapIn($('.mj-vtt', boardEl)); }
     else if (V && V.host() && boardEl.contains(V.host())) V.unmount();
+    if (V && V.mountLite) { if (cur && !map) V.mountLite($('.mj-frame', prev)); else V.unmountLite(boardEl); }
     prev.classList.toggle('empty', !sl.length || map);
     const bg = $('.bg', prev), ov = $('.ov', prev);
     if (cur && !map) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }

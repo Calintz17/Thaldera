@@ -89,8 +89,9 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; S.chars[r.id] = r.state || {}; if (view) view.paintAll(); })
       .on('broadcast', { event: 'drag' }, m => { if (view) view.ghost(m.payload); })
       .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
-      .on('broadcast', { event: 'ping' }, m => { if (view) view.ping(m.payload); })
-      .on('broadcast', { event: 'd20' }, m => { if (view && view.d20) view.d20(m.payload); })
+      .on('broadcast', { event: 'ping' }, m => { const p = m.payload || {}; if (p.lite) { if (lite) lite.ping(p); } else if (view) view.ping(p); })
+      .on('broadcast', { event: 'd20' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) window.__dice.play(fx, { set: [{ f: 20, v: Math.max(1, Math.min(20, p.v | 0)) }], mod: 0, t: p.t }); })
+      .on('broadcast', { event: 'roll' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) { if (p.coin != null) window.__dice.coin(fx, { v: p.coin, t: p.t }); else window.__dice.play(fx, p); } })
       .on('broadcast', { event: 'sfx' }, m => { if (view && view.sfx) view.sfx(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
       .subscribe();
@@ -100,6 +101,91 @@
     setInterval(() => { load(); loadChars(); }, 20000);
   };
   const send = (event, payload) => { if (chan) try { chan.send({ type: 'broadcast', event, payload }); } catch (e) { /* ignore */ } };
+
+  /* ---------- des, pile ou face, barre latérale légère ---------- */
+  let lite = null, diceCool = 0;
+  const DI = {
+    4: '<path d="M12 3 21.5 19.5H2.5z"/><path d="M12 3v11M2.5 19.5 12 14l9.500 5.500"/>',
+    6: '<path d="M12 2.800 20 7.400v9.200l-8 4.600-8-4.600V7.400z"/><path d="M4 7.400l8 4.600 8-4.600M12 12v9.200"/>',
+    8: '<path d="M12 2.500 21 12l-9 9.500L3 12z"/><path d="M3 12h18M12 2.500 8.500 12l3.500 9.500M12 2.500 15.500 12 12 21.500"/>',
+    10: '<path d="M12 2.500 20 10l-8 11.500L4 10z"/><path d="M4 10l8 3 8-3M12 13v8.500"/>',
+    12: '<path d="M12 2.500 21 9l-3.400 11H6.400L3 9z"/><path d="M12 8l4.600 3.400-1.800 5.400H9.200l-1.800-5.400zM12 2.500V8M21 9l-4.400 2.400M3 9l4.400 2.400M17.600 20l-2.800-3.200M6.400 20l2.800-3.200"/>',
+    20: '<path d="M12 2.500 20.500 7.500v9L12 21.500 3.500 16.500v-9z"/><path d="M12 2.500 7.500 14h9zM3.500 7.500 7.500 14l-4 2.500M20.500 7.500 16.500 14l4 2.500M7.500 14 12 21.500 16.500 14"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.800"/><path d="M12 8.500v7M9.500 11l2.500-2.500 2.500 2.500"/>'
+  };
+  const diceIcon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">' + DI[k] + '</svg>';
+  const parseMod = x => { const n = parseInt(String(x == null ? '' : x).replace(/\s/g, '').replace('−', '-'), 10); return isFinite(n) ? Math.max(-999, Math.min(999, n)) : 0; };
+  /* lancer local puis diffusion : le tirage se fait ici (crypto), tout le monde rejoue la meme animation */
+  function throwDice(fx, faces, mod) {
+    const d = window.__dice; if (!d || !fx) return false;
+    const now = Date.now(); if (!isGM() && now < diceCool) return false; diceCool = now + 3000;
+    const p = { set: faces.map(f => ({ f, v: d.rollN(f) })), mod: mod | 0, t: now };
+    send('roll', p); d.play(fx, p); return true;
+  }
+  function tossCoin(fx) {
+    const d = window.__dice; if (!d || !fx) return false;
+    const now = Date.now(); if (!isGM() && now < diceCool) return false; diceCool = now + 3000;
+    const a = new Uint8Array(1); crypto.getRandomValues(a); const v = a[0] & 1;
+    send('roll', { coin: v, t: now }); d.coin(fx, { v, t: now }); return true;
+  }
+  /* panneau : joueurs = un de par clic ; MJ = quantite, type (logo du de), modificateur */
+  function dicePanel(getFx, btn) {
+    const gm = isGM(), el = document.createElement('div'); el.className = 'vtt-dice'; el.hidden = true;
+    let sv = {}; try { sv = JSON.parse(LS.get('lp-dice') || '{}') || {}; } catch (e) { sv = {}; }
+    let ty = [4, 6, 8, 10, 12, 20].includes(sv.f) ? sv.f : 20;
+    el.innerHTML = '<div class="dc-row">' + [4, 6, 8, 10, 12, 20].map(f => `<button type="button" data-f="${f}" title="d${f}"${gm && f === ty ? ' class="sel"' : ''}>${diceIcon(f)}<span>d${f}</span></button>`).join('') + `<button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button></div>`
+      + (gm ? `<div class="dc-gm"><label>Qté<input data-q type="number" min="1" max="40" value="${Math.max(1, Math.min(40, sv.q | 0 || 1))}"></label><label>Mod<input data-m type="text" inputmode="text" placeholder="+0" value="${sv.m ? (sv.m > 0 ? '+' : '') + sv.m : ''}"></label><button type="button" class="dc-go" data-go>Lancer</button></div><p class="dc-hint">Le total s'affiche à toute la table.</p>` : '');
+    const done = () => { el.hidden = true; if (btn) { btn.classList.remove('on'); if (!gm) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 3000); } } };
+    const go = () => {
+      const q = Math.max(1, Math.min(40, parseInt(el.querySelector('[data-q]').value, 10) || 1)), m = parseMod(el.querySelector('[data-m]').value);
+      LS.set('lp-dice', JSON.stringify({ f: ty, q, m }));
+      if (throwDice(getFx(), Array(q).fill(ty), m)) done();
+    };
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.coin !== undefined) { if (tossCoin(getFx())) done(); }
+      else if (b.dataset.go !== undefined) go();
+      else if (b.dataset.f) {
+        const f = +b.dataset.f;
+        if (gm) { ty = f; el.querySelectorAll('.dc-row [data-f]').forEach(x => x.classList.toggle('sel', +x.dataset.f === f)); }
+        else if (throwDice(getFx(), [f], 0)) done();
+      }
+    });
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) { ev.preventDefault(); go(); } });
+    return el;
+  }
+  function toggleDice(tools, b, getFx) {
+    let p = tools.querySelector('.vtt-dice');
+    if (!p) { p = dicePanel(getFx, b); tools.appendChild(p); }
+    const open = p.hidden; p.hidden = !open; b.classList.toggle('on', open);
+    if (open) p.style.top = b.offsetTop + 'px';
+  }
+  V.mountLite = host => {
+    if (!host) return; if (lite && lite.host === host) return; V.unmountLite();
+    host.classList.add('vtt-lh');
+    const gm = isGM(), tools = document.createElement('div'); tools.className = 'vtt-tools vtt-lite-tools'; tools.setAttribute('role', 'toolbar');
+    tools.innerHTML = `<button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button><button type="button" data-t="d20" title="Dés et pile ou face">${I.d20}</button>`;
+    const lfx = document.createElement('div'); lfx.className = 'vtt-lfx'; host.appendChild(lfx); host.appendChild(tools);
+    let tool = 'sel';
+    const pingAt = p => {
+      const r = host.getBoundingClientRect(), e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>';
+      e.style.cssText = `left:${p.u * r.width}px;top:${p.v * r.height}px;--c:#edb86a;--k:1`; lfx.appendChild(e); setTimeout(() => e.remove(), 2200);
+    };
+    tools.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-t]'); if (!b) return;
+      if (b.dataset.t === 'ping') { tool = tool === 'ping' ? 'sel' : 'ping'; b.classList.toggle('on', tool === 'ping'); host.classList.toggle('vtt-lping', tool === 'ping'); }
+      else if (b.dataset.t === 'd20') toggleDice(tools, b, () => host);
+    });
+    const onClick = ev => {
+      if (tool !== 'ping' || ev.target.closest('.vtt-tools')) return;
+      const r = host.getBoundingClientRect(), p = { lite: 1, u: (ev.clientX - r.left) / r.width, v: (ev.clientY - r.top) / r.height, c: gm ? '#d6b676' : '#56d68a' };
+      pingAt(p); send('ping', p);
+    };
+    host.addEventListener('click', onClick);
+    lite = { host, ping: pingAt, destroy: () => { host.removeEventListener('click', onClick); window.__dice && window.__dice.clear(host); lfx.remove(); tools.remove(); host.classList.remove('vtt-lh', 'vtt-lping'); } };
+  };
+  V.unmountLite = within => { if (lite && (!within || within.contains(lite.host))) { lite.destroy(); lite = null; } };
 
   async function loadChars() {
     try { const { data } = await sb.from('characters').select('id,state'); (data || []).forEach(r => { S.chars[r.id] = r.state || {}; }); if (view) view.paintAll(); } catch (e) { /* ignore */ }
@@ -159,7 +245,7 @@
   };
   V.mounted = () => !!view;
   V.host = () => view && view.host;
-  V.unmount = () => { if (view) { view.destroy(); view = null; } };
+  V.unmount = () => { if (view) { window.__dice && window.__dice.clear(view.fx); view.destroy(); view = null; } };
   V.mount = host => {
     if (view && view.host === host) { view.resize(); return; }
     V.unmount(); view = build(host);
@@ -197,7 +283,7 @@
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
-        <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Lancer un D20 (visible par tous)">${I.d20}</button>
+        <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Dés et pile ou face (visibles par tous)">${I.d20}</button>
         ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
@@ -209,115 +295,6 @@
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
-    /* D20 public : tirage uniforme 1-20 (rejet sur crypto), diffuse a tous. Le de est un vrai icosaedre 3D (canvas),
-       lance sur la zone d'asset : il rebondit, tourne, cogne les bords du cadre puis s'arrete sur la face tiree. */
-    let d20Cool = 0, d20Box = null, d20Raf = 0, d20Tm = [];
-    const rnd20 = () => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / 20) * 20; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % 20 + 1; };
-    function rollD20(btn) {
-      const now = Date.now(); if (now < d20Cool) return;
-      d20Cool = now + 3000; if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 3000); }
-      const v = rnd20(); send('d20', { v, t: now }); playD20(v, now);
-    }
-    const D20G = (() => {
-      const ph = (1 + Math.sqrt(5)) / 2, raw = [[0, 1, ph], [0, -1, ph], [0, 1, -ph], [0, -1, -ph], [1, ph, 0], [-1, ph, 0], [1, -ph, 0], [-1, -ph, 0], [ph, 0, 1], [-ph, 0, 1], [ph, 0, -1], [-ph, 0, -1]];
-      const V = raw.map(v => { const l = Math.hypot(...v); return v.map(x => x / l); }), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-      let e = 9; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) e = Math.min(e, dist(V[i], V[j]));
-      const F = [];
-      for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) if (dist(V[a], V[b]) < e * 1.01 && dist(V[b], V[c]) < e * 1.01 && dist(V[a], V[c]) < e * 1.01) F.push([a, b, c]);
-      const nrm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-      const faces = F.map(f => {
-        const cen = [0, 1, 2].map(k => (V[f[0]][k] + V[f[1]][k] + V[f[2]][k]) / 3), n = nrm(cen), e1 = nrm([0, 1, 2].map(k => V[f[0]][k] - cen[k]));
-        return { v: f, c: cen, n, up: e1, right: cr(e1, n), num: 0 };
-      });
-      const pairs = [1, 3, 5, 7, 9, 2, 4, 6, 8, 10]; let pi = 0;
-      faces.forEach((f, i) => { if (f.num) return; const j = faces.findIndex((g, k) => k !== i && g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < -.99), n = pairs[pi++]; f.num = n; faces[j].num = 21 - n; });
-      return { V, faces };
-    })();
-    /* quaternions [w,x,y,z] */
-    const qMul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
-    const qNorm = q => { const l = Math.hypot(...q) || 1; return q.map(x => x / l); };
-    const qMat = q => { const [w, x, y, z] = q; return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]; };
-    const matQ = m => {
-      const t = m[0][0] + m[1][1] + m[2][2]; let q;
-      if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s]; }
-      else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s]; }
-      else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s]; }
-      else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
-      return qNorm(q);
-    };
-    const qSlerp = (a, b, t) => {
-      let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(x => -x); d = -d; }
-      if (d > .9995) return qNorm(a.map((x, i) => x + (b[i] - x) * t));
-      const th = Math.acos(d), s = Math.sin(th), w1 = Math.sin((1 - t) * th) / s, w2 = Math.sin(t * th) / s; return a.map((x, i) => x * w1 + b[i] * w2);
-    };
-    const rng = seed => { let a = (seed >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-    function playD20(v, seed) {
-      cancelAnimationFrame(d20Raf); d20Tm.forEach(clearTimeout); d20Tm = []; if (d20Box) d20Box.remove();
-      v = Math.max(1, Math.min(20, v | 0));
-      const host = root.querySelector('.vtt') || root, hr = host.getBoundingClientRect(), W0 = Math.max(240, hr.width), H0 = Math.max(200, hr.height), dpr = Math.min(2, window.devicePixelRatio || 1);
-      const box = document.createElement('div'); box.className = 'vtt-d20';
-      const cv = document.createElement('canvas'); cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); box.appendChild(cv);
-      const R = Math.max(31, Math.min(70, Math.min(W0, H0) * .095)), fin = 1.2, nb = document.createElement('b'); nb.className = 'd20-n'; nb.textContent = v; nb.style.fontSize = (R * .42 * fin) + 'px'; if (v === 6 || v === 9) nb.style.textDecoration = 'underline';
-      box.appendChild(nb); host.appendChild(box); d20Box = box;
-      const g = cv.getContext('2d'), rand = rng(seed || Date.now()), tf = D20G.faces.find(f => f.num === v);
-      /* orientation finale : la face tiree face a la camera, son chiffre droit */
-      const qT = matQ([tf.right, tf.up, tf.n]);
-      const mg = R * 1.05, side = rand() < .5 ? -1 : 1, st = { x: side < 0 ? mg : W0 - mg, y: mg + rand() * (H0 - 2 * mg), h: 240 + rand() * 60, vh: 0 };
-      const ang = Math.atan2(H0 / 2 + (rand() - .5) * H0 * .5 - st.y, W0 / 2 - st.x + (rand() - .5) * W0 * .3), sp = (880 + rand() * 260) * Math.max(.7, Math.min(W0, 900) / 900);
-      st.vx = Math.cos(ang) * sp; st.vy = Math.sin(ang) * sp;
-      let q = qNorm([rand() - .5, rand() - .5, rand() - .5, rand() - .5]), om = [0, 1, 2].map(() => (rand() - .5) * 2), ol = Math.hypot(...om) || 1; om = om.map(x => x / ol * (13 + rand() * 4));
-      const T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now(); let last = 0, simT = 0;
-      const kick = (a, k) => { om[0] += (rand() - .5) * 2 * a; om[1] += (rand() - .5) * 2 * a; om[2] += (rand() - .5) * 2 * a; st.vx *= k; st.vy *= k; };
-      const stepPhys = dt => {
-        simT += dt;
-        st.vh -= GR * dt; st.h += st.vh * dt;
-        if (st.h <= 0) { st.h = 0; if (st.vh < -80) { st.vh = -st.vh * .52; kick(6.5, .84); } else st.vh = 0; }
-        const fr = Math.exp(-(st.h > 0 ? .55 : 1.5) * dt); st.vx *= fr; st.vy *= fr;
-        st.x += st.vx * dt; st.y += st.vy * dt;
-        if (st.x < mg) { st.x = mg; st.vx = Math.abs(st.vx) * .8; kick(5, .95); } else if (st.x > W0 - mg) { st.x = W0 - mg; st.vx = -Math.abs(st.vx) * .8; kick(5, .95); }
-        if (st.y < mg) { st.y = mg; st.vy = Math.abs(st.vy) * .8; kick(5, .95); } else if (st.y > H0 - mg) { st.y = H0 - mg; st.vy = -Math.abs(st.vy) * .8; kick(5, .95); }
-        const dm = Math.exp(-(simT > 1.2 ? 1.5 : .45) * dt); om = om.map(x => x * dm);
-        const dq = qMul([0, om[0] * dt * .5, om[1] * dt * .5, om[2] * dt * .5], q); q = qNorm(q.map((x, i) => x + dq[i]));
-      };
-      const sm = x => x * x * (3 - 2 * x);
-      const draw = (b, done) => {
-        const qq = b > 0 ? qSlerp(q, qT, sm(b)) : q, M = qMat(qq), cx = W0 / 2, cy = H0 / 2;
-        const px = st.x + (cx - st.x) * sm(b), py = st.y + (cy - st.y) * sm(b), h = st.h * (1 - sm(b)), sc = (1 + h / 700) * (1 + (fin - 1) * sm(b)), Rr = R * sc;
-        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W0, H0);
-        /* ombre portee sur la table */
-        { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
-        const P = D20G.V.map(p => { const x = M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2], y = M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2], z = M[2][0] * p[0] + M[2][1] * p[1] + M[2][2] * p[2]; return [px + x * Rr, py - y * Rr, z]; });
-        const L = [-.45, .62, .64], ll = Math.hypot(...L);
-        g.lineJoin = 'round';
-        D20G.faces.forEach(f => {
-          const n = [0, 1, 2].map(i => M[i][0] * f.n[0] + M[i][1] * f.n[1] + M[i][2] * f.n[2]); if (n[2] <= .02) return;
-          const lam = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), pa = P[f.v[0]], pb = P[f.v[1]], pc = P[f.v[2]];
-          const k = Math.pow(lam, 1.15), c0 = [16, 22, 30], c1 = [111, 77, 41], col = c0.map((x, i) => Math.round(x + (c1[i] - x) * k));
-          g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.lineTo(pc[0], pc[1]); g.closePath();
-          g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fill();
-          if (lam > .72) { g.fillStyle = 'rgba(255,248,220,' + ((lam - .72) * .55) + ')'; g.fill(); }
-          g.strokeStyle = '#e8c180'; g.lineWidth = Math.max(1.6, Rr * .028); g.stroke();
-          if (done && f === tf) return;
-          const cxp = (pa[0] + pb[0] + pc[0]) / 3, cyp = (pa[1] + pb[1] + pc[1]) / 3;
-          const ur = [0, 1, 2].map(i => M[i][0] * f.up[0] + M[i][1] * f.up[1] + M[i][2] * f.up[2]), rr = [0, 1, 2].map(i => M[i][0] * f.right[0] + M[i][1] * f.right[1] + M[i][2] * f.right[2]), kf = Rr * .0042;
-          g.save(); g.transform(rr[0] * kf, -rr[1] * kf, -ur[0] * kf, ur[1] * kf, cxp, cyp);
-          g.font = "800 100px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-          const s = String(f.num); g.lineWidth = 9; g.strokeStyle = 'rgba(8,14,36,.85)'; g.strokeText(s, 0, 4); g.fillStyle = 'rgba(244,228,176,' + (.55 + .45 * n[2]) + ')'; g.fillText(s, 0, 4);
-          if (f.num === 6 || f.num === 9) { g.fillRect(-34, 52, 68, 7); }
-          g.restore();
-        });
-        /* arete exterieure doree + reflet */
-        g.strokeStyle = 'rgba(255,226,150,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(px, py, Rr * .98, 0, 7); g.stroke();
-      };
-      const step = now => {
-        const el = (now - t0) / 1000; let dt = Math.min(.05, Math.max(0, el - last)); last = el;
-        const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n; i++) stepPhys(dt / n);
-        const b = Math.max(0, Math.min(1, (el - TB) / (T - TB)));
-        if (el < T) { draw(b, false); d20Raf = requestAnimationFrame(step); }
-        else { draw(1, true); box.classList.add('done'); if (v === 20) box.classList.add('crit'); if (v === 1) box.classList.add('fail'); d20Tm.push(setTimeout(() => box.classList.add('out'), 4200), setTimeout(() => { box.remove(); if (d20Box === box) d20Box = null; }, 4900)); }
-      };
-      d20Raf = requestAnimationFrame(step);
-    }
     /* Shadow-Cat Armor : le double d'ombre est une copie du token a 40 %, posee sur la case libre la plus proche */
     function onMap(pj) { return [...S.tokens.values()].find(t => t.d.pj === pj && !t.d.fx); }
     function freeSpot(src, w) {
@@ -1501,7 +1478,7 @@
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
       else if (t === 'undo') V.undo();
-      else if (t === 'd20') rollD20(b);
+      else if (t === 'd20') toggleDice(root.querySelector('.vtt-tools'), b, () => root);
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
@@ -1531,7 +1508,7 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, sfx, syncFx, roundEnd, d20: p => playD20((p && p.v) | 0, p && p.t), resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, sfx, syncFx, roundEnd, fx: root, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
       destroy: () => { clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };

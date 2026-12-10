@@ -1,0 +1,269 @@
+/* Des 3D (d4 d6 d8 d10 d12 d20) et pile ou face, dessines en canvas 2D.
+   Utilise par vtt.js : window.__dice.play(host, {set:[{f,v}], mod, t}) et window.__dice.coin(host, {v, t}). */
+(function () {
+  'use strict';
+  const TYPES = [4, 6, 8, 10, 12, 20];
+  const SUM = { 6: 7, 8: 9, 10: 11, 12: 13, 20: 21 };
+
+  /* ---------- tirage uniforme (rejet sur crypto) ---------- */
+  const rollN = n => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n + 1; };
+  const rng = seed => { let a = (seed >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+
+  /* ---------- vecteurs et quaternions [w,x,y,z] ---------- */
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const len = a => Math.hypot(a[0], a[1], a[2]);
+  const nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const qMul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+  const qNorm = q => { const l = Math.hypot(...q) || 1; return q.map(x => x / l); };
+  const qMat = q => { const [w, x, y, z] = q; return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]; };
+  const matQ = m => {
+    const t = m[0][0] + m[1][1] + m[2][2]; let q;
+    if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s]; }
+    else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s]; }
+    else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s]; }
+    else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
+    return qNorm(q);
+  };
+  const qSlerp = (a, b, t) => {
+    let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(x => -x); d = -d; }
+    if (d > .9995) return qNorm(a.map((x, i) => x + (b[i] - x) * t));
+    const th = Math.acos(d), s = Math.sin(th), w1 = Math.sin((1 - t) * th) / s, w2 = Math.sin(t * th) / s; return a.map((x, i) => x * w1 + b[i] * w2);
+  };
+  const sm = x => x * x * (3 - 2 * x);
+
+  /* ---------- geometrie : enveloppe convexe a faces planes ---------- */
+  function rawVerts(f) {
+    const ph = (1 + Math.sqrt(5)) / 2, ip = 1 / ph;
+    if (f === 4) return [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+    if (f === 6) { const o = []; [-1, 1].forEach(x => [-1, 1].forEach(y => [-1, 1].forEach(z => o.push([x, y, z])))); return o; }
+    if (f === 8) return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    if (f === 10) {
+      const h = (1 - Math.cos(Math.PI / 5)) / (1 + Math.cos(Math.PI / 5)), r = .9, o = [[0, 1, 0], [0, -1, 0]];
+      for (let k = 0; k < 5; k++) {
+        const a = k * 2 * Math.PI / 5, b = a + Math.PI / 5;
+        o.push([r * Math.cos(a), h, r * Math.sin(a)], [r * Math.cos(b), -h, r * Math.sin(b)]);
+      }
+      return o;
+    }
+    if (f === 12) {
+      const o = []; [-1, 1].forEach(x => [-1, 1].forEach(y => [-1, 1].forEach(z => o.push([x, y, z]))));
+      [-1, 1].forEach(a => [-1, 1].forEach(b => { o.push([0, a * ip, b * ph], [a * ip, b * ph, 0], [b * ph, 0, a * ip]); }));
+      return o;
+    }
+    const o = []; [-1, 1].forEach(a => [-1, 1].forEach(b => { o.push([0, a, b * ph], [a, b * ph, 0], [b * ph, 0, a]); }));
+    return o;
+  }
+  const GEO = {};
+  function geo(f) {
+    if (GEO[f]) return GEO[f];
+    const raw = rawVerts(f), n = raw.length, faces = [], seen = new Set(), scale = 1 / Math.max(...raw.map(len)); const P = raw.map(v => v.map(x => x * scale));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      let nn = cross(sub(P[j], P[i]), sub(P[k], P[i])); if (len(nn) < 1e-6) continue; nn = nrm(nn);
+      let d = dot(nn, P[i]), pos = 0, neg = 0;
+      for (let m = 0; m < n; m++) { const s = dot(nn, P[m]) - d; if (s > 1e-4) pos++; else if (s < -1e-4) neg++; }
+      if (pos && neg) continue; if (pos) { nn = nn.map(x => -x); d = -d; }
+      const idx = []; for (let m = 0; m < n; m++) if (Math.abs(dot(nn, P[m]) - d) < 1e-4) idx.push(m);
+      const key = idx.join(','); if (seen.has(key)) continue; seen.add(key);
+      const c = [0, 0, 0]; idx.forEach(m => { c[0] += P[m][0]; c[1] += P[m][1]; c[2] += P[m][2]; }); c[0] /= idx.length; c[1] /= idx.length; c[2] /= idx.length;
+      const e1 = nrm(sub(P[idx[0]], c)), e2 = cross(nn, e1);
+      idx.sort((a, b) => Math.atan2(dot(sub(P[a], c), e2), dot(sub(P[a], c), e1)) - Math.atan2(dot(sub(P[b], c), e2), dot(sub(P[b], c), e1)));
+      /* haut du chiffre : vers le sommet (faces impaires), vers le milieu d'une arete (faces paires), vers le pole pour le d10 */
+      let up;
+      if (f === 10) { let b = idx[0]; idx.forEach(m => { if (Math.abs(P[m][1]) > Math.abs(P[b][1]) + 1e-6) b = m; }); up = nrm(sub(P[b], c)); }
+      else if (idx.length % 2 === 0) { const a = P[idx[0]], b = P[idx[1]]; up = nrm(sub([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], c)); }
+      else up = nrm(sub(P[idx[0]], c));
+      let ri = 9; for (let q = 0; q < idx.length; q++) { const a = P[idx[q]], b = P[idx[(q + 1) % idx.length]], ab = nrm(sub(b, a)), ac = sub(c, a), pr = dot(ac, ab); ri = Math.min(ri, len(sub(ac, ab.map(x => x * pr)))); }
+      faces.push({ v: idx, c, n: nn, up, right: cross(up, nn), ri, num: 0 });
+    }
+    /* numerotation : faces opposees dont la somme vaut N+1 */
+    const half = Math.floor(f / 2), order = []; for (let q = 1; q <= half; q += 2) order.push(q); for (let q = 2; q <= half; q += 2) order.push(q);
+    if (f === 4) faces.forEach((fc, i) => { fc.num = i + 1; });
+    else { let pi = 0; faces.forEach((fc, i) => { if (fc.num) return; const j = faces.findIndex((g, k) => k !== i && !g.num && dot(g.n, fc.n) < -.99), nbr = order[pi++]; fc.num = nbr; faces[j].num = f + 1 - nbr; }); }
+    return (GEO[f] = { V: P, faces, f });
+  }
+
+  /* ---------- fond et utilitaires DOM ---------- */
+  function mkBox(host) {
+    if (host._dice) host._dice();
+    const hr = host.getBoundingClientRect(), W = Math.max(240, hr.width), H = Math.max(200, hr.height), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const box = document.createElement('div'); box.className = 'vtt-d20';
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box.appendChild(cv); host.appendChild(box);
+    const tm = []; let raf = 0, dead = false;
+    const stop = () => { dead = true; cancelAnimationFrame(raf); tm.forEach(clearTimeout); box.remove(); if (host._dice === stop) host._dice = null; };
+    host._dice = stop;
+    return { box, cv, g: cv.getContext('2d'), W, H, dpr, tm, setRaf: f => { raf = requestAnimationFrame(f); }, get dead() { return dead; }, stop };
+  }
+  function finish(o, cls, ms) {
+    o.box.classList.add('done'); (cls || []).forEach(c => o.box.classList.add(c));
+    o.tm.push(setTimeout(() => o.box.classList.add('out'), ms || 4200), setTimeout(() => o.stop(), (ms || 4200) + 700));
+  }
+  function label(set, mod) {
+    const cnt = {}; set.forEach(d => { cnt[d.f] = (cnt[d.f] || 0) + 1; });
+    const parts = Object.keys(cnt).map(Number).sort((a, b) => a - b).map(f => cnt[f] + 'd' + f);
+    return parts.join(' + ') + (mod ? (mod > 0 ? ' + ' : ' - ') + Math.abs(mod) : '');
+  }
+
+  /* ---------- lancer de des ---------- */
+  function play(host, spec) {
+    const set = (spec.set || []).slice(0, 40).filter(d => TYPES.includes(d.f)), mod = spec.mod | 0, N = set.length; if (!N) return null;
+    const o = mkBox(host), W = o.W, H = o.H, g = o.g, dpr = o.dpr, rand = rng(spec.t || Date.now()), box = o.box;
+    let R = Math.max(26, Math.min(70, Math.min(W, H) * .095));
+    if (N > 1) R = Math.max(15, Math.min(R, Math.sqrt(.5 * W * H / (13.9 * N))));
+    const mg = R * 1.05, cx = W / 2, cy = H / 2, excl = N > 1 ? Math.max(70, Math.min(W, H) * .17) + R : 0;
+    /* positions finales : dispersees, hors de la zone centrale ou s'affichera le total */
+    const targets = []; let dmin = R * 2.2;
+    for (let i = 0; i < N; i++) {
+      if (N === 1) { targets.push([cx, cy]); break; }
+      let ok = null, tries = 0;
+      while (!ok) {
+        const x = mg + rand() * (W - 2 * mg), y = mg + rand() * (H - 2 * mg);
+        if (Math.hypot(x - cx, y - cy) > excl + R && targets.every(t => Math.hypot(t[0] - x, t[1] - y) > dmin)) ok = [x, y];
+        if (++tries % 120 === 0) dmin *= .93;
+        if (tries > 4000) ok = [x, y];
+      }
+      targets.push(ok);
+    }
+    const dice = set.map((d, i) => {
+      const G = geo(d.f), tf = G.faces.find(fc => fc.num === d.v) || G.faces[0], r = rand;
+      /* orientation finale : face tiree vers la camera, chiffre droit, avec une rotation a plat pour les lots */
+      const roll = N > 1 ? (r() - .5) * 1.1 : 0, cz = Math.cos(roll), sz = Math.sin(roll);
+      const m0 = [tf.right, tf.up, tf.n], m1 = [[cz * m0[0][0] - sz * m0[1][0], cz * m0[0][1] - sz * m0[1][1], cz * m0[0][2] - sz * m0[1][2]], [sz * m0[0][0] + cz * m0[1][0], sz * m0[0][1] + cz * m0[1][1], sz * m0[0][2] + cz * m0[1][2]], m0[2]];
+      const qT = matQ(m1), side = Math.floor(r() * 4);
+      const st = { x: side === 0 ? mg : side === 1 ? W - mg : mg + r() * (W - 2 * mg), y: side === 2 ? mg : side === 3 ? H - mg : mg + r() * (H - 2 * mg), h: 240 + r() * 60, vh: 0 };
+      const ang = Math.atan2(cy + (r() - .5) * H * .5 - st.y, cx + (r() - .5) * W * .3 - st.x), sp = (860 + r() * 280) * Math.max(.7, Math.min(W, 900) / 900);
+      st.vx = Math.cos(ang) * sp; st.vy = Math.sin(ang) * sp;
+      let om = [0, 1, 2].map(() => (r() - .5) * 2); const ol = len(om) || 1; om = om.map(x => x / ol * (13 + r() * 4));
+      return { d, G, tf, qT, st, q: qNorm([r() - .5, r() - .5, r() - .5, r() - .5]), om, tx: targets[i][0], ty: targets[i][1], delay: N > 1 ? i * .06 + r() * .14 : 0, simT: 0, last: 0, rr: R * (d.f === 6 ? .86 : d.f === 4 ? 1.1 : 1), kr: r };
+    });
+    const total = set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
+    const nb = document.createElement('b'); nb.className = 'd20-n'; nb.textContent = total;
+    nb.style.fontSize = (N === 1 ? R * .42 * fin : Math.max(46, Math.min(150, Math.min(W, H) * .2))) + 'px'; box.appendChild(nb);
+    const lb = label(set, mod); let nd = null;
+    if (N > 1 || mod) { nd = document.createElement('i'); nd.className = 'd20-d'; nd.textContent = lb + ' = ' + total; nd.style.fontSize = Math.max(12, Math.min(22, Math.min(W, H) * .035)) + 'px'; box.appendChild(nd); }
+    const tot = T + Math.max(...dice.map(d => d.delay));
+    const L = [-.45, .62, .64], ll = Math.hypot(...L);
+    function stepPhys(D, dt) {
+      const st = D.st, mgD = D.rr * 1.05; D.simT += dt;
+      st.vh -= GR * dt; st.h += st.vh * dt;
+      const kick = (a, k) => { D.om[0] += (D.kr() - .5) * 2 * a; D.om[1] += (D.kr() - .5) * 2 * a; D.om[2] += (D.kr() - .5) * 2 * a; st.vx *= k; st.vy *= k; };
+      if (st.h <= 0) { st.h = 0; if (st.vh < -80) { st.vh = -st.vh * .52; kick(6.5, .84); } else st.vh = 0; }
+      const fr = Math.exp(-(st.h > 0 ? .55 : 1.5) * dt); st.vx *= fr; st.vy *= fr; st.x += st.vx * dt; st.y += st.vy * dt;
+      if (st.x < mgD) { st.x = mgD; st.vx = Math.abs(st.vx) * .8; kick(5, .95); } else if (st.x > W - mgD) { st.x = W - mgD; st.vx = -Math.abs(st.vx) * .8; kick(5, .95); }
+      if (st.y < mgD) { st.y = mgD; st.vy = Math.abs(st.vy) * .8; kick(5, .95); } else if (st.y > H - mgD) { st.y = H - mgD; st.vy = -Math.abs(st.vy) * .8; kick(5, .95); }
+      const dm = Math.exp(-(D.simT > 1.2 ? 1.5 : .45) * dt); D.om = D.om.map(x => x * dm);
+      const dq = qMul([0, D.om[0] * dt * .5, D.om[1] * dt * .5, D.om[2] * dt * .5], D.q); D.q = qNorm(D.q.map((x, i) => x + dq[i]));
+    }
+    function drawDie(D, b, done) {
+      const st = D.st, qq = b > 0 ? qSlerp(D.q, D.qT, sm(b)) : D.q, M = qMat(qq), Rb = D.rr;
+      const px = st.x + (D.tx - st.x) * sm(b), py = st.y + (D.ty - st.y) * sm(b), h = st.h * (1 - sm(b)), Rr = Rb * (1 + h / 700) * (1 + (fin - 1) * sm(b));
+      { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
+      const P = D.G.V.map(p => [px + (M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2]) * Rr, py - (M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2]) * Rr]);
+      g.lineJoin = 'round';
+      const faces = D.G.faces.map(f => ({ f, n: [0, 1, 2].map(i => M[i][0] * f.n[0] + M[i][1] * f.n[1] + M[i][2] * f.n[2]) })).filter(x => x.n[2] > .02).sort((a, c) => a.n[2] - c.n[2]);
+      faces.forEach(({ f, n }) => {
+        const lam = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / ll), k = Math.pow(lam, 1.15), c0 = [16, 22, 30], c1 = [111, 77, 41], col = c0.map((x, i) => Math.round(x + (c1[i] - x) * k));
+        g.beginPath(); f.v.forEach((m, i) => { if (i) g.lineTo(P[m][0], P[m][1]); else g.moveTo(P[m][0], P[m][1]); }); g.closePath();
+        g.fillStyle = 'rgb(' + col.join(',') + ')'; g.fill();
+        if (lam > .72) { g.fillStyle = 'rgba(255,248,220,' + ((lam - .72) * .55) + ')'; g.fill(); }
+        g.strokeStyle = '#e8c180'; g.lineWidth = Math.max(1.4, Rr * .028); g.stroke();
+        if (done && N === 1 && f === D.tf) return;
+        let cxp = 0, cyp = 0; f.v.forEach(m => { cxp += P[m][0]; cyp += P[m][1]; }); cxp /= f.v.length; cyp /= f.v.length;
+        const ur = [0, 1, 2].map(i => M[i][0] * f.up[0] + M[i][1] * f.up[1] + M[i][2] * f.up[2]), rr = [0, 1, 2].map(i => M[i][0] * f.right[0] + M[i][1] * f.right[1] + M[i][2] * f.right[2]);
+        const s = String(f.num), kf = Rr * Math.min(.5, 1.45 * f.ri) * (s.length > 1 ? .8 : 1) / 100;
+        g.save(); g.transform(rr[0] * kf, -rr[1] * kf, -ur[0] * kf, ur[1] * kf, cxp, cyp);
+        g.font = "800 100px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 9; g.strokeStyle = 'rgba(8,14,36,.85)'; g.strokeText(s, 0, 4); g.fillStyle = 'rgba(244,228,176,' + (.55 + .45 * n[2]) + ')'; g.fillText(s, 0, 4);
+        if (f.num === 6 || f.num === 9) g.fillRect(-34, 52, 68, 7);
+        g.restore();
+      });
+    }
+    let last = 0;
+    const step = now => {
+      if (o.dead) return;
+      const el = (now - t0) / 1000, dt = Math.min(.05, Math.max(0, el - last)); last = el;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      dice.forEach(D => {
+        const e = el - D.delay; if (e <= 0) return;
+        const dd = Math.min(dt, e), n = Math.ceil(dd / (1 / 120)); for (let i = 0; i < n && e < T; i++) stepPhys(D, dd / n);
+        const b = Math.max(0, Math.min(1, (e - TB) / (T - TB)));
+        drawDie(D, b, e >= T);
+      });
+      if (el < tot) o.setRaf(step);
+      else {
+        const cls = []; if (N === 1 && set[0].f === 20 && !mod) { if (set[0].v === 20) cls.push('crit'); if (set[0].v === 1) cls.push('fail'); }
+        finish(o, cls, 4200 + (N > 1 ? 1200 : 0));
+      }
+    };
+    o.setRaf(step);
+    return { total, label: lb, stop: o.stop };
+  }
+
+  /* ---------- pile ou face : piece d'acier lourde, gravee du vevé de Gran Brijit (OUI) et du sceau de Vassago (NON) ---------- */
+  const SIG = { y: null, n: null, yH: null, nH: null }, SRC = { y: 'img/dice/gran-brijit.webp', n: 'img/dice/vassago.webp' };
+  function tint(img, col) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, 256, 256); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, 256, 256); return c;
+  }
+  ['y', 'n'].forEach(k => { const im = new Image(); im.onload = () => { SIG[k] = tint(im, 'rgba(20,25,34,.92)'); SIG[k + 'H'] = tint(im, 'rgba(236,243,252,.55)'); }; im.src = SRC[k]; });
+
+  function coin(host, spec) {
+    const o = mkBox(host), W = o.W, H = o.H, g = o.g, dpr = o.dpr, box = o.box, rand = rng(spec.t || Date.now()), yes = !!spec.v;
+    const R = Math.max(34, Math.min(62, Math.min(W, H) * .075)), TH = R * .2, cx = W / 2, ex = cx, ey = H / 2 + R * 1.1;
+    const x0 = cx + (rand() - .5) * W * .5, y0 = H - R * 1.4, peak = Math.min(H * .5, 280);
+    const TA = 1.4, turns = 7 + Math.floor(rand() * 3), PHI = yes ? turns * 2 * Math.PI : (turns * 2 + 1) * Math.PI, t0 = performance.now(), tilt0 = (rand() - .5) * .5;
+    const word = document.createElement('b'); word.className = 'd20-n'; word.textContent = yes ? 'YES' : 'NO'; word.style.fontSize = Math.max(44, Math.min(120, Math.min(W, H) * .17)) + 'px'; word.style.top = (ey - R * 3.6) + 'px'; box.appendChild(word);
+    let landed = 0, ring = 0;
+    const face = (img, imgH, a, rr) => {
+      const gr = g.createRadialGradient(-rr * .35, -rr * .4, rr * .1, 0, 0, rr * 1.05);
+      gr.addColorStop(0, '#f2f5fa'); gr.addColorStop(.35, '#b6bfcc'); gr.addColorStop(.8, '#7c8696'); gr.addColorStop(1, '#5b6472');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(30,36,46,.75)'; g.lineWidth = rr * .06; g.beginPath(); g.arc(0, 0, rr * .94, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = rr * .025; g.beginPath(); g.arc(0, 0, rr * .88, 0, 7); g.stroke();
+      const s = rr * 1.5;
+      if (img) { g.drawImage(imgH, -s / 2 + rr * .016, -s / 2 + rr * .016, s, s); g.drawImage(img, -s / 2, -s / 2, s, s); }
+      /* reflet qui court sur l'acier selon l'inclinaison */
+      const sh = g.createLinearGradient(-rr, -rr, rr, rr); const p = .5 + .5 * Math.sin(a * 1.3); sh.addColorStop(Math.max(0, p - .18), 'rgba(255,255,255,0)'); sh.addColorStop(p, 'rgba(255,255,255,.34)'); sh.addColorStop(Math.min(1, p + .18), 'rgba(255,255,255,0)');
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rr * .98, 0, 7); g.fill();
+    };
+    const step = now => {
+      if (o.dead) return;
+      const el = (now - t0) / 1000; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      let x, y, h, phi, sc, shake = 0;
+      if (el < TA) {
+        const u = el / TA; h = peak * 4 * u * (1 - u); x = x0 + (ex - x0) * u; y = y0 + (ey - y0) * u; phi = PHI * (1 - Math.pow(1 - u, 2.2)) ; sc = 1 + h / 380;
+      } else {
+        const s = el - TA; x = ex; y = ey; sc = 1;
+        h = s < .9 ? 34 * Math.exp(-6 * s) * Math.abs(Math.sin(10 * s)) : 0;
+        phi = PHI + (yes ? 1 : -1) * 1.05 * Math.exp(-2.8 * s) * Math.sin(15 * s);
+        shake = s < .45 ? Math.exp(-9 * s) * 7 : 0;
+        if (!landed) { landed = 1; ring = el; }
+      }
+      const tilt = tilt0 * Math.max(0, 1 - Math.max(0, el - TA) * 3);
+      const sx = (shake ? (Math.sin(el * 90)) * shake : 0), sy = (shake ? (Math.cos(el * 70)) * shake * .6 : 0);
+      /* ombre portee et onde d'impact */
+      { const rr = R * sc * (1 + h / 260), a = .55 / (1 + h / 80), gy = ey + R * .55 + (h > 0 ? h * .5 : 0), gx = x + h * .3; const gr = g.createRadialGradient(gx, gy, rr * .1, gx, gy, rr * 1.1); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(gx, gy, rr * 1.1, rr * .45, 0, 0, 7); g.fill(); }
+      if (landed && el - ring < .7) { const q = (el - ring) / .7; g.strokeStyle = 'rgba(214,224,240,' + (.5 * (1 - q)) + ')'; g.lineWidth = 3 * (1 - q) + 1; g.beginPath(); g.ellipse(ex + sx, ey + R * .55, R * (1 + q * 2.6), R * (1 + q * 2.6) * .4, 0, 0, 7); g.stroke(); }
+      const c = Math.cos(phi), s = Math.sin(phi), a = Math.max(.02, Math.abs(c)), rr = R * sc, py = y - h + sy;
+      g.save(); g.translate(x + sx, py); g.rotate(tilt);
+      const th = TH * sc, yf = -s * th / 2, yb = s * th / 2;
+      /* tranche */
+      g.fillStyle = '#4b5361'; g.beginPath(); g.ellipse(0, c > 0 ? yb : yf, rr, rr * a, 0, 0, 7); g.fill();
+      const eg = g.createLinearGradient(-rr, 0, rr, 0); eg.addColorStop(0, '#39404c'); eg.addColorStop(.35, '#a9b3c2'); eg.addColorStop(.6, '#6a7381'); eg.addColorStop(1, '#2f3540');
+      g.fillStyle = eg; g.fillRect(-rr, Math.min(yf, yb), rr * 2, Math.abs(yb - yf) || .01);
+      /* face visible */
+      g.save(); g.translate(0, c > 0 ? yf : yb); g.scale(1, a); face(c > 0 ? SIG.y : SIG.n, c > 0 ? SIG.yH : SIG.nH, phi, rr); g.restore();
+      /* liseré lumineux de la tranche quand la piece est de chant */
+      if (a < .35) { g.strokeStyle = 'rgba(255,255,255,' + ((.35 - a) * 1.4) + ')'; g.lineWidth = 2; g.beginPath(); g.moveTo(-rr, 0); g.lineTo(rr, 0); g.stroke(); }
+      g.restore();
+      if (el > TA + 1.0 && !box.classList.contains('done')) { box.classList.add('done', yes ? 'crit' : 'fail'); }
+      if (el < TA + 1.8) o.setRaf(step);
+      else finish(o, [yes ? 'crit' : 'fail'], 3800);
+    };
+    o.setRaf(step);
+    return { stop: o.stop };
+  }
+
+  window.__dice = { TYPES, rollN, play, coin, label, geo, clear: host => { if (host && host._dice) host._dice(); } };
+})();

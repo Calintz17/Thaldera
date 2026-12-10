@@ -84,3 +84,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v370 : numéro de version des données relevé pour forcer le rechargement (Ouvriers de la Raffinerie, Corin Mallow).
 - v371 : résumé de la partie « Traversée vers Balamor : Le Balam Kaal » ajouté au journal.
 - v372 : statuts Prone, Morphed et Confus ; calcul des PV par opérations (12, -12, +12, *2, /2) avec aperçu ; initiative du MJ réduite.
+- v373 : dés d4 à d20 et pièce (vévé de Gran Brijit = YES, sceau de Vassago = NO), lancer groupé pour le MJ (quantité, type, modificateur, total affiché à la table), barre latérale (ping et dés) sur tous les assets, PNJ compris.

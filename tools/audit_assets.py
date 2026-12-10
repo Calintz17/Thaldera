@@ -22,6 +22,7 @@ def inspect(value, owner):
     elif isinstance(value, dict):
         for field, child in value.items():
             if field in FIELDS and isinstance(child, str) and child and not child.startswith("http"):
+                child = child.split('?')[0]
                 references.add(child)
                 if child not in images:
                     warnings.append(f"IMAGE MANQUANTE [{owner}] {child}")
