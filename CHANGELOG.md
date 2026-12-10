@@ -99,3 +99,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v385 : Invocation de fée renommée Invocation de Miren (sans attaque, token Miren), don Seiran réduit à +2 CA (plus de vol).
 - v386 : indicateur de vol (ombre portée au sol, token soulevé, ailes hextech, statut En vol sans pastille, auto avec Vol ou Invocation de Miren), menu clic droit à sous-menus au survol, recap attaque et pouvoirs sur les cartes de l'arsenal de Philippa.
 - v387 : état Liveplay déjà sauvegardé migré après le renommage (Invocation de fée devient Invocation de Miren dans les sorts préparés, la concentration et les usages).
+- v388 : menu clic droit, Aura et Status passent en sous-menus au survol (cellules alignées, modifiables sans fermer le menu).

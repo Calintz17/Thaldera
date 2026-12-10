@@ -1091,6 +1091,25 @@
 
     /* menus */
     function closeMenu() { menu.hidden = true; }
+    /* contenus des sous-menus Aura et Status : cellules de meme taille, alignees */
+    function auHtml(id) {
+      const t = S.tokens.get(id); if (!t) return ''; const a = t.d.aura || {}, e = a.e || 'Feu', rr = +a.r || 20;
+      return `<button type="button" class="mc full ${a.on ? 'on' : ''}" data-au="on">${a.on ? 'Aura activée' : 'Aura désactivée'}</button><div class="mcg">${AUE.map(n => `<button type="button" class="mc ${n === e ? 'on' : ''}" data-au="e" data-v="${n}">${n === 'Tenebres' ? 'Ténèbres' : n}</button>`).join('')}</div><div class="mcs"><button type="button" class="mc" data-au="-">-5</button><span class="mc">${rr} ft</span><button type="button" class="mc" data-au="+">+5</button></div>`;
+    }
+    function stHtml(id) {
+      const t = S.tokens.get(id); if (!t) return ''; const have = new Set(statusOf(t.d));
+      return `<div class="mcg">${STATUS.map(([k, n]) => `<button type="button" class="mc s-${k}${have.has(k) ? ' on' : ''}" data-st="${k}"><i></i>${esc(n)}</button>`).join('')}</div><button type="button" class="mc full danger" data-st="rm">Retirer tous les status</button>`;
+    }
+    function menuAct(b) {
+      const g = b.closest('.mgs'), id = menuTk; const t = S.tokens.get(id); if (!t || !g) return;
+      if (b.dataset.au) { const a = t.d.aura || {}, k = b.dataset.au; auEd = id;
+        if (k === 'on') auSet({ on: !a.on }); else if (k === 'e') auSet({ e: b.dataset.v, on: true }); else auSet({ r: Math.max(5, Math.min(120, (+a.r || 20) + (k === '+' ? 5 : -5))) });
+        g.innerHTML = auHtml(id); return; }
+      const k = b.dataset.st, ids = sel.has(id) ? [...sel] : [id];
+      if (k === 'rm') ids.forEach(i => setStatus(i, null, false)); else { const on = !statusOf(t.d).includes(k); ids.forEach(i => setStatus(i, k, on)); }
+      g.innerHTML = stHtml(id);
+    }
+    let menuTk = '';
     function openMenu(ev) {
       const at = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target;
       const tk = at.closest('.vtt-tk'), w = toWorld(ev.clientX, ev.clientY), r = rect();
@@ -1137,8 +1156,11 @@
       const sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || '')), seen = {};
       const sub = (g, inner, cls) => `<div class="mg"><button type="button" class="mgh" aria-haspopup="true">${esc(g)}</button><div class="mgs${cls ? ' ' + cls : ''}">${inner}</div></div>`;
       let html = '';
+      const tkId = tk && tk.dataset.id;
       items.forEach((it, i) => {
         if (/^st/.test(it[2] || '')) return;
+        if (tkId && gm && it[0] === 'Aura...') { html += sub('Aura', auHtml(tkId), 'wide'); return; }
+        if (tkId && gm && it[0] === 'Status') { html += sub('Status', stHtml(tkId), 'wide'); return; }
         const g = grpOf(it);
         if (!g) { html += mb(it, i); return; }
         if (seen[g]) return; seen[g] = 1;
@@ -1147,10 +1169,10 @@
         html += sub(g, mem.map(([x, k]) => mb(x, k)).join(''));
       });
       if (sts.length) html += sub('Status', `<div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}`, 'wide');
-      menu.innerHTML = html;
+      menu.innerHTML = html; menuTk = tkId || '';
       menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
       menu.onmouseover = e => { const g = e.target.closest && e.target.closest('.mg'); if (!g || g._pl) return; const sm = g.querySelector('.mgs'); sm.style.top = '0px'; sm.classList.remove('lf'); const R = rect(), m = sm.getBoundingClientRect(); if (m.right > R.right - 4) sm.classList.add('lf'); const m2 = sm.getBoundingClientRect(); if (m2.bottom > R.bottom - 4) sm.style.top = Math.min(0, R.bottom - 4 - m2.bottom) + 'px'; };
-      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
+      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
     /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */
