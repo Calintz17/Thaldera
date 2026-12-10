@@ -440,7 +440,7 @@
       if (AURAS[en]) return fxPut(pj, 'bub', 'sp', Object.assign({ e: AURAS[en][0], r: AURAS[en][1], abs: 1, cc: en }, AURAS[en][1] >= 30 ? { op: .5 } : {}));
       if (en === 'Mage Hand') return summon(pj, { kind: 'mh', src: 'img/tokens/main-du-mage-r.webp', n: 'Main du mage', w: .7, nh: 1 });
       if (en === 'Find Familiar' || en === 'Summon Fey') return summon(pj, { kind: 'fam', src: 'img/tokens/chouette-r.webp', n: 'Chouette', w: .7, nh: 1 });
-      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/tokens/chouette-geante-r.webp', n: 'Chouette géante', w: 2, nh: 1 });
+      if (en === 'Conjure Fey') return summon(pj, { kind: 'gow', src: 'img/tokens/chouette-geante-r.webp', n: 'Miren', w: 2, nh: 1 });
       if (en === 'Summon Shadowspawn') return summon(pj, { kind: 'rej', src: 'img/tokens/rejeton-r.webp', n: 'Rejeton de l\'ombre', w: 1, hp: 35 + 15 * Math.max(0, (+o.lv || 3) - 3) });
       return false;
     }

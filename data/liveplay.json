@@ -7402,7 +7402,7 @@
         {
           "id": "seiran",
           "nom": "Seiran, l'Esprit Enveloppant",
-          "sub": "Bonus : CA +2, vol, 1 minute. 1 par repos court ou long",
+          "sub": "Bonus : CA +2, 1 minute. 1 par repos court ou long",
           "max": 1,
           "reset": "court",
           "a": "B",
@@ -9159,12 +9159,12 @@
           "castTime": "1 action"
         },
         {
-          "n": "Invocation de fée",
+          "n": "Invocation de Miren",
           "lv": 6,
           "t": "Action",
           "p": "60 ft",
           "c": true,
-          "d": "Concentration, 1 minute. Tu invoques ton Miren, un esprit de taille M de la Féerie, dans un espace libre visible à 60 ft. Il est intangible et ne peut pas être ciblé. À l'apparition, attaque de sort au corps à corps contre une créature à 5 ft de lui : 3d12 psychique + modificateur d'incantation, et la cible est effrayée jusqu'au début de ton prochain tour. Action bonus aux tours suivants : téléporter l'esprit de 30 ft et refaire l'attaque. +1d12 par niveau d'emplacement au-dessus du niveau 6.\nSURCHARGE ÉLÉMENTAIRE : tant que tu maintiens la concentration, chaque sort que tu lances avec un emplacement compte comme lancé 2 niveaux au-dessus du niveau de l'emplacement dépensé (dégâts, soins, cibles et rayons en plus, maximum niveau 9). L'emplacement dépensé ne change pas. Ne s'applique pas aux cantrips, aux pouvoirs d'objets ni aux sorts à usage quotidien. Lancer un sort à concentration met fin au Miren.\nINVESTITURE DE MÉLORA : tant que tu maintiens la concentration, tu gagnes une vitesse de vol de 30 ft (sans vol stationnaire) et les jets d'attaque à distance contre toi ont le désavantage.",
+          "d": "Concentration, 1 minute. Tu invoques ton Miren, un esprit de taille M de la Féerie, dans un espace libre visible à 60 ft. Il est intangible, ne peut pas être ciblé, n'attaque pas et ne lance aucun sort : il te porte et amplifie ta magie.\nSURCHARGE ÉLÉMENTAIRE : tant que tu maintiens la concentration, chaque sort que tu lances avec un emplacement compte comme lancé 2 niveaux au-dessus du niveau de l'emplacement dépensé (dégâts, soins, cibles et rayons en plus, maximum niveau 9). L'emplacement dépensé ne change pas. Ne s'applique pas aux cantrips, aux pouvoirs d'objets ni aux sorts à usage quotidien. Lancer un sort à concentration met fin au Miren.\nINVESTITURE DE MÉLORA : tant que tu maintiens la concentration, tu gagnes une vitesse de vol de 30 ft (sans vol stationnaire) et les jets d'attaque à distance contre toi ont le désavantage.",
           "pre": true,
           "en": "Conjure Fey",
           "lst": "druide",
@@ -9963,7 +9963,7 @@
           "n": "Seiran, l'Esprit enveloppant",
           "en": "Seiran, the Enfolding Spirit",
           "grp": "Cercle de la Chouette",
-          "d": "Action bonus : tu appelles le Miren autour de toi pendant 1 minute. Tant qu'il t'enveloppe, tu gagnes +2 à la CA et deux grandes ailes de chouette te donnent une vitesse de vol égale à ta vitesse de marche, sans bruit. 1 fois par repos court ou long.",
+          "d": "Action bonus : tu appelles le Miren autour de toi pendant 1 minute. Tant qu'il t'enveloppe, tu gagnes +2 à la CA. 1 fois par repos court ou long.",
           "res": "seiran"
         },
         {

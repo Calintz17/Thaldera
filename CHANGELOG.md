@@ -96,3 +96,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v382 : total affiché 2 fois plus petit, calcul sous le total 4 fois plus petit, étiquettes d4/d6 seulement jusqu'à 4 dés
 - v383 : étiquette d4/d6/... retirée des dés lancés et ajoutée sur les boutons du panneau, panneau de dés en volet fixe sur tablette en portrait (la barre d'outils défilante le rognait)
 - v384 : Invocation de fée de Harfang réécrite (Miren intangible, 1 minute) avec Surcharge Élémentaire (sorts à emplacement lancés 2 niveaux plus haut, dégâts, soins, rayons et cibles calculés dynamiquement, hors cantrips, pouvoirs d'objets, usages quotidiens et sorts à concentration) et Investiture de Mélora (vol 30 ft sans vol stationnaire, désavantage aux attaques à distance contre lui, affiché dans la vitesse)
+- v385 : Invocation de fée renommée Invocation de Miren (sans attaque, token Miren), don Seiran réduit à +2 CA (plus de vol).
