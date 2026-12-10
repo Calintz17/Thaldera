@@ -421,3 +421,16 @@ video.vtt-img { object-fit: fill; }
 .vtt-d20 .d20-cs i.fly { opacity: 0; transform: translateY(-3.2em) scale(.45); }
 .vtt-d20.done .d20-n.bump { animation: d20bump .45s ease-out; }
 @keyframes d20bump { 0% { transform: translate(-50%, -46%) scale(1.5); } 100% { transform: translate(-50%, -46%) scale(1); } }
+/* somme puis modificateur annonce : "somme +MOD = total" */
+.vtt-d20 .d20-eq { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .55em; white-space: nowrap; pointer-events: none; font: 700 28px/1 'Source Serif 4', Georgia, serif; color: #f4ecd8; text-shadow: 0 0 6px rgba(8,14,36,.95), 0 2px 8px rgba(0,0,0,.8); }
+.vtt-d20 .d20-eq .a { opacity: .9; }
+.vtt-d20 .d20-eq .m { position: relative; font-style: normal; padding: .22em .6em; border-radius: 99px; border: 2px solid #ffd77a; background: rgba(12,18,32,.9); color: #ffe7a6; box-shadow: 0 0 18px rgba(255,215,122,.7); animation: d20mod 1.5s ease-out both; }
+.vtt-d20 .d20-eq .m::before { content: attr(data-l); position: absolute; left: 50%; bottom: calc(100% + .35em); transform: translateX(-50%); font: 700 .4em/1 'Lora', serif; letter-spacing: .18em; text-transform: uppercase; color: #ffd77a; }
+.vtt-d20 .d20-eq .r { color: #fff; font-size: 1.15em; animation: d20res .6s ease-out both; text-shadow: 0 0 16px rgba(255,236,170,.95), 0 2px 8px rgba(0,0,0,.8); }
+@keyframes d20mod { 0% { opacity: 0; transform: translateY(-50px) scale(1.9); } 35% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 1; transform: none; } }
+@keyframes d20res { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: none; } }
+.vtt-d20.done .d20-n.bump { animation: d20bump .7s ease-out; }
+/* retour visuel des boutons de de */
+.vtt-tools .vtt-dice button, .vtt-tools button[data-t="d20"] { transition: transform .08s, filter .12s, background .12s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.vtt-tools .vtt-dice button:not(:disabled):hover { filter: brightness(1.25); }
+.vtt-tools .vtt-dice button:not(:disabled):active, .vtt-tools button[data-t="d20"]:active { transform: scale(.9); filter: brightness(1.5); }

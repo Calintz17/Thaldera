@@ -149,18 +149,19 @@
         + `<div class="dc-foot">${rows.length < 6 ? '<button type="button" class="dc-add" data-add title="Ajouter un autre type de dé">+</button>' : ''}<button type="button" class="dc-go" data-go>Lancer</button></div>`;
     };
     const read = () => { el.querySelectorAll('.dc-line').forEach(ln => { const r = rows[+ln.dataset.i]; if (!r) return; r.q = Math.max(1, Math.min(40, parseInt(ln.querySelector('[data-q]').value, 10) || 1)); r.m = parseMod(ln.querySelector('[data-m]').value); }); };
-    const done = () => { el.hidden = true; if (btn) btn.classList.remove('on'); };
+    const done = () => setTimeout(() => { el.hidden = true; if (btn) btn.classList.remove('on'); }, 220);
     const go = () => { read(); LS.set('lp-dice', JSON.stringify({ rows })); if (throwDice(getFx(), rows)) done(); };
     draw();
     el.addEventListener('click', ev => {
       ev.stopPropagation();
       const b = ev.target.closest('button'); if (!b) return;
+      b.classList.remove('lp-pressed'); void b.offsetWidth; b.classList.add('lp-pressed');
       if (b.dataset.coin !== undefined) { if (tossCoin(getFx())) done(); return; }
       if (b.dataset.go !== undefined) { go(); return; }
       read();
       if (b.dataset.add !== undefined) { rows.push({ f: 6, q: 1, m: 0 }); draw(); }
       else if (b.dataset.x !== undefined) { rows.splice(+b.closest('.dc-line').dataset.i, 1); draw(); }
-      else if (b.dataset.f) { rows[+b.closest('.dc-line').dataset.i].f = +b.dataset.f; draw(); }
+      else if (b.dataset.f) { const ln = b.closest('.dc-line'); rows[+ln.dataset.i].f = +b.dataset.f; ln.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('sel', x === b)); }
     });
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) { ev.preventDefault(); go(); } });
     return el;

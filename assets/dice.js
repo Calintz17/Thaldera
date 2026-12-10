@@ -26,6 +26,7 @@
     else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
     return qNorm(q);
   };
+  const qConj = q => [q[0], -q[1], -q[2], -q[3]];
   const qSlerp = (a, b, t) => {
     let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(x => -x); d = -d; }
     if (d > .9995) return qNorm(a.map((x, i) => x + (b[i] - x) * t));
@@ -233,7 +234,7 @@
     /* positions finales : dispersees, hors de la zone centrale ou s'affichera le total */
     const targets = []; let dmin = R * 2.2;
     for (let i = 0; i < N; i++) {
-      if (N === 1) { targets.push([cx, cy]); break; }
+      if (N === 1) { targets.push([cx, cy - R * 1.25]); break; }
       let ok = null, tries = 0;
       while (!ok) {
         const x = mg + rand() * (W - 2 * mg), y = mg + rand() * (H - 2 * mg);
@@ -257,11 +258,13 @@
     });
     const total = set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
     const nb = document.createElement('b'); nb.className = 'd20-n';
-    nb.style.fontSize = (N === 1 ? R * .42 * fin : Math.max(46, Math.min(150, Math.min(W, H) * .2))) + 'px'; box.appendChild(nb);
-    const lb = label(set, mod), raw = set.reduce((q, d) => q + d.v, 0);
+    const fs0 = N === 1 ? R * .62 : Math.max(46, Math.min(150, Math.min(W, H) * .2)), lb = label(set, mod), raw = set.reduce((q, d) => q + d.v, 0);
     const chips = (Array.isArray(spec.mods) ? spec.mods.map(x => x | 0) : mod ? [mod] : []).filter(Boolean);
     const nat = N === 1 && set[0].f === 20 && (set[0].v === 1 || set[0].v === 20) ? set[0].v : 0;
-    nb.textContent = nat ? 'NAT ' + nat : raw; if (nat) nb.style.fontSize = (parseFloat(nb.style.fontSize) * .62) + 'px';
+    nb.style.fontSize = (nat ? fs0 * .8 : fs0) + 'px'; nb.textContent = nat ? 'NAT ' + nat : raw;
+    if (N === 1) nb.style.top = (cy + R * 1.2 + fs0 * .55) + 'px';
+    if (N === 1 && !nat && !chips.length) nb.style.display = 'none';
+    box.appendChild(nb);
     const tot = T + Math.max(...dice.map(d => d.delay));
     const L = [-.45, .62, .64], ll = Math.hypot(...L);
     function stepPhys(D, dt) {
@@ -276,10 +279,25 @@
       const dq = qMul([0, D.om[0] * dt * .5, D.om[1] * dt * .5, D.om[2] * dt * .5], D.q); D.q = qNorm(D.q.map((x, i) => x + dq[i]));
     }
     function drawDie(D, b, done) {
-      const st = D.st, qq = b > 0 ? qSlerp(D.q, D.qT, sm(b)) : D.q, M = qMat(qq), Rb = D.rr;
-      const px = st.x + (D.tx - st.x) * sm(b), py = st.y + (D.ty - st.y) * sm(b), h = st.h * (1 - sm(b)), Rr = Rb * (1 + h / 700) * (1 + (fin - 1) * sm(b));
+      const st = D.st; let q = D.q, px = st.x, py = st.y, h = st.h;
+      if (b > 0) {
+        /* la fin du lancer est un vrai roulé : la rotation restante décélère jusqu'à la face tirée, la position freine, deux petits rebonds */
+        const F = D.fz || (D.fz = { q: D.q.slice(), x: st.x, y: st.y, h: st.h });
+        let dq = qMul(F.q, qConj(D.qT)); if (dq[0] < 0) dq = dq.map(x => -x);
+        const ang = 2 * Math.acos(Math.min(1, dq[0])), sn = Math.sin(ang / 2) || 1, ax = [dq[1] / sn, dq[2] / sn, dq[3] / sn];
+        const er = 1 - Math.pow(1 - b, 2.4), ep = 1 - Math.pow(1 - b, 2.8), a2 = ang * (1 - er) / 2;
+        q = qNorm(qMul([Math.cos(a2), ax[0] * Math.sin(a2), ax[1] * Math.sin(a2), ax[2] * Math.sin(a2)], D.qT));
+        px = F.x + (D.tx - F.x) * ep; py = F.y + (D.ty - F.y) * ep;
+        h = F.h * Math.pow(1 - b, 2) + Math.abs(Math.sin(b * Math.PI * 2.6)) * Math.pow(1 - b, 1.6) * D.rr * .42;
+      }
+      const M = qMat(q), Rr = D.rr * (1 + h / 700) * (1 + (fin - 1) * sm(b));
       { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
-      paintDie(g, D.G, M, px, py, Rr, D.lk, { hideF: done && N === 1 ? D.tf : null, fx: N <= 12 });
+      paintDie(g, D.G, M, px, py - h * .12, Rr, D.lk, { fx: N <= 12 });
+      /* etiquette du type de de, lisible par-dessus la forme */
+      const lf = Math.max(11, Math.min(20, Rr * .36)), tx = 'd' + D.d.f; g.font = "700 " + lf + "px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tw = g.measureText(tx).width + lf * .9, ty = py - h * .12 - Rr * 1.22;
+      g.fillStyle = 'rgba(8,12,22,.82)'; g.strokeStyle = D.lk.edge; g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(px - tw / 2, ty - lf * .8, tw, lf * 1.6, lf * .8) : g.rect(px - tw / 2, ty - lf * .8, tw, lf * 1.6); g.fill(); g.stroke();
+      g.fillStyle = '#f4e4b0'; g.fillText(tx, px, ty + 1);
     }
     let last = 0;
     const step = now => {
@@ -288,26 +306,30 @@
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       dice.forEach(D => {
         const e = el - D.delay; if (e <= 0) return;
-        const dd = Math.min(dt, e), n = Math.ceil(dd / (1 / 120)); for (let i = 0; i < n && e < T; i++) stepPhys(D, dd / n);
+        const dd = Math.min(dt, e), n = Math.ceil(dd / (1 / 120)); for (let i = 0; i < n && e < TB; i++) stepPhys(D, dd / n);
         const b = Math.max(0, Math.min(1, (e - TB) / (T - TB)));
         drawDie(D, b, e >= T);
       });
       if (el < tot) o.setRaf(step);
       else {
         const cls = []; if (N === 1 && set[0].f === 20) { if (set[0].v === 20) cls.push('crit'); if (set[0].v === 1) cls.push('fail'); }
-        /* total a la BG3 : valeur des des, puis chaque modificateur vole vers le chiffre qui monte ; Nat 1 / Nat 20 restent seuls */
-        const fs = parseFloat(nb.style.fontSize) || 40, run = chips.filter(() => !nat);
+        /* total a la BG3 : la valeur reste sur le de, la somme s'affiche au milieu, puis chaque modificateur s'annonce clairement : somme +MOD = total */
+        const run = chips.filter(() => !nat);
         o.box.classList.add('done'); cls.forEach(c => o.box.classList.add(c));
+        let extra = 0;
         if (run.length) {
-          const row = document.createElement('div'); row.className = 'd20-cs'; row.style.fontSize = Math.max(14, fs * .42) + 'px'; row.style.top = 'calc(50% + ' + (fs * .72) + 'px)';
-          const els = run.map(v => { const c = document.createElement('i'); c.textContent = (v > 0 ? '+' : '\u2212') + Math.abs(v); row.appendChild(c); return c; }); box.appendChild(row);
-          let acc = raw;
+          const eq = document.createElement('div'); eq.className = 'd20-eq'; eq.style.fontSize = Math.max(20, parseFloat(nb.style.fontSize) * .55) + 'px';
+          eq.style.top = (N === 1 ? parseFloat(nb.style.top) + parseFloat(nb.style.fontSize) * .95 : H / 2 + parseFloat(nb.style.fontSize) * .78) + 'px'; box.appendChild(eq);
+          let acc = raw; const STEP = 2600;
           run.forEach((v, i) => {
-            o.tm.push(setTimeout(() => els[i].classList.add('on'), 450 + i * 650), setTimeout(() => { els[i].classList.add('fly'); acc += v; nb.textContent = acc; nb.classList.remove('bump'); void nb.offsetWidth; nb.classList.add('bump'); }, 450 + i * 650 + 420));
+            const t = 900 + i * STEP, from = acc; acc += v; const to = acc;
+            o.tm.push(setTimeout(() => { eq.innerHTML = '<span class="a">' + from + '</span><b class="m" data-l="Modificateur">' + (v > 0 ? '+' : '\u2212') + Math.abs(v) + '</b>'; }, t),
+              setTimeout(() => { eq.insertAdjacentHTML('beforeend', '<span class="r">= ' + to + '</span>'); nb.textContent = to; nb.classList.remove('bump'); void nb.offsetWidth; nb.classList.add('bump'); }, t + 1500));
           });
+          extra = 900 + run.length * STEP;
         }
-        const extra = run.length * 650 + (run.length ? 600 : 0);
-        o.tm.push(setTimeout(() => o.box.classList.add('out'), 4200 + extra + (N > 1 ? 1200 : 0)), setTimeout(() => o.stop(), 4900 + extra + (N > 1 ? 1200 : 0)));
+        const hold = 3600 + extra + (N > 1 ? 1000 : 0);
+        o.tm.push(setTimeout(() => o.box.classList.add('out'), hold), setTimeout(() => o.stop(), hold + 700));
       }
     };
     o.setRaf(step);
