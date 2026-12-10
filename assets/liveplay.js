@@ -79,7 +79,10 @@
     burning: ['Burning', 'En feu : subit des dégâts de feu au début de son tour, action pour éteindre.'],
     unsettled: ['Unsettled', 'Déstabilisé : effet décidé par le MJ.'],
     hex: ['Hex', 'Hexé : dégâts supplémentaires de la cible du Maléfice.'],
-    grappled: ['Grappled', 'Agrippé : vitesse à 0 tant que l\'agrippeur te tient. Tu t\'échappes avec une action (Athlétisme ou Acrobaties contre son DD).']
+    grappled: ['Grappled', 'Agrippé : vitesse à 0 tant que l\'agrippeur te tient. Tu t\'échappes avec une action (Athlétisme ou Acrobaties contre son DD).'],
+    prone: ['Prone', 'À terre : tu rampes ou tu dépenses la moitié de ta vitesse pour te relever. Désavantage à tes attaques. Les attaques à 1,5 m contre toi ont l\'avantage, les autres ont le désavantage.'],
+    morphed: ['Morphed', 'Métamorphosé : ta forme ou ton apparence est transformée, effets décidés par le MJ.'],
+    confused: ['Confused', 'Confus : tu agis de façon imprévisible, effets décidés par le MJ.']
   };
   const BLOCKED_BY = { paralyzed: ['cast', 'bjet', 'bonce', 'jetsp', 'ituse', 'itjet', 'use', 'pwuse', 'rollx', 'rhit', 'rdmg', 'rsk', 'rpw', 'libdrink', 'actf', 'wsf', 'elixpick'] };
   const isBlocked = (st, act) => (st.status || []).some(k => (BLOCKED_BY[k] || []).includes(act));

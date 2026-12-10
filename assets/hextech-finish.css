@@ -239,7 +239,9 @@ html[data-ui-theme] .pin:hover .pd,html[data-ui-theme] .pin:focus-visible .pd,ht
   background:linear-gradient(135deg,#fff0b8,#e8b24a)!important;box-shadow:0 0 0 2px #171d24,0 0 0 3px #ffe4ae,0 0 12px #ffc65a99!important
 }
 
-.mj-stage > .mj-init.float {zoom:1.15}
+/* v372 : initiative MJ reduite (taille et polices seulement) */
+.mj-stage > .mj-init.float {zoom:.7}
+@media (pointer: coarse) { .mj-stage > .mj-init.float {zoom:.85} }
 html[data-ui-theme] .mj-init .bh > span {white-space:nowrap}
 
 /* 11. v344 : Musique plus grande, tour de contrôle et vue MJ des fiches dans le même grand cadre (en-tête, coins, fond rayé, 3 fiches séparées) */

@@ -12,7 +12,7 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
-  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled']];
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused']];
   V.STATUS = STATUS;
   const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
@@ -1192,9 +1192,21 @@
       pop.hidden = false;
       { const el = els.get(id), r = rect(), b = el ? el.getBoundingClientRect() : null;
         if (b) { pop.style.left = Math.max(8, Math.min(r.width - 270, b.right - r.left + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(r.height - 140, b.top - r.top - 20)) + 'px'; } }
-      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<input type="text" inputmode="numeric" data-k="hpc" value="${t.d.hc == null ? '' : t.d.hc}" placeholder="PV" autocomplete="off"></label><p class="ph">Le premier chiffre fixe les PV de départ. Le token passe en rouge à 0.</p>`;
+      pop.innerHTML = `<div class="pg"><b>Points de vie</b></div><label>${esc(t.d.n || 'Token')}<input type="text" inputmode="text" data-k="hpc" value="${t.d.hc == null ? '' : t.d.hc}" placeholder="PV" autocomplete="off"></label><p class="ph hp-help">Un nombre fixe les PV. Avec un signe, le calcul part des PV actuels : <b>-12</b>, <b>+12</b>, <b>*2</b>, <b>/2</b>. Le token passe en rouge à 0.</p><div class="hp-ops">${['-', '+', '*', '/'].map(o => `<button type="button" data-hpop="${o}" aria-label="Opération ${o}">${o === '*' ? '×' : o === '/' ? '÷' : o === '-' ? '−' : '+'}</button>`).join('')}</div><p class="hp-prev" aria-live="polite"></p>`;
       const inp = pop.querySelector('input'); if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 30);
     }
+    /* saisie de PV : "12" fixe, "-12" retire, "+12" ajoute, "*2" multiplie, "/2" divise (arrondi a l'entier inferieur) */
+    function hpEval(txt, cur) {
+      const m = /^\s*([+\-*\/x×÷])?\s*(\d+(?:[.,]\d+)?)\s*$/.exec(String(txt || '')); if (!m) return null;
+      const n = parseFloat(m[2].replace(',', '.')), op = m[1] || '';
+      if (!op) return Math.max(0, Math.floor(n));
+      if (cur == null) return null;
+      if (op === '+') return Math.max(0, Math.floor(cur + n));
+      if (op === '-') return Math.max(0, Math.floor(cur - n));
+      if (op === '/' || op === '÷') return n ? Math.max(0, Math.floor(cur / n)) : null;
+      return Math.max(0, Math.floor(cur * n));
+    }
+    V.hpEval = hpEval;
     function hpSet(v) {
       const t = S.tokens.get(hpEd); if (!t) return;
       v = Math.max(0, Math.floor(v) || 0);
@@ -1452,7 +1464,22 @@
       if (k === 'on') S.grid.on = ev.target.checked; else if (k === 'size') S.grid.size = Math.max(8, +ev.target.value || 100); else S.grid[k] = +ev.target.value;
       paintGrid(); saveMap();
     });
-    pop.addEventListener('change', ev => { if (ev.target.dataset.k !== 'hpc') return; const v = parseInt(ev.target.value, 10); if (isFinite(v) && v >= 0) hpSet(v); });
+    pop.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-hpop]'); if (!b) return; const inp = pop.querySelector('input[data-k="hpc"]'); if (!inp) return;
+      inp.value = b.dataset.hpop; inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    pop.addEventListener('input', ev => {
+      if (ev.target.dataset.k !== 'hpc') return; const t = S.tokens.get(hpEd), pv = pop.querySelector('.hp-prev'); if (!t || !pv) return;
+      const raw = ev.target.value.trim(), v = hpEval(raw, t.d.hc == null ? null : +t.d.hc);
+      pv.textContent = raw && v != null && /^[+\-*\/x×÷]/.test(raw) ? (t.d.hc + ' → ' + v) : '';
+    });
+    pop.addEventListener('change', ev => {
+      if (ev.target.dataset.k !== 'hpc') return; const t = S.tokens.get(hpEd); if (!t) return;
+      const raw = ev.target.value.trim(); if (!raw) return;
+      const v = hpEval(raw, t.d.hc == null ? null : +t.d.hc);
+      if (v == null) { toast('Calcul impossible : fixe d\'abord les PV de départ'); ev.target.value = t.d.hc == null ? '' : t.d.hc; return; }
+      hpSet(v); ev.target.value = t.d.hc; const pv = pop.querySelector('.hp-prev'); if (pv) pv.textContent = ''; ev.target.select();
+    });
     pop.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.k === 'hpc') { ev.target.blur(); pop.hidden = true; hpEd = ''; } });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;

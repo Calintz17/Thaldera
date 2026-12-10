@@ -1326,3 +1326,5 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 /* v327 : chiffres du bloc Bonus divises par 2, centres dans l'espace libre sous le libelle */
 .lp-primary .lp-r7 .lp-tile b{font-size:18px!important;padding-top:20px!important;}
 @media(max-width:900px){.lp-primary .lp-r7 .lp-tile b{font-size:18px!important;}}
+
+.lp-stpill.s-prone { --sc: #c9a46a; } .lp-stpill.s-morphed { --sc: #5fd0c4; } .lp-stpill.s-confused { --sc: #f0d24a; }
