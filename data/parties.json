@@ -833,6 +833,55 @@
         "La Gardienne a béni les armes des joueurs : elles peuvent transpercer la chair infernale.",
         "Neryn Yosa est partie pour Thaldera négocier un partenariat avec l'Impératrice Eryndel."
       ]
+    },
+    {
+      "titre": "Traversée vers Balamor : Le Balam Kaal",
+      "date": "Philippa + Jane + Harfang",
+      "resume": "• Philippa, Jane et Harfang montent à bord du Balam Kaal. Olyssane, Ink et les deux Rakh restent sur les quais d'Azuren Kai.\n• La traversée dure quinze jours. La cale du navire disparaît, et le groupe comprend qu'il traverse la mer sur le squelette d'une baleine morte.\n• Chacun occupe ses journées. Harfang étudie le Passeur : c'est un humain, entouré d'une aura de divinité faible et ancienne, dont il ignore le sens. Philippa observe les étoiles, scrute l'horizon à la longue vue et tente de déchiffrer les runes gravées sur les os du navire.\n• Premier événement : Philippa et Harfang s'affrontent en duel amical et Philippa l'emporte. Harfang invoque son Miren en combat pour la première fois. Le Passeur et Jane prennent les paris, et Jane empoche 20 pièces d'or.\n• Deuxième événement : le groupe montre les fioles de liquide ambré de Balamor au Passeur. Il leur conseille de les jeter par-dessus bord : pour lui, c'est un liquide impie, détourné de la vraie religion de Balam.\n• Troisième événement : le Passeur sort le Bulak, un jeu de plateau qui incarne les visages de Balam. L'aigle représente l'intelligence, le Jaguar le charisme et le Crocodile la forme. Chaque joueur dévoile un jeton et l'un prend le dessus sur l'autre selon le visage. Au sommet du plateau, gravé en os, le Serpent domine les autres. Harfang bat Jane.\n• Après le dixième jour, Ahalkun, la Preneuse, attaque le navire. Le kraken prend le Balam Kaal pour une baleine morte et tente de l'attirer vers le fond. Ses tentacules encerclent le bateau, le groupe les repousse et le navire reprend sa route.\n• Pendant le combat, Jane vole les 3000 pièces d'or données au Passeur pour la traversée, restées sans surveillance durant tout le voyage.\n• Le groupe arrive à Uruzal, une ville bâtie dans la mangrove, au bord de la jungle de Balamor. Une ambiance étrange les y attend.",
+      "liens": [
+        {
+          "id": "azuren-kai"
+        },
+        {
+          "id": "balam-kaal"
+        },
+        {
+          "id": "le-passeur"
+        },
+        {
+          "id": "ahalkun"
+        },
+        {
+          "id": "combat-contre-ahalkun"
+        },
+        {
+          "id": "le-bulak"
+        },
+        {
+          "id": "fioles-ambrees"
+        },
+        {
+          "id": "olyssane-veythar"
+        },
+        {
+          "id": "ink"
+        },
+        {
+          "id": "rakh"
+        },
+        {
+          "id": "harfang-tsuren"
+        },
+        {
+          "id": "uruzal"
+        }
+      ],
+      "secrets": [
+        "Le Passeur est humain mais porte une aura de divinité faible et ancienne. Harfang ne sait pas ce que cela signifie.",
+        "Les runes gravées sur les os du Balam Kaal restent à déchiffrer : Philippa s'y est attelée sans résultat.",
+        "Jane a volé les 3000 pièces d'or du Passeur pendant la bataille contre Ahalkun. Il ne l'a pas encore constaté.",
+        "Le Passeur juge les fioles ambrées impies et détournées de la vraie religion de Balam."
+      ]
     }
   ]
 }
