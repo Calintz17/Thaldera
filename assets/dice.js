@@ -258,7 +258,7 @@
     });
     const total = set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
     const nb = document.createElement('b'); nb.className = 'd20-n';
-    const fs0 = N === 1 ? R * .62 : Math.max(46, Math.min(150, Math.min(W, H) * .2)), lb = label(set, mod), raw = set.reduce((q, d) => q + d.v, 0);
+    const fs0 = N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = label(set, mod), raw = set.reduce((q, d) => q + d.v, 0);
     const chips = (Array.isArray(spec.mods) ? spec.mods.map(x => x | 0) : mod ? [mod] : []).filter(Boolean);
     const nat = N === 1 && set[0].f === 20 && (set[0].v === 1 || set[0].v === 20) ? set[0].v : 0;
     nb.style.fontSize = (nat ? fs0 * .8 : fs0) + 'px'; nb.textContent = nat ? 'NAT ' + nat : raw;
@@ -294,6 +294,7 @@
       { const sx = px + h * .32 + Rr * .12, sy = py + h * .5 + Rr * .26, rr = Rr * (1.05 + h / 380), a = .5 / (1 + h / 130), gr = g.createRadialGradient(sx, sy, rr * .15, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, sy, rr, rr * .78, 0, 0, 7); g.fill(); }
       paintDie(g, D.G, M, px, py - h * .12, Rr, D.lk, { fx: N <= 12 });
       /* etiquette du type de de, lisible par-dessus la forme */
+      if (N > 4) return;
       const lf = Math.max(11, Math.min(20, Rr * .36)), tx = 'd' + D.d.f; g.font = "700 " + lf + "px 'Source Serif 4', Georgia, serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
       const tw = g.measureText(tx).width + lf * .9, ty = py - h * .12 - Rr * 1.22;
       g.fillStyle = 'rgba(8,12,22,.82)'; g.strokeStyle = D.lk.edge; g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(px - tw / 2, ty - lf * .8, tw, lf * 1.6, lf * .8) : g.rect(px - tw / 2, ty - lf * .8, tw, lf * 1.6); g.fill(); g.stroke();
@@ -318,7 +319,7 @@
         o.box.classList.add('done'); cls.forEach(c => o.box.classList.add(c));
         let extra = 0;
         if (run.length) {
-          const eq = document.createElement('div'); eq.className = 'd20-eq'; eq.style.fontSize = Math.max(20, parseFloat(nb.style.fontSize) * .55) + 'px';
+          const eq = document.createElement('div'); eq.className = 'd20-eq'; eq.style.fontSize = Math.max(11, parseFloat(nb.style.fontSize) * .275) + 'px';
           eq.style.top = (N === 1 ? parseFloat(nb.style.top) + parseFloat(nb.style.fontSize) * .95 : H / 2 + parseFloat(nb.style.fontSize) * .78) + 'px'; box.appendChild(eq);
           let acc = raw; const STEP = 2600;
           run.forEach((v, i) => {
