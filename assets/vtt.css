@@ -441,3 +441,25 @@ video.vtt-img { object-fit: fill; }
 @media (pointer: coarse) and (max-width: 900px) {
   .vtt-tools .vtt-dice.vtt-dice { position: fixed; top: auto !important; left: 50%; right: auto; bottom: 10px; transform: translateX(-50%); width: min(430px, calc(100vw - 16px)); z-index: 70; background: #0d1522; box-shadow: 0 -6px 28px rgba(0,0,0,.6); }
 }
+
+/* vol (v386) : ombre portee au sol, token souleve, ailes hextech sous le token */
+.vtt-tk.fly { translate: 0 calc(var(--w) * -.2); }
+.vtt-fsh { position: absolute; left: 50%; top: 50%; width: 150%; height: 128%; border-radius: 50%; z-index: -1; pointer-events: none; transform: translate(-50%, calc(-50% + var(--w) * .42)); background: radial-gradient(closest-side, rgba(0,0,0,.9) 0%, rgba(0,0,0,.66) 55%, rgba(3,6,12,0) 100%); filter: blur(calc(2px / var(--k))); animation: vtt-fshm 3.2s ease-in-out infinite; }
+@keyframes vtt-fshm { 0%, 100% { opacity: .95; width: 150%; } 50% { opacity: .75; width: 142%; } }
+.vtt-wg { position: absolute; left: 50%; top: 100%; width: 104%; min-width: 30px; aspect-ratio: 64 / 30; transform: translate(-50%, -80%); z-index: 7; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.85)) drop-shadow(0 0 5px rgba(127,240,176,.45)); }
+.vtt-wg svg { display: block; width: 100%; height: 100%; }
+.vtt-tk.fly.fx .vtt-wg, .vtt-tk.fly.fx .vtt-fsh { display: none; }
+.vtt-st .s-fly, .vtt-drawer .s-fly, .vtt-drawer .dl button.s-fly { --sc: #9fe6ff; }
+
+/* menu contextuel v386 : sous-menus au survol (style menu Google) */
+.vtt-menu { overflow: visible; max-height: none; min-width: 190px; padding: 5px; }
+.vtt-menu button { display: block; width: 100%; white-space: nowrap; }
+.vtt-menu .mg { position: relative; }
+.vtt-menu .mgh { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.vtt-menu .mgh::after { content: ''; width: 0; height: 0; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; opacity: .75; }
+.vtt-menu .mg:hover > .mgh, .vtt-menu .mg.open > .mgh { background: var(--tdc-435); }
+.vtt-menu .mgs { display: none; position: absolute; left: calc(100% - 3px); top: 0; z-index: 2; min-width: 170px; flex-direction: column; padding: 5px; border-radius: 8px; border: 1px solid var(--tdc-374); background: var(--tdc-788); box-shadow: 0 8px 24px var(--tdc-86); }
+.vtt-menu .mgs.lf { left: auto; right: calc(100% - 3px); }
+.vtt-menu .mgs.wide { min-width: 280px; }
+.vtt-menu .mg:hover > .mgs, .vtt-menu .mg.open > .mgs { display: flex; }
+.vtt-menu .mgs button.cur::before { content: '\2713\00a0'; }

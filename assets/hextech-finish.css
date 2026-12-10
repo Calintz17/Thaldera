@@ -390,7 +390,7 @@ html[data-ui-theme] .lp-arx .ax-bveve {position:absolute;left:50%;top:50%;width:
 html[data-ui-theme] .lp-arx .ax-frame {position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 html[data-ui-theme] .lp-arx .ax-fveve {position:absolute;left:50%;top:44%;width:84%;transform:translate(-50%,-50%);opacity:.2;mix-blend-mode:screen;filter:drop-shadow(0 0 6px #79e69160);z-index:1;pointer-events:none}
 html[data-ui-theme] .lp-arx .ax-num {position:absolute;top:7.4%;left:0;right:0;z-index:3;text-align:center;font:600 8.6cqw/1 'Source Serif 4',Georgia,serif;letter-spacing:.1em;color:var(--hx-title);text-shadow:0 1px 5px #000}
-html[data-ui-theme] .lp-arx .ax-art {position:absolute;inset:17% 10% 25%;z-index:2;display:grid;place-items:center;min-width:0;min-height:0}
+html[data-ui-theme] .lp-arx .ax-art {position:absolute;inset:12% 10% 51%;z-index:2;display:grid;place-items:center;min-width:0;min-height:0}
 html[data-ui-theme] .lp-arx .ax-weapon {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 6px #000a)}
 html[data-ui-theme] .lp-arx .ax-cap {position:absolute;left:11%;right:11%;bottom:7.5%;height:16%;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.4cqw;align-content:center;text-align:center}
 html[data-ui-theme] .lp-arx .ax-arc {font:600 4.3cqw/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;color:#8fd9ad;text-shadow:0 1px 4px #000}
@@ -439,3 +439,18 @@ html[data-ui-theme] .mj-pick .sc-list .sc-landgrid.sc-grid button {position:rela
 html[data-ui-theme] .mj-pick .sc-list .sc-landgrid.sc-grid button:is(:hover,:focus-visible) {border-color:#e0b376!important;background:#0a1220!important}
 html[data-ui-theme] .mj-pick .sc-list .sc-landgrid.sc-grid img {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;display:block!important;border-radius:0!important}
 html[data-ui-theme] .mj-pick .sc-list .sc-landgrid.sc-grid span {position:absolute!important;left:0!important;right:0!important;bottom:0!important;padding:16px 5px 4px!important;background:linear-gradient(transparent,#060b14e6)!important;color:#f4ead2!important;font:600 10.5px/1.2 var(--ui,inherit)!important;text-align:left!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* recap sur les cartes de l'arsenal (v386) : attaque, degats, pouvoirs */
+html[data-ui-theme] .lp-arx .ax-inf {position:absolute;left:9%;right:9%;bottom:25%;max-height:25%;z-index:3;display:flex;flex-direction:column;gap:1.2cqw;text-align:left;padding:2cqw 3cqw;border:1px solid #e0b87a66;border-radius:2cqw;background:linear-gradient(180deg,#07130dd9,#050c09ee);box-shadow:inset 0 0 0 1px #2f9a6355;pointer-events:none;overflow:hidden}
+html[data-ui-theme] .lp-arx .ax-atk {display:flex;justify-content:space-between;gap:2cqw;font:700 4.6cqw/1.15 'Inter',system-ui,sans-serif;color:#f3e6c8;white-space:nowrap;border-bottom:1px solid #e0b87a40;padding-bottom:1cqw}
+html[data-ui-theme] .lp-arx .ax-atk b {color:#7ff0b0}
+html[data-ui-theme] .lp-arx .ax-atk span {overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#e8d3a6}
+html[data-ui-theme] .lp-arx .ax-inf ul {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6cqw}
+html[data-ui-theme] .lp-arx .ax-inf li {display:flex;align-items:center;gap:1.6cqw;font:500 4.1cqw/1.2 'Inter',system-ui,sans-serif;color:#d9ead9;white-space:nowrap;min-width:0}
+html[data-ui-theme] .lp-arx .ax-t {flex:none;display:grid;place-items:center;width:4.4cqw;height:4.4cqw;font:700 2.9cqw/1 'Inter',system-ui,sans-serif;color:#0b1c13;background:#e0b87a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+html[data-ui-theme] .lp-arx .ax-t.B {background:#7ff0b0} html[data-ui-theme] .lp-arx .ax-t.R {background:#8fb8ff}
+html[data-ui-theme] .lp-arx .ax-pn {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-ui-theme] .lp-arx .ax-inf em {flex:none;font-style:normal;font-weight:700;color:#e0b87a}
+html[data-ui-theme] .lp-arx .ax-more {color:#8fd9ad;font-style:italic}
+html[data-ui-theme] .lp-arx .ax-gc {max-width:250px}
+html[data-ui-theme] .lp-arx .ax-gal-grid {grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}

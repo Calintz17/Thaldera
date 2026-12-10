@@ -12,7 +12,7 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
-  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused']];
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused'], ['fly', 'En vol']];
   V.STATUS = STATUS;
   const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
@@ -35,6 +35,10 @@
   /* PV reels d'un token (hors PV temporaires), quel que soit le droit de les voir : sert a detecter un soin. fk change quand la forme change. */
   const hpRaw = d => { if (d.fx) return null; if (d.pj) { const h = hpOf(d.pj); return h ? { cur: h.cur, fk: 'p' + h.fk } : null; } if (d.hc == null || d.hc === '') return null; return { cur: Math.max(0, Math.floor(+d.hc) || 0), fk: 'h' }; };
   const isDown = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && d.hc !== '' && (+d.hc || 0) <= 0);
+  /* vol : statut manuel 'fly' (liste des status, affiche seulement ombre et ailes) ou automatique si le PJ se concentre sur Vol ou l'Invocation de Miren */
+  const FLYC = ['Invocation de Miren', 'Vol', 'Fly'];
+  const isFly = d => { if (statusOf(d).includes('fly')) return true; const st = d.pj && S.chars[d.pj]; return !!(st && st.conc && FLYC.includes(st.conc)); };
+  const WING = '<svg viewBox="0 0 64 30" aria-hidden="true"><defs><linearGradient id="wgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d49a"/><stop offset="1" stop-color="#a9783f"/></linearGradient></defs><path d="M30 17C25 9 15 5 2 3c4 3 6 6 7 9-3-1-5-1-7 0 5 2 8 5 10 9-2-.5-4-.4-5.500.2C13 25 20 27 30 24z" fill="url(#wgg)" stroke="#5a3b1c" stroke-width="1" stroke-linejoin="round"/><path d="M34 17c5-8 15-12 28-14-4 3-6 6-7 9 3-1 5-1 7 0-5 2-8 5-10 9 2-.5 4-.4 5.500.2C51 25 44 27 34 24z" fill="url(#wgg)" stroke="#5a3b1c" stroke-width="1" stroke-linejoin="round"/><path d="M10 11c6 0 12 2 18 8M54 11c-6 0-12 2-18 8" stroke="#1a4a33" stroke-width="1" fill="none" opacity=".7"/><path d="M32 8l5 8-5 8-5-8z" fill="#1a4a33" stroke="#e0b87a" stroke-width="1.400"/><path d="M32 12l2.200 4-2.200 4-2.200-4z" fill="#7ff0b0"/></svg>';
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
   V.initOn = false;
   S.turn = null;
@@ -894,8 +898,11 @@
         el.classList.toggle('unset', !!hv.unset);
         el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = hv.tmp * 100 + '%'; $('.tp em', el).textContent = hv.hasTmp ? hv.tc + '/' + hv.tm : '';
       }
-      const sts = statusOf(d), stEl = $('.vtt-st', el), sk = sts.join(',');
+      const sts = statusOf(d).filter(k => k !== 'fly'), stEl = $('.vtt-st', el), sk = sts.join(',');
       if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
+      { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);
+        if (fl && !sh) { sh = document.createElement('i'); sh.className = 'vtt-fsh'; el.insertBefore(sh, el.firstChild); const wg = document.createElement('i'); wg.className = 'vtt-wg'; wg.title = 'En vol'; wg.innerHTML = WING; el.appendChild(wg); }
+        else if (!fl && sh) { sh.remove(); const wg = $('.vtt-wg', el); if (wg) wg.remove(); } }
       { const dn = String(isDown(d)); if (el.dataset.dn !== dn) { const first = el.dataset.dn == null; el.dataset.dn = dn; if (!first) hpNotify(); } }
       const w = +d.w || cell();
       positionToken(el, { x: d.x || 0, y: d.y || 0, w, h: d.mur ? +d.h || cell() : 0 });
@@ -1125,9 +1132,10 @@
       }
       if (!items.length) return;
       const mb = (it, i) => `<button type="button" data-i="${i}" class="${it[2] || ''}">${esc(it[0])}</button>`;
-      /* volets : les entrees proches sont regroupees dans un bloc qui se deplie */
-      const grpOf = it => /^(Allié|Neutre|Ennemi)/.test(it[0]) ? 'Alignement' : /^(Longueur|Épaisseur|Taille) \d/.test(it[0]) ? it[0].split(' ')[0] : /^Pivoter/.test(it[0]) ? 'Rotation' : /^(Forme libre|Remettre en rond|Cacher aux|Montrer aux)/.test(it[0]) ? 'Affichage' : '';
+      /* sous-menus : survol = ouverture immediate, a droite (ou a gauche si pas de place) */
+      const grpOf = it => /^(Allié|Neutre|Ennemi)/.test(it[0]) ? 'Alignement' : /^(Longueur|Épaisseur|Taille) \d/.test(it[0]) ? it[0].split(' ')[0] : /^Pivoter/.test(it[0]) ? 'Rotation' : /^(Forme libre|Remettre en rond|Cacher aux|Montrer aux)/.test(it[0]) ? 'Affichage' : /^Rayon [+-]/.test(it[0]) ? 'Rayon' : /^Couleur :/.test(it[0]) ? 'Couleur' : '';
       const sts = items.map((it, i) => [it, i]).filter(([it]) => /^st/.test(it[2] || '')), seen = {};
+      const sub = (g, inner, cls) => `<div class="mg"><button type="button" class="mgh" aria-haspopup="true">${esc(g)}</button><div class="mgs${cls ? ' ' + cls : ''}">${inner}</div></div>`;
       let html = '';
       items.forEach((it, i) => {
         if (/^st/.test(it[2] || '')) return;
@@ -1136,11 +1144,13 @@
         if (seen[g]) return; seen[g] = 1;
         const mem = items.map((x, k) => [x, k]).filter(([x]) => grpOf(x) === g);
         if (mem.length < 2) { html += mb(it, i); return; }
-        html += `<details class="mg"><summary>${esc(g)}</summary>${mem.map(([x, k]) => mb(x, k)).join('')}</details>`;
+        html += sub(g, mem.map(([x, k]) => mb(x, k)).join(''));
       });
-      menu.innerHTML = html + (sts.length ? `<div class="ms"><b>Status</b><div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}</div>` : '');
+      if (sts.length) html += sub('Status', `<div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}`, 'wide');
+      menu.innerHTML = html;
       menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
-      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.i][1](); };
+      menu.onmouseover = e => { const g = e.target.closest && e.target.closest('.mg'); if (!g || g._pl) return; const sm = g.querySelector('.mgs'); sm.style.top = '0px'; sm.classList.remove('lf'); const R = rect(), m = sm.getBoundingClientRect(); if (m.right > R.right - 4) sm.classList.add('lf'); const m2 = sm.getBoundingClientRect(); if (m2.bottom > R.bottom - 4) sm.style.top = Math.min(0, R.bottom - 4 - m2.bottom) + 'px'; };
+      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
     /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */

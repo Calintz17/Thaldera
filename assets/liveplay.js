@@ -1003,15 +1003,24 @@
       +ARS_MID+'<g transform="translate(0 390) scale(1 -1)">'+ARS_MID+'</g>'
       +'<path d="M6 195l6 6-6 6M234 195l-6 6 6 6" stroke="#e0b87a" stroke-width="1.400"/></svg>';
   }
+  /* recap lisible sur la carte : attaque, degats, pouvoirs et sorts (aucun clic) */
+  function arsInfo(w){
+    const dm=String(w.dmg||'').replace(/\s*\(\s*(\d+)\s*attaques?\s*\)/i,' x$1'),mult=/ x(\d+)$/.exec(dm);
+    const dtxt=mult?mult[1]+'x '+dm.replace(/ x\d+$/,''):dm;
+    const pw=(w.pw||[]).slice(0,6);
+    const rows=pw.map(x=>`<li><b class="ax-t ${esc(x.a||'')}">${esc(x.a||'')}</b><span class="ax-pn">${esc(x.n)}</span>${x.r?`<em>${esc(x.r)}</em>`:''}</li>`).join('');
+    const more=(w.pw||[]).length>6?`<li class="ax-more">+${(w.pw||[]).length-6} autres</li>`:'';
+    return `<span class="ax-inf">${w.hit||dtxt?`<span class="ax-atk"><b>${esc(w.hit||'')}</b>${dtxt?`<span>${esc(dtxt)}</span>`:''}</span>`:''}${rows||more?`<ul>${rows}${more}</ul>`:''}</span>`;
+  }
   function arsFace(w,m){
     const art=w.img?`<img class="ax-weapon" src="${esc(w.img)}" alt="" decoding="async" draggable="false">`:'';
-    return `<span class="ax-face" data-art="${ARS_ART[arsKey(w.arc)]??0}"><img class="ax-fveve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><span class="ax-num">${m[0]}</span><span class="ax-art">${art}</span><span class="ax-cap"><span class="ax-arc">${m[1]}</span><strong class="ax-name">${esc(w.n)}</strong></span><i class="ax-flash"></i>${arsFrame()}</span>`;
+    return `<span class="ax-face" data-art="${ARS_ART[arsKey(w.arc)]??0}"><img class="ax-fveve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false"><span class="ax-num">${m[0]}</span><span class="ax-art">${art}</span>${arsInfo(w)}<span class="ax-cap"><span class="ax-arc">${m[1]}</span><strong class="ax-name">${esc(w.n)}</strong></span><i class="ax-flash"></i>${arsFrame()}</span>`;
   }
   function arsBack(){return `<span class="ax-back"><img class="ax-bveve" src="img/ui/veve-gran-brijit.webp" alt="" decoding="async" draggable="false">${arsFrame()}</span>`;}
   function arsCan(i,a){return a.phase==='idle'||(a.phase==='pick'&&!a.rev.includes(i))||(a.phase==='choose'&&a.rev.includes(i));}
   /* geometrie : tout est calcule depuis la largeur de la scene */
   function arsGeo(W){
-    const rw=Math.round(Math.max(104,Math.min(W*.4,210))),rh=Math.round(rw*1.625);
+    const rw=Math.round(Math.max(104,Math.min(W*.4,236))),rh=Math.round(rw*1.625);
     const fw=Math.round(Math.max(58,Math.min(W*.17,150))),fh=Math.round(fw*1.625),arc=Math.round(fh*.16);
     return {W,rw,rh,fw,fh,arc,sc:fw/rw,ds:Math.min(.85,fw/rw*1.4),H:Math.round(rh+fh+arc+90)};
   }
