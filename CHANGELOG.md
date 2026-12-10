@@ -85,3 +85,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v371 : résumé de la partie « Traversée vers Balamor : Le Balam Kaal » ajouté au journal.
 - v372 : statuts Prone, Morphed et Confus ; calcul des PV par opérations (12, -12, +12, *2, /2) avec aperçu ; initiative du MJ réduite.
 - v373 : dés d4 à d20 et pièce (vévé de Gran Brijit = YES, sceau de Vassago = NO), lancer groupé pour le MJ (quantité, type, modificateur, total affiché à la table), barre latérale (ping et dés) sur tous les assets, PNJ compris.
+- v374 : bouton Jet sur les sorts d'attaque et de dégâts (Aspersion de poison : toucher puis 3d12), Décharge occulte d'Horizon Brûlée à 1d10+7, effets de CA en rounds (Seiran dure 10 rounds de combat).

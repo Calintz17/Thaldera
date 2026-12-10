@@ -40,7 +40,7 @@
   S.turn = null;
   V.shadowClone = pj => (view && view.cloneOf ? view.cloneOf(pj) : false);
   V.round = 0;
-  V.setRound = r => { const o = V.round; V.round = Math.max(0, +r || 0); if (view && view.roundEnd && o > 0 && V.round > o) view.roundEnd(V.round); };
+  V.setRound = r => { const o = V.round; V.round = Math.max(0, +r || 0); if (view && view.roundEnd && o > 0 && V.round > o) view.roundEnd(V.round); if (V.round !== o && V.hooks.round) { try { V.hooks.round(V.round); } catch (e) { /* ignore */ } } };
   /* sorts -> map : n'agit que si la map est affichee et que le token du PJ y est present */
   V.castFx = o => (view && view.castFx ? view.castFx(o) : false);
   V.syncFx = o => (view && view.syncFx ? view.syncFx(o) : false);

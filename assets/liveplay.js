@@ -245,11 +245,14 @@
   }
   /* effets temporaires de CA (sorts, aptitudes) : st.acx, duree en tours (1 tour = 30 s reelles) ou jusqu'au repos */
   const TURN_MS = 30000;
-  const acxLive = st => (st.acx || []).filter(x => !x.until || x.until > Date.now());
+  /* en combat (initiative active), la duree se compte en rounds : l'effet dure N rounds a partir du round courant, quel que soit le temps reel */
+  const VR = () => window.__vtt || { initOn: false, round: 0 };
+  const acxLive = st => (st.acx || []).filter(x => x.rd != null ? (!VR().initOn || VR().round <= x.rd) : (!x.until || x.until > Date.now()));
   const acxLabel = a => a.turns ? `${a.turns} tour${a.turns > 1 ? 's' : ''}` : a.rest === 'court' ? '1 h' : '8 h';
   function startAcx(st, a, name) {
     st.acx = (st.acx || []).filter(x => x.src !== name);
-    st.acx.push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 99), src: name, n: a.n || name, k: a.k, v: a.v || 0, dex: !!a.dex, until: a.turns ? Date.now() + a.turns * TURN_MS : 0, rest: a.rest || 'long', d: acxLabel(a) });
+    const rnd = a.turns && VR().initOn && VR().round > 0;
+    st.acx.push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 99), src: name, n: a.n || name, k: a.k, v: a.v || 0, dex: !!a.dex, until: a.turns && !rnd ? Date.now() + a.turns * TURN_MS : 0, rd: rnd ? VR().round + a.turns - 1 : null, rest: a.rest || 'long', d: acxLabel(a) });
     return `, effet de CA : ${a.n || name} (${acxLabel(a)})`;
   }
   function acxApply(c, st, acv, parts, unarmored, full) {
@@ -566,7 +569,7 @@
     st.defenseEffects=[];
     st.items.forEach(it => { if (it.max && type === 'long' && !isConsumable(c,it)) it.used = 0; });
     if (type === 'long') { st.defenseEffects=[]; st.slots = {}; st.hp = mhp(c, st); st.tmp = 0; st.conc = null; st.used = {}; st.form = null; }
-    if (st.acx) st.acx = st.acx.filter(x => type === 'court' && x.rest === 'long' && x.until === 0);
+    if (st.acx) st.acx = st.acx.filter(x => type === 'court' && x.rest === 'long' && x.until === 0 && x.rd == null);
     { const lim = type === 'long' ? 8 : 1, gone = (st.elixirs || []).filter(x => x.h <= lim); if (gone.length) { st.elixirs = st.elixirs.filter(x => x.h > lim); notes.push('fin : ' + gone.map(x => x.n).join(', ')); } }
     view.confirm = null;
     return say(id, type === 'long' ? 'Repos long' + (notes.length ? ' (' + notes.join(', ') + ')' : '') : 'Repos court', 'rest');
@@ -682,12 +685,18 @@
   const elixPills = (st, ro) => (st.elixirs || []).map(x => `<span class="lp-elixpill" title="${esc('Élixir : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></svg>${esc(x.n)}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endelix" data-id="${esc(x.id)}" aria-label="Terminer l'élixir ${esc(x.n)}">×</button>`}</span>`).join('');
   const acxPills = (st, ro) => acxLive(st).map(x => `<span class="lp-elixpill lp-acxpill" title="${esc('Effet de CA : ' + x.n + ' (' + x.d + ')')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 2.600v6c0 4.200-3 7.200-7 9-4-1.800-7-4.800-7-9v-6z"/></svg>${esc(x.n)}${x.k === 'add' ? ' +' + x.v : x.k === 'min' ? ' CA ' + x.v : ''}<small>${esc(x.d)}</small>${ro ? '' : `<button type="button" data-act="endacx" data-id="${esc(x.id)}" aria-label="Terminer ${esc(x.n)}">×</button>`}</span>`).join('');
   let ACXT = null;
+  function acxRound() {
+    const id = view && view.char; if (!id) return;
+    const st = S(id), gone = (st.acx || []).filter(x => x.rd != null && VR().initOn && VR().round > x.rd);
+    if (gone.length) { st.acx = st.acx.filter(x => !gone.includes(x)); save(id, { label: 'Fin de ' + gone.map(x => x.n).join(', '), kind: 'effect' }); } else render();
+  }
   function acxTick() {
     clearTimeout(ACXT); const id = view.char; if (!id) return;
-    const st = S(id), nx = (st.acx || []).filter(x => x.until).map(x => x.until);
+    { const V = window.__vtt; if (V && V.hooks && V.hooks.round !== acxRound) V.hooks.round = acxRound; }
+    const st = S(id), nx = (st.acx || []).filter(x => x.until && x.rd == null).map(x => x.until);
     if (!nx.length) return;
     ACXT = setTimeout(() => {
-      const st2 = S(id), gone = (st2.acx || []).filter(x => x.until && x.until <= Date.now());
+      const st2 = S(id), gone = (st2.acx || []).filter(x => x.until && x.rd == null && x.until <= Date.now());
       if (!gone.length) return acxTick();
       st2.acx = st2.acx.filter(x => !gone.includes(x));
       save(id, { label: 'Fin de ' + gone.map(x => x.n).join(', '), kind: 'effect' });
@@ -892,6 +901,7 @@
     if(sp.cost&&!extra)extra=resetCaption(resOf(c,sp.cost.res));
     if(cur?.k==='ritual')extra='+10 min, hors combat';
     let btn=limUsed&&!inactive?`<button type="button" class="lp-cast lp-reset" data-act="unspend" data-key="${esc(key)}" title="Restaurer ce sort">Restaurer</button>`:`<button type="button" class="lp-cast" data-act="cast" data-key="${esc(key)}" ${spent?'disabled':''}>Lancer</button>`;
+    if(inAction&&!inactive&&!spent&&!active&&!sp.heal&&(sp.atk||/attaque de sort/i.test(sp.d||'')||spellDice(c,sp,poolLvl(c,sp,cur))))btn=`<button type="button" class="lp-cast lp-jet" data-act="jetsp" data-key="${esc(key)}" title="Jet d'attaque et dégâts">Jet</button>`+btn;
     if(active)btn=`<button type="button" class="lp-cast lp-endspell" data-act="endspell" data-key="${esc(key)}" title="Terminer le sort (durée en jeu : ${esc(sp.duration||'')})">Terminer</button>`;
     if(!inAction){
       src=`<span class="lp-slotchip ${inactive?'off':''}">${notEquipped?'Non équipé':unprepared?'Non préparé':sp.lst?'Préparé':sp.src?'Via équipement':'Permanent'}</span>`;

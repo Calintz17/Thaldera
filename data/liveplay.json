@@ -2148,13 +2148,13 @@
           "arc": "The Star",
           "hit": "+11",
           "dmg": "1d10+7 perçant",
-          "note": "Arbalète lourde, focus d'incantation et arme de pacte. Eldritch Blast via l'arme : 3 rayons, 1d10+5 force chacun, DEX DD 17.",
+          "note": "Arbalète lourde, focus d'incantation et arme de pacte. Eldritch Blast via l'arme : 3 rayons, 1d10+7 force chacun (CHA +5, bonus d'arme +2), DEX DD 17.",
           "pw": [
             {
               "n": "Décharge occulte",
               "a": "A",
-              "d": "Chaque rayon devient une ligne de 5 ft sur 120 ft : jet de DEX DD 17, 1d10 + CHA force (moitié si réussi). Traverse les créatures et ricoche 3 fois sur pierre, métal ou cristal (nouveaux jets). 3 rayons.",
-              "r": "1d10+5"
+              "d": "Chaque rayon devient une ligne de 5 ft sur 120 ft : jet de DEX DD 17, 1d10 + 7 force (CHA +5 et bonus d'arme +2, moitié si réussi). Traverse les créatures et ricoche 3 fois sur pierre, métal ou cristal (nouveaux jets). 3 rayons.",
+              "r": "1d10+7"
             }
           ],
           "img": "img/items/horizon-brulee.webp",
