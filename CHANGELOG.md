@@ -86,3 +86,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v372 : statuts Prone, Morphed et Confus ; calcul des PV par opérations (12, -12, +12, *2, /2) avec aperçu ; initiative du MJ réduite.
 - v373 : dés d4 à d20 et pièce (vévé de Gran Brijit = YES, sceau de Vassago = NO), lancer groupé pour le MJ (quantité, type, modificateur, total affiché à la table), barre latérale (ping et dés) sur tous les assets, PNJ compris.
 - v374 : bouton Jet sur les sorts d'attaque et de dégâts (Aspersion de poison : toucher puis 3d12), Décharge occulte d'Horizon Brûlée à 1d10+7, effets de CA en rounds (Seiran dure 10 rounds de combat).
+- v375 : zones d'effet instantanées (Boule de feu, Cône de froid, Éclair, Vague tonnante, etc.) posées sur le lanceur, déplaçables et orientables, retirées à la fin du tour ; les zones rémanentes restent à part. Un sort lancé depuis une fiche sans map est relayé à la map du MJ.

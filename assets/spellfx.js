@@ -29,7 +29,7 @@
   var HEAL = { 'Healing Word': 1, 'Mass Healing Word': 1, 'Cure Wounds': 1, 'Mass Cure Wounds': 1, 'Heal': 1 };
 
   /* zones posees au centre de la map pour les sorts qui laissent une trace au sol, encore pertinente au tour suivant
-     (concentration, terrain difficile, mur, nuage). Les sorts instantanes sans residu (Fireball...) n'en ont pas.
+     (concentration, terrain difficile, mur, nuage). Les sorts instantanes sans residu (Fireball...) ont leur propre table, INSTANT, plus bas.
      s : c cercle, q carre, m mur ou ligne. d : diametre du cercle ou cote du carre en ft.
      l et t : longueur et epaisseur en ft pour un mur ou une ligne. el : element (voir PAL).
      cc : 1 si le sort demande de la concentration (la zone disparait avec elle), sinon elle expire seule apres m minutes (5 par defaut).
@@ -86,8 +86,40 @@
     'Web': { s: 'q', d: 20, el: 'Magie', cc: 1 },
     'Silent Image': { s: 'q', d: 15, el: 'Magie', cc: 1 },
     'Major Image': { s: 'q', d: 20, el: 'Magie', cc: 1 },
-    'Phantasmal Force': { s: 'q', d: 10, el: 'Magie', cc: 1 }
+    'Phantasmal Force': { s: 'q', d: 10, el: 'Magie', cc: 1 },
+    'Gust of Wind': { s: 'm', l: 60, t: 10, el: 'Vent', cc: 1 }
   };
+
+  /* zones instantanees (AOE) : posees au lancement, deplacables et orientables par le MJ ou le joueur pendant le tour du lanceur,
+     retirees automatiquement a la fin de ce tour (ou apres 90 s sans initiative).
+     s : c cercle, q carre (cube), m ligne, k cone (la pointe est au lanceur). d : diametre, cote ou longueur du cone en ft.
+     l et t : longueur et largeur d'une ligne en ft. el : element (voir PAL). */
+  var INSTANT = {
+    'Fireball': { s: 'c', d: 40, el: 'Feu' },
+    'Flame Strike': { s: 'c', d: 20, el: 'Feu' },
+    'Burning Hands': { s: 'k', d: 15, el: 'Feu' },
+    "Aganazzar's Scorcher": { s: 'm', l: 30, t: 5, el: 'Feu' },
+    'Cone of Cold': { s: 'k', d: 60, el: 'Glace' },
+    "Snilloc's Snowball Swarm": { s: 'c', d: 10, el: 'Glace' },
+    'Lightning Bolt': { s: 'm', l: 100, t: 5, el: 'Foudre' },
+    'Omen, Forme 2 : ligne': { s: 'm', l: 30, t: 5, el: 'Foudre' },
+    'Thunderwave': { s: 'q', d: 15, el: 'Tonnerre' },
+    'Shatter': { s: 'c', d: 20, el: 'Tonnerre' },
+    'Destructive Wave': { s: 'c', d: 60, el: 'Tonnerre' },
+    'Acid Splash': { s: 'c', d: 10, el: 'Acide' },
+    'Earth Tremor': { s: 'c', d: 20, el: 'Terre' },
+    'Color Spray': { s: 'k', d: 15, el: 'Magie' },
+    'Fear': { s: 'k', d: 30, el: 'Tenebres' },
+    'Sleep': { s: 'c', d: 10, el: 'Magie' },
+    'Sunburst': { s: 'c', d: 120, el: 'Radiant' },
+    'Circle of Death': { s: 'c', d: 120, el: 'Necro' },
+    'Meteor Swarm': { s: 'c', d: 80, el: 'Feu' },
+    'Couronnement du Repos Noir': { s: 'c', d: 20, el: 'Necro' },
+    'Procession de la Tombe': { s: 'm', l: 60, t: 5, el: 'Necro' },
+    'Effondrement du Monde': { s: 'c', d: 40, el: 'Necro' },
+    'Ruée du Chariot': { s: 'm', l: 15, t: 5, el: 'Terre' }
+  };
+  function instantOf(en) { return INSTANT[en] || null; }
 
   function elemOf(o) {
     if (!o) return 'Magie';
@@ -681,5 +713,5 @@
   /* scene(o, N, seed) : scene brute (T et draw(ctx, t)) pour l'apercu et les tests */
   function scene(o, N, seed) { var pal = PAL[o.e] || PAL.Magie; if (o.k === 'bal') return balanceScene(N, seed || 1); return o.k === 'cast' ? castScene(pal, N, seed || 1, { el: o.e, rtf: o.rtf, gf: o.gf }) : healScene(pal, N, seed || 1); }
 
-  window.SpellFX = { play: play, scene: scene, kindOf: kindOf, elemOf: elemOf, zoneOf: zoneOf, PAL: PAL, ZONES: ZONES, HEAL: HEAL, EL: EL, CFG: CFG, CAST_SPAN: CAST_SPAN };
+  window.SpellFX = { play: play, scene: scene, kindOf: kindOf, elemOf: elemOf, zoneOf: zoneOf, instantOf: instantOf, INSTANT: INSTANT, PAL: PAL, ZONES: ZONES, HEAL: HEAL, EL: EL, CFG: CFG, CAST_SPAN: CAST_SPAN };
 })();

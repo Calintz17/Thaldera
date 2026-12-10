@@ -620,7 +620,7 @@
       let tot = h.b; for (let i = 0; i < n; i++) tot += 1 + Math.floor(Math.random() * h.d);
       view.heal = { char: id, amt: tot, name: sp.n }; extra += `, soin de ${tot} PV`;
     }
-    setTimeout(() => { try { const V = vttOf(); if (V && V.castFx && (sp.en || sp.n)) V.castFx({ pj: id, en: sp.en || sp.n, lv: lvl, heal: !!sp.heal }); } catch (e) { /* ignore */ } }, 0);
+    setTimeout(() => { try { const o = { pj: id, en: sp.en || sp.n, lv: lvl, heal: !!sp.heal }, V = vttOf(); if (V && V.castFx && (sp.en || sp.n)) V.castFx(o); else if (window.__vtt && window.__vtt.relayCast) window.__vtt.relayCast(o); } catch (e) { /* ignore */ } }, 0);
     return say(id, `Lance ${sp.n}${cost ? ' (' + cost + ')' : ''}${extra}${sp.c ? ', concentration' : ''}`, 'spell');
   }
   function toggleAtt(id, name) {

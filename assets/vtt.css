@@ -385,3 +385,8 @@ video.vtt-img { object-fit: fill; }
 .vtt-lfx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 .vtt-lh.vtt-lping { cursor: crosshair; }
 @media (pointer: coarse) { .vtt-tools .vtt-dice button { min-height: 56px; } .vtt-dice .dc-gm input { font-size: 16px; padding: 8px; } }
+
+.vtt-fb.cone { border: 0; background: none; }
+.vtt-fb.cone svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vtt-fb.cone polygon { fill: rgba(255,255,255,.06); stroke: var(--effect-color, rgba(255,150,45,.8)); stroke-width: 2px; stroke-linejoin: round; }
+.vtt-tk.fx[data-fx-shape=Cone] img { filter: saturate(1.4) drop-shadow(0 0 calc(4px / var(--k)) var(--effect-color, #fff)); }

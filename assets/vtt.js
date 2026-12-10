@@ -44,7 +44,7 @@
   /* sorts -> map : n'agit que si la map est affichee et que le token du PJ y est present */
   V.castFx = o => (view && view.castFx ? view.castFx(o) : false);
   V.syncFx = o => (view && view.syncFx ? view.syncFx(o) : false);
-  V.setTurn = (tk, pj) => { const n = tk || pj ? { tk: tk || '', pj: pj || '' } : null, o = S.turn; if (JSON.stringify(o) === JSON.stringify(n)) return; S.turn = n; if (view) { view.paintAll(); if (n && view.nudgeTurn) view.nudgeTurn(); } };
+  V.setTurn = (tk, pj) => { const n = tk || pj ? { tk: tk || '', pj: pj || '' } : null, o = S.turn; if (JSON.stringify(o) === JSON.stringify(n)) return; S.turn = n; if (view) { if (view.endTurnFx && o) view.endTurnFx(o.tk || o.pj || ''); view.paintAll(); if (n && view.nudgeTurn) view.nudgeTurn(); } };
   const isTurn = t => !!S.turn && !t.d.fx && (S.turn.tk ? S.turn.tk === t.id : !!S.turn.pj && t.d.pj === S.turn.pj);
   V.setInitOn = on => { V.initOn = !!on; const b = document.querySelector('.vtt-tools [data-t="init"]'); if (b) b.classList.toggle('on', !!on); };
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
@@ -91,6 +91,7 @@
       .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { const p = m.payload || {}; if (p.lite) { if (lite) lite.ping(p); } else if (view) view.ping(p); })
       .on('broadcast', { event: 'd20' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) window.__dice.play(fx, { set: [{ f: 20, v: Math.max(1, Math.min(20, p.v | 0)) }], mod: 0, t: p.t }); })
+      .on('broadcast', { event: 'cast' }, m => { if (view && isGM() && view.castFx && m.payload && m.payload.pj) view.castFx(m.payload); })
       .on('broadcast', { event: 'roll' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) { if (p.coin != null) window.__dice.coin(fx, { v: p.coin, t: p.t }); else window.__dice.play(fx, p); } })
       .on('broadcast', { event: 'sfx' }, m => { if (view && view.sfx) view.sfx(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
@@ -161,6 +162,8 @@
     const open = p.hidden; p.hidden = !open; b.classList.toggle('on', open);
     if (open) p.style.top = b.offsetTop + 'px';
   }
+  /* lancement depuis une fiche ouverte sans map (autre onglet, tablette) : le MJ pose les effets sur sa map */
+  V.relayCast = o => { if (o && o.pj) send('cast', o); };
   V.mountLite = host => {
     if (!host) return; if (lite && lite.host === host) return; V.unmountLite();
     host.classList.add('vtt-lh');
@@ -391,12 +394,29 @@
       toast('Zone posée : déplace-la où tu veux');
       return true;
     }
+    /* AOE instantanee : forme posee sur le lanceur, a deplacer et orienter, retiree a la fin du tour pendant lequel elle a ete lancee */
+    const turnKey = () => S.turn ? (S.turn.tk || S.turn.pj || '') : '';
+    function instPut(pj, en, z) {
+      const src = onMap(pj); if (!src) return false;
+      const c = cell(), k = z.s, fr = .92, sh = k === 'c' ? .76 : k === 'q' ? .76 : fr, nm = k === 'c' ? 'Cercle' : k === 'q' ? 'Carre' : k === 'k' ? 'Cone' : 'Mur';
+      [...S.tokens.values()].filter(t => t.d.fx && t.d.ins && t.d.ow === pj && t.d.sp === en).forEach(t => delTok(t.id));
+      const len = c * (k === 'm' ? z.l : z.d) / 5, id = rid(), w = k === 'k' ? 2 * len / fr : len / (k === 'm' ? fr : sh);
+      const d = { fx: 1, ins: 1, ti: turnKey(), src: new URL('img/fx/' + encodeURIComponent(z.el + ' - ' + nm + '.webp'), location.href).href + '?v=' + ASV, n: '', x: 0, y: 0, w, pj: '', ow: pj, sp: en, gm: false, rot: 0, fr: k === 'c' || k === 'q' ? sh : fr, shp: k === 'c' ? 'c' : k === 'm' ? 'm' : k === 'k' ? 'k' : 's', z: Date.now() % 100000000 };
+      if (k === 'm') { d.mur = 1; d.h = c * (z.t || 5) / 5 / .76; }
+      if (!(V.initOn && S.turn)) d.exp = Date.now() + 90000;
+      const q = snapD(d, src.d.x + (k === 'm' ? len / 2 : k === 'q' ? len / 2 : 0), src.d.y); d.x = q.x; d.y = q.y;
+      S.tokens.set(id, { id, rev: 0, d }); paint(id); saveTok(id);
+      toast('Zone posée sur le lanceur : déplace-la et oriente-la, elle disparaît à la fin du tour');
+      return true;
+    }
+    function endTurnFx(prev) { if (gm && prev) [...S.tokens.values()].filter(t => t.d.fx && t.d.ins && t.d.ti === prev).forEach(t => delTok(t.id)); }
     function castFx(o) {
       if (!o || !o.pj || !onMap(o.pj)) return false;
       const pj = o.pj, en = o.en, until = V.initOn ? { rd: V.round } : { rd: -1, exp: Date.now() + 30000 };
       if (window.SpellFX) {
         const fk = SpellFX.kindOf(o); if (fk) { sfx({ pj, k: fk.k, e: fk.e }); send('sfx', { pj, k: fk.k, e: fk.e }); }
         const zn = SpellFX.zoneOf(en); if (zn && zonePut(pj, en, zn)) return true;
+        const ins = SpellFX.instantOf && SpellFX.instantOf(en); if (ins && instPut(pj, en, ins)) return true;
       }
       if (en === 'Shield') { return fxPut(pj, 'bub', 'shield', Object.assign({ e: SHIELD_E[pj] || 'Magie', r: 1, ax: 'Bouclier' }, until)); }
       if (en === 'Armor of Agathys') return fxPut(pj, 'bub', 'agathys', { e: 'Glace', r: 1, tp: 1 });
@@ -453,11 +473,12 @@
       });
       auraPos(el, tokenBoxes.get(el));
     }
-    const fxRound = d => { let m = /- (Carre|Cercle|Mur)\.[a-z0-9]+$/i.exec(decodeURIComponent(String(d.src || '').split('?')[0])); return m ? /^cercle$/i.test(m[1]) : d.shp === 'c'; };
+    const fxRound = d => { let m = /- (Carre|Cercle|Mur|Cone)\.[a-z0-9]+$/i.exec(decodeURIComponent(String(d.src || '').split('?')[0])); return m ? /^cercle$/i.test(m[1]) : d.shp === 'c'; };
     const fxLabel = (d, rot) => {
       const c = cell(), fr = d.fr || 1, r1 = v => Math.round(v * 10) / 10;
       let t;
-      if (d.mur) t = r1(d.w * fr / c * 5) + ' × ' + r1((+d.h || c) * .76 / c * 5) + ' ft';
+      if (d.shp === 'k') t = 'Cône ' + r1(d.w * fr / 2 / c * 5) + ' ft';
+      else if (d.mur) t = r1(d.w * fr / c * 5) + ' × ' + r1((+d.h || c) * .76 / c * 5) + ' ft';
       else { const v = r1(d.w * fr / c * 5); t = fxRound(d) ? 'Ø ' + v + ' ft' : v + ' × ' + v + ' ft'; }
       return rot ? t + ' · ' + Math.round(+d.rot || 0) + '°' : t;
     };
@@ -819,6 +840,7 @@
     /* effets : l'accroche se fait sur la forme encadree (pas sur la boite de l'image), bords pile sur les lignes de la grille */
     function snapD(d, x, y) {
       if (!S.grid.on || !d.fx) return snap(x, y, +d.w || cell());
+      if (d.shp === 'k') { const c0 = cell(); return { x: Math.round((x - (+S.grid.ox || 0)) / c0) * c0 + (+S.grid.ox || 0), y: Math.round((y - (+S.grid.oy || 0)) / c0) * c0 + (+S.grid.oy || 0) }; }
       const c = cell(), ox = +S.grid.ox || 0, oy = +S.grid.oy || 0, fr = d.fr || 1;
       let wi = (+d.w || c) * fr, hi = d.mur ? (+d.h || c) * .76 : wi; const r = (((+d.rot || 0) % 180) + 180) % 180;
       if (r > 44 && r < 136) { const q = wi; wi = hi; hi = q; }
@@ -867,8 +889,8 @@
       el.classList.toggle('ff', !!d.ff && !d.fx); im.style.transform = d.ff && !d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       el.style.transform = d.fx && d.rot ? `rotate(${+d.rot}deg)` : '';
       if (d.fx) { const fl = $('.vtt-fl', el); fl.textContent = fxLabel(d, !!(gesture && gesture.type === 'ro' && gesture.id === id)); fl.style.transform = `translateX(-50%) rotate(${-(+d.rot || 0)}deg)`; }
-      { const zone = d.fx && /(?:^|\/)([A-Za-z]+) - (Carre|Cercle|Mur)\./i.exec(decodeURIComponent(String(d.src || ''))); const fbOn = Boolean(zone); el.dataset.fxElement = zone ? zone[1] : ''; el.dataset.fxShape = zone ? zone[2] : ''; let fb = $('.vtt-fb', el);
-        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '2px'; } else if (fb) fb.remove(); }
+      { const zone = d.fx && /(?:^|\/)([A-Za-z]+) - (Carre|Cercle|Mur|Cone)\./i.exec(decodeURIComponent(String(d.src || ''))); const fbOn = Boolean(zone); el.dataset.fxElement = zone ? zone[1] : ''; el.dataset.fxShape = zone ? zone[2] : ''; let fb = $('.vtt-fb', el);
+        if (fbOn) { if (!fb) { fb = document.createElement('i'); fb.className = 'vtt-fb'; el.insertBefore(fb, el.firstChild); } const f = +d.fr || .76; if (zone[2].toLowerCase() === 'cone') { fb.classList.add('cone'); if (!fb.firstChild) fb.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,50 96,4 96,96" vector-effect="non-scaling-stroke"/></svg>'; fb.style.width = fb.style.height = '100%'; fb.style.borderRadius = '0'; } else { fb.style.width = f * 100 + '%'; fb.style.height = (d.mur ? .76 : f) * 100 + '%'; fb.style.borderRadius = fxRound(d) ? '50%' : '2px'; } } else if (fb) fb.remove(); }
       if (d.fx) fxStack(); else el.style.zIndex = 1000 + ((d.z || 0) % 100000);
       el.style.setProperty('--w', w + 'px');
       el.classList.toggle('cl', !!d.cl && !d.sm); el.classList.toggle('nh', !!d.nh); el.style.opacity = d.cl && !d.sm ? '.4' : '';
@@ -1508,7 +1530,7 @@
 
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
-      ping: pingFx, focus: focusTo, nudgeTurn, cloneOf, castFx, sfx, syncFx, roundEnd, fx: root, resize: () => { if (!fitted) fit(); },
+      ping: pingFx, focus: focusTo, nudgeTurn, endTurnFx, cloneOf, castFx, sfx, syncFx, roundEnd, fx: root, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
       destroy: () => { clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
