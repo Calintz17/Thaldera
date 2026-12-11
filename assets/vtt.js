@@ -179,6 +179,7 @@
   V.relayCast = o => { if (o && o.pj) send('cast', o); };
   /* cle d'un asset (paysage, PNJ) pour memoriser ses animations d'une session a l'autre */
   const fxKeyOf = src => { let h = 5381; const t = String(src || '').split('?')[0]; for (let k = 0; k < t.length; k++) h = ((h * 33) ^ t.charCodeAt(k)) >>> 0; return h.toString(36); };
+const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,170', '200,230,240'], swk = (a, c, on) => `<button type="button" data-${a}="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${on ? 'box-shadow:0 0 0 2px #14110c,0 0 0 4px #fff;transform:scale(1.15)' : ''}" aria-label="Couleur"></button>`, hxc = v => '#' + v.split(',').map(n => (+n).toString(16).padStart(2, '0')).join('');
   V.mountLite = host => {
     if (!host) return; if (lite && lite.host === host) return; V.unmountLite();
     host.classList.add('vtt-lh');
@@ -228,19 +229,19 @@
     function zSync() {
       if (!window.FXZ) return; const seen = new Set();
       fx.z.forEach(z => {
-        seen.add(z.id); const sig = JSON.stringify([z.z, z.pts, z.w, z.sz, z.pe]); let o = zI.get(z.id), spec = { k: z.z, pts: z.pts, w: z.w, a: z.a, sp: z.sp, sz: z.sz, pe: z.pe };
+        seen.add(z.id); const sig = JSON.stringify([z.z, z.pts, z.w, z.sz, z.pe, z.c]); let o = zI.get(z.id), spec = { k: z.z, pts: z.pts, w: z.w, c: z.c, a: z.a, sp: z.sp, sz: z.sz, pe: z.pe };
         if (!o) { o = { sig, it: FXZ.create(spec) }; zl.appendChild(o.it.el); zI.set(z.id, o); } else if (o.sig !== sig) { o.sig = sig; o.it.update(spec); }
         o.it.alpha(z.a == null ? ZA : z.a); o.it.speed(z.sp);
       });
       zI.forEach((o, id) => { if (!seen.has(id)) { o.it.destroy(); zI.delete(id); } });
     }
-    const zUpd = z => { const o = zI.get(z.id), t = Date.now(); if (!o || t - updT < 70) return; updT = t; o.sig = JSON.stringify([z.z, z.pts, z.w, z.sz, z.pe]); o.it.update({ k: z.z, pts: z.pts, w: z.w, a: z.a, sp: z.sp, sz: z.sz, pe: z.pe }); };
+    const zUpd = z => { const o = zI.get(z.id), t = Date.now(); if (!o || t - updT < 70) return; updT = t; o.sig = JSON.stringify([z.z, z.pts, z.w, z.sz, z.pe, z.c]); o.it.update({ k: z.z, pts: z.pts, w: z.w, c: z.c, a: z.a, sp: z.sp, sz: z.sz, pe: z.pe }); };
     const pingAt = p => {
       const r = host.getBoundingClientRect(), e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>';
       e.style.cssText = `left:${p.u * r.width}px;top:${p.v * r.height}px;--c:#edb86a;--k:1`; lfx.appendChild(e); setTimeout(() => e.remove(), 2200);
     };
     const WXL = [['', 'Aucune'], ['rain', 'Pluie'], ['acid', 'Pluie d\'acide'], ['blood', 'Pluie de sang'], ['snow', 'Neige'], ['ember', 'Braises (dessus)']], GCOL = ['255,170,60', '255,225,150', '255,225,90', '255,90,60', '130,255,160', '130,190,255'];
-    const sw = (c, on) => `<button type="button" data-lc="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${on ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`;
+        const sw = (c, on) => `<button type="button" data-lc="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${on ? 'box-shadow:0 0 0 2px #14110c,0 0 0 4px #fff;transform:scale(1.15)' : ''}" aria-label="Couleur"></button>`;
     function popWx() {
       const w = fx.w;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg">${WXL.map(([k, n]) => `<button type="button" data-lw="${k}" class="${(w && w.t === k) || (!w && !k) ? 'on' : ''}">${n}</button>`).join('')}</div>${w ? `<div class="wxs"><label>Intensité <b class="lwv">${w.i}</b></label><input type="range" min="1" max="100" value="${w.i}" data-lk="wi"></div>` : ''}`;
@@ -250,7 +251,7 @@
       let h = `<div class="pg"><b>Animations</b></div><div class="pr fzk">${ZK.map(k => tb(k, KS[k], armed === k)).join('')}${tb('lamp', 'Lampe', armed === 'lamp')}</div>`;
       h += `<small class="fzh2">${armed ? (armed === 'lamp' ? 'Clique sur l\'image pour poser une lampe (aussi pour des yeux : réduis la taille)' : armed === 'river' ? 'Trace le cours de la rivière (un trait)' : 'Trace le contour de la zone') : 'Choisis une animation puis trace sur l\'image. Clique une animation pour la régler, glisse-la pour la déplacer, clic droit pour la supprimer. Tout est mémorisé pour cette image.'}</small>`;
       if (q) { const cur = q.c || '255,170,60', hx = '#' + cur.split(',').map(n => (+n).toString(16).padStart(2, '0')).join(''); h += `<div class="pg sep"><b>Lampe</b></div><div class="pr" style="align-items:center">${GCOL.map(c => sw(c, c === cur)).join('')}<input type="color" data-lk="gcc" value="${hx}" style="width:34px;height:28px;padding:0;border:0;background:none;flex:none" aria-label="Couleur libre"></div><label>Transparence : <span class="lav">${Math.min(70, q.a == null ? 70 : q.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, q.a == null ? 70 : q.a)}" data-lk="ga"></label><label>Taille : <span class="lrv">${Math.round((q.r || .1) * 100)}</span><input type="range" min="1" max="40" value="${Math.round((q.r || .1) * 100)}" data-lk="gr"></label><label>Animation : <span class="lfl">${q.fl == null ? 70 : q.fl}</span> (0 fixe, 100 vive)<input type="range" min="0" max="100" value="${q.fl == null ? 70 : q.fl}" data-lk="gf"></label>`; }
-      if (z) h += `<div class="pg sep"><b>${KS[z.z]}</b></div><label>Transparence : <span class="lav">${Math.min(70, z.a == null ? 70 : z.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, z.a == null ? 70 : z.a)}" data-lk="za"></label><label>${z.z === 'river' ? 'Vitesse du courant' : 'Vitesse d\'animation'} : <span class="lsv2">${z.sp == null ? 100 : z.sp}</span><input type="range" min="0" max="100" value="${z.sp == null ? 100 : z.sp}" data-lk="zs"></label>${z.z === 'water' ? `<label>Taille des motifs : <span class="lsz">${z.sz == null ? 50 : z.sz}</span><input type="range" min="10" max="100" value="${z.sz == null ? 50 : z.sz}" data-lk="zz"></label><label>Perspective (loin) : <span class="lpe">${z.pe == null ? 0 : z.pe}</span><input type="range" min="0" max="100" value="${z.pe == null ? 0 : z.pe}" data-lk="zp"></label>` : ''}${z.z === 'river' ? `<label>Largeur : <span class="lwd">${z.w || ZW}</span><input type="range" min="10" max="120" value="${z.w || ZW}" data-lk="zw"></label>` : ''}<div class="pr"><button type="button" data-lm="zm">Taille -</button><button type="button" data-lm="zp">Taille +</button></div>`;
+      if (z) h += `<div class="pg sep"><b>${KS[z.z]}</b></div><label>Transparence : <span class="lav">${Math.min(70, z.a == null ? 70 : z.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, z.a == null ? 70 : z.a)}" data-lk="za"></label><label>${z.z === 'river' ? 'Vitesse du courant' : 'Vitesse d\'animation'} : <span class="lsv2">${z.sp == null ? 100 : z.sp}</span><input type="range" min="0" max="100" value="${z.sp == null ? 100 : z.sp}" data-lk="zs"></label>${z.z === 'water' ? `<div class="pr" style="align-items:center">${WATC.map(c => swk('wc', c, c === (z.c || WATC[0]))).join('')}<input type="color" data-lk="zcc" value="${hxc(z.c || WATC[0])}" style="width:34px;height:28px;padding:0;border:0;background:none;flex:none" aria-label="Couleur libre"></div><label>Taille des motifs : <span class="lsz">${z.sz == null ? 50 : z.sz}</span><input type="range" min="10" max="100" value="${z.sz == null ? 50 : z.sz}" data-lk="zz"></label><label>Perspective (loin) : <span class="lpe">${z.pe == null ? 0 : z.pe}</span><input type="range" min="0" max="100" value="${z.pe == null ? 0 : z.pe}" data-lk="zp"></label>` : ''}${z.z === 'river' ? `<label>Largeur : <span class="lwd">${z.w || ZW}</span><input type="range" min="10" max="120" value="${z.w || ZW}" data-lk="zw"></label>` : ''}<div class="pr"><button type="button" data-lm="zm">Taille -</button><button type="button" data-lm="zp">Taille +</button></div>`;
       pop.innerHTML = h;
     }
     function popTm() {
@@ -288,6 +289,7 @@
       if (d.lw !== undefined) { fx.w = d.lw ? { t: d.lw, i: (fx.w && fx.w.i) || 50 } : null; popWx(); chg(true); return; }
       if (d.lt) { V.hooks.timer.act(d.lt); setTimeout(popTm, 120); return; }
       if (d.la) { armed = armed === d.la ? '' : d.la; if (armed === 'lamp' || armed === 'eye') gEye = armed === 'eye'; popFx(); return; }
+      if (d.wc) { const z0 = fx.z.find(x => x.id === selZ); if (z0) { z0.c = d.wc; updT = 0; zUpd(z0); popFx(); emit(); } return; }
       if (d.lc) { gColor = d.lc; if (fx.g[selG]) { fx.g[selG].c = d.lc; chg(); } return; }
       const z = fx.z.find(x => x.id === selZ);
       if (d.lm === 'zm' || d.lm === 'zp') { if (z) { const f = d.lm === 'zp' ? 1.1 : 1 / 1.1, c = FXZ.centroid(z.pts); z.pts = z.pts.map(q => [Math.round(c[0] + (q[0] - c[0]) * f), Math.round(c[1] + (q[1] - c[1]) * f)]); if (z.z === 'river') z.w = Math.round((z.w || ZW) * f); updT = 0; zUpd(z); paintH(); emit(); } return; }
@@ -301,6 +303,7 @@
       if (k === 'gf' && q) { q.fl = v; const l = pop.querySelector('.lfl'); if (l) l.textContent = r.value; }
       if (k === 'gcc' && q) { q.c = [1, 3, 5].map(x => parseInt(r.value.slice(x, x + 2), 16)).join(','); }
       if (z && (k === 'zz' || k === 'zp')) { z[k === 'zz' ? 'sz' : 'pe'] = v; updT = 0; zUpd(z); const l = pop.querySelector(k === 'zz' ? '.lsz' : '.lpe'); if (l) l.textContent = r.value; }
+      if (z && k === 'zcc') { z.c = [1, 3, 5].map(x => parseInt(r.value.slice(x, x + 2), 16)).join(','); updT = 0; zUpd(z); }
       if (z && k === 'za') { z.a = v; const o = zI.get(z.id); if (o) o.it.alpha(v); const l = pop.querySelector('.lav'); if (l) l.textContent = r.value; }
       if (z && k === 'zs') { z.sp = v; const o = zI.get(z.id); if (o) o.it.speed(v); const l = pop.querySelector('.lsv2'); if (l) l.textContent = r.value; }
       if (z && k === 'zw') { z.w = v; updT = 0; zUpd(z); const l = pop.querySelector('.lwd'); if (l) l.textContent = r.value; }
@@ -753,7 +756,7 @@
     const wxNight = w => Math.max(0, Math.min(1, (w - 100) / (NIGHT_MAX - 100)));
     const mixc = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
     let wxNc = null, wxLc = null;
-    const LAMPC = { y: ['Jaune', '#ffe27a', [255, 176, 72], [255, 140, 50]], r: ['Rouge', '#ff5a4d', [255, 70, 56], [230, 40, 40]], g: ['Vert', '#6ee08a', [90, 230, 120], [50, 190, 90]], b: ['Bleu', '#6aa8ff', [80, 150, 255], [50, 110, 235]], w: ['Blanc', '#f1f4ff', [236, 240, 255], [214, 222, 245]] };
+  const LAMPC = { y: ['Jaune', '#ffe27a', [255, 176, 72], [255, 140, 50]], r: ['Rouge', '#ff5a4d', [255, 70, 56], [230, 40, 40]], g: ['Vert', '#6ee08a', [90, 230, 120], [50, 190, 90]], b: ['Bleu', '#6aa8ff', [80, 150, 255], [50, 110, 235]], w: ['Blanc', '#f1f4ff', [236, 240, 255], [214, 222, 245]] };
     const lampOf = d => LAMPC[d && d.c] || LAMPC.y;
     function nightPass(g, cw, ch, x0, y0, bw, bh, nn, I) {
       /* 1. voile bleu nuit, 2. trous doux autour des lampes, 3. halo chaud qui ondule */
@@ -1559,13 +1562,13 @@
       h += `<small class="fzh2">${fzKind ? (fzKind === 'lamp' ? 'Clique sur la map pour poser la lampe' : (fzKind === 'river' ? 'Trace le cours de la rivière (un trait)' : 'Trace le contour de la zone')) : 'Choisis un effet puis trace sur la map. Clique une zone pour la modifier : poignées pour la déformer, glisse l\'intérieur pour la déplacer.'}</small>`;
       if (d && d.k === 'light') {
         const hx = v => '#' + v.split(',').map(n => (+n).toString(16).padStart(2, '0')).join(''), cur = d.cc || (LAMPC[d.c || 'y'] || LAMPC.y)[2].join(',');
-        h += `<div class="pg sep"><b>Lampe</b></div><label>Transparence : <span class="fzav">${Math.min(70, d.a == null ? 70 : d.a)}</span><input type="range" min="0" max="70" step="1" data-k="fza" value="${Math.min(70, d.a == null ? 70 : d.a)}"></label><label>Taille : <span class="fzrv">${(+d.r || 30) / 5}</span> cases<input type="range" min="1" max="30" step="0.5" data-k="fzr" value="${(+d.r || 30) / 5}"></label><label>Animation : <span class="fzflv">${d.fl == null ? 70 : d.fl}</span> (0 fixe, 100 vive)<input type="range" min="0" max="100" step="1" data-k="fzfl" value="${d.fl == null ? 70 : d.fl}"></label><div class="pr" style="align-items:center">${Object.keys(LAMPC).map(c => `<button type="button" data-k="fzck" data-v="${c}" aria-label="${LAMPC[c][0]}" style="background:rgb(${LAMPC[c][2].join(',')});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${!d.cc && (d.c || 'y') === c ? 'outline:2px solid #f2d78d' : ''}"></button>`).join('')}<input type="color" data-k="fzcc" value="${hx(cur)}" style="width:34px;height:28px;padding:0;border:0;background:none;flex:none" aria-label="Couleur libre"></div>`;
+        h += `<div class="pg sep"><b>Lampe</b></div><label>Transparence : <span class="fzav">${Math.min(70, d.a == null ? 70 : d.a)}</span><input type="range" min="0" max="70" step="1" data-k="fza" value="${Math.min(70, d.a == null ? 70 : d.a)}"></label><label>Taille : <span class="fzrv">${(+d.r || 30) / 5}</span> cases<input type="range" min="1" max="30" step="0.5" data-k="fzr" value="${(+d.r || 30) / 5}"></label><label>Animation : <span class="fzflv">${d.fl == null ? 70 : d.fl}</span> (0 fixe, 100 vive)<input type="range" min="0" max="100" step="1" data-k="fzfl" value="${d.fl == null ? 70 : d.fl}"></label><div class="pr" style="align-items:center">${Object.keys(LAMPC).map(c => `<button type="button" data-k="fzck" data-v="${c}" aria-label="${LAMPC[c][0]}" style="background:rgb(${LAMPC[c][2].join(',')});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${!d.cc && (d.c || 'y') === c ? 'box-shadow:0 0 0 2px #14110c,0 0 0 4px #fff;transform:scale(1.15)' : ''}"></button>`).join('')}<input type="color" data-k="fzcc" value="${hx(cur)}" style="width:34px;height:28px;padding:0;border:0;background:none;flex:none" aria-label="Couleur libre"></div>`;
       } else if (d) {
         h += `<div class="pg sep"><b>${ks[d.z] || 'Zone'} sélectionnée</b></div><label>Transparence : <span class="fzav">${Math.min(70, d.a == null ? 70 : d.a)}</span><input type="range" min="0" max="70" step="1" data-k="fza" value="${Math.min(70, d.a == null ? 70 : d.a)}"></label>`;
         if (d.z !== 'lamp') h += `<label>${d.z === 'river' ? 'Vitesse du courant' : 'Vitesse d\'animation'} : <span class="fzsv">${d.sp == null ? 100 : d.sp}</span><input type="range" min="0" max="100" step="1" data-k="fzsp" value="${d.sp == null ? 100 : d.sp}"></label>`;
-        if (d.z === 'water') h += `<label>Taille des motifs : <span class="fzszv">${d.sz == null ? 50 : d.sz}</span><input type="range" min="10" max="100" step="1" data-k="fzsz" value="${d.sz == null ? 50 : d.sz}"></label><label>Perspective (loin) : <span class="fzpev">${d.pe == null ? 0 : d.pe}</span><input type="range" min="0" max="100" step="1" data-k="fzpe" value="${d.pe == null ? 0 : d.pe}"></label>`;
+        if (d.z === 'water') h += `<div class="pr" style="align-items:center">${WATC.map(c => swk('fzwc', c, c === (d.c || WATC[0]))).join('').replace(/data-fzwc=/g, 'data-k="fzwc" data-v=')}<input type="color" data-k="fzwcc" value="${hxc(d.c || WATC[0])}" style="width:34px;height:28px;padding:0;border:0;background:none;flex:none" aria-label="Couleur libre"></div><label>Taille des motifs : <span class="fzszv">${d.sz == null ? 50 : d.sz}</span><input type="range" min="10" max="100" step="1" data-k="fzsz" value="${d.sz == null ? 50 : d.sz}"></label><label>Perspective (loin) : <span class="fzpev">${d.pe == null ? 0 : d.pe}</span><input type="range" min="0" max="100" step="1" data-k="fzpe" value="${d.pe == null ? 0 : d.pe}"></label>`;
         if (d.z === 'river') h += `<label>Largeur (cases)${st('fzw', Math.round(2 * (+d.w || 80) / cell() * 2) / 2, 'fzwm', 'fzwp')}</label>`;
-        if (d.z === 'lamp') h += `<label>Taille : <span class="fzrv">${Math.round((+d.r || 150) / cell() * 2) / 2}</span> cases<input type="range" min="1" max="30" step="0.5" data-k="fzr" value="${Math.round((+d.r || 150) / cell() * 2) / 2}"></label><div class="pr">${FZC.map(c => `<button type="button" data-k="fzc" data-v="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${d.c === c ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`).join('')}</div>`;
+        if (d.z === 'lamp') h += `<label>Taille : <span class="fzrv">${Math.round((+d.r || 150) / cell() * 2) / 2}</span> cases<input type="range" min="1" max="30" step="0.5" data-k="fzr" value="${Math.round((+d.r || 150) / cell() * 2) / 2}"></label><div class="pr">${FZC.map(c => `<button type="button" data-k="fzc" data-v="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${d.c === c ? 'box-shadow:0 0 0 2px #14110c,0 0 0 4px #fff;transform:scale(1.15)' : ''}" aria-label="Couleur"></button>`).join('')}</div>`;
         else h += `<label>Taille ${st('fzs', '', 'fzsm', 'fzsp')}</label>`;
         h += `<div class="pr"><button type="button" data-k="fzredo">Retracer</button><button type="button" data-k="fzlock">${d.lock ? 'Déverrouiller' : 'Verrouiller'}</button></div>`;
       }
@@ -1580,6 +1583,7 @@
       if (k === 'fzlock') { d.lock = !d.lock; fzSave(fzSel, true); paintWalls(); popFz(); return; }
       if (k === 'fzredo') { fzKind = d.z; fzRedo = fzSel; popFz(); return; }
       if (k === 'fzck') { d.c = b.dataset.v; delete d.cc; paintWalls(); fzSave(fzSel); popFz(); return; }
+      if (k === 'fzwc') { d.c = b.dataset.v; fzUpd(fzSel, true); fzSave(fzSel); popFz(); return; }
       if (k === 'fzc') { d.c = b.dataset.v; fzUpd(fzSel, true); fzSave(fzSel); popFz(); return; }
       if (k === 'fzwm' || k === 'fzwp') d.w = Math.max(cell() * .5, (+d.w || 80) + (k === 'fzwp' ? 1 : -1) * cell() * .25);
       else if (k === 'fzrm' || k === 'fzrp') d.r = Math.max(cell(), (+d.r || 150) + (k === 'fzrp' ? 1 : -1) * cell() * .5);
@@ -1588,11 +1592,12 @@
       fzUpd(fzSel, true); fzSave(fzSel); paintWalls(); popFz();
     }
     pop.addEventListener('input', ev => {
-      const r = ev.target, k = r.dataset && r.dataset.k; if (!k || !['fza', 'fzsp', 'fzr', 'fzfl', 'fzcc', 'fzsz', 'fzpe'].includes(k) || !fzSel) return; const z = S.walls.get(fzSel); if (!z) return; const lt = z.d.k === 'light', o = fzI.get(lt ? 'L' + fzSel : fzSel), set = (c, v) => { const l = pop.querySelector(c); if (l) l.textContent = v; };
+      const r = ev.target, k = r.dataset && r.dataset.k; if (!k || !['fza', 'fzsp', 'fzr', 'fzfl', 'fzcc', 'fzwcc', 'fzsz', 'fzpe'].includes(k) || !fzSel) return; const z = S.walls.get(fzSel); if (!z) return; const lt = z.d.k === 'light', o = fzI.get(lt ? 'L' + fzSel : fzSel), set = (c, v) => { const l = pop.querySelector(c); if (l) l.textContent = v; };
       if (k === 'fza') { z.d.a = +r.value; if (o) o.it.alpha(z.d.a); set('.fzav', r.value); }
       else if (k === 'fzr') { z.d.r = lt ? Math.round(+r.value * 5) : Math.round(+r.value * cell()); fzUpd(fzSel); set('.fzrv', r.value); paintWalls(); }
       else if (k === 'fzfl') { z.d.fl = +r.value; paintWalls(); set('.fzflv', r.value); }
       else if (k === 'fzcc') { const v = r.value, n = [1, 3, 5].map(x => parseInt(v.slice(x, x + 2), 16)); z.d.cc = n.join(','); paintWalls(); }
+      else if (k === 'fzwcc') { z.d.c = [1, 3, 5].map(x => parseInt(r.value.slice(x, x + 2), 16)).join(','); updT2 = 0; fzUpd(fzSel, true); }
       else if (k === 'fzsz' || k === 'fzpe') { z.d[k === 'fzsz' ? 'sz' : 'pe'] = +r.value; updT2 = 0; fzUpd(fzSel, true); set(k === 'fzsz' ? '.fzszv' : '.fzpev', r.value); }
       else { z.d.sp = +r.value; if (o) o.it.speed(z.d.sp); set('.fzsv', r.value); }
       fzSave(fzSel);
