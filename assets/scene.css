@@ -221,7 +221,6 @@ html.lp-mini body::before, html.lp-mini body::after, html.lp-mini #scene::before
 .lp-mini-sheet .lp-tile span { height: 12px; }
 .lp-mini-sheet .lp-tile span:empty::before { content: ''; }
 .lp-mini-sheet .lp-tile b { height: 20px; display: inline-flex !important; align-items: center; justify-content: center; line-height: 1 !important; }
-.lp-mini-sheet .lp-tile.nolab span { font-size: 9px !important; }
 /* ressources : un seul standard d'icone (24 px, sans cadre), seul le motif change */
 .lp-mb.res .lp-sg { height: 38px !important; }
 .lp-mb.res .lp-slotgems { display: flex !important; align-items: center; gap: 2px !important; flex: none; flex-wrap: nowrap !important; max-width: none !important; }

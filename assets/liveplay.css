@@ -1012,12 +1012,7 @@ body>.lp-tip p {margin:5px 0;}
 .lp-itemcard .lp-ctl button.lp-cast.sm{width:auto;min-width:64px;height:26px;padding:0 10px;}
 .lp-itemcard .lp-ctl .lp-slotchip{width:auto;padding:0 8px;}
 /* pieces : Istra carree, choix de la monnaie en segments */
-.lp-psel{display:flex;gap:4px;flex-wrap:wrap;}
-.lp-pchip{--cc:#d6b676;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 10px;border-radius:6px;border:1px solid var(--tdc-552);background:var(--tdc-187);color:var(--tdc-652);font:700 12px var(--body);letter-spacing:.08em;cursor:pointer;}
-.lp-pchip[data-k=pp]{--cc:#cfd8e3;}.lp-pchip[data-k=gp]{--cc:#e0b84c;}.lp-pchip[data-k=ist]{--cc:#7fc4b5;}.lp-pchip[data-k=sp]{--cc:#aab2bb;}.lp-pchip[data-k=cp]{--cc:#c0794a;}
-.lp-pchip .lp-cico{width:20px;height:20px;}
-.lp-pchip:hover{border-color:var(--tdc-516);}
-.lp-pchip.on{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc) inset;color:var(--tdc-43);background:var(--tdc-160);}
+.lp-pchip[data-k=gp]{--cc:#e0b84c;}.lp-pchip[data-k=ist]{--cc:#7fc4b5;}.lp-pchip[data-k=sp]{--cc:#aab2bb;}.lp-pchip[data-k=cp]{--cc:#c0794a;}
 .lp-pact>.lp-cico{display:none;}
 .lp-pact{flex-wrap:wrap;}
 .lp-sheet .lp-itemcard .lp-sname .lp-en.lp-rarityname{color:var(--rarity)!important;font-style:normal!important;font-weight:600;}
@@ -1238,11 +1233,6 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-att h3{display:flex;align-items:baseline;justify-content:space-between;}
 .lp-att h3 small{font:700 13px var(--body);color:#e3a84b;letter-spacing:.04em;}
 .lp-attrow{display:flex;align-items:center;justify-content:center;gap:0;margin:6px 0 4px;}
-.lp-attme{flex:none;width:58px;height:58px;border-radius:50%;border:2px solid #e3a84b;background:rgba(227,168,75,.1);box-shadow:0 0 0 4px rgba(227,168,75,.08);overflow:hidden;display:grid;place-items:center;}
-.lp-attme img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;}
-.lp-attlk{flex:none;width:34px;height:14px;color:#6c6a86;display:block;}
-.lp-attlk.on{color:#e3a84b;}
-.lp-attlk svg{display:block;width:100%;height:100%;}
 .lp-attslot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);position:relative;}
 .lp-attslot.on{--rarity:#b8bdc7;border-color:rgba(227,168,75,.5);border-left:3px solid var(--rarity);background:linear-gradient(180deg,rgba(227,168,75,.1),rgba(227,168,75,.03));}
 .lp-attslot.rarity-uncommon{--rarity:#53a96d;}.lp-attslot.rarity-rare{--rarity:#548de6;}.lp-attslot.rarity-veryrare{--rarity:#a979e4;}.lp-attslot.rarity-legendary{--rarity:#e3a84b;}.lp-attslot.rarity-artifact{--rarity:#a6987b;}
@@ -1261,11 +1251,8 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-attchip svg{width:17px;height:17px;color:#e3a84b;}
 .lp-attchip:hover:not(:disabled){background:rgba(227,168,75,.14);border-style:solid;}
 .lp-attchip:disabled{opacity:.4;cursor:not-allowed;}
-.lp-attnote{margin:8px 0 0;text-align:center;font:400 11px var(--body);color:#8f8aa8;}
 @media (max-width:700px){
   .lp-attrow{flex-wrap:wrap;gap:6px;}
-  .lp-attme{width:100%;height:auto;border:0;box-shadow:none;background:none;display:none;}
-  .lp-attlk{display:none;}
   .lp-attslot{flex:1 1 100%;}
 }
 .lp-itemcard .lp-ctl .c1 .lp-chain{flex:none;width:24px;min-width:24px;max-width:24px;height:24px;padding:3px;border:0;border-radius:50%;background:transparent;box-shadow:none;}

@@ -56,10 +56,6 @@ img { display: block; }
   background: linear-gradient(to right, transparent, var(--gold), transparent); opacity: .35;
 }
 .brand { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; flex: 0 0 auto; gap: 3px; }
-.brand-name {
-  font-family: 'Lora', serif; font-weight: 600; font-size: 11px; letter-spacing: .62em; text-transform: uppercase;
-  color: var(--gold); opacity: .85; padding-left: .1em;
-}
 .brand-codex {
   font-family: 'Lora', 'Lora', serif; font-weight: 900; font-size: 32px; letter-spacing: .14em; text-transform: uppercase;
   background: linear-gradient(180deg, var(--tdc-18) 0%, var(--tdc-19) 55%, var(--tdc-20) 100%);
@@ -115,10 +111,6 @@ img { display: block; }
 .whead { text-align: center; }
 .whead h1 { font-family: 'Lora', serif; font-weight: 700; font-size: clamp(26px, 3.4vw, 46px); letter-spacing: .3em; text-transform: uppercase; padding-left: .3em; color: var(--gold); text-shadow: 0 0 50px var(--tdc-35); }
 .whead h1 span { font-weight: 400; color: var(--text-soft); letter-spacing: .3em; }
-.wrule { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
-.wrule::before, .wrule::after { content: ''; width: 90px; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); }
-.wrule::after { background: linear-gradient(to left, transparent, var(--gold)); }
-.wrule i { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); opacity: .7; }
 .wgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 190px)); gap: clamp(14px, 2.4vw, 40px); justify-content: center; width: 100%; max-width: 1360px; }
 .wcrest {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; cursor: pointer; color: inherit;

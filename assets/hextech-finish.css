@@ -106,7 +106,6 @@ html[data-ui-theme] .lp-itemcard {
 }
 html[data-ui-theme] .lp-itemcard::before {content:none!important;animation:none!important}
 html[data-ui-theme] .lp-itemcard::after {content:none!important}
-html[data-ui-theme] .lp-itemcard .lp-item-emblem {display:none!important}
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-sname {display:block!important;padding:0 22px 0 0!important;min-height:0!important}
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle {display:grid!important;gap:2px;grid-column:auto;grid-row:auto}
 html[data-ui-theme] .lp-itemcard .lp-cardtitle b {color:#f4ebd6;font-weight:700}
@@ -133,7 +132,6 @@ html[data-ui-theme] .lp-att .lp-attslot::before {
 html[data-ui-theme] .lp-att .lp-attslot :is(.lp-attname,.lp-attlock,.lp-attbreak) {position:static;min-width:0;overflow-wrap:anywhere;white-space:normal}
 html[data-ui-theme] .lp-att .lp-attbreak {padding:3px 6px;background:#28241e;color:#ffe4ae;border:1px solid #89653e}
 html[data-ui-theme] .lp-att .lp-attavail {display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;align-items:center;padding:8px 0 2px}
-html[data-ui-theme] .lp-att .lp-attnote {margin:6px 0 0;text-align:left;padding-inline:0 20px}
 html[data-ui-theme] .lp-att > h3 small {margin-left:auto}
 @media (max-width:640px) {html[data-ui-theme] .lp-att .lp-attrow {grid-template-columns:minmax(0,1fr)}}
 

@@ -110,3 +110,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v396 : eau allegee (2 couches, motifs plus grands, plage de taille elargie) avec choix de couleur, mousse statique de la riviere supprimee, pastille de couleur selectionnee bien visible
 - v397 : vision sans lampe ni gomme, onglet Effet en grille de 4, import retire, croix hextech et fermeture au clic sur les panneaux de gauche, initiative +15%, panneau des alignes avec Lancer anime, Mère de la Toile en PNJ (Balamor)
 - v398 : Mère de la Toile en grand asset (tailleAsset grand : hauteur pleine du paysage, rogne sur le contenu)
+- v399 : audit global. Eau et rivière partagent un seul contexte WebGL (plus de limite à ~16 zones, texture libérée à chaque mise à jour, moins de mémoire GPU). 131 règles CSS mortes supprimées (ancien arsenal, classes sans usage). Nouveau tools/audit_liveplay.py : recoupe fiches, sorts, armes, inventaires, ressources et bibliothèque (0 erreur).

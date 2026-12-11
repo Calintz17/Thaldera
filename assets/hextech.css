@@ -928,7 +928,6 @@ html[data-ui-theme] :is(button,input,select,textarea,.qbtn,.top .nav a) {letter-
 html[data-ui-theme] :is(h1,h2,h3,h4,.brand-codex,.whead h1) {font-family:var(--display);letter-spacing:normal}
 html[data-ui-theme] :is(.wn,.ws,.lp-lvh,.lp-kicker,.pn-kicker) {letter-spacing:normal}
 html[data-ui-theme] :is(.top,.lp-top,.lp-tabs,.lp-ctl,.mj-tools,.sc-tools) {gap:var(--codex-gap)}
-html[data-ui-theme] .wrule {display:none}
 html[data-ui-theme] :is(.brand-codex,.whead h1 strong) {color:var(--codex-ink)}
 html[data-ui-theme] :is(.top .nav a,.top .nav .qbtn) {
   min-height:var(--control);
@@ -987,7 +986,6 @@ html[data-ui-theme] .docreader {background-color:#201c18;color:#f1ddba}
 html[data-ui-theme] .lp-concpill:is(:hover,:focus-within) {background:#292546;border-color:#a295e7;box-shadow:0 0 12px #967fdb36}
 html[data-ui-theme] :is(.lp-hpbar,.lp-tmpbar) {border:0;border-radius:0;box-shadow:none}
 html[data-ui-theme] .lp-hpbar:is(.ok,.mid,.low) i {background:var(--hp-fill)}
-html[data-ui-theme] .lp-tmpbar i {background:var(--temp-fill)}
 html[data-ui-theme] input[type=number] {appearance:textfield;-moz-appearance:textfield}
 html[data-ui-theme] input[type=number]::-webkit-inner-spin-button,
 html[data-ui-theme] input[type=number]::-webkit-outer-spin-button {appearance:none;margin:0}
@@ -1024,18 +1022,6 @@ html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip):hover {transform:n
 }
 /* Armory uses the same item colours as the list and shop. */
 @property --armor-orbit {syntax:"<angle>";inherits:false;initial-value:0deg}
-.lp-armory {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px;align-items:start}
-.lp-armory > .lp-block {margin:0}
-.lp-armor-body {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-content:start}
-.lp-armor-items {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
-.lp-armor-bag {min-width:0}
-.lp-armor-cell {
-  --armor-color:var(--td-softline);
-  --armor-span:26deg;
-  position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;
-  min-inline-size:0;min-block-size:94px;padding:6px;border:1px solid var(--armor-color);
-  border-radius:2px;background:#131d27;color:var(--codex-ink);text-align:center;cursor:pointer;
-}
 :is(.lp-armor-cell,.lp-itemcard).rarity-uncommon{--armor-color:#73d39e}
 :is(.lp-armor-cell,.lp-itemcard).rarity-rare{--armor-color:#74aefa;--armor-span:29deg}
 :is(.lp-armor-cell,.lp-itemcard).rarity-veryrare{--armor-color:#bf93ed;--armor-span:75deg}
@@ -1048,20 +1034,6 @@ html[data-ui-theme] :is(.lp-gem,.lp-gp,.lp-pip,.lp-chargepip):hover {transform:n
   animation:armor-orbit 6s linear infinite;
 }
 @keyframes armor-orbit{to{--armor-orbit:360deg}}
-.lp-armor-face {display:grid;justify-items:center;align-content:center;gap:4px;min-width:0}
-.lp-armor-face strong,.lp-armor-cell small {overflow-wrap:anywhere;line-height:1.15}
-.lp-armor-face img,.lp-armor-symbol {inline-size:26px;block-size:26px;object-fit:contain;font-size:21px;color:var(--armor-color)}
-.lp-armor-chain {position:absolute;right:4px;top:4px;display:grid;place-items:center;inline-size:20px;block-size:20px;background:#15191e;color:#a6aeb4}
-.lp-armor-chain.on {color:#ffd390}
-.lp-armor-chain svg {inline-size:15px;block-size:15px}
-.lp-armor-hint {display:none;position:absolute;inset:auto 2px 6px;padding:3px 1px;color:#ffe4aa;background:#292219;font-weight:700}
-.lp-armor-cell.can-place,.lp-armory [data-armor-return]:not([aria-disabled=true]) {outline:1px dashed #e2ba76;outline-offset:-3px}
-.lp-armor-cell.drop-ready,.lp-armory [data-armor-return].drop-ready {background:#443627;outline:2px solid #edc480;outline-offset:-2px}
-.lp-armor-cell.drop-ready .lp-armor-face {opacity:.33;filter:grayscale(1);scale:.94}
-.lp-armor-cell.drop-ready .lp-armor-hint {display:block}
-.lp-armor-cell[aria-disabled=true] {opacity:.45}
-.lp-armor-status {grid-column:1/-1;min-height:1em}
-.lp-armory [data-armor-return] {width:100%;margin-top:8px;padding:8px;background:#191e26;color:var(--codex-ink);border:1px dashed var(--frame-border);border-radius:2px}
 .lp-consumables {grid-template-columns:repeat(5,minmax(0,1fr))!important}
 @media(max-width:1100px){.lp-armory{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){:is(.lp-armor-cell,.lp-itemcard)::before{animation:none!important}}
@@ -1086,7 +1058,6 @@ html[data-ui-theme] .pin.here .pl {background:#292217;color:var(--codex-ink);bor
 html[data-ui-theme] :is(.mj-pane.tour,.lp-mb,.lp-dmcard,.lp-pact) {border-radius:2px}
 html[data-ui-theme] :is(.in-row.cur .in-dot,.sc-ini .si-row.cur i) {border-radius:1px;rotate:45deg}
 html[data-ui-theme] .lp-combatsummary .lp-slotlevel {white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
-html[data-ui-theme] .lp-armory .lp-armor-hint {font-size:12px}
 @media(max-width:860px){
   html[data-ui-theme] .top .nav {gap:4px}
   html[data-ui-theme] .top .nav :is(a,.qbtn) {flex:1 0 0;min-width:max-content;padding-inline:5px;column-gap:3px}
@@ -1096,43 +1067,15 @@ html[data-ui-theme] .lp-armory .lp-armor-hint {font-size:12px}
   html[data-ui-theme] .top .nav :is(a,.qbtn){font-size:10px;padding-inline:4px}
   html[data-ui-theme] .top .nav :is(a,.qbtn) svg {inline-size:12px;block-size:12px}
   html[data-ui-theme] .lp-tile :is(b,span){overflow-wrap:anywhere}
-  html[data-ui-theme] .lp-armor-items,.lp-armor-body{gap:5px}
-  html[data-ui-theme] .lp-armor-cell{min-block-size:94px}
 }
 
-.lp-armor-items {grid-auto-rows:104px}
-.lp-armor-body {grid-auto-rows:66px}
 /* cases du porte : moitie de la surface precedente, nom sur 2 lignes, libelle d'emplacement en pied */
-.lp-armor-body .lp-armor-cell {padding:3px 2px;grid-template-rows:1fr auto}
-.lp-armor-body .lp-armor-face {gap:1px}
-.lp-armor-body .lp-armor-face img,.lp-armor-body .lp-armor-symbol {inline-size:20px;block-size:20px;font-size:16px}
-.lp-armor-body .lp-armor-symbol svg {width:17px;height:17px}
-.lp-armor-body .lp-armor-face strong {font-size:10px;line-height:1.1;-webkit-line-clamp:2}
-.lp-armor-body .lp-armor-cell small {font-size:9px;line-height:1;opacity:.75}
-.lp-armor-body .lp-armor-chain {inline-size:14px;block-size:14px;right:2px;top:2px}
-.lp-armor-body .lp-armor-chain svg {inline-size:11px;block-size:11px}
-.lp-armor-body .lp-armor-hint {font-size:9px!important;inset:auto 1px 1px;padding:1px}
 /* attunement range en pied du cadre porte */
-html[data-ui-theme] .lp-armor-worn .lp-att {margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--frame-border);border-radius:0;background:none;box-shadow:none}
-.lp-armor-worn .lp-att .lp-attrow {gap:0;margin:8px 0 2px}
-.lp-armor-worn .lp-att .lp-attlk {width:22px}
-.lp-armor-worn .lp-att .lp-attslot {padding:6px 8px}
-.lp-armor-worn .lp-att .lp-attname {padding-right:0;padding-top:16px}
-.lp-armor-worn .lp-att .lp-attname b {white-space:normal;overflow-wrap:anywhere;font-size:12.5px}
-.lp-armor-worn .lp-att .lp-attbreak,.lp-armor-worn .lp-att .lp-attlock {top:5px;right:6px}
-.lp-armor-items .lp-armor-face strong {font-size:13px;overflow-wrap:break-word;hyphens:auto}
-.lp-armor-cell {min-block-size:0;block-size:100%}
-.lp-armor-face strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.lp-armor-symbol {display:grid;place-items:center}
-.lp-armor-symbol svg {width:23px;height:23px;stroke:var(--armor-color)}
-.lp-armor-cell.can-place:focus-visible {outline:2px solid #edc480}
 html[data-ui-theme] .lp-itemcard {position:relative;isolation:isolate;border-inline-start-color:var(--armor-color,#726040)}
 html[data-ui-theme] :is(.vtt-tools,.vtt-tools button,.mj-tabs button) {border-radius:2px}
 html[data-ui-theme] .vtt-tools hr {display:none}
 html[data-ui-theme] .vtt-tools button svg {width:var(--control-icon);height:var(--control-icon)}
 @media(max-width:860px) {
-  .lp-armor-items {grid-auto-rows:96px}
-  .lp-armor-body {grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:66px}
   .lp-consumables {grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
   .lp-consumables .lp-itemcard {padding:4px;gap:3px;min-width:0}
   .lp-consumables .lp-itemcard .lp-ctl {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
@@ -1167,11 +1110,8 @@ html[data-ui-theme] .sc-shop {border-radius:2px;background:#111a25;border-color:
 html[data-ui-theme] .sc-shop th {letter-spacing:normal}
 html[data-ui-theme] .sc-shop tbody tr {background:linear-gradient(90deg,color-mix(in srgb,var(--rarity) 13%,#111a25),#111a25 57%)}
 html[data-ui-theme] .sc-buy {min-height:var(--control);border-radius:2px}
-html[data-ui-theme] .lp-armor-chain {z-index:2}
 
 /* le sac prend la hauteur du cadre porte et defile en interne : il reste a portee pendant un glisser-deposer */
-.lp-armory {align-items:stretch}
-.lp-armor-bag {contain:size;overflow:auto;overscroll-behavior:contain;min-height:320px}
 @media (max-width:1100px) {.lp-armor-bag {contain:none;overflow:visible;min-height:0}}
 /* Geometrie des commandes et cadres graves */
 html[data-ui-theme] {
@@ -1338,11 +1278,6 @@ html[data-ui-theme] :is(.lp-open,.sc-drop,.mj-stbar button,.lp-hpctl button,.lp-
 }
 
 html[data-ui-theme] .lp-itemcard .lp-sname {display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:6px}
-html[data-ui-theme] .lp-item-emblem {
- display:grid;place-items:center;inline-size:26px;block-size:26px;
- background:linear-gradient(145deg,#293642,#101923);border:1px solid var(--hx-card-tone);color:var(--hx-card-tone)
-}
-html[data-ui-theme] .lp-item-emblem svg {stroke:currentColor}
 html[data-ui-theme] .lp-sheet .lp-itemcard.on{
  background:linear-gradient(130deg,color-mix(in srgb,var(--hx-card-tone) 30%,#17202a),#101923 57%);
  border-color:var(--hx-card-tone)
@@ -1350,8 +1285,6 @@ html[data-ui-theme] .lp-sheet .lp-itemcard.on{
 html[data-ui-theme] .lp-itemcard .lp-ctl{background:#0d141db0}
 @media(max-width:780px){
  html[data-ui-theme] .lp-consumables .lp-itemcard .lp-sname{grid-template-columns:minmax(0,1fr);gap:3px}
- html[data-ui-theme] .lp-consumables .lp-item-emblem{inline-size:18px;block-size:18px}
- html[data-ui-theme] .lp-consumables .lp-item-emblem svg{inline-size:13px;block-size:13px}
 }
 html[data-ui-theme] .lp-mini-sheet .lp-mb.res .lp-gem.pact,
 html.lp-embed[data-ui-theme] .lp-dmslots .lp-gem.pact{
@@ -1451,7 +1384,6 @@ html[data-ui-theme] .lp-sheet .lp-itemcard .lp-sname{
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{
  position:static!important;inset:auto;transform:none;min-width:0;display:grid!important;gap:4px
 }
-html[data-ui-theme] .lp-sheet .lp-itemcard .lp-item-emblem{grid-column:1;grid-row:1}
 html[data-ui-theme] .lp-sheet .lp-itemcard .lp-cardtitle{grid-column:2;grid-row:1}
 html[data-ui-theme] .lp-itemcard .lp-eqstate{padding:3px 6px}
 html[data-ui-theme] .lp-itemcard .lp-ctl:has(.lp-eqstate.on){
@@ -1460,38 +1392,9 @@ html[data-ui-theme] .lp-itemcard .lp-ctl:has(.lp-eqstate.on){
 html[data-ui-theme] .lp-itemcard .lp-eqstate.on{
  background:transparent;color:color-mix(in srgb,var(--hx-card-tone) 32%,#0a1119)
 }
-html[data-ui-theme] .lp-armor-body{
- grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:
- ". . head . ." ". cloak neck bag ." "weapon gloves chest offhand dagger"
- ". ringl legs ringr ammo" ". . feet . .";grid-auto-rows:minmax(66px,auto)
-}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="head"]{grid-area:head}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="cloak"]{grid-area:cloak}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="neck"]{grid-area:neck}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="bag"]{grid-area:bag}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="weapon"]{grid-area:weapon}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="gloves"]{grid-area:gloves}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="chest"]{grid-area:chest}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="offhand"]{grid-area:offhand}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="dagger"]{grid-area:dagger}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="ring-left"]{grid-area:ringl}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="legs"]{grid-area:legs}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="ring-right"]{grid-area:ringr}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="ammo"]{grid-area:ammo}
-html[data-ui-theme] .lp-armor-body [data-armor-slot="feet"]{grid-area:feet}
-html[data-ui-theme] .lp-armor-worn .lp-att{
- margin-top:12px;padding:10px;border:1px solid var(--hx-shadow);border-radius:0;
- background:linear-gradient(135deg,#242d34,#101923 58%);box-shadow:inset 0 0 0 2px #0a1119
-}
-html[data-ui-theme] .lp-armor-worn .lp-attrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-html[data-ui-theme] .lp-armor-worn .lp-attslot{
- border:1px solid var(--rarity,var(--hx-shadow));border-radius:0;min-width:0;min-height:58px;
- display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;padding:6px
-}
 html[data-ui-theme] .lp-armor-worn .lp-attslot :is(.lp-attname,.lp-attlock,.lp-attbreak){
  position:static;inset:auto;min-width:0;white-space:normal;overflow-wrap:anywhere
 }
-html[data-ui-theme] .lp-armor-worn .lp-attname b{white-space:normal;overflow-wrap:anywhere}
 html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child{margin:0 0 8px!important;padding:6px 12px 6px 38px!important}
 html[data-ui-theme] .lp-mini-sheet .lp-mb{
  position:relative;isolation:isolate;
@@ -1509,9 +1412,7 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .dmg{background:linear-gr
 html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .heal{background:linear-gradient(#294839,#112a26);color:#c4f6da}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.hp .lp-hpctl .tmp{background:linear-gradient(#263f56,#162535);color:#d4edff}
 @media(max-width:560px){
- html[data-ui-theme] .lp-armor-worn .lp-attrow{grid-template-columns:minmax(0,1fr)}
  html[data-ui-theme] .lp-sheet .lp-consumables .lp-itemcard .lp-sname{grid-template-columns:14px minmax(0,1fr);padding-right:0!important;gap:3px}
- html[data-ui-theme] .lp-sheet .lp-consumables .lp-itemcard .lp-item-emblem{inline-size:14px;block-size:14px}
 }
 /* v336 — rythme de la mini-fiche, initiative et reliquaire */
 html[data-ui-theme] .lp-mini-sheet .lp-mb.res .lp-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
@@ -1556,44 +1457,6 @@ html[data-ui-theme] .mj-init.float .in-row{gap:4px;padding-inline:0}
 html[data-ui-theme] .mj-init.float .in-row .in-v{text-align:center}
 html[data-ui-theme] .mj-init.float .in-nav button svg,
 html[data-ui-theme] .mj-init.float .in-row button svg{width:13px;height:13px}
-html[data-ui-theme] .lp-armor-worn .lp-att{
- --reliquary-gold:#d3a66d;
- position:relative;isolation:isolate;padding:15px clamp(8px,2vw,20px) 13px;
- border:1px solid #ad8451;box-shadow:inset 0 0 0 3px #0a1119,inset 0 0 0 4px #855e3b;
- background:
- radial-gradient(ellipse at 50% 0,#ac794134,transparent 58%),
- repeating-linear-gradient(135deg,#d9af7308 0 1px,transparent 1px 9px),#111923
-}
-html[data-ui-theme] .lp-armor-worn .lp-att::before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
- background:url(reliquaire-coin.svg) left 4px top 4px/37px 37px no-repeat
-}
-html[data-ui-theme] .lp-armor-worn .lp-att::after{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:1;rotate:180deg;
- background:url(reliquaire-coin.svg) left 4px top 4px/37px 37px no-repeat
-}
-html[data-ui-theme] .lp-armor-worn .lp-att h3{
- padding:0 12px 0 26px;margin:0 0 9px;
- color:#f0d7a3;font-family:var(--display);letter-spacing:normal
-}
-html[data-ui-theme] .lp-armor-worn .lp-attrow{gap:8px}
-html[data-ui-theme] .lp-armor-worn .lp-attslot{
- min-height:78px;padding:12px 8px 8px;border-color:var(--rarity,#6d573c);
- background:
- linear-gradient(135deg,var(--rarity,#6d573c) 0%,transparent 72%) 0 0/19px 2px no-repeat,
- radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--rarity,#6d573c) 29%,transparent),transparent 80%),#151c25;
- box-shadow:inset 0 0 0 3px #0c1219,inset 0 0 0 4px #ba96592f
-}
-html[data-ui-theme] .lp-armor-worn .lp-attslot::before{
- content:"";position:absolute;top:3px;left:50%;width:7px;height:7px;rotate:45deg;translate:-50% 0;
- background:#161b22;border:1px solid var(--rarity,#a57d50);pointer-events:none
-}
-html[data-ui-theme] .lp-armor-worn .lp-attslot .lp-attname{padding:0;min-width:0}
-html[data-ui-theme] .lp-armor-worn .lp-attslot .lp-attbreak{
- padding:3px 5px;background:#28241e;color:#ffe4ae;border:1px solid #89653e
-}
-html[data-ui-theme] .lp-armor-worn .lp-attavail{justify-content:flex-start;padding:4px 5px}
-html[data-ui-theme] .lp-armor-worn .lp-attnote{text-align:left;padding-inline:6px 24px}
 /* Réserve le coin gravé au cadre, y compris quand le titre revient à la ligne. */
 html[data-ui-theme] {
  --hx-title-inset:24px;
@@ -1624,7 +1487,4 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child {
 }
 html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {
  min-width:0;text-align:end;overflow-wrap:anywhere
-}
-html[data-ui-theme] .lp-armor-worn .lp-att > h3 {
- padding-inline-start:clamp(34px,4vw,40px);padding-inline-end:18px
 }

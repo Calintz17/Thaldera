@@ -22,7 +22,6 @@ body { overscroll-behavior-y: auto; }
   padding:0; gap:2px; text-align:left;
 }
 .top .brand::before { display:none; }
-.brand-name { font-size:9px; letter-spacing:.15em; line-height:1.1; }
 .brand-codex { font-size:clamp(18px,5.1vw,23px); line-height:1.08; letter-spacing:.03em; }
 .top .search {
   order:0; grid-row:1; grid-column:2;

@@ -360,8 +360,6 @@ video.vtt-img { object-fit: fill; }
 
 .vtt-st .s-prone, .vtt-drawer .s-prone, .vtt-drawer .dl button.s-prone { --sc: #c9a46a; } .vtt-st .s-morphed, .vtt-drawer .s-morphed, .vtt-drawer .dl button.s-morphed { --sc: #5fd0c4; } .vtt-st .s-confused, .vtt-drawer .s-confused, .vtt-drawer .dl button.s-confused { --sc: #f0d24a; }
 
-.vtt-pop .hp-ops { display: flex; gap: 6px; margin: 6px 0 2px; }
-.vtt-pop .hp-ops button { flex: 1; min-height: 34px; border-radius: 8px; border: 1px solid rgba(232,193,128,.5); background: rgba(10,18,32,.85); color: #f1e7cc; font: 700 16px/1 inherit; cursor: pointer; touch-action: manipulation; }
 .vtt-pop .hp-prev { margin: 4px 0 0; min-height: 16px; font: 700 13px/1.2 inherit; color: #ffd24d; letter-spacing: .02em; }
 
 /* ---------- des, pile ou face, barre legere ---------- */
@@ -373,13 +371,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-tools .vtt-dice button span { font-size: 11px; letter-spacing: .02em; }
 .vtt-tools .vtt-dice button:hover { background: var(--tdc-429); color: var(--tdc-721); }
 .vtt-tools .vtt-dice button.sel { background: var(--tdc-419); border-color: var(--tdc-607); color: var(--tdc-721); }
-.vtt-dice .dc-gm { display: flex; align-items: flex-end; gap: 6px; padding-top: 6px; border-top: 1px solid var(--tdc-382); }
-.vtt-dice .dc-gm label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--tdc-763); }
-.vtt-dice .dc-gm input { width: 54px; padding: 5px 6px; border-radius: 6px; border: 1px solid var(--tdc-738); background: rgba(0,0,0,.25); color: var(--tdc-721); font-weight: 600; font-size: 14px; }
 .vtt-tools .vtt-dice .dc-go { flex: 1; min-height: 32px; flex-direction: row; justify-content: center; background: var(--tdc-419); border-color: var(--tdc-607); color: var(--tdc-721); font-size: 13px; }
-.vtt-dice .dc-hint { margin: 0; font-size: 11px; color: var(--tdc-763); opacity: .8; }
-.vtt-d20 .d20-d { position: absolute; left: 50%; top: calc(50% + 4.2em); margin: 0; font-style: normal; font-weight: 700; color: #f4ecd8; opacity: 0; transform: translateX(-50%); text-shadow: 0 0 6px rgba(8,14,36,.95), 0 2px 8px rgba(0,0,0,.8); white-space: nowrap; transition: opacity .5s ease; }
-.vtt-d20.done .d20-d { opacity: .95; }
 .vtt-lh { position: relative; }
 .vtt-lite-tools { top: 10px; left: 10px; z-index: 6; }
 .vtt-lfx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
@@ -415,10 +407,6 @@ video.vtt-img { object-fit: fill; }
 .vtt-tools .vtt-dice .dc-add { width: 40px; min-height: 34px; font-size: 22px; border-color: var(--tdc-738); }
 .vtt-tools .vtt-dice .dc-foot .dc-go { flex: 1; min-height: 34px; }
 /* total a la BG3 : modificateurs qui s'envolent vers le chiffre */
-.vtt-d20 .d20-cs { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: .5em; pointer-events: none; font: 700 20px/1 'Source Serif 4', Georgia, serif; }
-.vtt-d20 .d20-cs i { font-style: normal; padding: .18em .55em; border-radius: 99px; border: 1px solid rgba(232,193,128,.8); background: rgba(10,16,28,.82); color: #f4e4b0; opacity: 0; transform: translateY(14px) scale(.8); transition: opacity .3s ease, transform .4s cubic-bezier(.5,0,.8,.4); box-shadow: 0 0 12px rgba(255,226,140,.45); }
-.vtt-d20 .d20-cs i.on { opacity: 1; transform: none; }
-.vtt-d20 .d20-cs i.fly { opacity: 0; transform: translateY(-3.2em) scale(.45); }
 .vtt-d20.done .d20-n.bump { animation: d20bump .45s ease-out; }
 @keyframes d20bump { 0% { transform: translate(-50%, -46%) scale(1.5); } 100% { transform: translate(-50%, -46%) scale(1); } }
 /* somme puis modificateur annonce : "somme +MOD = total" */
