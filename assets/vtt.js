@@ -290,6 +290,7 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>',
+    fz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0"/></svg>',
     cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 01-.4-9A6 6 0 0118 10.5 3.8 3.8 0 0117.5 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>',
     crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
     fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -301,12 +302,12 @@
   function build(host) {
     const gm = isGM();
     host.classList.add('vtt-host'); host.classList.toggle('vtt-gm', gm);
-    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-fx"></div></div><div class="vtt-tks"></div><div class="vtt-wx"></div>
+    host.innerHTML = `<div class="vtt"><div class="vtt-world"><img class="vtt-img" alt="" draggable="false"><div class="vtt-fz"></div><svg class="vtt-grid" xmlns="http://www.w3.org/2000/svg"></svg><svg class="vtt-walls" xmlns="http://www.w3.org/2000/svg"></svg><canvas class="vtt-fog"></canvas><div class="vtt-fx"></div></div><div class="vtt-tks"></div><div class="vtt-wx"></div>
       <div class="vtt-tools" role="toolbar" aria-label="Outils de la map">
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Dés et pile ou face (visibles par tous)">${I.d20}</button>
-        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button><button type="button" data-t="fz" title="Effets de map : eau, rivière, toile, acide, feu, lampe">${I.fz}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-dl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -958,6 +959,7 @@
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return; }
       if (ev.button === 2) return;
       const w = toWorld(ev.clientX, ev.clientY);
+      if (gm && tool === 'fz') { fzDown(ev, w); return; }
       if (gm && tool === 'pen') {
         const wl = ev.target.closest && ev.target.closest('.vtt-wl');
         if (penKind === 'erase') { if (wl) delWall(wl.dataset.id); return; }
@@ -1004,6 +1006,8 @@
       }
       if (g.type === 'pan') { cam.x = g.cx + ev.clientX - g.x; cam.y = g.cy + ev.clientY - g.y; apply(); return; }
       const w = toWorld(ev.clientX, ev.clientY);
+      if (g.type === 'fzd') { const l = g.pts[g.pts.length - 1]; if (Math.hypot(w.x - l[0], w.y - l[1]) > 3 / cam.k) { g.pts.push([w.x, w.y]); fzDraw = g.pts; paintWalls(); } return; }
+      if (g.type === 'fzh') { fzMove(g, w); return; }
       if (g.type === 'pen') { penPrev = pen ? { x1: pen.x, y1: pen.y, x2: penPt(w.x, w.y, ev.shiftKey).x, y2: penPt(w.x, w.y, ev.shiftKey).y } : null; paintWalls(); return; }
       if (g.type === 'drag') {
         if (!g.moved && Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 4) return;
@@ -1051,6 +1055,8 @@
       const g = gesture; if (!g) return;
       if (g.type === 'pinch') { if (ptrs.size < 2) gesture = ptrs.size ? { type: 'pan', x: [...ptrs.values()][0].x, y: [...ptrs.values()][0].y, cx: cam.x, cy: cam.y } : null; return; }
       gesture = null;
+      if (g.type === 'fzd') { fzEnd(g); return; }
+      if (g.type === 'fzh') { fzSave(g.id, true); fzUpd(g.id, true); paintWalls(); return; }
       if (g.type === 'drag' && g.moved) g.ids.forEach(id => { const t = S.tokens.get(id); if (!t) return; let p = snapD(t.d, t.d.x, t.d.y); if (!gm && S.opt.vis && blockedMove(t.d.x, t.d.y, p.x, p.y)) p = { x: t.d.x, y: t.d.y }; t.d.x = p.x; t.d.y = p.y; paint(id); send('drag', { id, x: p.x, y: p.y }); saveTok(id); });
       if (g.type === 'hpc') { if (Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) < 6) popHp(g.id); return; }
       if (g.type === 'ro' && (S.tokens.get(g.id) || { d: {} }).d.ff) { saveTok(g.id); paint(g.id); return; }
@@ -1290,11 +1296,118 @@
       return `<g class="vtt-wl vtt-pin${hid ? ' hid' : ''}" data-id="${esc(w.id)}" transform="translate(${d.x1} ${d.y1}) scale(${sk})"${hid ? ' opacity=".75"' : ''}><path d="M0 -9L9 0L0 9L-9 0Z" fill="${hid ? '#0a1220' : c}" stroke="#0a1220" stroke-width="1.6" stroke-linejoin="round"${hid ? ` style="stroke:${c};stroke-dasharray:2.5 2"` : ''}/>${hid ? '<path d="M-6 6L6 -6" stroke="#ff7a86" stroke-width="1.6" stroke-linecap="round"/>' : ''}${lab}</g>`;
     }
     function addPin(w, label) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'pin', x1: w.x, y1: w.y, x2: w.x, y2: w.y, n: label, gm: false, nx: +(w.x / (W || 1)).toFixed(4), ny: +(w.y / (H || 1)).toFixed(4) } }); saveWall(id); paintWalls(); }
+    /* ---- zones d'effet libres (eau, riviere, toile, acide, feu, lampe) : calque sous les tokens, stockees dans S.walls (k:'zone') ---- */
+    const fz = $('.vtt-fz', host), fzI = new Map(), FZA = { water: 85, river: 90, web: 100, acid: 90, fire: 100, lamp: 100 }, FZC = ['255,170,60', '255,225,150', '130,190,255', '130,255,160', '255,110,110'];
+    let fzKind = '', fzSel = '', fzDraw = null, fzRedo = '', fzT = {}, fzUT = 0;
+    const fzList = () => { const o = []; S.walls.forEach(w => { if (w.d.k === 'zone') o.push(w); }); return o; };
+    function fzSync() {
+      if (!window.FXZ) return; const seen = new Set();
+      fzList().forEach(w => {
+        const d = w.d; seen.add(w.id); const sig = JSON.stringify([d.z, d.pts, d.w, d.r, d.c]), spec = { k: d.z, pts: d.pts, w: d.w, r: d.r, c: d.c, a: d.a }; let o = fzI.get(w.id);
+        if (!o) { o = { sig, it: FXZ.create(spec) }; fz.appendChild(o.it.el); fzI.set(w.id, o); } else if (o.sig !== sig) { o.sig = sig; o.it.update(spec); }
+        o.it.alpha(d.a == null ? 100 : d.a);
+      });
+      fzI.forEach((o, id) => { if (!seen.has(id)) { o.it.destroy(); fzI.delete(id); } });
+      if (fzSel && !S.walls.has(fzSel)) fzSel = '';
+    }
+    function fzUpd(id, now) {
+      const w = S.walls.get(id), o = fzI.get(id); if (!w || !o) return; const t = Date.now();
+      if (!now && t - fzUT < 70) return; fzUT = t; const d = w.d; o.sig = JSON.stringify([d.z, d.pts, d.w, d.r, d.c]); o.it.update({ k: d.z, pts: d.pts, w: d.w, r: d.r, c: d.c, a: d.a });
+    }
+    function fzSave(id, now) { clearTimeout(fzT[id]); const go = () => { const w = S.walls.get(id); if (!w) return; const c = FXZ.centroid(w.d.pts || [[0, 0]]); w.d.x1 = w.d.x2 = Math.round(c[0]); w.d.y1 = w.d.y2 = Math.round(c[1]); saveWall(id); }; if (now) go(); else fzT[id] = setTimeout(go, 350); }
+    function fzHit(x, y) {
+      const l = fzList().reverse();
+      for (const w of l) {
+        const d = w.d; if (d.lock || !d.pts || !d.pts.length) continue; const p = d.pts;
+        if (d.z === 'lamp') { if (Math.hypot(x - p[0][0], y - p[0][1]) < Math.max(24, (+d.r || 150) * .25)) return w; continue; }
+        if (d.z === 'river') { const hw = (+d.w || 80) * .9; for (let i = 0; i < p.length - 1; i++) { const ax = p[i][0], ay = p[i][1], bx = p[i + 1][0], by = p[i + 1][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)); if (Math.hypot(x - ax - dx * u, y - ay - dy * u) < hw) return w; } continue; }
+        let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins; }
+        if (ins) return w;
+      }
+      return null;
+    }
+    function fzHandles() {
+      if (!gm || tool !== 'fz') return '';
+      let h = ''; const r = 8 / cam.k;
+      if (fzDraw && fzDraw.length > 1) h += `<polyline points="${fzDraw.map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-width="${3 / cam.k}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}"/>`;
+      fzList().forEach(w => {
+        const d = w.d, p = d.pts || []; if (!p.length) return; const on = w.id === fzSel;
+        if (d.lock) { h += `<text x="${p[0][0]}" y="${p[0][1]}" font-size="${16 / cam.k}" text-anchor="middle" fill="#ff7a86" opacity=".7">&#128274;</text>`; return; }
+        if (!on) { if (d.z === 'lamp') h += `<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${6 / cam.k}" fill="none" stroke="#f2d78d" stroke-opacity=".5" stroke-width="${1.5 / cam.k}"/>`; else h += `<polyline points="${p.concat(FXZ.CLOSED[d.z] ? [p[0]] : []).map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-opacity=".3" stroke-width="${1.5 / cam.k}" stroke-dasharray="${6 / cam.k} ${5 / cam.k}"/>`; return; }
+        if (d.z !== 'lamp') h += `<polyline points="${p.concat(FXZ.CLOSED[d.z] ? [p[0]] : []).map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-width="${2 / cam.k}"/>`;
+        else h += `<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${(+d.r || 150)}" fill="none" stroke="#f2d78d" stroke-opacity=".5" stroke-width="${1.5 / cam.k}" stroke-dasharray="${8 / cam.k} ${6 / cam.k}"/>`;
+        p.forEach((q, i) => { h += `<circle class="fzh" data-i="${i}" cx="${q[0]}" cy="${q[1]}" r="${d.z === 'lamp' ? r * 1.3 : r}" fill="#0a1220" fill-opacity=".9" stroke="#f2d78d" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:grab"/>`; });
+      });
+      return h;
+    }
+    function fzDown(ev, w) {
+      const hd = ev.target.closest && ev.target.closest('.fzh');
+      if (hd && fzSel && S.walls.has(fzSel)) { const d = S.walls.get(fzSel).d; gesture = { type: 'fzh', id: fzSel, i: +hd.dataset.i, start: w, orig: d.pts.map(q => q.slice()) }; return; }
+      if (fzKind === 'lamp') {
+        const id = fzRedo || rid(), old = fzRedo ? S.walls.get(fzRedo) : null, d = old ? old.d : { k: 'zone', z: 'lamp', a: 100, r: cell() * 5, c: FZC[0] };
+        d.pts = [[Math.round(w.x), Math.round(w.y)]]; if (!old) S.walls.set(id, { id, rev: 0, d }); fzSel = id; fzKind = ''; fzRedo = ''; fzSave(id, true); paintWalls(); popFz(); return;
+      }
+      if (fzKind) { gesture = { type: 'fzd', kind: fzKind, pts: [[w.x, w.y]], redo: fzRedo }; fzDraw = gesture.pts; return; }
+      const z = fzHit(w.x, w.y);
+      if (z) { fzSel = z.id; gesture = { type: 'fzh', id: z.id, i: -1, start: w, orig: z.d.pts.map(q => q.slice()) }; paintWalls(); popFz(); return; }
+      if (fzSel) { fzSel = ''; paintWalls(); popFz(); }
+      gesture = { type: 'pan', x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y };
+    }
+    function fzMove(g, w) {
+      const z = S.walls.get(g.id); if (!z) return; const dx = w.x - g.start.x, dy = w.y - g.start.y;
+      z.d.pts = g.orig.map((q, i) => (g.i < 0 || g.i === i) ? [Math.round(q[0] + dx), Math.round(q[1] + dy)] : q.slice());
+      fzUpd(g.id); paintWalls();
+    }
+    function fzEnd(g) {
+      fzDraw = null; const k = g.kind, closed = !!FXZ.CLOSED[k]; let pts = g.pts; const bb = FXZ.bbox(pts, 0);
+      if (pts.length < 3 || (bb.w < 14 && bb.h < 14)) { paintWalls(); return; }
+      pts = FXZ.clean(pts, closed, Math.max(4, (W || 1400) / 300)); if (pts.length < (closed ? 3 : 2)) { paintWalls(); return; }
+      let id = g.redo || rid(), old = g.redo ? S.walls.get(g.redo) : null;
+      if (old) old.d.pts = pts; else { const d = { k: 'zone', z: k, pts, a: FZA[k] }; if (k === 'river') d.w = Math.round(cell() * 1.5); S.walls.set(id, { id, rev: 0, d }); }
+      fzSel = id; fzKind = ''; fzRedo = ''; fzSave(id, true); paintWalls(); popFz();
+    }
+    function popFz() {
+      if (tool !== 'fz') return; const z = fzSel ? S.walls.get(fzSel) : null, d = z ? z.d : null, kb = (k, n) => `<button type="button" data-k="fzk" data-v="${k}" class="${fzKind === k ? 'on' : ''}">${n}</button>`;
+      const st = (k, v, m, p) => `<span class="st"><button type="button" data-k="${m}" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="${k}" value="${v}" autocomplete="off" readonly><button type="button" data-k="${p}" aria-label="Plus">+</button></span>`;
+      const ks = (window.FXZ && FXZ.KINDS) || {};
+      let h = `<div class="pg"><b>Effets de map</b></div><div class="pr fzk">${Object.keys(ks).map(k => kb(k, ks[k])).join('')}</div>`;
+      h += `<small class="fzh2">${fzKind ? (fzKind === 'lamp' ? 'Clique sur la map pour poser la lampe' : (fzKind === 'river' ? 'Trace le cours de la rivière (un trait)' : 'Trace le contour de la zone')) : 'Choisis un effet puis trace sur la map. Clique une zone pour la modifier : poignées pour la déformer, glisse l\'intérieur pour la déplacer.'}</small>`;
+      if (d) {
+        h += `<div class="pg sep"><b>${ks[d.z] || 'Zone'} sélectionnée</b></div><label>Transparence : <span class="fzav">${d.a == null ? 100 : d.a}</span> %<input type="range" min="0" max="100" step="1" data-k="fza" value="${d.a == null ? 100 : d.a}"></label>`;
+        if (d.z === 'river') h += `<label>Largeur (cases)${st('fzw', Math.round(2 * (+d.w || 80) / cell() * 2) / 2, 'fzwm', 'fzwp')}</label>`;
+        if (d.z === 'lamp') h += `<label>Rayon (cases)${st('fzr', Math.round((+d.r || 150) / cell() * 2) / 2, 'fzrm', 'fzrp')}</label><div class="pr">${FZC.map(c => `<button type="button" data-k="fzc" data-v="${c}" style="background:rgb(${c});width:26px;height:26px;border-radius:50%;padding:0;${d.c === c ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`).join('')}</div>`;
+        else h += `<label>Taille ${st('fzs', '', 'fzsm', 'fzsp')}</label>`;
+        h += `<div class="pr"><button type="button" data-k="fzredo">Retracer</button><button type="button" data-k="fzlock">${d.lock ? 'Déverrouiller' : 'Verrouiller'}</button><button type="button" data-k="fzdel">Supprimer</button></div>`;
+      }
+      const l = fzList();
+      if (l.length) h += `<div class="pg sep"><b>Zones (${l.length})</b></div><div class="pr fzl">${l.map((w, i) => `<button type="button" data-k="fzsel" data-v="${esc(w.id)}" class="${w.id === fzSel ? 'on' : ''}">${ks[w.d.z] || 'Zone'} ${i + 1}${w.d.lock ? ' &#128274;' : ''}</button>`).join('')}</div>`;
+      pop.innerHTML = h;
+    }
+    function fzPop(b) {
+      const k = b.dataset.k, z = fzSel ? S.walls.get(fzSel) : null, d = z ? z.d : null;
+      if (k === 'fzk') { fzKind = fzKind === b.dataset.v ? '' : b.dataset.v; fzRedo = ''; popFz(); return; }
+      if (k === 'fzsel') { fzSel = b.dataset.v; fzKind = ''; paintWalls(); popFz(); return; }
+      if (!d) return;
+      if (k === 'fzdel') { const id = fzSel; fzSel = ''; delWall(id); popFz(); return; }
+      if (k === 'fzlock') { d.lock = !d.lock; fzSave(fzSel, true); paintWalls(); popFz(); return; }
+      if (k === 'fzredo') { fzKind = d.z; fzRedo = fzSel; popFz(); return; }
+      if (k === 'fzc') { d.c = b.dataset.v; fzUpd(fzSel, true); fzSave(fzSel); popFz(); return; }
+      if (k === 'fzwm' || k === 'fzwp') d.w = Math.max(cell() * .5, (+d.w || 80) + (k === 'fzwp' ? 1 : -1) * cell() * .25);
+      else if (k === 'fzrm' || k === 'fzrp') d.r = Math.max(cell(), (+d.r || 150) + (k === 'fzrp' ? 1 : -1) * cell() * .5);
+      else if (k === 'fzsm' || k === 'fzsp') { const f = k === 'fzsp' ? 1.1 : 1 / 1.1, c = FXZ.centroid(d.pts); d.pts = d.pts.map(q => [Math.round(c[0] + (q[0] - c[0]) * f), Math.round(c[1] + (q[1] - c[1]) * f)]); if (d.z === 'river') d.w = Math.round((+d.w || 80) * f); }
+      else return;
+      fzUpd(fzSel, true); fzSave(fzSel); paintWalls(); popFz();
+    }
+    pop.addEventListener('input', ev => {
+      const r = ev.target; if (!r.dataset || r.dataset.k !== 'fza' || !fzSel) return; const z = S.walls.get(fzSel); if (!z) return;
+      z.d.a = +r.value; const o = fzI.get(fzSel); if (o) o.it.alpha(z.d.a); const l = pop.querySelector('.fzav'); if (l) l.textContent = r.value; fzSave(fzSel);
+    });
     function paintWalls() {
       wallsEl.setAttribute('width', W || 1); wallsEl.setAttribute('height', H || 1);
       let h = '';
       S.walls.forEach(w => {
         const d = w.d, c = (WK[d.k] || WK.wall)[1];
+        if (d.k === 'zone') return;
         if (d.k === 'pin') { if (d.gm && !gm) return; h += pinSvg(w); return; }
         if (d.k === 'light') {
           if (!gm) return;
@@ -1309,7 +1422,9 @@
         if (d.k !== 'wall' && (gm || !d.sec)) h += icon(w);
       });
       if (gm) h += (penPrev ? `<line x1="${penPrev.x1}" y1="${penPrev.y1}" x2="${penPrev.x2}" y2="${penPrev.y2}" stroke="${(WK[penKind] || WK.wall)[1]}" stroke-width="${5 / cam.k}" stroke-linecap="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}" opacity=".85"/>` : '') + (pen ? `<circle cx="${pen.x}" cy="${pen.y}" r="${6 / cam.k}" fill="${(WK[penKind] || WK.wall)[1]}"/>` : '');
+      h += fzHandles();
       wallsEl.innerHTML = h;
+      fzSync();
       fogQ();
     }
     const paintPen = () => { penPrev = null; paintWalls(); };
@@ -1486,11 +1601,12 @@
     /* barre d'outils et reglages de grille */
     function setTool(t) {
       tool = t; closeMenu(); pop.style.left = pop.style.top = '';
-      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer', 'wx'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
+      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer', 'wx', 'fz'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
       if (pen) { pen = null; paintPen(); }
       clearInterval(tmrI); if (t !== 'ruler' && meas) { meas = null; renderMeas(); send('meas', { k: null }); }
-      if (t === 'ruler') { pop.hidden = false; popMeas(); } else if (t === 'timer') { pop.hidden = false; popTimer(); } else if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else if (t === 'pen') { pop.hidden = false; popPen(); } else pop.hidden = true;
+      if (t === 'ruler') { pop.hidden = false; popMeas(); } else if (t === 'timer') { pop.hidden = false; popTimer(); } else if (t === 'grid' || t === 'calib') { pop.hidden = false; popGrid(); } else if (t === 'pen') { pop.hidden = false; popPen(); } else if (t === 'fz') { pop.hidden = false; popFz(); } else pop.hidden = true;
+      if (t !== 'fz' && (fzKind || fzSel)) { fzKind = ''; fzSel = ''; fzRedo = ''; paintWalls(); }
     }
     function popGrid() {
       const g = S.grid, c = cell();
@@ -1501,7 +1617,7 @@
         <button type="button" class="cal ${tool === 'calib' ? 'on' : ''}" data-k="calib">${tool === 'calib' ? 'Trace un carré sur une case' : 'Calibrer sur une case'}</button>`;
     }
     pop.addEventListener('input', ev => {
-      const k = ev.target.dataset.k; if (!k) return;
+      const k = ev.target.dataset.k; if (!k || k.indexOf('fz') === 0) return;
       if (k === 'vis') { S.opt.vis = ev.target.checked; saveMap(); paintFog(); return; }
       if (k === 'prev') { prevFog = ev.target.checked; paintFog(); return; }
       if (k === 'lock' || k === 'sec') { penOpts[k] = ev.target.checked; return; }
@@ -1529,6 +1645,7 @@
     pop.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.k === 'hpc') { ev.target.blur(); pop.hidden = true; hpEd = ''; } });
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
+      if ((b.dataset.k || '').indexOf('fz') === 0) { fzPop(b); return; }
       if (b.dataset.k === 'szm' || b.dataset.k === 'szp') { S.grid.size = Math.max(8, Math.min(2000, Math.round((+S.grid.size || 100) + (b.dataset.k === 'szp' ? 1 : -1) * (ev.shiftKey ? 10 : 1)))); paintGrid(); saveMap(); popGrid(); return; }
       if (b.dataset.k === 'xreset') { try { localStorage.removeItem('vtt-expl-' + S.id); localStorage.removeItem('vtt-expl-' + S.id + '-gm'); } catch (x) { /* ignore */ } S.expl = null; paintFog(); toast('Exploration réinitialisée (cet appareil)'); return; }
       if (b.dataset.k === 'mk') { measKind = b.dataset.v; if (meas) { meas = null; renderMeas(); send('meas', { k: null }); } popMeas(); return; }

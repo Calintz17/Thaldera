@@ -474,3 +474,9 @@ video.vtt-img { object-fit: fill; }
 .vtt-menu .mgs .mc i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--sc, #d6b676); }
 .vtt-menu .mgs .mc.danger { color: var(--tdc-758); }
 .vtt-menu .mc.s-bane { --sc: #b58cff; } .vtt-menu .mc.s-cursed { --sc: #7a3fd6; } .vtt-menu .mc.s-blinded { --sc: #3b82ff; } .vtt-menu .mc.s-charmed { --sc: #ff82b8; } .vtt-menu .mc.s-paralyzed { --sc: #ffffff; } .vtt-menu .mc.s-poisoned { --sc: #4ddb4d; } .vtt-menu .mc.s-burning { --sc: #ff3b30; } .vtt-menu .mc.s-unsettled { --sc: #3fd0c0; } .vtt-menu .mc.s-hex { --sc: #d046e8; } .vtt-menu .mc.s-grappled { --sc: #ff9f43; } .vtt-menu .mc.s-prone { --sc: #c9a46a; } .vtt-menu .mc.s-morphed { --sc: #5fd0c4; } .vtt-menu .mc.s-confused { --sc: #f0d24a; } .vtt-menu .mc.s-fly { --sc: #9fe6ff; } 
+
+/* v391 : calque des effets libres (eau, riviere, toile, acide, feu, lampe) */
+.vtt-fz { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; overflow: visible; }
+.vtt-fzc { position: absolute; pointer-events: none; image-rendering: auto; }
+.vtt-pop .fzk, .vtt-pop .fzl { flex-wrap: wrap; }
+.vtt-pop .fzh2 { display: block; opacity: .7; font-size: 12px; line-height: 1.35; margin: 4px 0 2px; max-width: 250px; }
