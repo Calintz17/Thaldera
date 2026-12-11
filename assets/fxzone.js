@@ -26,11 +26,11 @@
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(11.3,7.1);a*=.5;}return s;}
 vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}`;
-  const FS_WATER = `precision highp float;uniform vec2 res;uniform float t;uniform sampler2D mk;uniform float sc;
+  const FS_WATER = `precision highp float;uniform vec2 res;uniform float t;uniform sampler2D mk;uniform float sc,sq;
 ${NOISE}
 float wo(vec2 p,float tt){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 o=h2(i+g);o=.5+.5*sin(tt+6.2831*o);vec2 r=g+o-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return sqrt(d2)-sqrt(d1);}
 float layer(vec2 uv,float s,float sp,float ph,vec2 dr){float a=.5+.5*sin(t*.5+ph);a=a*a;float v=wo(uv*s+dr*t*.04,t*sp+ph);float w=mix(.035,.42,a);float vein=1.-smoothstep(0.,w,v);float glow=1.-smoothstep(0.,w*2.6,v);return a*(vein*mix(1.,.45,a)+glow*.22)+(1.-a)*.0;}
-void main(){vec2 uv=gl_FragCoord.xy/res.y*sc;vec2 q=gl_FragCoord.xy/res;float m=texture2D(mk,vec2(q.x,1.-q.y)).a;
+void main(){vec2 uv=gl_FragCoord.xy/res.y*sc;uv.y*=sq;vec2 q=gl_FragCoord.xy/res;float m=texture2D(mk,vec2(q.x,1.-q.y)).a;
  float v=layer(uv,9.,.5,0.,vec2(1.,.3))+layer(uv,12.,.65,1.9,vec2(-.6,.5))+layer(uv,7.,.45,3.8,vec2(.3,-.8))+layer(uv,15.,.75,5.6,vec2(-.4,-.4));
  v=clamp(v*.62,0.,1.)*m;vec3 col=mix(vec3(.45,.8,.88),vec3(.95,1.,1.),v);float bd=m*.22;float a=clamp(v*.9+bd,0.,1.);vec3 c=(col*v*.9+vec3(.03,.16,.2)*bd);gl_FragColor=vec4(c,a);}`;
   const FS_RIVER = `precision highp float;uniform vec2 res;uniform float t,W,nP;uniform vec2 P[48];uniform float Sx[48];
@@ -61,7 +61,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
   /* ---------- fabrique ---------- */
   function create(z0) {
     const cv = document.createElement('canvas'); cv.className = 'vtt-fzc';
-    let z = null, B = null, S = 1, ctx = null, GL = null, tex = null, pts = [], c0 = [0, 0], rad = null, bub = [], nxt = 0, B0 = [], fl = [];
+    let clipP = null, z = null, B = null, S = 1, ctx = null, GL = null, tex = null, pts = [], c0 = [0, 0], rad = null, bub = [], nxt = 0, B0 = [], fl = [];
     const it = { el: cv, draw: () => {}, update, alpha, speed, destroy, tm: 0, last: 0, sp: 1 };
     function setup() {
       const k = z.k, big = k === 'water' || k === 'river';
@@ -76,8 +76,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
       cv.width = Math.max(8, Math.round(B.w * S)); cv.height = Math.max(8, Math.round(B.h * S));
       pts = raw.map(([x, y]) => [(x - B.x) * S, (y - B.y) * S]);
       c0 = centroid(pts.length ? pts : [[cv.width / 2, cv.height / 2]]);
-      GL = null; ctx = null;
-      if (k === 'water') { GL = mkGL(cv, FS_WATER); if (GL) { const g = GL.g, m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const mc = m.getContext('2d'); mc.filter = 'blur(' + Math.max(2, 7 * S) + 'px)'; mc.fillStyle = '#fff'; if (pts.length > 2) { polyPath(mc, pts); mc.fill(); } tex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, m); [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([a, b]) => g.texParameteri(g.TEXTURE_2D, a, b)); g.viewport(0, 0, cv.width, cv.height); g.uniform2f(GL.u('res'), cv.width, cv.height); g.uniform1i(GL.u('mk'), 0); g.uniform1f(GL.u('sc'), Math.max(.6, Math.min(2.2, 900 / Math.max(B.w, B.h) * .9 + .3))); } }
+      GL = null; ctx = null; clipP = Array.isArray(z.clip) && z.clip.length > 2 ? z.clip.map(([x, y]) => [(x - B.x) * S, (y - B.y) * S]) : null;
+      if (k === 'water') { GL = mkGL(cv, FS_WATER); if (GL) { const g = GL.g, m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const mc = m.getContext('2d'); mc.filter = 'blur(' + Math.max(2, 7 * S) + 'px)'; mc.fillStyle = '#fff'; if (pts.length > 2) { polyPath(mc, pts); mc.fill(); } tex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, m); [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([a, b]) => g.texParameteri(g.TEXTURE_2D, a, b)); g.viewport(0, 0, cv.width, cv.height); g.uniform2f(GL.u('res'), cv.width, cv.height); g.uniform1i(GL.u('mk'), 0); g.uniform1f(GL.u('sc'), Math.max(.6, Math.min(2.2, 900 / Math.max(B.w, B.h) * .9 + .3)) * 50 / Math.max(10, Math.min(100, z.sz == null ? 50 : +z.sz))); g.uniform1f(GL.u('sq'), 1 + Math.max(0, Math.min(100, +z.pe || 0)) / 100 * 2.2); } }
       else if (k === 'river') { GL = mkGL(cv, FS_RIVER); if (GL) { const g = GL.g; let p = pts.length > 1 ? pts : [[0, 0], [10, 10]]; p = resample(smooth(p, 2), 47); const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const fp = new Float32Array(96), fs = new Float32Array(48); p.forEach((q, i) => { fp[i * 2] = q[0]; fp[i * 2 + 1] = q[1]; fs[i] = L[i]; }); g.viewport(0, 0, cv.width, cv.height); g.uniform2f(GL.u('res'), cv.width, cv.height); g.uniform2fv(GL.u('P'), fp); g.uniform1fv(GL.u('Sx'), fs); g.uniform1f(GL.u('nP'), p.length); g.uniform1f(GL.u('W'), (+z.w || 80) * S); } }
       else ctx = cv.getContext('2d');
       cv.style.opacity = String(Math.max(0, Math.min(100, z.a == null ? 100 : +z.a)) / 100);
@@ -125,10 +125,11 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
       },
       lamp(t) {
         const g = ctx, w = cv.width, h = cv.height; g.clearRect(0, 0, w, h); const x = w / 2, y = h / 2, R = (+z.r || 150) * S;
-        const f = .72 + .18 * Math.sin(t / 230) + .1 * Math.sin(t / 97 + 1.3) + .05 * Math.sin(t / 41), r = R * f; g.globalCompositeOperation = 'lighter';
+        const kf = (z.fl == null ? 70 : +z.fl) / 100, f = .72 + (.18 * Math.sin(t / 230) + .1 * Math.sin(t / 97 + 1.3) + .05 * Math.sin(t / 41)) * kf, r = R * f; g.globalCompositeOperation = 'lighter';
+        if (clipP) { g.save(); polyPath(g, clipP); g.clip(); }
         const c = (z.c || '255,170,60').split(',').map(Number);
         let q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(' + c.join(',') + ',' + .55 * f + ')'); q.addColorStop(.35, 'rgba(' + [c[0], c[1] * .72 | 0, c[2] * .4 | 0].join(',') + ',' + .25 * f + ')'); q.addColorStop(1, 'rgba(' + c[0] + ',90,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h);
-        q = g.createRadialGradient(x, y, 0, x, y, r * .22); q.addColorStop(0, 'rgba(255,235,170,' + .8 * f + ')'); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+        q = g.createRadialGradient(x, y, 0, x, y, r * .22); q.addColorStop(0, 'rgba(255,235,170,' + .8 * f + ')'); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); if (clipP) g.restore(); g.globalCompositeOperation = 'source-over';
       },
     };
     function update(nz) { z = Object.assign({}, nz); it.sp = Math.max(0, Math.min(100, z.sp == null ? 100 : +z.sp)) / 100; setup(); }
@@ -178,7 +179,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
         g.globalCompositeOperation = 'lighter';
         gl.forEach((q, i) => {
           const x = q.x * w, y = q.y * h, a = Math.max(0, Math.min(100, q.a == null ? 70 : +q.a)) / 100, c = (q.c || '255,170,60').split(',').map(Number), eye = q.e;
-          const f = eye ? .7 + .3 * Math.sin(t / 620 + i * .5) + .08 * Math.sin(t / 83) : .72 + .18 * Math.sin(t / 230 + i) + .1 * Math.sin(t / 97 + 1.3) + .05 * Math.sin(t / 41), r = Math.max(4, (+q.r || .1) * w) * f;
+          const kf = (q.fl == null ? 70 : +q.fl) / 100, f = eye ? .7 + (.3 * Math.sin(t / 620 + i * .5) + .08 * Math.sin(t / 83)) * kf : .72 + (.18 * Math.sin(t / 230 + i) + .1 * Math.sin(t / 97 + 1.3) + .05 * Math.sin(t / 41)) * kf, r = Math.max(4, (+q.r || .1) * w) * f;
           let rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(' + c.join(',') + ',' + (.6 * f * a).toFixed(3) + ')'); rg.addColorStop(eye ? .3 : .35, 'rgba(' + [c[0], c[1] * .7 | 0, c[2] * .4 | 0].join(',') + ',' + ((eye ? .45 : .25) * f * a).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + c[0] + ',90,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
           rg = g.createRadialGradient(x, y, 0, x, y, r * (eye ? .4 : .22)); rg.addColorStop(0, 'rgba(255,240,190,' + (.85 * f * a).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
         });

@@ -495,3 +495,4 @@ video.vtt-img { object-fit: fill; }
 .vtt-lmn { padding: 4px; }
 .vtt-lh.vtt-lrule, .vtt-lh.vtt-lfxp { touch-action: none; user-select: none; }
 .vtt-lh img { -webkit-user-drag: none; }
+.vtt-lfx .vtt-lg { opacity: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; }
