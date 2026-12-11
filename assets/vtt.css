@@ -489,3 +489,9 @@ video.vtt-img { object-fit: fill; }
 .vtt-lfx .vtt-lg { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #f2d78d; background: rgba(10,18,32,.55); pointer-events: auto; cursor: grab; z-index: 7; }
 .vtt-lfx .vtt-lg.on { box-shadow: 0 0 0 3px rgba(242,215,141,.35); }
 .vtt-lfx .vtt-lrl { position: absolute; height: 0; border-top: 3px dashed #f2d78d; transform-origin: 0 0; pointer-events: none; filter: drop-shadow(0 0 3px #000); }
+.vtt-lst { position: absolute; pointer-events: none; }
+.vtt-lzl { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.vtt-lsv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.vtt-lmn { padding: 4px; }
+.vtt-lh.vtt-lrule, .vtt-lh.vtt-lfxp { touch-action: none; user-select: none; }
+.vtt-lh img { -webkit-user-drag: none; }

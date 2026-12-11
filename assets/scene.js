@@ -385,7 +385,7 @@
     if (showMap) { mapIn($('.mj-vtt', boardEl)); }
     else if (V && V.host() && boardEl.contains(V.host())) V.unmount();
     if (V && V.mountLite) { if (cur && !map) V.mountLite($('.mj-frame', prev)); else V.unmountLite(boardEl); }
-    if (V && V.liteFx && cur && !map) V.liteFx(scene.fx);
+    if (V && V.liteFx && cur && !map) V.liteFx(scene.fx, cur.i);
     prev.classList.toggle('empty', !sl.length || map);
     const bg = $('.bg', prev), ov = $('.ov', prev);
     if (cur && !map) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }

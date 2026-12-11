@@ -83,7 +83,16 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
       cv.style.opacity = String(Math.max(0, Math.min(100, z.a == null ? 100 : +z.a)) / 100);
       /* precalculs 2D */
       if (k === 'web' && pts.length > 2) { rad = mk(180, (_, i) => radial(pts, c0, i / 180 * 6.2832)); const N = 26; fl = mk(N, (_, i) => ({ a: i / N * 6.2832 + (rnd() - .5) * .18, k: .8 + rnd() * .5, ph: rnd() * 6 })); B0 = mk(44, () => ({ a: rnd() * 6.2832, r0: rnd() * .5, r1: .6 + rnd() * .4 })); }
-      if (k === 'acid' || k === 'fire') { bub = []; nxt = 0; B0 = []; const bb = bbox(pts, 0); let n = 0, tries = 0; const tc = document.createElement('canvas').getContext('2d'); polyPath(tc, pts); while (n < 40 && tries++ < 600) { const x = bb.x + rnd() * bb.w, y = bb.y + rnd() * bb.h; if (tc.isPointInPath(x, y)) { B0.push({ x, y, r: (4 + rnd() * 7) * Math.max(.7, S), ph: rnd() * 6 }); n++; } } }
+      if (k === 'acid' || k === 'fire') {
+        bub = []; nxt = 0; B0 = []; const bb = bbox(pts, 0), tc = document.createElement('canvas').getContext('2d'); polyPath(tc, pts);
+        const inside = (x, y) => tc.isPointInPath(x, y), rr = Math.max(bb.w, bb.h);
+        if (k === 'fire') { let n = 0, tries = 0; while (n < 40 && tries++ < 600) { const x = bb.x + rnd() * bb.w, y = bb.y + rnd() * bb.h; if (inside(x, y)) { B0.push({ x, y, r: (4 + rnd() * 7) * Math.max(.7, S), ph: rnd() * 6 }); n++; } } }
+        else { /* acide : grappes de petites bulles */
+          const cl = []; let tries = 0; const nc = Math.max(3, Math.min(9, Math.round(rr / (28 * S)))); while (cl.length < nc && tries++ < 800) { const x = bb.x + rnd() * bb.w, y = bb.y + rnd() * bb.h; if (inside(x, y)) cl.push([x, y, (.06 + rnd() * .08) * rr]); }
+          cl.forEach(c => { const m = 14 + Math.floor(rnd() * 12); for (let i = 0; i < m; i++) { const a = rnd() * 6.2832, d = Math.abs(rnd() + rnd() - 1) * c[2], x = c[0] + Math.cos(a) * d, y = c[1] + Math.sin(a) * d; if (inside(x, y)) B0.push({ x, y, r: rr * (.009 + rnd() * .012), ph: rnd() * 6, c: cl.indexOf(c) }); } });
+          if (!B0.length) B0.push({ x: c0[0], y: c0[1], r: rr * .01, ph: 0, c: 0 });
+        }
+      }
       it.draw = DRAW[k] || (() => {});
     }
     const DRAW = {
@@ -104,8 +113,10 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
         polyPath(g, pts); const gr = g.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], R0); gr.addColorStop(0, 'rgba(150,245,70,.62)'); gr.addColorStop(.7, 'rgba(110,215,50,.55)'); gr.addColorStop(1, 'rgba(70,170,30,.5)'); g.fillStyle = gr; g.fill();
         g.save(); g.clip(); g.strokeStyle = 'rgba(235,255,170,.26)'; g.lineWidth = Math.max(1, 2 * S); for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = c0[1] - R0 + k * R0 * .4 + Math.sin(x / (22 * S) + t / 1400 + k) * 4 * S; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } g.restore();
         polyPath(g, pts); g.strokeStyle = 'rgba(215,255,140,.85)'; g.lineWidth = Math.max(1.4, 2.4 * S); g.stroke();
-        if (t > nxt && B0.length) { nxt = t + 250 + rnd() * 450; const q = B0[Math.floor(rnd() * B0.length)]; bub.push({ x: q.x, y: q.y, max: q.r, t0: t, gr: 900 + rnd() * 700, pop: -1 }); }
-        for (let i = bub.length - 1; i >= 0; i--) { const b = bub[i]; if (b.pop < 0) { const k = (t - b.t0) / b.gr, r = (2 + (b.max - 2) * Math.min(1, k)) * Math.max(.6, S); if (k >= 1) b.pop = t; g.fillStyle = 'rgba(200,255,120,.22)'; g.beginPath(); g.arc(b.x, b.y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(240,255,200,.85)'; g.lineWidth = Math.max(1, 1.3 * S); g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(b.x - r * .35, b.y - r * .38, r * .22, r * .14, -.5, 0, 7); g.fill(); } else { const k = (t - b.pop) / 500; if (k > 1) { bub.splice(i, 1); continue; } g.strokeStyle = 'rgba(240,255,200,' + .85 * (1 - k) + ')'; g.lineWidth = Math.max(.8, 1.3 * S) * (1 - k); g.beginPath(); g.arc(b.x, b.y, b.max * (1 + k * .9), 0, 7); g.stroke(); for (let d = 0; d < 6; d++) { const a = d * 1.047 + b.x, rr = b.max * (1 + k * 1.6); g.fillStyle = 'rgba(210,255,140,' + .8 * (1 - k) + ')'; g.beginPath(); g.arc(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr - Math.sin(k * 3.1) * 5 * S, 1.4 * S * (1 - k) + .4, 0, 7); g.fill(); } } }
+        while (t > nxt && B0.length) { nxt = (nxt || t) + 45 + rnd() * 90; if (nxt < t - 400) nxt = t; const q = B0[Math.floor(rnd() * B0.length)]; if (bub.length < 140) bub.push({ x: q.x, y: q.y, max: q.r * (.7 + rnd() * .6), t0: t, gr: 700 + rnd() * 700, pop: -1 }); }
+        g.shadowColor = 'rgba(225,255,160,.9)'; g.shadowBlur = Math.max(1.5, 2.2 * S);
+        for (let i = bub.length - 1; i >= 0; i--) { const b = bub[i]; if (b.pop < 0) { const k = (t - b.t0) / b.gr, r = (.8 + (b.max - .8) * Math.min(1, k)) * Math.max(.6, Math.min(S, 1.6)); if (k >= 1) b.pop = t; g.fillStyle = 'rgba(200,255,120,.22)'; g.beginPath(); g.arc(b.x, b.y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(240,255,200,.7)'; g.lineWidth = Math.max(.7, .8 * Math.min(S, 1.6)); g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(b.x - r * .35, b.y - r * .38, r * .22, r * .14, -.5, 0, 7); g.fill(); } else { const k = (t - b.pop) / 500; if (k > 1) { bub.splice(i, 1); continue; } g.strokeStyle = 'rgba(240,255,200,' + .85 * (1 - k) + ')'; g.lineWidth = Math.max(.8, 1.3 * S) * (1 - k); g.beginPath(); g.arc(b.x, b.y, b.max * (1 + k * .9), 0, 7); g.stroke(); for (let d = 0; d < 6; d++) { const a = d * 1.047 + b.x, rr = b.max * (1 + k * 1.6); g.fillStyle = 'rgba(210,255,140,' + .8 * (1 - k) + ')'; g.beginPath(); g.arc(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr - Math.sin(k * 3.1) * 5 * S, 1.1 * S * (1 - k) + .3, 0, 7); g.fill(); } } }
+        g.shadowBlur = 0; g.shadowColor = 'transparent';
       },
       fire(t) {
         const g = ctx, w = cv.width, h = cv.height; g.clearRect(0, 0, w, h); if (pts.length < 3) return; g.globalCompositeOperation = 'lighter'; polyPath(g, pts); g.fillStyle = 'rgba(255,85,10,.26)'; g.fill();
@@ -178,6 +189,14 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
     size(); raf2 = requestAnimationFrame(frame);
     return { set(f) { fx = f || {}; if (!raf2 && !dead) raf2 = requestAnimationFrame(frame); }, destroy() { dead = true; if (raf2) cancelAnimationFrame(raf2); if (ro) ro.disconnect(); cv.remove(); } };
   }
+  /* test de clic sur une zone : polygone ferme, trace de riviere (demi-largeur w), disque de lampe (rayon r) */
+  function hit(k, p, x, y, w, r) {
+    if (!p || !p.length) return false;
+    if (k === 'lamp') return Math.hypot(x - p[0][0], y - p[0][1]) < Math.max(24, (+r || 150) * .25);
+    if (k === 'river') { const hw = (+w || 80) * .9; for (let i = 0; i < p.length - 1; i++) { const ax = p[i][0], ay = p[i][1], dx = p[i + 1][0] - ax, dy = p[i + 1][1] - ay, L = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)); if (Math.hypot(x - ax - dx * u, y - ay - dy * u) < hw) return true; } return false; }
+    let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins; }
+    return ins;
+  }
   /* trace a main levee : points bruts -> forme propre (zone fermee ou trace ouvert) */
   function clean(raw, closed, tol) {
     let p = raw.slice(); if (p.length < 3) return p.map(q => [Math.round(q[0]), Math.round(q[1])]);
@@ -186,5 +205,5 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
     const max = closed ? 28 : 20; if (p.length > max) p = resample(p, max);
     return p.map(q => [Math.round(q[0]), Math.round(q[1])]);
   }
-  window.FXZ = { create, sceneLayer, clean, kick, bbox, centroid, resample, KINDS: { water: 'Eau', river: 'Rivière', web: 'Toile', acid: 'Acide', fire: 'Feu', lamp: 'Lampe' }, CLOSED: { water: 1, web: 1, acid: 1, fire: 1 } };
+  window.FXZ = { create, sceneLayer, hit, clean, kick, bbox, centroid, resample, KINDS: { water: 'Eau', river: 'Rivière', web: 'Toile', acid: 'Acide', fire: 'Feu', lamp: 'Lampe' }, CLOSED: { water: 1, web: 1, acid: 1, fire: 1 } };
 })();

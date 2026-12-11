@@ -177,31 +177,81 @@
   }
   /* lancement depuis une fiche ouverte sans map (autre onglet, tablette) : le MJ pose les effets sur sa map */
   V.relayCast = o => { if (o && o.pj) send('cast', o); };
+  /* cle d'un asset (paysage, PNJ) pour memoriser ses animations d'une session a l'autre */
+  const fxKeyOf = src => { let h = 5381; const t = String(src || '').split('?')[0]; for (let k = 0; k < t.length; k++) h = ((h * 33) ^ t.charCodeAt(k)) >>> 0; return h.toString(36); };
   V.mountLite = host => {
     if (!host) return; if (lite && lite.host === host) return; V.unmountLite();
     host.classList.add('vtt-lh');
     const gm = isGM(), tools = document.createElement('div'); tools.className = 'vtt-tools vtt-lite-tools'; tools.setAttribute('role', 'toolbar');
     tools.innerHTML = `<button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button><button type="button" data-t="ruler" title="Règle : tracer un trait">${I.ruler}</button><button type="button" data-t="d20" title="Dés et pile ou face">${I.d20}</button>`
-      + (gm ? `<hr><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="wx" title="Météo : pluie, acide, sang, neige, braises">${I.cloud}</button><button type="button" data-t="fz" title="Lueurs : lampes et yeux">${I.fz}</button>` : '');
+      + (gm ? `<hr><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="wx" title="Météo : pluie, acide, sang, neige, braises">${I.cloud}</button><button type="button" data-t="fz" title="Animations : eau, rivière, toile, acide, feu, lampes, yeux">${I.fz}</button>` : '');
     const lfx = document.createElement('div'); lfx.className = 'vtt-lfx'; host.appendChild(lfx); host.appendChild(tools);
-    const lay = window.FXZ ? FXZ.sceneLayer(lfx) : null, pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop);
-    let tool = 'sel', fx = { w: null, g: [] }, selG = -1, gColor = '255,170,60', gEye = false, tmI = 0, dragG = null;
-    const rr = () => host.getBoundingClientRect();
-    const emit = now => { if (lay) lay.set(fx); clearTimeout(emit.t); const go = () => { if (V.hooks.liteFx) V.hooks.liteFx(JSON.parse(JSON.stringify(fx))); }; if (now) go(); else emit.t = setTimeout(go, 450); };
+    const stage = document.createElement('div'); stage.className = 'vtt-lst'; lfx.appendChild(stage);
+    const zl = document.createElement('div'); zl.className = 'vtt-lzl'; stage.appendChild(zl);
+    const lay = window.FXZ ? FXZ.sceneLayer(stage) : null;
+    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'vtt-lsv'); sv.setAttribute('preserveAspectRatio', 'none'); stage.appendChild(sv);
+    const pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop);
+    const KS = (window.FXZ && FXZ.KINDS) || {}, ZK = ['water', 'river', 'web', 'acid', 'fire'], ZA = 70, ZW = 36;
+    let lastEdit = 0, pendJ = '', tool = 'sel', fx = { w: null, g: [], z: [] }, selG = -1, selZ = '', gColor = '255,170,60', gEye = false, armed = '', tmI = 0, drag = null, draw = null, AR = .75, key = '', loaded = false, lastJ = '', saved = new Map(), zI = new Map(), updT = 0, menuEl = null;
+    const rr = () => stage.getBoundingClientRect(), U = () => rr().width / 1000 || 1;
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const pt = ev => { const r = rr(), k = r.width / 1000 || 1; return [Math.round((ev.clientX - r.left) / k), Math.round((ev.clientY - r.top) / k)]; };
+    /* le calque suit exactement l'image affichee (contain), identique chez le MJ et les joueurs */
+    function geo() {
+      const hr = host.getBoundingClientRect(); let im = null; host.querySelectorAll('img.bg, .sc-bgs img').forEach(e => { if (!im && e.naturalWidth && e.getBoundingClientRect().width > 4) im = e; });
+      let x = 0, y = 0, w = hr.width, h = hr.height; if (im) { AR = im.naturalHeight / im.naturalWidth; const sc = Math.min(hr.width / im.naturalWidth, hr.height / im.naturalHeight); w = im.naturalWidth * sc; h = im.naturalHeight * sc; x = (hr.width - w) / 2; y = (hr.height - h) / 2; }
+      stage.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      zl.style.cssText = `width:1000px;height:${1000 * AR}px;transform:scale(${w / 1000})`; sv.setAttribute('viewBox', `0 0 1000 ${1000 * AR}`);
+    }
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { geo(); paintH(); }) : null; if (ro) ro.observe(host);
+    host.addEventListener('load', geo, true); geo();
+    const norm = f => ({ w: f && f.w ? f.w : null, g: f && Array.isArray(f.g) ? f.g.map(q => Object.assign({}, q)) : [], z: f && Array.isArray(f.z) ? f.z.map(q => Object.assign({}, q)) : [] });
+    const emit = now => {
+      lastEdit = Date.now(); if (lay) lay.set(fx); zSync(); clearTimeout(emit.t);
+      const go = () => { const j = JSON.stringify(fx); if (j !== lastJ) { lastJ = j; if (V.hooks.liteFx) V.hooks.liteFx(clone(fx)); } dbSave(); };
+      if (now) go(); else emit.t = setTimeout(go, 450);
+    };
+    /* memoire : une ligne de base (meteo, lueurs) et une ligne par zone, par image */
+    const dbSave = () => {
+      if (!gm || !key || !loaded || !sb) return; const rows = new Map(), map = 'fxs:' + key;
+      if (fx.w || fx.g.length || saved.has('fxb' + key)) rows.set('fxb' + key, { w: fx.w, g: fx.g.slice(0, 12) }); fx.z.forEach(z => rows.set('fxz' + key + z.id, z));
+      rows.forEach((d, id) => { const j = JSON.stringify(d); if (saved.get(id) !== j) { saved.set(id, j); call('vtt_wall_set', { p_id: id, p_map: map, p_data: d }, 'animation'); } });
+      [...saved.keys()].forEach(id => { if (!rows.has(id)) { saved.delete(id); call('vtt_wall_del', { p_id: id }, 'animation'); } });
+    };
+    async function dbLoad(k) {
+      let rows = []; try { if (sb) { const r = await sb.from('vtt_wall').select('id,data').eq('map', 'fxs:' + k); rows = (r && r.data) || []; } } catch (e) { /* ignore */ }
+      if (k !== key) return; saved = new Map(); const nf = { w: null, g: [], z: [] };
+      rows.forEach(r => { saved.set(r.id, JSON.stringify(r.data)); if (r.id === 'fxb' + k) { nf.w = r.data.w || null; nf.g = r.data.g || []; } else if (r.data && r.data.pts) nf.z.push(r.data); });
+      fx = nf; loaded = true; selG = -1; selZ = ''; lastJ = pendJ; if (lay) lay.set(fx); zSync(); paintH(); if (!pop.hidden) refresh(); emit(true);
+    }
+    /* zones : un canvas par zone dans le repere 1000 de l'image */
+    function zSync() {
+      if (!window.FXZ) return; const seen = new Set();
+      fx.z.forEach(z => {
+        seen.add(z.id); const sig = JSON.stringify([z.z, z.pts, z.w]); let o = zI.get(z.id), spec = { k: z.z, pts: z.pts, w: z.w, a: z.a, sp: z.sp };
+        if (!o) { o = { sig, it: FXZ.create(spec) }; zl.appendChild(o.it.el); zI.set(z.id, o); } else if (o.sig !== sig) { o.sig = sig; o.it.update(spec); }
+        o.it.alpha(z.a == null ? ZA : z.a); o.it.speed(z.sp);
+      });
+      zI.forEach((o, id) => { if (!seen.has(id)) { o.it.destroy(); zI.delete(id); } });
+    }
+    const zUpd = z => { const o = zI.get(z.id), t = Date.now(); if (!o || t - updT < 70) return; updT = t; o.sig = JSON.stringify([z.z, z.pts, z.w]); o.it.update({ k: z.z, pts: z.pts, w: z.w, a: z.a, sp: z.sp }); };
     const pingAt = p => {
-      const r = rr(), e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>';
+      const r = host.getBoundingClientRect(), e = document.createElement('div'); e.className = 'vtt-ping'; e.innerHTML = '<i></i>';
       e.style.cssText = `left:${p.u * r.width}px;top:${p.v * r.height}px;--c:#edb86a;--k:1`; lfx.appendChild(e); setTimeout(() => e.remove(), 2200);
     };
     const WXL = [['', 'Aucune'], ['rain', 'Pluie'], ['acid', 'Pluie d\'acide'], ['blood', 'Pluie de sang'], ['snow', 'Neige'], ['ember', 'Braises (dessus)']], GCOL = ['255,170,60', '255,225,150', '255,225,90', '255,90,60', '130,255,160', '130,190,255'];
+    const sw = c => `<button type="button" data-lc="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0" aria-label="Couleur"></button>`;
     function popWx() {
       const w = fx.w;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg">${WXL.map(([k, n]) => `<button type="button" data-lw="${k}" class="${(w && w.t === k) || (!w && !k) ? 'on' : ''}">${n}</button>`).join('')}</div>${w ? `<div class="wxs"><label>Intensité <b class="lwv">${w.i}</b></label><input type="range" min="1" max="100" value="${w.i}" data-lk="wi"></div>` : ''}`;
     }
     function popFx() {
-      const l = fx.g, q = l[selG];
-      pop.innerHTML = `<div class="pg"><b>Lueurs</b></div><div class="pr"><button type="button" data-lm="lamp" class="${!gEye ? 'on' : ''}">Lampe</button><button type="button" data-lm="eye" class="${gEye ? 'on' : ''}">Yeux</button></div><div class="pr">${GCOL.map(c => `<button type="button" data-lc="${c}" style="background:rgb(${c});width:26px;height:26px;border-radius:50%;padding:0;flex:none;${(q ? q.c : gColor) === c ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`).join('')}</div><small class="fzh2">Clique sur l'image pour poser une lueur. Clique une lueur pour la régler, glisse-la pour la déplacer.</small>`
-        + (q ? `<div class="pg sep"><b>${q.e ? 'Yeux' : 'Lampe'} sélectionnée</b></div><label>Transparence : <span class="lav">${Math.min(70, q.a == null ? 70 : q.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, q.a == null ? 70 : q.a)}" data-lk="ga"></label><label>Taille : <span class="lrv">${Math.round((q.r || .1) * 100)}</span><input type="range" min="1" max="40" value="${Math.round((q.r || .1) * 100)}" data-lk="gr"></label><div class="pr"><button type="button" data-lm="del">Supprimer</button></div>` : '')
-        + (l.length ? `<div class="pg sep"><b>Lueurs (${l.length})</b></div><div class="pr fzl">${l.map((x, i) => `<button type="button" data-ls="${i}" class="${i === selG ? 'on' : ''}">${x.e ? 'Yeux' : 'Lampe'} ${i + 1}</button>`).join('')}</div>` : '');
+      const q = fx.g[selG], z = fx.z.find(x => x.id === selZ), tb = (k, n, on) => `<button type="button" data-la="${k}" class="${on ? 'on' : ''}">${n}</button>`;
+      let h = `<div class="pg"><b>Animations</b></div><div class="pr fzk">${ZK.map(k => tb(k, KS[k], armed === k)).join('')}${tb('lamp', 'Lampe', armed === 'lamp')}${tb('eye', 'Yeux', armed === 'eye')}</div>`;
+      h += `<small class="fzh2">${armed ? (armed === 'lamp' || armed === 'eye' ? 'Clique sur l\'image pour poser la lueur' : armed === 'river' ? 'Trace le cours de la rivière (un trait)' : 'Trace le contour de la zone') : 'Choisis une animation puis trace sur l\'image. Clique une animation pour la régler, glisse-la pour la déplacer, clic droit pour la supprimer. Tout est mémorisé pour cette image.'}</small>`;
+      if (q) h += `<div class="pg sep"><b>${q.e ? 'Yeux' : 'Lampe'}</b></div><div class="pr">${GCOL.map(sw).join('')}</div><label>Transparence : <span class="lav">${Math.min(70, q.a == null ? 70 : q.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, q.a == null ? 70 : q.a)}" data-lk="ga"></label><label>Taille : <span class="lrv">${Math.round((q.r || .1) * 100)}</span><input type="range" min="1" max="40" value="${Math.round((q.r || .1) * 100)}" data-lk="gr"></label><div class="pr"><button type="button" data-lm="del">Supprimer</button></div>`;
+      if (z) h += `<div class="pg sep"><b>${KS[z.z]}</b></div><label>Transparence : <span class="lav">${Math.min(70, z.a == null ? 70 : z.a)}</span><input type="range" min="0" max="70" value="${Math.min(70, z.a == null ? 70 : z.a)}" data-lk="za"></label><label>${z.z === 'river' ? 'Vitesse du courant' : 'Vitesse d\'animation'} : <span class="lsv2">${z.sp == null ? 100 : z.sp}</span><input type="range" min="0" max="100" value="${z.sp == null ? 100 : z.sp}" data-lk="zs"></label>${z.z === 'river' ? `<label>Largeur : <span class="lwd">${z.w || ZW}</span><input type="range" min="10" max="120" value="${z.w || ZW}" data-lk="zw"></label>` : ''}<div class="pr"><button type="button" data-lm="zm">Taille -</button><button type="button" data-lm="zp">Taille +</button></div><div class="pr"><button type="button" data-lm="del">Supprimer</button></div>`;
+      pop.innerHTML = h;
     }
     function popTm() {
       const T = V.hooks.timer; if (!T) { pop.innerHTML = '<div class="pg"><b>Timer</b></div><p class="ph">Indisponible.</p>'; return; }
@@ -209,67 +259,112 @@
       pop.innerHTML = `<div class="pg"><b>Timer</b></div><div class="tmv">${T.fmt()}</div><div class="pr">${!st.on ? '<button type="button" data-lt="start">Lancer</button>' : st.run ? '<button type="button" data-lt="pause">Pause</button>' : '<button type="button" data-lt="start">Reprendre</button>'}${st.on ? '<button type="button" data-lt="stop">Arrêter</button>' : ''}</div>`;
       clearInterval(tmI); tmI = setInterval(() => { const e = pop.querySelector('.tmv'); if (e && tool === 'timer' && !pop.hidden) e.textContent = T.fmt(); else clearInterval(tmI); }, 500);
     }
+    const refresh = () => { if (tool === 'wx') popWx(); else if (tool === 'fz') popFx(); };
     const openPop = t => {
-      tool = t; clearInterval(tmI); selG = t === 'fz' ? selG : -1; pop.hidden = !['timer', 'wx', 'fz'].includes(t);
+      tool = t; clearInterval(tmI); if (t !== 'fz') { selG = -1; selZ = ''; armed = ''; } pop.hidden = !['timer', 'wx', 'fz'].includes(t); closeMn();
       tools.querySelectorAll('[data-t]').forEach(b => { if (b.dataset.t !== 'd20') b.classList.toggle('on', b.dataset.t === t); });
       host.classList.toggle('vtt-lping', t === 'ping'); host.classList.toggle('vtt-lrule', t === 'ruler'); host.classList.toggle('vtt-lfxp', t === 'fz');
       if (t === 'timer') popTm(); else if (t === 'wx') popWx(); else if (t === 'fz') popFx(); paintH();
     };
     function paintH() {
-      lfx.querySelectorAll('.vtt-lg').forEach(e => e.remove()); if (!gm || tool !== 'fz') return;
-      fx.g.forEach((q, i) => { const e = document.createElement('i'); e.className = 'vtt-lg' + (i === selG ? ' on' : ''); e.dataset.i = i; e.style.cssText = `left:${q.x * 100}%;top:${q.y * 100}%`; lfx.appendChild(e); });
+      stage.querySelectorAll('.vtt-lg').forEach(e => e.remove()); let h = '';
+      if (gm && tool === 'fz') {
+        fx.g.forEach((q, i) => { const e = document.createElement('i'); e.className = 'vtt-lg' + (i === selG ? ' on' : ''); e.dataset.i = i; e.style.cssText = `left:${q.x * 100}%;top:${q.y * 100}%`; stage.appendChild(e); });
+        const k = 1000 / (rr().width || 1000);
+        if (draw && draw.pts.length > 1) h += `<polyline points="${draw.pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-width="${3 * k}" stroke-linecap="round" stroke-dasharray="${8 * k} ${6 * k}"/>`;
+        fx.z.forEach(z => { const on = z.id === selZ, cl = FXZ.CLOSED[z.z] ? z.pts.concat([z.pts[0]]) : z.pts; h += `<polyline points="${cl.map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-opacity="${on ? 1 : .3}" stroke-width="${(on ? 2 : 1.5) * k}" ${on ? '' : `stroke-dasharray="${6 * k} ${5 * k}"`}/>`; if (on) z.pts.forEach((q, i) => { h += `<circle class="fzh" data-i="${i}" cx="${q[0]}" cy="${q[1]}" r="${8 * k}" fill="#0a1220" fill-opacity=".9" stroke="#f2d78d" stroke-width="${2 * k}" style="pointer-events:all;cursor:grab"/>`; }); });
+      }
+      sv.innerHTML = h;
     }
+    function closeMn() { if (menuEl) { menuEl.remove(); menuEl = null; } }
     tools.addEventListener('click', ev => {
       const b = ev.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t;
       if (t === 'd20') return toggleDice(tools, b, () => host);
       openPop(tool === t ? 'sel' : t);
     });
+    const chg = (now) => { if (lay) lay.set(fx); emit(now); };
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b || !gm) return; const d = b.dataset;
-      if (d.lw !== undefined) { fx.w = d.lw ? { t: d.lw, i: (fx.w && fx.w.i) || 50 } : null; popWx(); emit(true); return; }
+      if (d.lw !== undefined) { fx.w = d.lw ? { t: d.lw, i: (fx.w && fx.w.i) || 50 } : null; popWx(); chg(true); return; }
       if (d.lt) { V.hooks.timer.act(d.lt); setTimeout(popTm, 120); return; }
-      if (d.lm === 'lamp' || d.lm === 'eye') { gEye = d.lm === 'eye'; popFx(); return; }
-      if (d.lc) { gColor = d.lc; if (fx.g[selG]) { fx.g[selG].c = d.lc; emit(); } popFx(); return; }
-      if (d.ls !== undefined) { selG = +d.ls; popFx(); paintH(); return; }
-      if (d.lm === 'del') { fx.g.splice(selG, 1); selG = -1; popFx(); paintH(); emit(true); }
+      if (d.la) { armed = armed === d.la ? '' : d.la; if (armed === 'lamp' || armed === 'eye') gEye = armed === 'eye'; popFx(); return; }
+      if (d.lc) { gColor = d.lc; if (fx.g[selG]) { fx.g[selG].c = d.lc; chg(); } return; }
+      const z = fx.z.find(x => x.id === selZ);
+      if (d.lm === 'zm' || d.lm === 'zp') { if (z) { const f = d.lm === 'zp' ? 1.1 : 1 / 1.1, c = FXZ.centroid(z.pts); z.pts = z.pts.map(q => [Math.round(c[0] + (q[0] - c[0]) * f), Math.round(c[1] + (q[1] - c[1]) * f)]); if (z.z === 'river') z.w = Math.round((z.w || ZW) * f); updT = 0; zUpd(z); paintH(); emit(); } return; }
+      if (d.lm === 'del') { if (selG >= 0) { fx.g.splice(selG, 1); selG = -1; } else if (z) { fx.z = fx.z.filter(x => x !== z); selZ = ''; } popFx(); paintH(); chg(true); }
     });
     pop.addEventListener('input', ev => {
-      const r = ev.target, k = r.dataset && r.dataset.lk; if (!k || !gm) return;
-      if (k === 'wi' && fx.w) { fx.w.i = +r.value; const l = pop.querySelector('.lwv'); if (l) l.textContent = r.value; }
-      const q = fx.g[selG];
-      if (k === 'ga' && q) { q.a = +r.value; const l = pop.querySelector('.lav'); if (l) l.textContent = r.value; }
-      if (k === 'gr' && q) { q.r = +r.value / 100; const l = pop.querySelector('.lrv'); if (l) l.textContent = r.value; }
+      const r = ev.target, k = r.dataset && r.dataset.lk; if (!k || !gm) return; const q = fx.g[selG], z = fx.z.find(x => x.id === selZ), v = +r.value;
+      if (k === 'wi' && fx.w) { fx.w.i = v; const l = pop.querySelector('.lwv'); if (l) l.textContent = r.value; }
+      if (k === 'ga' && q) { q.a = v; const l = pop.querySelector('.lav'); if (l) l.textContent = r.value; }
+      if (k === 'gr' && q) { q.r = v / 100; const l = pop.querySelector('.lrv'); if (l) l.textContent = r.value; }
+      if (z && k === 'za') { z.a = v; const o = zI.get(z.id); if (o) o.it.alpha(v); const l = pop.querySelector('.lav'); if (l) l.textContent = r.value; }
+      if (z && k === 'zs') { z.sp = v; const o = zI.get(z.id); if (o) o.it.speed(v); const l = pop.querySelector('.lsv2'); if (l) l.textContent = r.value; }
+      if (z && k === 'zw') { z.w = v; updT = 0; zUpd(z); const l = pop.querySelector('.lwd'); if (l) l.textContent = r.value; }
       emit();
     });
     let ruler = null;
+    const zHit = (x, y) => { for (let i = fx.z.length - 1; i >= 0; i--) { const z = fx.z[i]; if (FXZ.hit(z.z, z.pts, x, y, z.w || ZW, 0)) return z; } return null; };
     const onDown = ev => {
-      if (ev.target.closest('.vtt-tools,.vtt-pop')) return; const r = rr(), u = (ev.clientX - r.left) / r.width, v = (ev.clientY - r.top) / r.height;
-      if (tool === 'ruler') { const ln = document.createElement('div'); ln.className = 'vtt-lrl'; lfx.appendChild(ln); ruler = { ln, x: ev.clientX - r.left, y: ev.clientY - r.top }; try { host.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } return; }
-      if (gm && tool === 'fz') {
-        const hit = ev.target.closest && ev.target.closest('.vtt-lg');
-        if (hit) { selG = +hit.dataset.i; dragG = { i: selG, id: ev.pointerId }; try { host.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } popFx(); paintH(); return; }
-        fx.g.push({ x: +u.toFixed(4), y: +v.toFixed(4), r: gEye ? .035 : .12, a: 70, c: gColor, e: gEye ? 1 : 0 }); selG = fx.g.length - 1; popFx(); paintH(); emit(true);
-      }
+      if (ev.target.closest('.vtt-tools,.vtt-pop,.vtt-lmn') || ev.button === 2) return; closeMn();
+      if (tool === 'ruler' || (gm && tool === 'fz')) ev.preventDefault();
+      if (tool === 'ruler') { const r = host.getBoundingClientRect(), ln = document.createElement('div'); ln.className = 'vtt-lrl'; lfx.appendChild(ln); ruler = { ln, x: ev.clientX - r.left, y: ev.clientY - r.top }; try { host.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } return; }
+      if (!gm || tool !== 'fz') return;
+      const hd = ev.target.closest && ev.target.closest('.fzh'), lg = ev.target.closest && ev.target.closest('.vtt-lg'), p = pt(ev);
+      try { host.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      if (hd && selZ) { const z = fx.z.find(x => x.id === selZ); drag = { t: 'h', z, i: +hd.dataset.i, s: p, o: z.pts.map(q => q.slice()) }; return; }
+      if (lg) { selG = +lg.dataset.i; selZ = ''; drag = { t: 'g', i: selG }; popFx(); paintH(); return; }
+      if (armed === 'lamp' || armed === 'eye') { if (fx.g.length >= 12) return; const r = rr(); fx.g.push({ x: +((ev.clientX - r.left) / r.width).toFixed(4), y: +((ev.clientY - r.top) / r.height).toFixed(4), r: armed === 'eye' ? .035 : .12, a: 70, c: gColor, e: armed === 'eye' ? 1 : 0 }); selG = fx.g.length - 1; selZ = ''; armed = ''; popFx(); paintH(); chg(true); return; }
+      if (armed) { draw = { k: armed, pts: [p] }; return; }
+      const z = zHit(p[0], p[1]); selG = -1;
+      if (z) { selZ = z.id; drag = { t: 'z', z, s: p, o: z.pts.map(q => q.slice()) }; } else selZ = '';
+      popFx(); paintH();
     };
     const onMove = ev => {
-      const r = rr();
-      if (ruler) { const x = ev.clientX - r.left, y = ev.clientY - r.top, dx = x - ruler.x, dy = y - ruler.y; ruler.ln.style.cssText = `left:${ruler.x}px;top:${ruler.y}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; return; }
-      if (dragG && fx.g[dragG.i]) { const q = fx.g[dragG.i]; q.x = Math.max(0, Math.min(1, +((ev.clientX - r.left) / r.width).toFixed(4))); q.y = Math.max(0, Math.min(1, +((ev.clientY - r.top) / r.height).toFixed(4))); paintH(); if (lay) lay.set(fx); }
+      if (ruler) { const r = host.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, dx = x - ruler.x, dy = y - ruler.y; ruler.ln.style.cssText = `left:${ruler.x}px;top:${ruler.y}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; return; }
+      if (draw) { const p = pt(ev), l = draw.pts[draw.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 3) { draw.pts.push(p); paintH(); } return; }
+      if (!drag) return; const r = rr();
+      if (drag.t === 'g') { const q = fx.g[drag.i]; if (q) { q.x = Math.max(0, Math.min(1, +((ev.clientX - r.left) / r.width).toFixed(4))); q.y = Math.max(0, Math.min(1, +((ev.clientY - r.top) / r.height).toFixed(4))); paintH(); if (lay) lay.set(fx); } return; }
+      const p = pt(ev), dx = p[0] - drag.s[0], dy = p[1] - drag.s[1], z = drag.z;
+      z.pts = drag.o.map((q, i) => (drag.t === 'z' || drag.i === i) ? [q[0] + dx, q[1] + dy] : q.slice()); zUpd(z); paintH();
     };
-    const onUp = () => { if (ruler) { const ln = ruler.ln; ruler = null; setTimeout(() => ln.remove(), 2500); } if (dragG) { dragG = null; emit(true); } };
+    const onUp = () => {
+      if (ruler) { const ln = ruler.ln; ruler = null; setTimeout(() => ln.remove(), 2500); }
+      if (draw) {
+        const d = draw; draw = null; const closed = !!FXZ.CLOSED[d.k], bb = FXZ.bbox(d.pts, 0);
+        if (d.pts.length >= 3 && (bb.w > 14 || bb.h > 14)) { const pts = FXZ.clean(d.pts, closed, 6); if (pts.length >= (closed ? 3 : 2)) { const z = { id: Math.random().toString(36).slice(2, 8), z: d.k, pts, a: ZA }; if (d.k === 'river') z.w = ZW; fx.z.push(z); selZ = z.id; armed = ''; popFx(); } }
+        paintH(); chg(true); return;
+      }
+      if (drag) { const z = drag.z; drag = null; if (z) { updT = 0; zUpd(z); } paintH(); chg(true); }
+    };
+    const onMenu = ev => {
+      if (!gm || tool !== 'fz') return; const lg = ev.target.closest && ev.target.closest('.vtt-lg'), p = pt(ev), z = lg ? null : zHit(p[0], p[1]); if (!lg && !z) return;
+      ev.preventDefault(); closeMn(); const hr = host.getBoundingClientRect(); menuEl = document.createElement('div'); menuEl.className = 'vtt-menu vtt-lmn'; menuEl.style.cssText = `left:${ev.clientX - hr.left}px;top:${ev.clientY - hr.top}px;position:absolute;z-index:9`;
+      menuEl.innerHTML = '<button type="button" class="danger">Supprimer l\'animation</button>'; host.appendChild(menuEl);
+      menuEl.firstChild.onclick = () => { if (lg) { fx.g.splice(+lg.dataset.i, 1); selG = -1; } else { fx.z = fx.z.filter(x => x !== z); selZ = ''; } closeMn(); popFx(); paintH(); chg(true); };
+    };
     const onClick = ev => {
       if (tool !== 'ping' || ev.target.closest('.vtt-tools,.vtt-pop')) return;
-      const r = rr(), p = { lite: 1, u: (ev.clientX - r.left) / r.width, v: (ev.clientY - r.top) / r.height, c: gm ? '#d6b676' : '#56d68a' };
+      const r = host.getBoundingClientRect(), p = { lite: 1, u: (ev.clientX - r.left) / r.width, v: (ev.clientY - r.top) / r.height, c: gm ? '#d6b676' : '#56d68a' };
       pingAt(p); send('ping', p);
     };
-    host.addEventListener('click', onClick); host.addEventListener('pointerdown', onDown); host.addEventListener('pointermove', onMove); host.addEventListener('pointerup', onUp);
+    host.addEventListener('click', onClick); host.addEventListener('pointerdown', onDown); host.addEventListener('pointermove', onMove); host.addEventListener('pointerup', onUp); host.addEventListener('contextmenu', onMenu);
+    const onDrag = ev => { if (tool === 'ruler' || tool === 'fz') ev.preventDefault(); }; host.addEventListener('dragstart', onDrag);
     lite = {
       host, ping: pingAt,
-      setFx: f => { fx = { w: f && f.w ? f.w : null, g: f && Array.isArray(f.g) ? f.g.map(q => Object.assign({}, q)) : [] }; if (selG >= fx.g.length) selG = -1; if (lay) lay.set(fx); if (gm && !pop.hidden) { if (tool === 'wx' && !pop.querySelector('input:active')) popWx(); if (tool === 'fz' && !pop.querySelector('input:active')) popFx(); paintH(); } },
-      destroy: () => { clearInterval(tmI); clearTimeout(emit.t); host.removeEventListener('click', onClick); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerup', onUp); window.__dice && window.__dice.clear(host); if (lay) lay.destroy(); pop.remove(); lfx.remove(); tools.remove(); host.classList.remove('vtt-lh', 'vtt-lping', 'vtt-lrule', 'vtt-lfxp'); },
+      setFx: (f, k) => {
+        geo();
+        if (gm && k) { if (k !== key) { key = k; loaded = false; fx = { w: null, g: [], z: [] }; selG = -1; selZ = ''; if (lay) lay.set(fx); zSync(); paintH(); pendJ = JSON.stringify(norm(f)); dbLoad(k); return; } if (!loaded) return; }
+        if (gm && (drag || Date.now() - lastEdit < 1500)) return;
+        const n = norm(f);
+        if (gm && JSON.stringify(n) === JSON.stringify(fx)) return;
+        fx = n; lastJ = JSON.stringify(fx); if (selG >= fx.g.length) selG = -1; if (!fx.z.some(x => x.id === selZ)) selZ = ''; if (lay) lay.set(fx); zSync();
+        if (gm && !pop.hidden && !pop.querySelector('input:active')) { refresh(); paintH(); }
+      },
+      destroy: () => { clearInterval(tmI); clearTimeout(emit.t); dbSave(); if (ro) ro.disconnect(); host.removeEventListener('load', geo, true); host.removeEventListener('click', onClick); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerup', onUp); host.removeEventListener('contextmenu', onMenu); host.removeEventListener('dragstart', onDrag); window.__dice && window.__dice.clear(host); zI.forEach(o => o.it.destroy()); if (lay) lay.destroy(); closeMn(); pop.remove(); lfx.remove(); tools.remove(); host.classList.remove('vtt-lh', 'vtt-lping', 'vtt-lrule', 'vtt-lfxp'); },
     };
   };
-  V.liteFx = f => { if (lite) lite.setFx(f); };
+  V.liteFx = (f, k) => { if (lite) lite.setFx(f, k ? fxKeyOf(k) : ''); };
   V.unmountLite = within => { if (lite && (!within || within.contains(lite.host))) { lite.destroy(); lite = null; } };
 
   async function loadChars() {
@@ -376,7 +471,7 @@
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Dés et pile ou face (visibles par tous)">${I.d20}</button>
-        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button><button type="button" data-t="fz" title="Effets de map : eau, rivière, toile, acide, feu, lampe">${I.fz}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button><button type="button" data-t="fz" title="Animations : eau, rivière, toile, acide, feu, lampe">${I.fz}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-dl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -1194,6 +1289,11 @@
         else if (x.d.k === 'light') { items.push([x.d.on === false ? 'Allumer' : 'Éteindre', () => { x.d.on = x.d.on === false; up(); }]); items.push(['Rayon +10 ft', () => { x.d.r = (+x.d.r || 40) + 10; up(); }]); items.push(['Rayon -10 ft', () => { x.d.r = Math.max(5, (+x.d.r || 40) - 10); up(); }]); Object.keys(LAMPC).forEach(k => { if ((x.d.c || 'y') !== k) items.push(['Couleur : ' + LAMPC[k][0], () => { x.d.c = k; up(); }]); }); }
         else if (x.d.k !== 'wall') { items.push([x.d.open ? 'Fermer' : 'Ouvrir', () => { x.d.open = !x.d.open; up(); }]); items.push([x.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { x.d.lock = !x.d.lock; up(); }]); items.push([x.d.sec ? 'Rendre visible aux joueurs' : 'Rendre secrète', () => { x.d.sec = !x.d.sec; up(); }]); }
         if (x.d.k !== 'pin') items.push(['Supprimer', () => delWall(x.id), 'danger']); } }
+      if (gm && !tk && !wl) { const zh = fzHit(w.x, w.y, true); if (zh) {
+        items.push(['Régler l\'animation', () => { fzSel = zh.id; fzKind = ''; setTool('fz'); fzSel = zh.id; paintWalls(); popFz(); }]);
+        items.push([zh.d.lock ? 'Déverrouiller' : 'Verrouiller', () => { zh.d.lock = !zh.d.lock; fzSave(zh.id, true); paintWalls(); if (tool === 'fz') popFz(); }]);
+        items.push(['Supprimer l\'animation', () => { if (fzSel === zh.id) fzSel = ''; delWall(zh.id); if (tool === 'fz') popFz(); }, 'danger']);
+      } }
       if (tk && !gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.ow) { const zid = tk.dataset.id; items.push(['Supprimer la zone', () => { delTok(zid); sel.delete(zid); paintSel(); }, 'danger']); }
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
@@ -1384,10 +1484,10 @@
       if (!now && t - fzUT < 70) return; fzUT = t; const d = w.d; o.sig = JSON.stringify([d.z, d.pts, d.w, d.r, d.c]); o.it.update({ k: d.z, pts: d.pts, w: d.w, r: d.r, c: d.c, a: d.a, sp: d.sp });
     }
     function fzSave(id, now) { clearTimeout(fzT[id]); const go = () => { const w = S.walls.get(id); if (!w) return; const c = FXZ.centroid(w.d.pts || [[0, 0]]); w.d.x1 = w.d.x2 = Math.round(c[0]); w.d.y1 = w.d.y2 = Math.round(c[1]); saveWall(id); }; if (now) go(); else fzT[id] = setTimeout(go, 350); }
-    function fzHit(x, y) {
+    function fzHit(x, y, any) {
       const l = fzList().reverse();
       for (const w of l) {
-        const d = w.d; if (d.lock || !d.pts || !d.pts.length) continue; const p = d.pts;
+        const d = w.d; if ((d.lock && !any) || !d.pts || !d.pts.length) continue; const p = d.pts;
         if (d.z === 'lamp') { if (Math.hypot(x - p[0][0], y - p[0][1]) < Math.max(24, (+d.r || 150) * .25)) return w; continue; }
         if (d.z === 'river') { const hw = (+d.w || 80) * .9; for (let i = 0; i < p.length - 1; i++) { const ax = p[i][0], ay = p[i][1], bx = p[i + 1][0], by = p[i + 1][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)); if (Math.hypot(x - ax - dx * u, y - ay - dy * u) < hw) return w; } continue; }
         let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins; }
@@ -1405,13 +1505,14 @@
         if (!on) { if (d.z === 'lamp') h += `<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${6 / cam.k}" fill="none" stroke="#f2d78d" stroke-opacity=".5" stroke-width="${1.5 / cam.k}"/>`; else h += `<polyline points="${p.concat(FXZ.CLOSED[d.z] ? [p[0]] : []).map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-opacity=".3" stroke-width="${1.5 / cam.k}" stroke-dasharray="${6 / cam.k} ${5 / cam.k}"/>`; return; }
         if (d.z !== 'lamp') h += `<polyline points="${p.concat(FXZ.CLOSED[d.z] ? [p[0]] : []).map(q => q.join(',')).join(' ')}" fill="none" stroke="#f2d78d" stroke-width="${2 / cam.k}"/>`;
         else h += `<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${(+d.r || 150)}" fill="none" stroke="#f2d78d" stroke-opacity=".5" stroke-width="${1.5 / cam.k}" stroke-dasharray="${8 / cam.k} ${6 / cam.k}"/>`;
+        if (d.z === 'lamp') h += `<circle class="fzh" data-i="r" cx="${p[0][0] + (+d.r || 150)}" cy="${p[0][1]}" r="${r}" fill="#f2d78d" stroke="#0a1220" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:ew-resize"/>`;
         p.forEach((q, i) => { h += `<circle class="fzh" data-i="${i}" cx="${q[0]}" cy="${q[1]}" r="${d.z === 'lamp' ? r * 1.3 : r}" fill="#0a1220" fill-opacity=".9" stroke="#f2d78d" stroke-width="${2 / cam.k}" style="pointer-events:all;cursor:grab"/>`; });
       });
       return h;
     }
     function fzDown(ev, w) {
       const hd = ev.target.closest && ev.target.closest('.fzh');
-      if (hd && fzSel && S.walls.has(fzSel)) { const d = S.walls.get(fzSel).d; gesture = { type: 'fzh', id: fzSel, i: +hd.dataset.i, start: w, orig: d.pts.map(q => q.slice()) }; return; }
+      if (hd && fzSel && S.walls.has(fzSel)) { const d = S.walls.get(fzSel).d; gesture = { type: 'fzh', id: fzSel, i: hd.dataset.i === 'r' ? 'r' : +hd.dataset.i, start: w, orig: d.pts.map(q => q.slice()) }; return; }
       if (fzKind === 'lamp') {
         const id = fzRedo || rid(), old = fzRedo ? S.walls.get(fzRedo) : null, d = old ? old.d : { k: 'zone', z: 'lamp', a: 100, r: cell() * 5, c: FZC[0] };
         d.pts = [[Math.round(w.x), Math.round(w.y)]]; if (!old) S.walls.set(id, { id, rev: 0, d }); fzSel = id; fzKind = ''; fzRedo = ''; fzSave(id, true); paintWalls(); popFz(); return;
@@ -1424,6 +1525,7 @@
     }
     function fzMove(g, w) {
       const z = S.walls.get(g.id); if (!z) return; const dx = w.x - g.start.x, dy = w.y - g.start.y;
+      if (g.i === 'r') { z.d.r = Math.max(cell() * .5, Math.round(Math.hypot(w.x - g.orig[0][0], w.y - g.orig[0][1]))); fzUpd(g.id); paintWalls(); return; }
       z.d.pts = g.orig.map((q, i) => (g.i < 0 || g.i === i) ? [Math.round(q[0] + dx), Math.round(q[1] + dy)] : q.slice());
       fzUpd(g.id); paintWalls();
     }
@@ -1439,18 +1541,16 @@
       if (tool !== 'fz') return; const z = fzSel ? S.walls.get(fzSel) : null, d = z ? z.d : null, kb = (k, n) => `<button type="button" data-k="fzk" data-v="${k}" class="${fzKind === k ? 'on' : ''}">${n}</button>`;
       const st = (k, v, m, p) => `<span class="st"><button type="button" data-k="${m}" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="${k}" value="${v}" autocomplete="off" readonly><button type="button" data-k="${p}" aria-label="Plus">+</button></span>`;
       const ks = (window.FXZ && FXZ.KINDS) || {};
-      let h = `<div class="pg"><b>Effets de map</b></div><div class="pr fzk">${Object.keys(ks).map(k => kb(k, ks[k])).join('')}</div>`;
+      let h = `<div class="pg"><b>Animations</b></div><div class="pr fzk">${Object.keys(ks).map(k => kb(k, ks[k])).join('')}</div>`;
       h += `<small class="fzh2">${fzKind ? (fzKind === 'lamp' ? 'Clique sur la map pour poser la lampe' : (fzKind === 'river' ? 'Trace le cours de la rivière (un trait)' : 'Trace le contour de la zone')) : 'Choisis un effet puis trace sur la map. Clique une zone pour la modifier : poignées pour la déformer, glisse l\'intérieur pour la déplacer.'}</small>`;
       if (d) {
         h += `<div class="pg sep"><b>${ks[d.z] || 'Zone'} sélectionnée</b></div><label>Transparence : <span class="fzav">${Math.min(70, d.a == null ? 70 : d.a)}</span><input type="range" min="0" max="70" step="1" data-k="fza" value="${Math.min(70, d.a == null ? 70 : d.a)}"></label>`;
         if (d.z !== 'lamp') h += `<label>${d.z === 'river' ? 'Vitesse du courant' : 'Vitesse d\'animation'} : <span class="fzsv">${d.sp == null ? 100 : d.sp}</span><input type="range" min="0" max="100" step="1" data-k="fzsp" value="${d.sp == null ? 100 : d.sp}"></label>`;
         if (d.z === 'river') h += `<label>Largeur (cases)${st('fzw', Math.round(2 * (+d.w || 80) / cell() * 2) / 2, 'fzwm', 'fzwp')}</label>`;
-        if (d.z === 'lamp') h += `<label>Rayon (cases)${st('fzr', Math.round((+d.r || 150) / cell() * 2) / 2, 'fzrm', 'fzrp')}</label><div class="pr">${FZC.map(c => `<button type="button" data-k="fzc" data-v="${c}" style="background:rgb(${c});width:26px;height:26px;border-radius:50%;padding:0;${d.c === c ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`).join('')}</div>`;
+        if (d.z === 'lamp') h += `<label>Taille : <span class="fzrv">${Math.round((+d.r || 150) / cell() * 2) / 2}</span> cases<input type="range" min="1" max="30" step="0.5" data-k="fzr" value="${Math.round((+d.r || 150) / cell() * 2) / 2}"></label><div class="pr">${FZC.map(c => `<button type="button" data-k="fzc" data-v="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${d.c === c ? 'outline:2px solid #f2d78d' : ''}" aria-label="Couleur"></button>`).join('')}</div>`;
         else h += `<label>Taille ${st('fzs', '', 'fzsm', 'fzsp')}</label>`;
         h += `<div class="pr"><button type="button" data-k="fzredo">Retracer</button><button type="button" data-k="fzlock">${d.lock ? 'Déverrouiller' : 'Verrouiller'}</button><button type="button" data-k="fzdel">Supprimer</button></div>`;
       }
-      const l = fzList();
-      if (l.length) h += `<div class="pg sep"><b>Zones (${l.length})</b></div><div class="pr fzl">${l.map((w, i) => `<button type="button" data-k="fzsel" data-v="${esc(w.id)}" class="${w.id === fzSel ? 'on' : ''}">${ks[w.d.z] || 'Zone'} ${i + 1}${w.d.lock ? ' &#128274;' : ''}</button>`).join('')}</div>`;
       pop.innerHTML = h;
     }
     function fzPop(b) {
@@ -1469,8 +1569,9 @@
       fzUpd(fzSel, true); fzSave(fzSel); paintWalls(); popFz();
     }
     pop.addEventListener('input', ev => {
-      const r = ev.target; if (!r.dataset || (r.dataset.k !== 'fza' && r.dataset.k !== 'fzsp') || !fzSel) return; const z = S.walls.get(fzSel); if (!z) return;
+      const r = ev.target; if (!r.dataset || (r.dataset.k !== 'fza' && r.dataset.k !== 'fzsp' && r.dataset.k !== 'fzr') || !fzSel) return; const z = S.walls.get(fzSel); if (!z) return;
       if (r.dataset.k === 'fza') { z.d.a = +r.value; const o = fzI.get(fzSel); if (o) o.it.alpha(z.d.a); const l = pop.querySelector('.fzav'); if (l) l.textContent = r.value; }
+      else if (r.dataset.k === 'fzr') { z.d.r = Math.round(+r.value * cell()); fzUpd(fzSel); const l = pop.querySelector('.fzrv'); if (l) l.textContent = r.value; paintWalls(); }
       else { z.d.sp = +r.value; const o2 = fzI.get(fzSel); if (o2) o2.it.speed(z.d.sp); const l = pop.querySelector('.fzsv'); if (l) l.textContent = r.value; }
       fzSave(fzSel);
     });
