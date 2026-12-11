@@ -5,7 +5,7 @@
   'use strict';
   const FXZ_CLOSED = { water: 1, web: 1, acid: 1, fire: 1 };
   const items = new Set(); let raf = 0;
-  function loop(t) { raf = 0; if (document.hidden) { if (items.size) raf = requestAnimationFrame(loop); return; } items.forEach(it => { try { it.draw(t); } catch (e) { /* ignore */ } }); if (items.size) raf = requestAnimationFrame(loop); }
+  function loop(t) { raf = 0; if (document.hidden) { if (items.size) raf = requestAnimationFrame(loop); return; } items.forEach(it => { try { const dt = it.last ? Math.min(100, t - it.last) : 0; it.last = t; it.tm += dt * it.sp; it.draw(it.tm); } catch (e) { /* ignore */ } }); if (items.size) raf = requestAnimationFrame(loop); }
   const kick = () => { if (!raf && items.size) raf = requestAnimationFrame(loop); };
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const mk = (n, f) => Array.from({ length: n }, f);
@@ -62,7 +62,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
   function create(z0) {
     const cv = document.createElement('canvas'); cv.className = 'vtt-fzc';
     let z = null, B = null, S = 1, ctx = null, GL = null, tex = null, pts = [], c0 = [0, 0], rad = null, bub = [], nxt = 0, B0 = [], fl = [];
-    const it = { el: cv, draw: () => {}, update, alpha, destroy };
+    const it = { el: cv, draw: () => {}, update, alpha, speed, destroy, tm: 0, last: 0, sp: 1 };
     function setup() {
       const k = z.k, big = k === 'water' || k === 'river';
       let raw = (z.pts || []).filter(p => p && isFinite(p[0]) && isFinite(p[1]));
@@ -120,11 +120,63 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
         q = g.createRadialGradient(x, y, 0, x, y, r * .22); q.addColorStop(0, 'rgba(255,235,170,' + .8 * f + ')'); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
       },
     };
-    function update(nz) { z = Object.assign({}, nz); setup(); }
+    function update(nz) { z = Object.assign({}, nz); it.sp = Math.max(0, Math.min(100, z.sp == null ? 100 : +z.sp)) / 100; setup(); }
+    function speed(v) { it.sp = Math.max(0, Math.min(100, v == null ? 100 : +v)) / 100; }
     function alpha(a) { cv.style.opacity = String(Math.max(0, Math.min(100, +a)) / 100); }
     function destroy() { items.delete(it); if (cv.parentNode) cv.parentNode.removeChild(cv); const g = GL && GL.g; if (g) { const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } }
     update(z0); items.add(it); kick();
     return it;
+  }
+
+  /* ---------- calque de scene (paysage, PNJ) : meteo POV et lueurs (lampes, yeux) ---------- */
+  const WSET = {
+    rain: { col: 'rgba(200,215,235,A)', len: 70, sp: 900, n: 340, splash: 1, tint: 'rgba(20,30,50,.18)' },
+    acid: { col: 'rgba(150,255,110,A)', len: 64, sp: 780, n: 300, splash: 1, tint: 'rgba(20,50,10,.22)' },
+    blood: { col: 'rgba(200,30,40,A)', len: 80, sp: 860, n: 300, splash: 1, tint: 'rgba(50,5,8,.25)' },
+  };
+  function sceneLayer(host) {
+    const cv = document.createElement('canvas'); cv.className = 'vtt-sfx'; host.appendChild(cv);
+    const g = cv.getContext('2d'); let fx = {}, w = 0, h = 0, P = [], last = 0, raf2 = 0, kind = '', SP = [], dead = false;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(host);
+    function size() { const r = host.getBoundingClientRect(); w = cv.width = Math.max(2, Math.round(r.width)); h = cv.height = Math.max(2, Math.round(r.height)); P = []; kind = ''; }
+    function seedP(k) { kind = k; SP = []; const n = k === 'snow' ? 260 : k === 'ember' ? 140 : (WSET[k] || WSET.rain).n; P = mk(n, () => ({ x: rnd() * w, y: rnd() * h, z: .4 + rnd() * .9, ph: rnd() * 6, v: 12 + rnd() * 30, s: .6 + rnd() * 1.8 })); }
+    function frame(t) {
+      raf2 = 0; if (dead) return; if (document.hidden) { raf2 = requestAnimationFrame(frame); return; }
+      const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; g.clearRect(0, 0, w, h);
+      const wx = fx.w, I = wx ? Math.max(0, Math.min(100, +wx.i)) / 100 : 0;
+      if (wx && wx.t && I > 0) {
+        if (kind !== wx.t) seedP(wx.t);
+        const k = wx.t, n = Math.floor(P.length * (.08 + .92 * I));
+        if (WSET[k]) {
+          const c = WSET[k]; g.fillStyle = c.tint.replace(/([\d.]+)\)$/, (m, a) => (a * I).toFixed(3) + ')'); g.fillRect(0, 0, w, h); g.lineCap = 'round';
+          const sc = Math.max(.6, h / 540);
+          for (let i = 0; i < n; i++) { const p = P[i], v = c.sp * p.z * sc; p.x -= v * dt * .22; p.y += v * dt; if (p.y > h) { if (c.splash && p.z > .9 && SP.length < 80) SP.push({ x: p.x, y: h - rnd() * h * .18, a: 1 }); p.y = -20; p.x = rnd() * w * 1.2; }
+            g.strokeStyle = c.col.replace('A', ((.2 + p.z * .35) * (.55 + .45 * I)).toFixed(2)); g.lineWidth = p.z * 1.4 * sc; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + c.len * sc * p.z * .22, p.y - c.len * sc * p.z); g.stroke(); }
+          for (let i = SP.length - 1; i >= 0; i--) { const q = SP[i]; q.a -= dt * 3; if (q.a <= 0) { SP.splice(i, 1); continue; } g.strokeStyle = c.col.replace('A', (q.a * .5).toFixed(2)); g.lineWidth = 1; g.beginPath(); g.ellipse(q.x, q.y, (1 - q.a) * 9 * sc, (1 - q.a) * 3 * sc, 0, 0, 7); g.stroke(); }
+        } else if (k === 'snow') {
+          g.fillStyle = 'rgba(180,200,225,' + (.1 * I).toFixed(3) + ')'; g.fillRect(0, 0, w, h);
+          for (let i = 0; i < n; i++) { const p = P[i]; p.y += 40 * p.z * dt * (h / 540); p.x += Math.sin(t / 900 + p.ph) * 18 * dt - 6 * dt; if (p.y > h + 5) { p.y = -5; p.x = rnd() * w; } if (p.x < -5) p.x = w + 5; g.fillStyle = 'rgba(255,255,255,' + (.35 + p.z * .4).toFixed(2) + ')'; g.beginPath(); g.arc(p.x, p.y, p.z * 2.1 * Math.max(.7, h / 540), 0, 7); g.fill(); }
+        } else if (k === 'ember') {
+          g.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < n; i++) { const p = P[i]; p.y -= p.v * dt * (h / 540); p.x += Math.sin(t / 500 + p.ph) * 10 * dt; if (p.y < -5) { p.y = h + 5; p.x = rnd() * w; } const a = .5 + .5 * Math.sin(t / 200 + p.ph); g.fillStyle = 'rgba(255,' + (120 + a * 90 | 0) + ',40,' + (.35 + a * .5).toFixed(2) + ')'; g.beginPath(); g.arc(p.x, p.y, p.s * Math.max(.8, h / 540), 0, 7); g.fill(); }
+          g.globalCompositeOperation = 'source-over';
+        }
+      }
+      const gl = fx.g || [];
+      if (gl.length) {
+        g.globalCompositeOperation = 'lighter';
+        gl.forEach((q, i) => {
+          const x = q.x * w, y = q.y * h, a = Math.max(0, Math.min(100, q.a == null ? 70 : +q.a)) / 100, c = (q.c || '255,170,60').split(',').map(Number), eye = q.e;
+          const f = eye ? .7 + .3 * Math.sin(t / 620 + i * .5) + .08 * Math.sin(t / 83) : .72 + .18 * Math.sin(t / 230 + i) + .1 * Math.sin(t / 97 + 1.3) + .05 * Math.sin(t / 41), r = Math.max(4, (+q.r || .1) * w) * f;
+          let rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(' + c.join(',') + ',' + (.6 * f * a).toFixed(3) + ')'); rg.addColorStop(eye ? .3 : .35, 'rgba(' + [c[0], c[1] * .7 | 0, c[2] * .4 | 0].join(',') + ',' + ((eye ? .45 : .25) * f * a).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(' + c[0] + ',90,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+          rg = g.createRadialGradient(x, y, 0, x, y, r * (eye ? .4 : .22)); rg.addColorStop(0, 'rgba(255,240,190,' + (.85 * f * a).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+        });
+        g.globalCompositeOperation = 'source-over';
+      }
+      raf2 = requestAnimationFrame(frame);
+    }
+    size(); raf2 = requestAnimationFrame(frame);
+    return { set(f) { fx = f || {}; if (!raf2 && !dead) raf2 = requestAnimationFrame(frame); }, destroy() { dead = true; if (raf2) cancelAnimationFrame(raf2); if (ro) ro.disconnect(); cv.remove(); } };
   }
   /* trace a main levee : points bruts -> forme propre (zone fermee ou trace ouvert) */
   function clean(raw, closed, tol) {
@@ -134,5 +186,5 @@ void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float best=1e9,s=0.
     const max = closed ? 28 : 20; if (p.length > max) p = resample(p, max);
     return p.map(q => [Math.round(q[0]), Math.round(q[1])]);
   }
-  window.FXZ = { create, clean, kick, bbox, centroid, resample, KINDS: { water: 'Eau', river: 'Rivière', web: 'Toile', acid: 'Acide', fire: 'Feu', lamp: 'Lampe' }, CLOSED: { water: 1, web: 1, acid: 1, fire: 1 } };
+  window.FXZ = { create, sceneLayer, clean, kick, bbox, centroid, resample, KINDS: { water: 'Eau', river: 'Rivière', web: 'Toile', acid: 'Acide', fire: 'Feu', lamp: 'Lampe' }, CLOSED: { water: 1, web: 1, acid: 1, fire: 1 } };
 })();

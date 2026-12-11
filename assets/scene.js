@@ -90,7 +90,7 @@
       CFG = await fetch('data/live-light.json?v=' + VER).then(r => r.json());
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
@@ -166,6 +166,7 @@
     { const dc = scene.k === 'doc'; if (ovEl.classList.contains('doc') !== dc) { ovEl.classList.toggle('doc', dc); sizeFrame(); } }
     if (isMap()) { if (window.__vtt && window.__vtt.unmountLite) window.__vtt.unmountLite(ovEl); mapIn($('.sc-vtt', ovEl)); paintPlayerInit(); if (gmEl) paintGMState(); return; }
     if (!isGM() && window.__vtt && window.__vtt.mountLite) window.__vtt.mountLite($('.sc-frame', ovEl));
+    if (!isGM() && window.__vtt && window.__vtt.liteFx) window.__vtt.liteFx(scene.fx);
     if (window.__vtt && window.__vtt.host() === $('.sc-vtt', ovEl)) window.__vtt.unmount();
     const sl = slides(), n = Math.max(0, Math.min(sl.length - 1, scene.n | 0));
     const bgs = $('.sc-bgs', ovEl), ovls = $('.sc-ovls', ovEl);
@@ -384,6 +385,7 @@
     if (showMap) { mapIn($('.mj-vtt', boardEl)); }
     else if (V && V.host() && boardEl.contains(V.host())) V.unmount();
     if (V && V.mountLite) { if (cur && !map) V.mountLite($('.mj-frame', prev)); else V.unmountLite(boardEl); }
+    if (V && V.liteFx && cur && !map) V.liteFx(scene.fx);
     prev.classList.toggle('empty', !sl.length || map);
     const bg = $('.bg', prev), ov = $('.ov', prev);
     if (cur && !map) { if (bg.getAttribute('src') !== cur.i) bg.src = cur.i; if (cur.o) { if (ov.getAttribute('src') !== cur.o) ov.src = cur.o; ov.style.display = ''; } else ov.style.display = 'none'; bg.style.display = ''; } else { bg.removeAttribute('src'); ov.removeAttribute('src'); bg.style.display = ov.style.display = 'none'; }

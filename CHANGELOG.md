@@ -103,3 +103,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v389 : ailes de l'indicateur de vol retirées (l'ombre suffit).
 - v390 : arsenal, cartes révélées plus grandes, carte choisie très agrandie avec nom des formes et description de chaque pouvoir.
 - v391 : outil Effets de map (barre gauche MJ) : eau, rivière, toile, acide, feu, lampe tracés à main levée sur un calque sous les tokens, transparence 0-100, poignées pour déformer, verrou, taille, synchro temps réel (assets/fxzone.js)
+- v392 : effets de map : transparence max 70, vitesse d'animation (eau, toile, acide, feu) et vitesse du courant (rivière) ; paysages et PNJ : barre joueurs (ping, règle, dés), barre MJ complète (+ timer, météo POV pluie/acide/sang/neige/braises avec intensité 0-100, lueurs lampes et yeux avec transparence et taille), effets synchronisés chez les joueurs
