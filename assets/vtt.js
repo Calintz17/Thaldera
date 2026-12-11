@@ -348,7 +348,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (ruler) { const ln = ruler.ln; ruler = null; setTimeout(() => ln.remove(), 2500); }
       if (draw) {
         const d = draw; draw = null; const closed = !!FXZ.CLOSED[d.k], bb = FXZ.bbox(d.pts, 0);
-        if (d.pts.length >= 3 && (bb.w > 14 || bb.h > 14)) { const pts = FXZ.clean(d.pts, closed, 6); if (pts.length >= (closed ? 3 : 2)) { const z = { id: Math.random().toString(36).slice(2, 8), z: d.k, pts, a: ZA }; if (d.k === 'river') z.w = ZW; fx.z.push(z); selZ = z.id; armed = ''; popFx(); } }
+        if (d.pts.length >= 3 && (bb.w > 14 || bb.h > 14)) { const pts = FXZ.clean(d.pts, closed, d.k === 'river' ? 22 : 6, d.k === 'river' ? 8 : 0); if (pts.length >= (closed ? 3 : 2)) { const z = { id: Math.random().toString(36).slice(2, 8), z: d.k, pts, a: ZA }; if (d.k === 'river') z.w = ZW; fx.z.push(z); selZ = z.id; armed = ''; popFx(); } }
         paintH(); chg(true); return;
       }
       if (drag) { const z = drag.z; drag = null; if (z) { updT = 0; zUpd(z); } paintH(); chg(true); }
@@ -1558,7 +1558,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function fzEnd(g) {
       fzDraw = null; const k = g.kind, closed = !!FXZ.CLOSED[k]; let pts = g.pts; const bb = FXZ.bbox(pts, 0);
       if (pts.length < 3 || (bb.w < 14 && bb.h < 14)) { paintWalls(); return; }
-      pts = FXZ.clean(pts, closed, Math.max(4, (W || 1400) / 300)); if (pts.length < (closed ? 3 : 2)) { paintWalls(); return; }
+      pts = k === 'river' ? FXZ.clean(pts, closed, Math.max(14, (W || 1400) / 80), 8) : FXZ.clean(pts, closed, Math.max(4, (W || 1400) / 300)); if (pts.length < (closed ? 3 : 2)) { paintWalls(); return; }
       let id = g.redo || rid(), old = g.redo ? S.walls.get(g.redo) : null;
       if (old) old.d.pts = pts; else { const d = { k: 'zone', z: k, pts, a: FZA[k] }; if (k === 'river') d.w = Math.round(cell() * 1.5); S.walls.set(id, { id, rev: 0, d }); }
       fzSel = id; fzKind = ''; fzRedo = ''; fzSave(id, true); paintWalls(); popFz();
