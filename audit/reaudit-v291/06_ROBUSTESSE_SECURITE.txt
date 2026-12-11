@@ -1,7 +1,0 @@
-THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
-Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
-[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
-
-[I] Supabase interrogée uniquement en SELECT catalogue et comptage. 7 tables RLS; 12 fonctions privilégiées encore accessibles au rôle anonyme, 4 buckets publics; 440 lignes (3 characters,305 events,4 live_scene,3 maps,16 tokens,106 walls,3 stock). Aucun changement détecté sur ces KPI. Les droits et polices ont été écartés par décision du propriétaire, voir RESULTATS_V288. GitHub confirme visibility public, usage privé != dépôt privé. Risque résiduel accepté sous réserve d'une décision éclairée. Ne pas publier de recette d'exploitation.
-SEC-02/03 : concurrence d'état complet et achat en deux opérations, inchangés dans le code. Intégrité de partie distincte de sécurité externe. Test sur clone : A dépense un slot/B perd PV simultanément; dernier article acheté par deux joueurs; perte réseau entre stock et état, retry; aucun test mutateur en prod. Si divergence, transaction/idempotence/contrôle de révision ciblés. SEC-05 : erreurs réseau encore non testées, race PERF-03 désormais reproduite avec stub retardé.
-DB-01 : faible volume confirmé, index supplémentaires non justifiés. Aucun changement de droits, tables, RPC ou objets Storage.

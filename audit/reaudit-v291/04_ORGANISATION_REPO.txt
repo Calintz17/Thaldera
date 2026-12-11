@@ -1,7 +1,0 @@
-THALDERA CODEX | CONTRE-AUDIT v291 | 03/12/2026
-Référence v286 : e6fabdbe7b9105183d99598f4265a4af05618887. Référence v291 : ae923e598e96969457c670e28a987ec3ec47ce1b.
-[M] mesuré par Claude; [I] contrôle indépendant Astra; [L] lecture code; [H] hypothèse. N/M : non mesuré. Aucun changement de production ni écriture Supabase.
-
-[I] Chaque arbre v286, hygiène, v287, v288, v289, v290, v291, HEAD comparé. Les 2085 blobs protégés (2070 images d'origine et 15 JSON applicatifs) sont identiques à chaque étape. 3 .pyc retirés, pn.png/dump/liveplay-spell-audit-v163.json archivés à SHA identique. Anciens rapports déplacés, README liens mis à jour. 2168 blobs de référence v285, HEAD 2206; img 2070 -> 2094 (+24, 20 variantes + 4 auras). 427281320 -> 443361740 octets images; hausse volontaire de contenu, poids au chargement en baisse.
-Plan de migration des assets par domaine (audit/04 original) écarté pour maintenant : aucun gain runtime, risque de casse chemins dynamiques, wrappers et CSS. Garder organisation actuelle. Règle : produire les essais FX hors dépôt; commit uniquement version retenue. Pas de rewrite/LFS. git gc local si nécessaire, sans impact utilisateur.
-Polices conservées sur arbitrage propriétaire. Metadata GitHub : visibility public; décision fondée sur usage privé à distinguer du statut public. Pas de suppression non autorisée.

@@ -18,7 +18,7 @@ Codex de la campagne Thalderra (D&D 5e) : site statique sans build, hebergé sur
 Supabase (7 tables, 12 fonctions RPC, canaux `lp-live`, `lp-scene`, `lp-vtt`, `shop-live`, interrogation de secours toutes les 20 s). Aucun secret MJ dans le depot : le verrou MJ est un hachage compare cote navigateur.
 
 ## Versions et cache
-A chaque livraison : incrementer `const VER` dans `assets/app.js` et les `?v=NNN` de `index.html`, lancer les tests, pousser sur `main`. Historique dans `CHANGELOG.md`. Anciens rapports dans `docs/archive/`, audits courants dans `audit/`.
+A chaque livraison : incrementer `const VER` dans `assets/app.js` et les `?v=NNN` de `index.html`, lancer les tests, pousser sur `main`. Historique dans `CHANGELOG.md`. Rapport d'audit courant dans `audit/AUDIT_V400.md`. Anciens rapports dans `docs/archive/`, audits courants dans `audit/`.
 
 ## Données
 Chaque fiche est un objet JSON (voir `data/roshen-buru.json`). Deux voix :

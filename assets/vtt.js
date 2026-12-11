@@ -102,7 +102,7 @@
     loadChars();
     fetch('data/wildshape.json').then(r => r.json()).then(j => { (j.beasts || []).forEach(b => { if (b.img) S.beasts[b.id] = b.file || b.id; }); if (view) view.paintAll(); }).catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadChars(); } });
-    setInterval(() => { load(); loadChars(); }, 20000);
+    setInterval(() => { if (!document.hidden) { load(); loadChars(); } }, 20000);
   };
   const send = (event, payload) => { if (chan) try { chan.send({ type: 'broadcast', event, payload }); } catch (e) { /* ignore */ } };
 
@@ -417,7 +417,6 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   const hSnap = id => { const t = S.tokens.get(id); if (t) shadow.set(id, JSON.stringify(t.d)); };
   const hPush = e => { const now = Date.now(); if (hist.length && now - histT < 350) hist[hist.length - 1].push(e); else { hist.push([e]); if (hist.length > 80) hist.shift(); } histT = now; hUi(); };
   const hUi = () => { const b = document.querySelector('.vtt-tools [data-t="undo"]'); if (b) b.disabled = !hist.length; };
-  V.canUndo = () => hist.length > 0;
   V.undo = () => {
     const batch = hist.pop(); if (!batch) { toast('Rien à annuler'); return; }
     undoing = true;
@@ -642,7 +641,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function roundEnd(r) { if (gm) { fxPrune(e => e && e.rd >= 0 && r > e.rd); S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.rd != null && r > t.d.rd) delTok(t.id); }); } }
     const fxTm = setInterval(() => { fxPrune(e => e && e.exp && e.exp < Date.now()); if (gm) S.tokens.forEach(t => { if (t.d.fx && t.d.ow && t.d.exp && t.d.exp < Date.now()) delTok(t.id); }); }, 2000);
     /* aura : cercle anime attache a un token (d.aura = {on, e, r}), sous les tokens, suit le deplacement */
-    const AUE = V.AURA_E = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Vent'];
+    const AUE = ['Feu', 'Foudre', 'Glace', 'Magie', 'Poison', 'Rose', 'Terre', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Vent'];
     const AUO = ['Rose', 'Glace', 'Tenebres', 'Eau', 'Necro', 'Radiant', 'Magie', 'Foudre', 'Terre', 'Poison'];
     function auraRm(el) { if (el && el._aus) { Object.keys(el._aus).forEach(k => el._aus[k].remove()); el._aus = null; } }
     function auraPos(el, box) {
@@ -878,7 +877,6 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       pass(1.5 * sc, `rgba(255,255,255,${al})`, 4 * sc, `rgba(255,255,255,${al})`);
       g.restore();
     }
-    V.stormBolt = () => { wxBolt = boltMake(); wxFlash = Math.max(wxFlash, 1); };
     let wxLow = false, wxCost = 0;
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
@@ -1757,7 +1755,6 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
 
     /* mesures : regle, cercle, cone 5e, cube, rayon */
     let meas = null, remoteM = null, measKind = 'line', measW = 5, lastMs = 0, tmrI = 0;
-    const MK = { line: 'Règle', circle: 'Cercle', cone: 'Cône', cube: 'Cube', ray: 'Rayon' };
     function shapeOf(m) {
       const c = cell(), d = Math.hypot(m.bx - m.ax, m.by - m.ay);
       let ft = d / c * 5; if (m.k !== 'line') ft = Math.round(ft / 5) * 5;

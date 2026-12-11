@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '399';
+const VER = '400';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -20,7 +20,6 @@ const KID_GROUPS = [
   ['region', 'Régions'], ['ville', 'Villes'], ['lieu', 'Lieux'],
   ['clan', 'Clans'], ['organisation', 'Organisations'], ['pnj', 'Personnages'], ['evenement', 'Événements'], ['sujet', 'Savoirs']
 ];
-const ACCENTS = { dominion: '#c44510', altera: '#4a8fd9', consortium: '#c9a84c', istra: '#d96a28', agran: '#1e4f9c' };
 
 let DB = [], BY = {}, KIDS = {}, NPC_AT = {}, REVERSE_REL = {};
 // Acces en lecture pour le module de scene (assets/scene.js) : listes MJ et paquets PNJ.
@@ -148,7 +147,6 @@ function cachedScene(e, query) {
 }
 const sceneEl = $('#scene'), stageEl = $('#stage'), panelEl = $('#panel'), worldEl = $('#world');
 const PH_LAND = { img: 'img/placeholder/paysage.svg?v=366', legende: '', ph: true };
-const PH_SIL = 'img/placeholder/silhouette.svg';
 const S = { map: null, gal: null, entry: null, key: '', cut: null, W: 0, H: 0 };
 const RETURN_TO = new Map();
 document.addEventListener('click', ev => {
@@ -1048,7 +1046,6 @@ function relations(e) {
 
 function savoirItems(e) {
   const out = [];
-  const isP = e.type === 'pnj' || e.type === 'pj';
   const pl = e.lieu && BY[e.lieu] ? BY[e.lieu] : (e.parent && BY[e.parent] && ['lieu', 'ville'].includes(BY[e.parent].type) ? BY[e.parent] : null);
   const vil = pl && pl.type === 'lieu' ? chain(pl).find(c => c.type === 'ville') : null;
   (e.connu || []).forEach(t => out.push(L(t, e.id)));
@@ -1200,7 +1197,7 @@ async function route() {
   }
   document.title = e.nom + ' - CODEX';
   await applyScene(e, q, my);
-  S.keepCam = false; S.navBusy = false;
+  S.keepCam = false;
   if (S.cut === e.id) { const c = panelEl.querySelector('.cut'); if (c) { const sp = c.nextElementSibling; c.remove(); if (sp && sp.classList.contains('sepline')) sp.remove(); } }
 }
 

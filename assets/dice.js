@@ -3,7 +3,6 @@
 (function () {
   'use strict';
   const TYPES = [4, 6, 8, 10, 12, 20];
-  const SUM = { 6: 7, 8: 9, 10: 11, 12: 13, 20: 21 };
 
   /* ---------- tirage uniforme (rejet sur crypto) ---------- */
   const rollN = n => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n + 1; };
@@ -27,11 +26,6 @@
     return qNorm(q);
   };
   const qConj = q => [q[0], -q[1], -q[2], -q[3]];
-  const qSlerp = (a, b, t) => {
-    let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(x => -x); d = -d; }
-    if (d > .9995) return qNorm(a.map((x, i) => x + (b[i] - x) * t));
-    const th = Math.acos(d), s = Math.sin(th), w1 = Math.sin((1 - t) * th) / s, w2 = Math.sin(t * th) / s; return a.map((x, i) => x * w1 + b[i] * w2);
-  };
   const sm = x => x * x * (3 - 2 * x);
 
   /* ---------- geometrie : enveloppe convexe a faces planes ---------- */

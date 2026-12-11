@@ -33,7 +33,6 @@
     concentration:'<circle cx="12" cy="12" r="9"/><path d="M16 7a6 6 0 1 0 0 10"/>',
     ritual:'<circle cx="12" cy="12" r="9"/><path d="m12 5 6 11H6z"/>'
   };
-  const hudLegacy = k => `<svg class="lp-hudsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HUD[k] || HUD.magic}</svg>`;
   const hud = k => ['fire','cold','lightning','necrotic','poison','radiant','thunder','acid','force','psychic','slashing','piercing','bludgeoning','heal','move','target','concentration','ritual','bag'].includes(k) ? bg3(k) : k==='shield' ? bg3('save') : k==='book' ? bg3('spells') : k==='magic' ? bg3('spells') : '';
   const DMG = {feu:'fire',fire:'fire',froid:'cold',cold:'cold',foudre:'lightning',lightning:'lightning',necrotique:'necrotic',necrotic:'necrotic',poison:'poison',radiant:'radiant',radiants:'radiant',radiante:'radiant',radiantes:'radiant',tonnerre:'thunder',thunder:'thunder',acide:'acid',acid:'acid',force:'force',psychique:'psychic',psychic:'psychic',tranchant:'slashing',tranchants:'slashing',slashing:'slashing',percant:'piercing',percants:'piercing',perforant:'piercing',perforants:'piercing',piercing:'piercing',contondant:'bludgeoning',contondants:'bludgeoning',bludgeoning:'bludgeoning',arme:'slashing',weapon:'slashing'};
   const damageRx = () => /(\b\d+d\d+(?:\s*[+-]\s*\d+(?![\dd]))?|\b\d+)(\s+(?:(?:points?\s+de\s+)?dégâts?\s+(?:de\s+|d['’])?|damage\s+of\s+)?)(feu|fire|froid|cold|foudre|lightning|nécrotiques?|necrotic|poison|radiants?|radiantes?|tonnerre|thunder|acide|acid|force|psychiques?|psychic|tranchants?|slashing|perçants?|perforants?|piercing|contondants?|bludgeoning|arme|weapon)\b/giu;
@@ -50,8 +49,6 @@
   function damagePreview(t) {
     return [...String(t || '').matchAll(damageRx())].slice(0,2).map(m => damageText(m[0])).join(' <span class="lp-sep">/</span> ');
   }
-  const tileIcon = k => `<span class="lp-tileico dmg-${k}">${hud(k)}</span>`;
-  const cmdIcon = {Lancer:'magic',Utiliser:'use',Jet:'die',Toucher:'target',Dégâts:'slashing'};
   function iconCommand(html) {
     return String(html || '').replace(/<button\b([^>]*)>(Lancer|Utiliser|Jet|Toucher|Dégâts)<\/button>/g,(_,attrs,label)=>`<button${attrs.replace(/\s+title="[^"]*"/g,'')} title="${label}" aria-label="${label}">${esc(label)}</button>`);
   }
@@ -178,15 +175,6 @@
   const RESET_NAME = { court: 'Repos court', long: 'Repos long', aube: 'À l\'aube', ws: 'Forme sauvage' };
   const ctl = (a, b, d, cl) => `<div class="lp-ctl ${cl || ''}"><div class="c1">${a || ''}</div><div class="c2">${iconCommand(b)}</div></div>`;
   const RIC = { bardic: 'bardic', sup: 'superiority', ws: 'wildshape' };
-  const SV = {
-    ca: '<svg class="si" viewBox="0 0 16 16"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8C4.8 13.3 2.5 11 2.5 7.7V3.5z"/></svg>',
-    vit: '<svg class="si" viewBox="0 0 16 16"><path d="M2 3l5 5-5 5M8 3l5 5-5 5" fill="none" stroke-width="1.8"/></svg>',
-    ini: '<svg class="si" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4l-1 6 7-9H9z"/></svg>',
-    per: '<svg class="si" viewBox="0 0 16 16"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" fill="none" stroke-width="1.5"/><circle cx="8" cy="8" r="2"/></svg>',
-    mai: '<svg class="si" viewBox="0 0 16 16"><path d="M8 1l2 4.5 5 .5-3.7 3.3 1.1 5L8 11.8 3.6 14.3l1.1-5L1 6l5-.5z"/></svg>',
-    dd: '<svg class="si" viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15l-6-3.5v-7z" fill="none" stroke-width="1.5"/><circle cx="8" cy="8" r="1.6"/></svg>',
-    att: '<svg class="si" viewBox="0 0 16 16"><path d="M8 1l1.6 5.4L15 8l-5.4 1.6L8 15l-1.6-5.4L1 8l5.4-1.6z"/></svg>'
-  };
   const typeOfPw = a => a === 'B' ? 'Action bonus' : a === 'R' ? 'Réaction' : 'Action';
   const dcify = (c, t) => String(t == null ? '' : t).replace(/([Jj]et d(?:e |')(?:FOR|DEX|CON|INT|SAG|CHA))(?!\s*\(?DD)/g, `$1 (DD ${c.dc})`);
   const rd = n => 1 + Math.floor(Math.random() * n);
@@ -766,12 +754,6 @@
   }
 
   /* ---------- rendu : briques ---------- */
-  const pips = (n, u, kind, key, cls) => {
-    let h = '';
-    for (let i = 0; i < n; i++) h += `<button type="button" class="lp-pip ${cls || ''} ${i >= n - u ? 'used' : ''}" data-act="pip" data-kind="${kind}" data-key="${esc(key)}" data-idx="${i}" aria-label="${esc(key)} ${i >= n - u ? 'utilisé' : 'disponible'}"></button>`;
-    return h;
-  };
-  const rpips = (n, u, cls) => { let h = ''; for (let i = 0; i < n; i++) h += `<span class="lp-pip ro ${cls || ''} ${i >= n - u ? 'used' : ''}"></span>`; return h; };
   const GLY = {
     note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.2" cy="18" r="3.3" fill="currentColor"/><circle cx="17.2" cy="15" r="3.3" fill="currentColor"/></svg>',
     die: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z" fill="currentColor"/></svg>',
@@ -939,7 +921,6 @@
   function actionFilters(q, act, includeOut) {
     return `<div class="lp-hudfilters"><input type="search" id="lp-q" value="${esc(q)}" placeholder="Rechercher" aria-label="Rechercher"><div class="lp-chips" aria-label="Filtrer par type d'action">${['all'].concat(includeOut?ACTS:ACTS.slice(0,3)).map(a=>`<button type="button" class="lp-chip ${act===a?'on':''}" data-act="actf" data-v="${esc(a)}" aria-pressed="${act===a}">${ico(a)}${a==='all'?'Tout':esc(a)}</button>`).join('')}</div></div>`;
   }
-  const hudLegend = () => `<div class="lp-hudlegend"><span>${hud('magic')} Lancer</span><span>${hud('use')} Utiliser</span><span>${hud('target')} Toucher</span><span>${hud('slashing')} Dégâts</span><span>${hud('die')} Jet</span></div>`;
   function spellsPanel(c,st){
     const nq=nrm0(view.q.trim()),list=c.spells.filter(s=>(view.act==='all'||displayAct(s)===view.act)&&(!nq||nrm0(s.n+' '+(s.en||'')+' '+s.d+' '+spellSource(c,s)).includes(nq)));
     const levels=[...new Set(list.map(s=>s.lv))].sort((a,b)=>a-b);
@@ -1176,10 +1157,6 @@
     }
   }
 
-  const ARMORY_SLOTS = [
-    ['head','Tête'],['neck','Collier'],['cloak','Cape'],['chest','Armure'],['gloves','Gants'],['legs','Jambes'],['feet','Pieds'],
-    ['weapon','Arme'],['offhand','Main sec.','Main secondaire'],['dagger','Dague'],['ring-left','Anneau I'],['ring-right','Anneau II'],['ammo','Munitions'],['bag','Sac']
-  ];
   /* objets dont l'emplacement ne se devine pas au nom : table explicite (nom normalise -> emplacement) */
   const ARMORY_OVERRIDES = {
     "pendentif du petit ronron":'neck',"echo de guede nibo":'neck',"scry totem":'neck',"medaille de guerre de la veyra":'neck',
@@ -1190,25 +1167,6 @@
     "arrows":'ammo',"glove of appreciation":'gloves',"bracelet de cuivre":'gloves'
   };
   const ARMORY_IMAGES = new Set(["arc-des-scories","balance-et-entropie","caput-tauri","chaine-du-serpent-de-fer","dague-d-absorption","demi-plaque-de-pyrrah-forge","fleche-brasier","fragment-d-avarice","horizon-brulee","la-main-du-reliquaire","omen-broken-sky","premiere-flamme","pyrrite-bracers","rapiere-of-drowned-corsair","requiem-de-la-reine-morte","satellite-du-monde-enseveli","scythe-de-la-lithurgie-des-cendres"]);
-  const ARMORY_ICONS = {
-    head:'M4 13v-1a8 8 0 0 1 16 0v7h-5v-6z M12 4v5',
-    neck:'M5 4c0 11 4 12 7 15 3-3 7-4 7-15 M12 14l3 3-3 3-3-3z',
-    cloak:'M8 4h8l5 15-9 2-9-2z M8 4l4 4 4-4',
-    weapon:'M4 20l8-8 M8 12l4 4 M11 11l6-8 4 0v4l-8 6',
-    chest:'M8 4l4 3 4-3 5 4-3 4-2-1v9H8v-9l-2 1-3-4z',
-    offhand:'M12 3l7 3v6c0 4-3 6-7 9-4-3-7-5-7-9V6z M12 7v9',
-    gloves:'M5 12V8h3V5h3v3h3V6h3v5h3v4l-5 5H8z',
-    legs:'M6 4h12l2 16h-5l-3-10-3 10H4z',
-    bag:'M9 7V5a3 3 0 0 1 6 0v2 M6 7h12l3 13H3z M9 13h6v4H9z',
-    ring:'M8 8l4-5 4 5-4 3z M8 9a7 7 0 1 0 8 0',
-    feet:'M8 4h7v8l4 3 1 4H4v-5l4-2z',
-    ammo:'M4 20l15-15 M11 5h8v8 M7 11v6l6 0',
-    dagger:'M12 2l3 9-3 3-3-3z M12 14v5 M8 17h8 M12 19v3'
-  };
-  function armoryIcon(slot) {
-    const path = ARMORY_ICONS[slot.startsWith('ring-')?'ring':slot] || ARMORY_ICONS.weapon;
-    return `<svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
-  }
   function armorSlot(item, library) {
     const forced = ARMORY_OVERRIDES[nrm0(item.n || '')];
     if (forced) return forced;
@@ -1604,7 +1562,6 @@
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
     const tabs = (fm ? [['actions', 'Actions']] : [['actions', 'Actions'], ['sorts', 'Sorts']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : [], [['armes', 'Équipement'], ['capa', 'Capacités'], ['fiche', 'Fiche']]);
     const formPill = fm ? `<span class="lp-formtab"><button type="button" data-act="tab" data-v="actions" title="Transformé en ${esc(fm.b.n)} (${fm.f.hp}/${fm.f.max} PV). Durée ${wsHours(c)} h."><span>${wsIco('jungle')}${esc(fm.b.n)}</span></button><button type="button" class="x" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
-    const tabIcons = {actions:'slashing',sorts:'magic',armes:'shield',grim:'book',objets:'bag',capa:'force',fiche:'person'};
     const cf = view.confirm;
     const rests = cf ? `<div class="lp-restc cf"><p>${cf === 'long' ? 'Repos long : PV, emplacements, ressources.' : 'Repos court : pacte et ressources de repos court.'}</p><div><button type="button" class="go" data-act="restgo" data-type="${cf}">Confirmer</button><button type="button" class="ghost" data-act="restno">Annuler</button></div></div>` : `<div class="lp-restc"><button type="button" data-act="rest" data-type="court"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19h14 M8 16h8 M12 4v2 M5 10l2 1 M19 10l-2 1 M7 16a5 5 0 0 1 10 0"/></svg>Repos court</button><button type="button" data-act="rest" data-type="long"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 15A7 7 0 0 1 9 6a8 8 0 1 0 8 9z M17 4v6 M14 7h6"/></svg>Repos long</button></div>`;
     const hl = HIST[c.id] || [], lastH = hl[hl.length - 1];
