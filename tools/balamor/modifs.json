@@ -39,8 +39,8 @@
         "texte": "Vous êtes entrés chez moi ! Je vais vous coudre dans mes murs !",
         "qui": "La Mère de la Toile"
       },
-      "pres": "img/presentations/mere-de-la-toile.webp",
-      "ovl": "img/presentations/ovl/mere-de-la-toile.webp"
+      "pres": "img/presentations/mere-de-la-toile.webp?v=398",
+      "ovl": "img/presentations/ovl/mere-de-la-toile.webp?v=398"
     },
     "balam-kaal": {
       "id": "balam-kaal",

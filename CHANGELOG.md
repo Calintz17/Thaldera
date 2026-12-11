@@ -109,3 +109,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v395 : lampes : sur les maps la lampe d'animation est la lumière dynamique (vision, murs, portes, brouillard) avec transparence, taille, animation plate à vive, couleur libre, sans marqueur visible ; yeux fusionnés avec lampe ; eau : taille des motifs et perspective ; clic droit supprime toutes les formes ; animations des PNJ séparées de celles de leur paysage
 - v396 : eau allegee (2 couches, motifs plus grands, plage de taille elargie) avec choix de couleur, mousse statique de la riviere supprimee, pastille de couleur selectionnee bien visible
 - v397 : vision sans lampe ni gomme, onglet Effet en grille de 4, import retire, croix hextech et fermeture au clic sur les panneaux de gauche, initiative +15%, panneau des alignes avec Lancer anime, Mère de la Toile en PNJ (Balamor)
+- v398 : Mère de la Toile en grand asset (tailleAsset grand : hauteur pleine du paysage, rogne sur le contenu)

@@ -10,7 +10,7 @@ Sortie : img/presentations/<id>.webp (1600 x 1200).
 Le paysage suit la regle du Codex : galerie du PNJ, sinon celle de son lieu, sinon la plus proche.
 Le sous-titre vient du titre du PNJ (tools/presentation/sous-titres.json pour les titres trop longs),
 complete par le lieu quand le titre est court. Surcharges par id : tools/presentation/overrides.json.
-"tailleAsset": "mini" (petit) ou "groupe" (asset multiple, quasi pleine page) dans la fiche.
+"tailleAsset": "mini" (petit), "groupe" (asset multiple, quasi pleine page) ou "grand" (hauteur pleine, rogne sur le contenu) dans la fiche.
 Polices : tools/presentation/fonts (fichiers locaux non publies, repli sur des polices libres).
 """
 import asyncio, colorsys, glob, json, os, re, sys
@@ -110,7 +110,7 @@ def jobs(by, only):
         if not land or PH in land or not (ROOT / land).exists() or not (ROOT / e['img'].split('?')[0]).exists():
             skipped.append(i); continue
         out.append(dict(id=i, paysage=land, pnj=e['img'].split('?')[0], titre=o.get('titre') or clean(e['nom']), sous=o.get('sous') or subtitle(by, e, short),
-                        couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe'))
+                        couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe', grand=e.get('tailleAsset') == 'grand'))
     return out, skipped
 
 def ovl_jobs(by, only):
@@ -122,7 +122,7 @@ def ovl_jobs(by, only):
         if e.get('type') != 'pnj' or (only and i not in only): continue
         o = ov.get(i, {})
         base = dict(titre=o.get('titre') or clean(e['nom']), couleur=o.get('couleur'),
-                    cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe')
+                    cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe', grand=e.get('tailleAsset') == 'grand')
         steps = e.get('etapes') or (e.get('formes') if e.get('formes') and len(e['formes']) > 1 else None)
         if steps:
             for k, f in enumerate(steps):
@@ -147,15 +147,15 @@ async def render(items, overlay=False):
                 side = 'd' if it['cote'] == 'droite' else 'g'
                 await pg.goto(tpl)
                 await pg.evaluate("""([bg,pnj,t,s,c,side,pw,ovl])=>new Promise(res=>{
-                  document.body.className=side+(ovl?' o':'');
-                  const root=document.getElementById('c'); root.style.setProperty('--c',c); if(pw) root.style.setProperty('--pw',pw);
+                  document.body.className=side+(ovl?' o':'')+(pw==='grand'?' big':'');
+                  const root=document.getElementById('c'); root.style.setProperty('--c',c); if(pw&&pw!=='grand') root.style.setProperty('--pw',pw);
                   const T=document.getElementById('t'),S=document.getElementById('s'); T.textContent=t; S.textContent=s;
                   let n=ovl?1:2; const ok=()=>{if(--n===0)document.fonts.ready.then(()=>{
                     const w=T.scrollWidth; if(w>560) T.style.fontSize=(93.5*560/w)+'px'; let fs=62; while(S.offsetHeight>130&&fs>38){fs-=2;S.style.fontSize=fs+'px';S.style.lineHeight=fs+'px';} res();})};
                   const a=document.getElementById('bg'),b=document.getElementById('pnj');
                   b.onload=ok;b.onerror=ok;b.src=pnj;
                   if(!ovl){a.onload=ok;a.onerror=ok;a.src=bg;}})""",
-                    [(ROOT / it['paysage']).resolve().as_uri() if not overlay else '', pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else '1100px' if it.get('groupe') else None, overlay])
+                    [(ROOT / it['paysage']).resolve().as_uri() if not overlay else '', pnj.resolve().as_uri(), it['titre'], it['sous'], col, side, '281px' if it['mini'] else '1100px' if it.get('groupe') else 'grand' if it.get('grand') else None, overlay])
                 await pg.wait_for_timeout(150)
                 d = OVL if overlay else OUT
                 png = d / (it['id'] + '.png')

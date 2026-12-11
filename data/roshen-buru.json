@@ -5382,8 +5382,9 @@
     "attitude": "hostile",
     "teinte": "#7a6a7a",
     "locked": true,
-    "pres": "img/presentations/mere-de-la-toile.webp",
-    "ovl": "img/presentations/ovl/mere-de-la-toile.webp"
+    "pres": "img/presentations/mere-de-la-toile.webp?v=398",
+    "ovl": "img/presentations/ovl/mere-de-la-toile.webp?v=398",
+    "tailleAsset": "grand"
   },
   {
     "id": "capitainerie-azuren-kai",
