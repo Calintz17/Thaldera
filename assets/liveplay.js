@@ -1012,7 +1012,8 @@
     const dm=String(w.dmg||'').replace(/\s*\(\s*(\d+)\s*attaques?\s*\)/i,' x$1'),mult=/ x(\d+)$/.exec(dm);
     const dtxt=mult?mult[1]+'x '+dm.replace(/ x\d+$/,''):dm;
     const pw=(w.pw||[]).slice(0,6);
-    const rows=pw.map(x=>`<li><b class="ax-t ${esc(x.a||'')}">${esc(x.a||'')}</b><span class="ax-pn">${esc(x.n)}</span>${x.r?`<em>${esc(x.r)}</em>`:''}</li>`).join('');
+    const pname=x=>{const lb=/^Forme \d+$/.test(x.n)&&/:\s*(.+)$/.exec(x.sp||'');return lb?x.n+' : '+lb[1].charAt(0).toUpperCase()+lb[1].slice(1):x.n;};
+    const rows=pw.map(x=>`<li><b class="ax-t ${esc(x.a||'')}">${esc(x.a||'')}</b><span class="ax-pn">${esc(pname(x))}</span>${x.r?`<em>${esc(x.r)}</em>`:''}${x.d?`<small>${esc(x.d)}</small>`:''}</li>`).join('');
     const more=(w.pw||[]).length>6?`<li class="ax-more">+${(w.pw||[]).length-6} autres</li>`:'';
     return `<span class="ax-inf">${w.hit||dtxt?`<span class="ax-atk"><b>${esc(w.hit||'')}</b>${dtxt?`<span>${esc(dtxt)}</span>`:''}</span>`:''}${rows||more?`<ul>${rows}${more}</ul>`:''}</span>`;
   }
@@ -1034,12 +1035,12 @@
     const deck=(z)=>({x:(i-n/2)*.55,y:22-i*.7,r:((i*37)%7-3)*.9,s:g.ds,z:z??i,d:0});
     if(arsStack||a.phase==='idle')return deck();
     if(settled){
-      if(i===a.pick)return {x:0,y:-8,r:0,s:.88,z:300,d:380};
+      if(i===a.pick)return {x:0,y:-8,r:0,s:Math.max(.88,Math.min(1.6,(g.H-70)/g.rh,(g.W-24)/g.rw)),z:300,d:380};
       const o=deck();o.d=(i%n)*40;return o;
     }
     if(ri>=0){
       const two=rev.length>1;
-      return {x:two?(ri?1:-1)*(g.rw/2+10):0,y:-g.H/2+12+g.rh/2,r:0,s:1,z:100+ri,d:0};
+      const sv=two?Math.max(1,Math.min(1.22,(g.W-30)/(2*g.rw))):1.1;return {x:two?(ri?1:-1)*(g.rw*sv/2+8):0,y:-g.H/2+12+g.rh*sv/2,r:0,s:sv,z:100+ri,d:0};
     }
     const fan=[];for(let k=0;k<n;k++)if(!rev.includes(k))fan.push(k);
     const k=fan.indexOf(i),m=fan.length,t=m>1?k/(m-1)*2-1:0;

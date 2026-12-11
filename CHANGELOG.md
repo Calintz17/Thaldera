@@ -101,3 +101,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v387 : état Liveplay déjà sauvegardé migré après le renommage (Invocation de fée devient Invocation de Miren dans les sorts préparés, la concentration et les usages).
 - v388 : menu clic droit, Aura et Status passent en sous-menus au survol (cellules alignées, modifiables sans fermer le menu).
 - v389 : ailes de l'indicateur de vol retirées (l'ombre suffit).
+- v390 : arsenal, cartes révélées plus grandes, carte choisie très agrandie avec nom des formes et description de chaque pouvoir.

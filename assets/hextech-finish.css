@@ -454,3 +454,11 @@ html[data-ui-theme] .lp-arx .ax-inf em {flex:none;font-style:normal;font-weight:
 html[data-ui-theme] .lp-arx .ax-more {color:#8fd9ad;font-style:italic}
 html[data-ui-theme] .lp-arx .ax-gc {max-width:250px}
 html[data-ui-theme] .lp-arx .ax-gal-grid {grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+/* carte choisie : plus grande, detail des formes et des pouvoirs (v390) */
+html[data-ui-theme] .lp-arx .ax-inf small {display:none}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-art {inset:11% 10% 66%}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf {max-height:42%;gap:1.6cqw;padding:2.4cqw 3.4cqw}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf ul {gap:1.8cqw}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf li {flex-wrap:wrap;row-gap:.4cqw;white-space:normal}
+html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf li small {display:block;flex:0 0 100%;padding-left:6cqw;font:400 3.5cqw/1.25 'Inter',system-ui,sans-serif;color:#b8cdbb;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
