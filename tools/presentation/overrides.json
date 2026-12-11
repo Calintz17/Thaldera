@@ -39,5 +39,8 @@
     "sous": "Pas la grande forme",
     "paysage": "img/paysages/uruzal/raffinerie.webp",
     "cote": "gauche"
+  },
+  "mere-de-la-toile": {
+    "sous": "Elle a du réseau"
   }
 }

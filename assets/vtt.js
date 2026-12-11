@@ -146,10 +146,10 @@
     let rows = (Array.isArray(sv.rows) ? sv.rows : []).filter(r => r && okF(r.f)).slice(0, 6).map(r => ({ f: r.f, q: Math.max(1, Math.min(40, r.q | 0 || 1)), m: parseMod(r.m) }));
     if (!rows.length) rows = [{ f: 20, q: 1, m: 0 }];
     const mtxt = m => m ? (m > 0 ? '+' : '') + m : '';
-    const rowHtml = (r, i) => `<div class="dc-line" data-i="${i}"><div class="dc-types">${TY.map(f => `<button type="button" data-f="${f}" title="d${f}"${f === r.f ? ' class="sel"' : ''}>${diceIcon(f)}<span>d${f}</span></button>`).join('')}</div><input data-q type="number" min="1" max="40" value="${r.q}" aria-label="Quantité"><input data-m type="text" inputmode="text" placeholder="+0" value="${mtxt(r.m)}" aria-label="Modificateur">${rows.length > 1 ? '<button type="button" class="dc-x" data-x title="Retirer la ligne">&times;</button>' : '<span class="dc-x"></span>'}</div>`;
+    const rowHtml = (r, i) => `<div class="dc-line" data-i="${i}"><div class="dc-types">${TY.map(f => `<button type="button" data-f="${f}" title="d${f}"${f === r.f ? ' class="sel"' : ''}>${diceIcon(f)}<span>d${f}</span></button>`).join('')}</div><input data-q type="number" min="1" max="40" value="${r.q}" aria-label="Quantité"><input data-m type="text" inputmode="text" placeholder="+0" value="${mtxt(r.m)}" aria-label="Modificateur">${rows.length > 1 ? `<button type="button" class="dc-x" data-x title="Retirer la ligne">${PXS(14, 'M6 6l12 12M18 6L6 18')}</button>` : '<span class="dc-x"></span>'}</div>`;
     const draw = () => {
-      el.innerHTML = `<div class="dc-head"><span>Dé / Qté / Mod</span><button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button></div><div class="dc-rows">${rows.map(rowHtml).join('')}</div>`
-        + `<div class="dc-foot">${rows.length < 6 ? '<button type="button" class="dc-add" data-add title="Ajouter un autre type de dé">+</button>' : ''}<button type="button" class="dc-go" data-go>Lancer</button></div>`;
+      el.innerHTML = `<div class="pg dc-head"><b>Dé / Qté / Mod</b><span class="dc-hr"><button type="button" data-coin title="Pile ou face : vévé de Gran Brijit = OUI, sceau de Vassago = NON">${diceIcon('coin')}<span>Pièce</span></button><button type="button" class="vtt-px dc-px" data-px aria-label="Fermer" title="Fermer">${PX}</button></span></div><div class="dc-rows">${rows.map(rowHtml).join('')}</div>`
+        + `<div class="dc-foot">${rows.length < 6 ? `<button type="button" class="dc-add" data-add title="Ajouter un autre type de dé">${PXS(18, 'M12 5v14M5 12h14')}</button>` : ''}<button type="button" class="dc-go" data-go>Lancer</button></div>`;
     };
     const read = () => { el.querySelectorAll('.dc-line').forEach(ln => { const r = rows[+ln.dataset.i]; if (!r) return; r.q = Math.max(1, Math.min(40, parseInt(ln.querySelector('[data-q]').value, 10) || 1)); r.m = parseMod(ln.querySelector('[data-m]').value); }); };
     const done = () => setTimeout(() => { el.hidden = true; if (btn) btn.classList.remove('on'); }, 220);
@@ -159,6 +159,7 @@
       ev.stopPropagation();
       const b = ev.target.closest('button'); if (!b) return;
       b.classList.remove('lp-pressed'); void b.offsetWidth; b.classList.add('lp-pressed');
+      if (b.dataset.px !== undefined) { el.hidden = true; if (btn) btn.classList.remove('on'); return; }
       if (b.dataset.coin !== undefined) { if (tossCoin(getFx())) done(); return; }
       if (b.dataset.go !== undefined) { go(); return; }
       read();
@@ -179,6 +180,14 @@
   V.relayCast = o => { if (o && o.pj) send('cast', o); };
   /* cle d'un asset (paysage, PNJ) pour memoriser ses animations d'une session a l'autre */
   const fxKeyOf = src => { let h = 5381; const t = String(src || '').split('?')[0]; for (let k = 0; k < t.length; k++) h = ((h * 33) ^ t.charCodeAt(k)) >>> 0; return h.toString(36); };
+const PX = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.8 21 7v10l-9 5.2L3 17V7z" fill="#17202a" stroke="#b28a55" stroke-width="1.3"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" stroke="#e8c180" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const PXS = (w, c) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="${c}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+/* croix hextech en haut a droite d'un panneau : ajoutee a chaque rafraichissement du contenu */
+function pxAttach(pop, close) {
+  const add = () => { if (pop.querySelector(':scope > .vtt-px')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'vtt-px'; b.setAttribute('aria-label', 'Fermer le panneau'); b.title = 'Fermer'; b.innerHTML = PX; pop.appendChild(b); };
+  new MutationObserver(add).observe(pop, { childList: true });
+  pop.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.vtt-px'); if (!b) return; ev.stopPropagation(); ev.preventDefault(); close(); }, true);
+}
 const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,170', '200,230,240'], swk = (a, c, on) => `<button type="button" data-${a}="${c}" style="background:rgb(${c});width:26px;height:26px;min-width:26px;flex:none;border-radius:50%;padding:0;${on ? 'box-shadow:0 0 0 2px #14110c,0 0 0 4px #fff;transform:scale(1.15)' : ''}" aria-label="Couleur"></button>`, hxc = v => '#' + v.split(',').map(n => (+n).toString(16).padStart(2, '0')).join('');
   V.mountLite = host => {
     if (!host) return; if (lite && lite.host === host) return; V.unmountLite();
@@ -191,7 +200,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const zl = document.createElement('div'); zl.className = 'vtt-lzl'; stage.appendChild(zl);
     const lay = window.FXZ ? FXZ.sceneLayer(stage) : null;
     const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'vtt-lsv'); sv.setAttribute('preserveAspectRatio', 'none'); stage.appendChild(sv);
-    const pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop);
+    const pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop); pxAttach(pop, () => openPop('sel'));
     const KS = (window.FXZ && FXZ.KINDS) || {}, ZK = ['water', 'river', 'web', 'acid', 'fire'], ZA = 70, ZW = 36;
     let lastEdit = 0, pendJ = '', tool = 'sel', fx = { w: null, g: [], z: [] }, selG = -1, selZ = '', gColor = '255,170,60', gEye = false, armed = '', tmI = 0, drag = null, draw = null, AR = .75, key = '', loaded = false, lastJ = '', saved = new Map(), zI = new Map(), updT = 0, menuEl = null;
     const rr = () => stage.getBoundingClientRect(), U = () => rr().width / 1000 || 1;
@@ -280,7 +289,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function closeMn() { if (menuEl) { menuEl.remove(); menuEl = null; } }
     tools.addEventListener('click', ev => {
       const b = ev.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t;
-      if (t === 'd20') return toggleDice(tools, b, () => host);
+      if (t === 'd20') { openPop('sel'); return toggleDice(tools, b, () => host); }
+      const dp = tools.querySelector('.vtt-dice'); if (dp && !dp.hidden) { dp.hidden = true; const d2 = tools.querySelector('[data-t="d20"]'); if (d2) d2.classList.remove('on'); }
       openPop(tool === t ? 'sel' : t);
     });
     const chg = (now) => { if (lay) lay.set(fx); emit(now); };
@@ -483,6 +493,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-dl" hidden></div><div class="vtt-msg"></div></div>`;
     const dl = $('.vtt-dl', host), root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), wxEl = $('.vtt-wx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
+    pxAttach(pop, () => setTool('sel'));
     function $(s, r) { return (r || document).querySelector(s); }
     let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
 
@@ -1646,7 +1657,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const bt = (k, n) => `<button type="button" data-k="pk" data-v="${k}" class="${penKind === k ? 'on' : ''}">${n}</button>`;
       const ck = (k, label, v) => `<label class="tg"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}><span>${label}</span></label>`;
       const st = (k, v, m, p) => `<span class="st"><button type="button" data-k="${m}" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="${k}" value="${v}" autocomplete="off"><button type="button" data-k="${p}" aria-label="Plus">+</button></span>`;
-      pop.innerHTML = `<div class="pg"><b>Vision</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}${bt('light', 'Lampe')}${bt('erase', 'Gomme')}</div>`
+      pop.innerHTML = `<div class="pg"><b>Vision</b></div><div class="pr pr2">${bt('wall', 'Mur')}${bt('win', 'Fenêtre')}${bt('door', 'Porte')}</div>`
         + (penKind === 'door' || penKind === 'win' ? ck('lock', 'Verrouillée', penOpts.lock) + ck('sec', 'Secrète (icône cachée aux joueurs)', penOpts.sec) : '')
         + (penKind === 'light' ? `<label>Rayon de la lampe (ft)${st('lr', penOpts.lr, 'lrm', 'lrp')}</label><div class="pg"><b>Couleur</b></div><div class="pr pr2 lampc">${Object.keys(LAMPC).map(k => `<button type="button" data-k="lc" data-v="${k}" class="${penOpts.lc === k ? 'on' : ''}" title="${LAMPC[k][0]}"><i style="background:${LAMPC[k][1]}"></i>${LAMPC[k][0]}</button>`).join('')}</div>` : '')
         + `<p class="ph">${penKind === 'erase' ? 'Clique un segment ou une lampe pour le supprimer.' : penKind === 'light' ? 'Clique pour poser une lampe. Clic sur une lampe : allumer ou éteindre.' : 'Clique pour poser un point, clique de nouveau pour tracer la ligne droite et enchaîner. Échap ou double clic pour terminer. Maj : angle libre.'}</p>
@@ -1861,15 +1872,17 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     root.querySelector('.vtt-tools').addEventListener('click', ev => {
       const b = ev.target.closest('[data-t]'); if (!b) return;
       const t = b.dataset.t;
+      { const dp = root.querySelector('.vtt-tools .vtt-dice'); if (t !== 'd20' && dp && !dp.hidden) { dp.hidden = true; const d2 = root.querySelector('.vtt-tools [data-t="d20"]'); if (d2) d2.classList.remove('on'); } }
       if (t === 'zin') { const r = rect(); zoomAt(1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'zout') { const r = rect(); zoomAt(1 / 1.3, r.left + r.width / 2, r.top + r.height / 2); }
       else if (t === 'fit') fit();
       else if (t === 'undo') V.undo();
-      else if (t === 'd20') toggleDice(root.querySelector('.vtt-tools'), b, () => root);
+      else if (t === 'd20') { if (!pop.hidden || tool !== 'sel') setTool('sel'); toggleDice(root.querySelector('.vtt-tools'), b, () => root); }
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
+      else if (['ruler', 'timer', 'pen', 'fz'].includes(t) && tool === t && !pop.hidden) setTool('sel');
       else setTool(t);
     });
 

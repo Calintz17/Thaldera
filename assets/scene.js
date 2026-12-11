@@ -606,6 +606,8 @@
   const ancIds = id => { const out = new Set(), BY = CX().BY; let e = BY[id], g = 0; while (e && g++ < 12) { out.add(e.id); e = BY[e.parent]; } return out; };
   const parseAsset = (n, kind) => { const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
   /* bibliotheque d'effets integree (img/fx) : cercles et carres animes par element */
+  /* tokens livres avec le depot (hors stockage) : [fichier, nom affiche] */
+  const TOKB = [['balamor-mere-de-la-toile.webp', 'Balamor - La Mère de la Toile.webp']];
   const FXB = ['Feu - Carre.webp','Feu - Cercle.webp','Feu - Mur.webp','Foudre - Carre.webp','Foudre - Cercle.webp','Foudre - Mur.webp','Glace - Carre.webp','Glace - Cercle.webp','Glace - Mur.webp','Magie - Carre.webp','Magie - Cercle.webp','Magie - Mur.webp','Poison - Carre.webp','Poison - Cercle.webp','Poison - Mur.webp','Rose - Carre.webp','Rose - Cercle.webp','Rose - Mur.webp','Tenebres - Carre.webp','Tenebres - Cercle.webp','Tenebres - Mur.webp','Terre - Carre.webp','Terre - Cercle.webp','Terre - Mur.webp','Eau - Carre.webp','Eau - Cercle.webp','Eau - Mur.webp','Necro - Carre.webp','Necro - Cercle.webp','Necro - Mur.webp','Radiant - Carre.webp','Radiant - Cercle.webp','Radiant - Mur.webp','Vent - Carre.webp','Vent - Cercle.webp','Vent - Mur.webp','Acide - Carre.webp','Acide - Cercle.webp','Acide - Mur.webp','Tonnerre - Carre.webp','Tonnerre - Cercle.webp','Tonnerre - Mur.webp','Acide - Cone.webp','Eau - Cone.webp','Feu - Cone.webp','Foudre - Cone.webp','Glace - Cone.webp','Magie - Cone.webp','Necro - Cone.webp','Poison - Cone.webp','Radiant - Cone.webp','Rose - Cone.webp','Tenebres - Cone.webp','Terre - Cone.webp','Tonnerre - Cone.webp','Vent - Cone.webp'];
   const FXV = ((document.querySelector('script[src*="scene.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   /* cartes de villes du Savoir, pre-chargees (img/cartes), sans epingles */
@@ -616,7 +618,7 @@
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
-    ASSETS = { map: m.concat(cmapItems().filter(x => !m.some(y => y.n === x.n))).map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
+    ASSETS = { map: m.concat(cmapItems().filter(x => !m.some(y => y.n === x.n))).map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).concat(TOKB.filter(([f, n]) => !t.some(y => y.n === n)).map(([f, n]) => ({ n, url: new URL('img/tokens/' + f, location.href).href, size: 0, th: '' }))).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
   const tokOf = el => {
@@ -644,7 +646,7 @@
     const tab = ['pnj', 'land', 'doc', 'map', 'tok', 'fx'].includes(s.tab) ? s.tab : 'pnj';
     const csel = (lvl, list, v, ph) => { const cur = list.find(e => e.id === v); return `<div class="cs" data-lvl="${lvl}"><button type="button" class="cs-b${cur ? ' set' : ''}" data-g="cs" aria-haspopup="listbox" aria-label="${ph}"><span>${esc(cur ? cur.nom : ph)}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="cs-m" role="listbox" hidden><button type="button" data-g="csopt" data-lvl="${lvl}" data-v="" class="${v ? '' : 'on'}">${ph}</button>${list.map(e => `<button type="button" data-g="csopt" data-lvl="${lvl}" data-v="${esc(e.id)}" class="${e.id === v ? 'on' : ''}">${esc(e.nom)}</button>`).join('')}</div></div>`; };
     const nodeSel = cx.BY[s.l || s.r || s.c];
-    const up = (tab === 'map' || tab === 'tok' || tab === 'fx') ? `<div class="sc-up"><input id="sc-upf" type="text" placeholder="Lieu des fichiers" title="Préfixe du nom des fichiers importés" value="${esc(nodeSel ? nodeSel.nom : '')}" autocomplete="off"><label class="sc-drop" title="Glisser des images ici, ou cliquer pour importer"><span>Importer</span><input id="sc-file" type="file" multiple accept="image/*,video/webm,video/mp4" hidden></label><div class="sc-upst"></div></div>` : '';
+    const up = '';
     const tb = (v, n) => `<button type="button" data-g="tab" data-v="${v}" class="${tab === v ? 'on' : ''}">${n}</button>`;
     b.innerHTML = `<div class="sc-sel">${csel('c', conts, s.c, 'Continent')}${regs.length ? csel('r', regs, s.r, 'Région') : ''}${places.length ? csel('l', places, s.l, 'Ville ou lieu') : ''}</div>
       <div class="sc-tabs">${tb('pnj', 'PNJ')}${tb('land', 'Landscape')}${tb('doc', 'Doc')}${tb('map', 'Map')}${tb('tok', 'Token')}${tb('fx', 'Effet')}</div>
@@ -694,11 +696,11 @@
       const TOPC = ['istra', 'thaldera'], rk = it => { const i = TOPC.indexOf(nrm(it.city)); return i < 0 ? 99 : i; };
       const rows = items.sort((a, b) => rk(a) - rk(b) || a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
         .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && scene.id === it.n ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
-      list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Importe-en avec la zone ci-dessus.</p>'; return;
+      list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Aucun fichier.</p>'; return;
     }
     if (kind === 'fx') {
       const g = {}; items.forEach(it => (g[it.city] = g[it.city] || []).push(it));
-      list.innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<section><h4>${esc(c)}</h4><div class="sc-grid sc-fxg">${g[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tk sc-fx" draggable="true" data-g="tok" data-fx="1" data-i="${idx(it)}" title="${esc(it.label)}"><img src="${esc(it.th || it.url)}" alt="" draggable="false" loading="lazy" decoding="async"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`).join('') || '<p class="sc-empty">Aucun effet. Importe des WebP animés avec la zone ci-dessus.</p>';
+      list.innerHTML = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<section><h4>${esc(c)}</h4><div class="sc-grid sc-fxg">${g[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => `<button type="button" class="sc-tk sc-fx" draggable="true" data-g="tok" data-fx="1" data-i="${idx(it)}" title="${esc(it.label)}"><img src="${esc(it.th || it.url)}" alt="" draggable="false" loading="lazy" decoding="async"><span>${esc(it.label)}</span></button>`).join('')}</div></section>`).join('') || '<p class="sc-empty">Aucun effet. Aucun fichier.</p>';
       return;
     }
     const chars = (CFG && CFG.chars) || [];
@@ -710,7 +712,7 @@
     Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).forEach(c => {
       h += `<section><h4>${esc(c)}</h4>${groups[c].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true })).map(it => row(`data-i="${idx(it)}"`, it.url, it.label)).join('')}</section>`;
     });
-    list.innerHTML = h || '<p class="sc-empty">Aucun token ici. Importe-en avec la zone ci-dessus.</p>';
+    list.innerHTML = h || '<p class="sc-empty">Aucun token ici. Aucun fichier.</p>';
   }
   const closeCs = () => boardEl && boardEl.querySelectorAll('.cs-m').forEach(m => { m.hidden = true; });
   document.addEventListener('pointerdown', ev => { if (boardEl && !(ev.target.closest && ev.target.closest('.cs'))) closeCs(); });

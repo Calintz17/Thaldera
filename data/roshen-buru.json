@@ -5365,17 +5365,25 @@
   },
   {
     "id": "mere-de-la-toile",
-    "type": "sujet",
+    "type": "pnj",
     "nom": "La Mère de la Toile",
     "titre": "Maîtresse des araignées de Balamor",
-    "parent": "balamor",
+    "parent": "antre-de-la-mere",
     "resume": "Entité de Balamor, maître de Tobiya.",
     "connu": [
       "Le groupe apprend son nom par Tobiya, corrompu au fond des égouts de Roshen Buru, qui avoue travailler pour elle.",
       "Son plan : faire apparaître des araignées dans chaque ville, prendre le contrôle mental de gens insoupçonnés et lever une armée pour conquérir toutes les villes d'Istra.",
       "Le groupe pense que Balamor sera l'occasion d'y mettre un terme."
     ],
-    "histoire": []
+    "histoire": [],
+    "lieu": "antre-de-la-mere",
+    "statut": "vivant",
+    "img": "img/pnj/mere-de-la-toile.webp",
+    "attitude": "hostile",
+    "teinte": "#7a6a7a",
+    "locked": true,
+    "pres": "img/presentations/mere-de-la-toile.webp",
+    "ovl": "img/presentations/ovl/mere-de-la-toile.webp"
   },
   {
     "id": "capitainerie-azuren-kai",

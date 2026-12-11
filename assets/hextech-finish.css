@@ -462,3 +462,42 @@ html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf {max-height:42%;gap:1.6cqw;padd
 html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf ul {gap:1.8cqw}
 html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf li {flex-wrap:wrap;row-gap:.4cqw;white-space:normal}
 html[data-ui-theme] .lp-arx .ax-card.lit .ax-inf li small {display:block;flex:0 0 100%;padding-left:6cqw;font:400 3.5cqw/1.25 'Inter',system-ui,sans-serif;color:#b8cdbb;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== v397 : croix hextech des panneaux de la barre gauche, panneau des des aligne ===== */
+html[data-ui-theme] .vtt-pop > .vtt-px {position:absolute;top:8px;right:8px;z-index:3}
+.vtt-px {display:grid;place-items:center;width:26px;height:26px;min-width:0;min-height:0;padding:0;margin:0;border:0;background:none;cursor:pointer;color:#e8c180;transition:filter .12s,transform .08s}
+.vtt-px svg {display:block;pointer-events:none}
+.vtt-px:hover {filter:brightness(1.35) drop-shadow(0 0 4px #e8c18088)}
+.vtt-px:active {transform:scale(.9)}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-px {width:26px;height:26px;min-height:0;padding:0;flex:none}
+/* dice : meme chrome et meme titre que les autres panneaux */
+html[data-ui-theme] .vtt-tools .vtt-dice {border-radius:0;border:1px solid var(--hx-shadow);padding:10px;background-color:#101821;
+  box-shadow:inset 0 0 0 2px #090e15,inset 0 0 0 3px #8e6a3b65,0 10px 28px rgba(0,0,0,.5);gap:9px}
+html[data-ui-theme] .vtt-dice > .pg:first-child {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 4px 2px 8px;
+  color:var(--hx-ink);background:linear-gradient(90deg,#32291f,#17202a 70%);
+  font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title)}
+html[data-ui-theme] .vtt-dice > .pg:first-child b {font:inherit;color:inherit}
+html[data-ui-theme] .vtt-dice .dc-hr {display:flex;align-items:center;gap:6px}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-head button[data-coin] {min-height:26px;height:26px;padding:0 8px;flex-direction:row;font-family:'Inter',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+/* lignes : tout sur la meme hauteur, qte et mod identiques, croix centree */
+html[data-ui-theme] .vtt-dice .dc-line {align-items:center;gap:6px}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-types button {height:46px;min-height:46px;justify-content:center;padding:0}
+html[data-ui-theme] .vtt-dice .dc-line input[data-q],html[data-ui-theme] .vtt-dice .dc-line input[data-m] {width:46px;height:46px;min-height:0;box-sizing:border-box;padding:0 2px;flex:none}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-x {display:grid;place-items:center;width:30px;height:46px;min-height:0;padding:0;flex:none}
+html[data-ui-theme] .vtt-dice .dc-foot {align-items:stretch;gap:8px}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-add {display:grid;place-items:center;width:46px;height:42px;min-height:0;padding:0;flex:none}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-foot .dc-go {height:42px;min-height:0;justify-content:center;align-items:center;font-family:'Source Serif 4',Georgia,serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+@media (pointer: coarse) {
+  html[data-ui-theme] .vtt-tools .vtt-dice .dc-types button {min-height:46px}
+  html[data-ui-theme] .vtt-dice .dc-line input[data-q],html[data-ui-theme] .vtt-dice .dc-line input[data-m] {height:46px;min-height:0}
+  html[data-ui-theme] .vtt-tools .vtt-dice .dc-go,html[data-ui-theme] .vtt-tools .vtt-dice .dc-add {min-height:0}
+  html[data-ui-theme] .vtt-tools .vtt-dice .dc-x {min-height:0}
+}
+/* bouton Lancer : la roue vevee tourne comme sur les gros boutons */
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-go {position:relative;isolation:isolate;overflow:hidden}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-go::after {content:"";position:absolute;pointer-events:none;z-index:-1;width:832px;height:832px;left:calc(50% - 625px);top:50%;translate:0 -50%;
+  background:url(roue-veve.svg) center/contain no-repeat;opacity:0;transition:opacity .25s ease;animation:codex-wheel 272s linear infinite paused}
+html[data-ui-theme] .vtt-tools .vtt-dice .dc-go:is(:hover,:focus-visible,:active)::after {opacity:.3;animation-play-state:running}
+@media(prefers-reduced-motion:reduce){html[data-ui-theme] .vtt-tools .vtt-dice .dc-go::after{animation:none}}
+html[data-ui-theme] .vtt-pop > .vtt-px,html[data-ui-theme] .vtt-tools .vtt-dice .dc-px {border:0!important;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+html[data-ui-theme] .vtt-pop > .vtt-px::after,html[data-ui-theme] .vtt-dice .dc-px::after {display:none}
