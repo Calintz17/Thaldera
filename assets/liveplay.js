@@ -366,6 +366,9 @@
     pruneDefenses(c,o);
     o.hpLoss = Math.max(0, Math.floor(+o.hpLoss || 0)); o.libeq = Array.isArray(o.libeq) ? o.libeq.filter(i => o.items.some(x => x.id === i)) : [];
     if (o.hp > mhp(c, o)) o.hp = mhp(c, o);
+    /* jets de mort : ds = { q: ['h'|'s' ...5 max], t } ; t = instant du 3e coeur (le PJ est deja a 1 PV, les cases restent 4 s pour l'animation) */
+    { const d = o.ds && typeof o.ds === 'object' ? o.ds : null, q = d && Array.isArray(d.q) ? d.q.filter(x => x === 'h' || x === 's').slice(0, 5) : [], t = d && +d.t > 0 ? +d.t : 0;
+      o.ds = (o.hp <= 0 || (t && Date.now() - t < 4000)) && (q.length || t) ? { q, t } : null; }
     o.elixirs = (Array.isArray(o.elixirs) ? o.elixirs : []).filter(x => x && x.id && x.n).map(x => ({ id: String(x.id), k: x.k || '', n: String(x.n), h: +x.h || 0, d: String(x.d || ''), def: Array.isArray(x.def) ? x.def.filter(y => Array.isArray(y) && y.length === 2) : [], ac: +x.ac || 0, pick: x.pick || '' }));
     o.tmp = Math.max(0, Math.floor(+o.tmp || 0)); o.tmpMax = o.tmp > 0 ? Math.max(o.tmp, Math.floor(+o.tmpMax || 0)) : 0;
     o.status = (Array.isArray(o.status) ? o.status : []).filter((k, i, a) => STATUS_INFO[k] && a.indexOf(k) === i);
@@ -489,7 +492,14 @@
     const ax = d > 0 && r.acx ? startAcx(st, r.acx, r.acx.n || r.nom) : '';
     return say(id, `${d > 0 ? 'Utilise' : 'Récupère'} ${r.nom} (reste ${r.max - st.res[key]}/${r.max})${ax}`, 'res');
   }
-  function hpAct(id, type, amt, pre) {
+  /* jets de mort : pousse des marques, s'arrete a 3 coeurs (retour a 1 PV) ou 3 crânes (mort) ; renvoie 'go' | 'up' | 'dead' */
+  function dsPush(st, marks) {
+    const q = ((st.ds && st.ds.q) || []).slice(), cnt = k => q.filter(x => x === k).length;
+    for (const k of marks) { if (q.length >= 5 || cnt('s') >= 3 || cnt('h') >= 3) break; q.push(k); }
+    if (cnt('h') >= 3) { st.hp = 1; st.ds = { q, t: Date.now() }; return 'up'; }
+    st.ds = { q, t: 0 }; return cnt('s') >= 3 ? 'dead' : 'go';
+  }
+  function hpAct(id, type, amt, pre, phys) {
     const c = cfgOf(id), st = S(id); amt = Math.max(0, Math.floor(+amt || 0)); if (!amt) return;
     pre = pre || '';
     const fm = formOf(c, st);
@@ -504,6 +514,10 @@
     if (fm && type === 'heal') { st.form.hp = Math.min(st.form.max, st.form.hp + amt); return say(id, `${fm.b.n} récupère ${amt} PV (${st.form.hp}/${st.form.max} PV de forme)`, 'hp'); }
     if (type === 'dmg') {
       let rest = amt; const t = Math.min(st.tmp, rest); st.tmp -= t; rest -= t; const was = st.hp; st.hp = Math.max(0, st.hp - rest);
+      if (was === 0 && rest > 0) { /* a 0 PV : un echec, deux si l'attaque est physique (critique) */
+        const r = dsPush(st, phys ? ['s', 's'] : ['s']), q = st.ds.q, sk = q.filter(x => x === 's').length;
+        return say(id, `${pre}Subit ${amt} dégâts à 0 PV : ${phys ? 'attaque physique, deux échecs' : 'un échec'}${r === 'dead' ? `, ${c.nom} est mort` : ` (${sk}/3)`}`, 'hp');
+      }
       if (st.hp === 0 && was > 0) {
         const lb = st.items.find(it => (st.libeq || []).includes(it.id) && it.qty > 0 && it.used < it.max && ((libOf(it) || {}).fx || {}).lastbreath);
         if (lb) {
@@ -1515,7 +1529,8 @@
           <div class="lp-hpbar ${pct > 50 ? 'ok' : pct > 25 ? 'mid' : 'low'}"><i style="width:${pct}%"></i>${lostPct ? `<s class="lp-lostseg" style="width:${lostPct}%" title="PV perdus : ${st.hpLoss}"></s>` : ''}</div>${!fm && st.hpLoss ? `<button type="button" class="lp-restoremax" data-act="restoremax">Restauration supérieure : rendre les ${st.hpLoss} PV perdus</button>` : ''}
           ${(st.status || []).length ? `<div class="lp-stline">${statusPills(st)}</div>` : ''}
           <div class="lp-tline"><span class="l"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 3-3 6-8 9-5-3-8-6-8-9V6z M12 7v8m-4-4h8"/></svg>Temp</span><b>${st.tmp}</b>${tmpBar(c, st)}</div>
-          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5m-2-2 4 4m0-4 7-10h3v3l-9 8 M17 13l1 3 3 1"/></svg>Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10-9-10z M12 7v10M7 12h10"/></svg>Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 3-3 6-8 9-5-3-8-6-8-9V6z M12 7v8m-4-4h8"/></svg>Temp</button></div></div>`;
+          <div class="lp-hpctl"><button type="button" class="dmg" data-act="hp" data-type="dmg"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-5m-2-2 4 4m0-4 7-10h3v3l-9 8 M17 13l1 3 3 1"/></svg>Dégâts</button><input type="number" min="0" inputmode="numeric" id="lp-hp-amt" placeholder="0" aria-label="Montant"><button type="button" class="heal" data-act="hp" data-type="heal"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 10-9 10-9-10z M12 7v10M7 12h10"/></svg>Soins</button><button type="button" class="tmp" data-act="hp" data-type="tmp"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 3-3 6-8 9-5-3-8-6-8-9V6z M12 7v8m-4-4h8"/></svg>Temp</button></div>
+          ${!fm && st.hp === 0 ? `<label class="lp-phys" title="A 0 PV, une attaque physique compte comme un critique : deux échecs"><input type="checkbox" id="lp-hp-phys" checked> Attaque physique (deux échecs)</label>` : ''}</div>`;
   }
   /* Mini-fiche (panneau de scene) : bulles titrees, une ligne par action, minimum vital pour jouer et lancer les des. */
   function miniShape(c, st) {
@@ -1692,7 +1707,7 @@
     if(a==='coindebit'||a==='coinadd'){const k={value:coinsDef.some(x=>x[0]===view.coinKey)?view.coinKey:'gp'},v=root.querySelector('#lp-debit-amt');if(v){const amt=v.value;v.value='';if(a==='coinadd'){const n=Number(amt);if(!Number.isSafeInteger(n)||n<=0)return toast('Montant invalide');return coinAct(c,k.value,(S(c).coins[k.value]||0)+n);}return coinDebit(c,k.value,amt);}return;}
     if(a==='coinsend'){const v=root.querySelector('#lp-debit-amt'),t=root.querySelector('#lp-send-to');if(v&&t){const amt=v.value;v.value='';return coinSend(c,coinsDef.some(x=>x[0]===view.coinKey)?view.coinKey:'gp',amt,t.value);}return;}
     if(a==='coinsel'){if(view.coinKey===b.dataset.key)return;view.coinKey=b.dataset.key;return render();}
-    if (a === 'hp') { const i = root.querySelector('#lp-hp-amt'); const v = i.value; i.value = ''; return hpAct(c, b.dataset.type, v); }
+    if (a === 'hp') { const i = root.querySelector('#lp-hp-amt'); const v = i.value; i.value = ''; const ph = root.querySelector('#lp-hp-phys'); return hpAct(c, b.dataset.type, v, '', !ph || ph.checked); }
     if (a === 'rest') { view.confirm = b.dataset.type; return render(); }
     if (a === 'restno') { view.confirm = null; return render(); }
     if (a === 'restgo') return rest(c, b.dataset.type);
