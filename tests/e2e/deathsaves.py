@@ -39,5 +39,25 @@ with sync_playwright() as p:
     page.wait_for_timeout(4600)
     check('les cases disparaissent apres 4 s', n('.vtt-tk[data-id=th] .vtt-dk') == 0, str(n('.vtt-dk')))
     check('le token n\'est plus a terre', not page.evaluate("document.querySelector('.vtt-tk[data-id=th]').classList.contains('down')"))
+    # ennemi (MJ) : mêmes cases, trois coeurs = 1 PV ; invocation, token sans PV et clone exclus
     check('aucune erreur JS', not errs, str(errs)); b.close()
+    b, ctx, page = browser(p, gm=True, data=dict(data, vtt_token=[
+        {'id': 'te', 'rev': 1, 'data': {'x': 400, 'y': 400, 'w': 120, 'n': 'Gobelin', 'hc': 0, 'hm': 7, 'src': 'img/tokens/chouette-r.webp'}},
+        {'id': 'ts', 'rev': 1, 'data': {'x': 700, 'y': 400, 'w': 70, 'n': 'Rejeton', 'hc': 0, 'hm': 35, 'sm': 'rej', 'src': 'img/tokens/chouette-r.webp'}},
+        {'id': 'tn', 'rev': 1, 'data': {'x': 900, 'y': 400, 'w': 70, 'n': 'Sans PV', 'src': 'img/tokens/chouette-r.webp'}},
+        {'id': 'tc', 'rev': 1, 'data': {'x': 1000, 'y': 400, 'w': 70, 'n': 'Clone', 'hc': 0, 'cl': 'harfang', 'src': 'img/tokens/chouette-r.webp'}}]), size=(1200, 800), dsf=1)
+    errs = []; page.on('pageerror', lambda e: errs.append(str(e)[:160]))
+    page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(1500)
+    enter_mj(page); page.evaluate("document.querySelectorAll('.sc-ov,.mj-ov').forEach(e=>e.style.display='none')")
+    page.evaluate("(()=>{const h=document.createElement('div');h.style.cssText='position:fixed;inset:0;z-index:2147483000';document.body.appendChild(h);__vtt.mount(h);__vtt.setMap({id:'tm',src:'img/cartes/agran.webp',title:'t'})})()"); page.wait_for_timeout(2500)
+    cnt = lambda i: page.evaluate(f"document.querySelectorAll('.vtt-tk[data-id={i}] .vtt-dk').length")
+    check('ennemi a 0 PV : cinq cases', cnt('te') == 5, str(cnt('te')))
+    check('invocation, sans PV, clone : aucune case', cnt('ts') == 0 and cnt('tn') == 0 and cnt('tc') == 0, str([cnt('ts'), cnt('tn'), cnt('tc')]))
+    for k in 'hhh':
+        page.evaluate("document.querySelector('.vtt-tk[data-id=te] .vtt-dk.act').click()"); page.wait_for_timeout(200)
+        page.evaluate(f"document.querySelector('.vtt-dsp [data-k={k}]').click()"); page.wait_for_timeout(400)
+    check('ennemi : 3 coeurs = 1 PV', cnt('te') == 5)
+    page.wait_for_timeout(4600)
+    check('ennemi : cases retirees', cnt('te') == 0, str(cnt('te')))
+    check('aucune erreur JS (ennemi)', not errs, str(errs)); b.close()
 print('ECHEC' if fails else 'OK', fails)

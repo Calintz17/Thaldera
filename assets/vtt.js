@@ -35,8 +35,11 @@
   /* PV reels d'un token (hors PV temporaires), quel que soit le droit de les voir : sert a detecter un soin. fk change quand la forme change. */
   const hpRaw = d => { if (d.fx) return null; if (d.pj) { const h = hpOf(d.pj); return h ? { cur: h.cur, fk: 'p' + h.fk } : null; } if (d.hc == null || d.hc === '') return null; return { cur: Math.max(0, Math.floor(+d.hc) || 0), fk: 'h' }; };
   /* jets de mort : un PJ a 0 PV avec trois crânes est mort */
-  const dsQ = d => { const st = d.pj && S.chars[d.pj], q = st && !st.form && st.ds && Array.isArray(st.ds.q) ? st.ds.q : []; return q; };
-  const isDead = d => { if (!d.pj || !isDownRaw(d)) return false; return dsQ(d).filter(x => x === 's').length >= 3; };
+  /* concerne : PJ, ou token ennemi avec PV (pas d'invocation, de clone, de familier sans PV ni d'effet) */
+  const dsOk = d => !d.fx && (!!d.pj || (d.hc != null && d.hc !== '' && !d.sm && !d.nh && !d.cl && !d.xs));
+  const dsOf = d => { if (d.pj) { const st = S.chars[d.pj]; return st && !st.form ? st.ds : null; } return d.ds; };
+  const dsQ = d => { const o = dsOf(d); return o && Array.isArray(o.q) ? o.q : []; };
+  const isDead = d => { if (!dsOk(d) || !isDownRaw(d)) return false; return dsQ(d).filter(x => x === 's').length >= 3; };
   const DS_HT = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C7 20 4 15 4 10.5A6 6 0 0 1 16 8a6 6 0 0 1 12 2.5C28 15 25 20 16 27z" fill="#a8eeb2" stroke="#e8fff0" stroke-width="1.2"/></svg>';
   const DS_SK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 5 8 5 14c0 4 2 6 4 7v5h3v-2.5h2V26h4v-2.5h2V26h3v-5c2-1 4-3 4-7 0-6-4-11-11-11z" fill="#e7d9be" stroke="#6b5a3a" stroke-width="1"/><circle cx="11.5" cy="14.5" r="3.2" fill="#2a0d0d"/><circle cx="20.5" cy="14.5" r="3.2" fill="#2a0d0d"/><path d="M16 17.5l-2 3.5h4z" fill="#2a0d0d"/></svg>';
   const isDownRaw = d => d.pj ? ((hpOf(d.pj) || {}).cur === 0) : (d.hc != null && d.hc !== '' && (+d.hc || 0) <= 0);
@@ -186,27 +189,36 @@
   V.relayCast = o => { if (o && o.pj) send('cast', o); };
   /* d20 du codex lance a l'ecran (dés du joueur qui a cliqué) ; renvoie le resultat, ou null si aucun dé n'est affichable ici */
   /* jets de mort : l'etat (ds = { q: ['h'|'s'], t }) vit dans la fiche du PJ ; 3 coeurs = retour a 1 PV, 3 crânes = mort */
-  function dsMark(pj, k) {
-    const st = S.chars[pj]; if (!st || st.form || (+st.hp || 0) > 0) return;
-    const q = ((st.ds && st.ds.q) || []).slice(), cnt = x => q.filter(y => y === x).length;
+  /* cible d'un jet de mort : un PJ (fiche liveplay) ou un token ennemi ('tok:<id>', PV et jets stockes dans le token) */
+  function dsRef(ref) {
+    if (String(ref).slice(0, 4) === 'tok:') {
+      const t = S.tokens.get(String(ref).slice(4)); if (!t || !dsOk(t.d) || t.d.pj) return null;
+      return { st: t.d, name: t.d.n || '', hp: () => +t.d.hc || 0, save: (ns, label) => { t.d.hc = ns.hc; t.d.ds = ns.ds; if (view) view.paint(t.id); saveTok(t.id); } };
+    }
+    const st = S.chars[ref]; if (!st || st.form) return null;
+    const c = ((CFG && CFG.chars) || []).find(x => x.id === ref);
+    return { st, name: (c && c.nom) || '', hp: () => +st.hp || 0, save: (ns, label) => { V.setChar(ref, ns); call('lp_save', { p_char: ref, p_state: ns, p_event: { kind: 'hp', label }, p_actor: isGM() ? 'dm' : 'player' }, 'jet de mort'); } };
+  }
+  function dsMark(ref, k) {
+    const r = dsRef(ref); if (!r || r.hp() > 0) return;
+    const q = ((r.st.ds && r.st.ds.q) || []).slice(), cnt = x => q.filter(y => y === x).length;
     if (q.length >= 5 || cnt('s') >= 3) return;
     q.push(k === 'h' ? 'h' : 's');
-    const ns = Object.assign({}, st), h = cnt('h'), sk = cnt('s'), c = ((CFG && CFG.chars) || []).find(x => x.id === pj), nom = (c && c.nom) || '';
+    const ns = Object.assign({}, r.st), h = cnt('h'), sk = cnt('s'), tok = String(ref).slice(0, 4) === 'tok:';
     let label;
-    if (h >= 3) { ns.hp = 1; ns.ds = { q, t: Date.now() }; label = 'Jet de mort : trois réussites, revient à 1 PV'; }
-    else { ns.ds = { q, t: 0 }; label = sk >= 3 ? `Jet de mort : trois échecs, ${nom} est mort` : `Jet de mort : ${k === 'h' ? 'réussite' : 'échec'} (${h} cœur${h > 1 ? 's' : ''}, ${sk} crâne${sk > 1 ? 's' : ''})`; }
-    V.setChar(pj, ns);
-    call('lp_save', { p_char: pj, p_state: ns, p_event: { kind: 'hp', label }, p_actor: isGM() ? 'dm' : 'player' }, 'jet de mort');
+    if (h >= 3) { if (tok) ns.hc = 1; else ns.hp = 1; ns.ds = { q, t: Date.now() }; label = 'Jet de mort : trois réussites, revient à 1 PV'; }
+    else { ns.ds = { q, t: 0 }; label = sk >= 3 ? `Jet de mort : trois échecs, ${r.name} est mort` : `Jet de mort : ${k === 'h' ? 'réussite' : 'échec'} (${h} cœur${h > 1 ? 's' : ''}, ${sk} crâne${sk > 1 ? 's' : ''})`; }
+    r.save(ns, label);
   }
-  /* jet automatique : d20 du codex a l'ecran, puis les cases se remplissent a 0,5 s d'intervalle ; 20 = trois coeurs, 1 = deux crânes */
-  function dsAuto(pj) {
-    const st = S.chars[pj]; if (!st || st.form || (+st.hp || 0) > 0) return;
+  /* jet automatique : d20 du codex a l'ecran (dés de celui qui clique), puis les cases se remplissent a 0,5 s d'intervalle ; 20 = trois coeurs, 1 = deux crânes */
+  function dsAuto(ref) {
+    const r = dsRef(ref); if (!r || r.hp() > 0) return;
     let v = V.rollD20(); const shown = v != null; if (!shown) { const a = new Uint8Array(1); crypto.getRandomValues(a); v = 1 + (a[0] % 20); }
     setTimeout(() => {
-      const s2 = S.chars[pj]; if (!s2 || (+s2.hp || 0) > 0) return;
-      const hs = ((s2.ds && s2.ds.q) || []).filter(x => x === 'h').length;
+      const r2 = dsRef(ref); if (!r2 || r2.hp() > 0) return;
+      const hs = ((r2.st.ds && r2.st.ds.q) || []).filter(x => x === 'h').length;
       const marks = v === 20 ? Array(Math.max(1, 3 - hs)).fill('h') : v === 1 ? ['s', 's'] : [v >= 11 ? 'h' : 's'];
-      marks.forEach((k, i) => setTimeout(() => dsMark(pj, k), i * 500));
+      marks.forEach((k, i) => setTimeout(() => dsMark(ref, k), i * 500));
     }, shown ? 2300 : 150);
   }
   V.rollD20 = () => {
@@ -1115,8 +1127,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         el.classList.toggle('tmp', !!hv.hasTmp); $('.tp i', el).style.width = hv.tmp * 100 + '%'; $('.tp em', el).textContent = hv.hasTmp ? hv.tc + '/' + hv.tm : '';
       }
       { /* jets de mort : cinq losanges au-dessus du token a 0 PV (et 4 s apres le troisieme coeur) */
-        const dsEl = $('.vtt-ds', el), dst = d.pj && !d.fx && S.chars[d.pj], dds = dst && !dst.form && dst.ds, up = !!(dds && dds.t && Date.now() - dds.t < 4000 && !isDown(d));
-        const dead = isDead(d), show = !!d.pj && !d.fx && (isDown(d) || up), q = dsQ(d), act = show && !dead && !up ? q.length : -1;
+        const dsEl = $('.vtt-ds', el), dds = dsOk(d) && dsOf(d), up = !!(dds && dds.t && Date.now() - dds.t < 4000 && !isDown(d));
+        const dead = isDead(d), show = dsOk(d) && (isDown(d) || up), q = dsQ(d), act = show && !dead && !up && (d.pj || gm) ? q.length : -1;
         const key = show ? (dead ? 'D' : q.join('')) + (up ? 'u' : '') : '';
         el.classList.toggle('dead', dead);
         if (el._dk !== key) {
@@ -1495,7 +1507,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function hpSet(v) {
       const t = S.tokens.get(hpEd); if (!t) return;
       v = Math.max(0, Math.floor(v) || 0);
-      t.d.hm = t.d.hc == null ? Math.max(1, v) : Math.max(v, +t.d.hm || 1); t.d.hc = v; paint(hpEd); saveTok(hpEd);
+      t.d.hm = t.d.hc == null ? Math.max(1, v) : Math.max(v, +t.d.hm || 1); t.d.hc = v; if (v > 0 && t.d.ds) delete t.d.ds; paint(hpEd); saveTok(hpEd);
     }
     /* murs, fenetres, portes, lumieres, brouillard */
     let pen = null, penKind = 'wall', penPrev = null, prevFog = false;
@@ -1957,16 +1969,17 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const dsClose = () => { if (dsPop) { dsPop.remove(); dsPop = null; } };
     root.addEventListener('click', ev => {
       const dk = ev.target.closest && ev.target.closest('.vtt-dk.act'); if (!dk) return;
-      const tk = dk.closest('.vtt-tk'), t = tk && S.tokens.get(tk.dataset.id), H = { mark: dsMark, auto: dsAuto }; if (!t || !t.d.pj) return;
+      const tk = dk.closest('.vtt-tk'), t = tk && S.tokens.get(tk.dataset.id), H = { mark: dsMark, auto: dsAuto }; if (!t || !dsOk(t.d)) return;
+      const ref = t.d.pj || 'tok:' + t.id;
       if (!(gm || t.d.pj === me())) return;
       ev.stopPropagation(); dsClose();
-      const c = ((CFG && CFG.chars) || []).find(x => x.id === t.d.pj), r = dk.getBoundingClientRect();
+      const c = t.d.pj ? ((CFG && CFG.chars) || []).find(x => x.id === t.d.pj) : { nom: t.d.n || 'Ennemi' }, r = dk.getBoundingClientRect();
       const p = document.createElement('div'); p.className = 'vtt-dsp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Jet de mort');
       p.innerHTML = `<div class="dh"><b>Jet de mort</b><span>${esc((c && c.nom) || '')}</span></div><div class="dg"><button type="button" data-k="h" class="ok">${DS_HT}<span>Réussi</span></button><button type="button" data-k="s" class="ko">${DS_SK}<span>Raté</span></button><button type="button" data-k="a" class="au">${diceIcon(20)}<span>Jet automatique</span></button></div>`;
       document.body.appendChild(p); dsPop = p;
       const w = p.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.top - p.offsetHeight - 10;
       p.style.left = x + 'px'; p.style.top = Math.max(8, y) + 'px';
-      p.addEventListener('click', e2 => { const b = e2.target.closest('button'); if (!b) return; const pj = t.d.pj, k = b.dataset.k; dsClose(); if (k === 'a') H.auto(pj); else H.mark(pj, k); });
+      p.addEventListener('click', e2 => { const b = e2.target.closest('button'); if (!b) return; const k = b.dataset.k; dsClose(); if (k === 'a') H.auto(ref); else H.mark(ref, k); });
       setTimeout(() => document.addEventListener('pointerdown', function off(e3) { if (dsPop && !dsPop.contains(e3.target)) { dsClose(); document.removeEventListener('pointerdown', off, true); } else if (!dsPop) document.removeEventListener('pointerdown', off, true); }, true), 0);
     });
     window.addEventListener('keydown', onKey);
