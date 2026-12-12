@@ -8800,6 +8800,18 @@
     "shortbow",
     "magique"
    ]
+  },
+  {
+   "id": "baton-de-bois-fer-xalan",
+   "n": "Bâton de bois-fer Xalan",
+   "rarity": "common",
+   "type": "Matériau",
+   "flavor": "Long bâton noir et noueux, plus lourd qu'il n'en a l'air",
+   "d": "Bois-fer de la jungle de Xalan, dense comme du métal. Aucune propriété apparente. Peut servir de hampe de lance.",
+   "max": 0,
+   "tags": [
+    "materiau"
+   ]
   }
  ]
 }
