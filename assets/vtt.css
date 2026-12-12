@@ -486,7 +486,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-lfx .vtt-lg { opacity: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
 /* jets de mort : cinq losanges au-dessus du token a 0 PV */
-.vtt-ds { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); display: flex; align-items: flex-start; pointer-events: none; z-index: 6; --ds: max(calc(28px / var(--k, 1)), calc(var(--w, 56px) * .25)); }
+.vtt-ds { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); display: flex; align-items: flex-start; pointer-events: none; z-index: 6; --ds: max(calc(14px / var(--k, 1)), calc(var(--w, 56px) * .125)); }
 .vtt-ds:empty { display: none; }
 .vtt-dk { position: relative; flex: none; width: var(--ds); height: var(--ds); display: flex; align-items: center; justify-content: center; }
 .vtt-dk::before { content: ''; position: absolute; width: calc(var(--ds) * .7); height: calc(var(--ds) * .7); box-sizing: border-box; border-radius: calc(var(--ds) * .1); transform: rotate(45deg); border: calc(1.5px / var(--k, 1)) solid #a58f5e; background: rgba(10, 16, 24, .6); }
