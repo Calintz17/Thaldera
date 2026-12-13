@@ -38,7 +38,8 @@
   /* concerne : PJ, ou token ennemi avec PV (pas d'invocation, de clone, de familier sans PV ni d'effet) */
   const dsOk = d => !d.fx && (!!d.pj || (d.hc != null && d.hc !== '' && !d.sm && !d.nh && !d.cl && !d.xs));
   const dsOf = d => { if (d.pj) { const st = S.chars[d.pj]; return st && !st.form ? st.ds : null; } return d.ds; };
-  const dsQ = d => { const o = dsOf(d); return o && Array.isArray(o.q) ? o.q : []; };
+  /* une serie terminee en reussite porte t > 0 : si le token retombe a 0 PV, c'est une nouvelle serie, on repart de zero */
+  const dsQ = d => { const o = dsOf(d); return o && Array.isArray(o.q) && !(o.t && isDownRaw(d)) ? o.q : []; };
   const isDead = d => { if (!dsOk(d) || !isDownRaw(d)) return false; return dsQ(d).filter(x => x === 's').length >= 3; };
   const DS_HT = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C7 20 4 15 4 10.5A6 6 0 0 1 16 8a6 6 0 0 1 12 2.5C28 15 25 20 16 27z" fill="#a8eeb2" stroke="#e8fff0" stroke-width="1.2"/></svg>';
   const DS_SK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 5 8 5 14c0 4 2 6 4 7v5h3v-2.5h2V26h4v-2.5h2V26h3v-5c2-1 4-3 4-7 0-6-4-11-11-11z" fill="#e7d9be" stroke="#6b5a3a" stroke-width="1"/><circle cx="11.5" cy="14.5" r="3.2" fill="#2a0d0d"/><circle cx="20.5" cy="14.5" r="3.2" fill="#2a0d0d"/><path d="M16 17.5l-2 3.5h4z" fill="#2a0d0d"/></svg>';
@@ -201,7 +202,7 @@
   }
   function dsMark(ref, k) {
     const r = dsRef(ref); if (!r || r.hp() > 0) return;
-    const q = ((r.st.ds && r.st.ds.q) || []).slice(), cnt = x => q.filter(y => y === x).length;
+    const q = ((r.st.ds && !r.st.ds.t && r.st.ds.q) || []).slice(), cnt = x => q.filter(y => y === x).length;
     if (q.length >= 5 || cnt('s') >= 3) return;
     q.push(k === 'h' ? 'h' : 's');
     const ns = Object.assign({}, r.st), h = cnt('h'), sk = cnt('s'), tok = String(ref).slice(0, 4) === 'tok:';
@@ -216,7 +217,7 @@
     let v = V.rollD20(); const shown = v != null; if (!shown) { const a = new Uint8Array(1); crypto.getRandomValues(a); v = 1 + (a[0] % 20); }
     setTimeout(() => {
       const r2 = dsRef(ref); if (!r2 || r2.hp() > 0) return;
-      const hs = ((r2.st.ds && r2.st.ds.q) || []).filter(x => x === 'h').length;
+      const hs = ((r2.st.ds && !r2.st.ds.t && r2.st.ds.q) || []).filter(x => x === 'h').length;
       const marks = v === 20 ? Array(Math.max(1, 3 - hs)).fill('h') : v === 1 ? ['s', 's'] : [v >= 11 ? 'h' : 's'];
       marks.forEach((k, i) => setTimeout(() => dsMark(ref, k), i * 500));
     }, shown ? 2300 : 150);

@@ -40,6 +40,11 @@ with sync_playwright() as p:
     check('les cases disparaissent apres 4 s', n('.vtt-tk[data-id=th] .vtt-dk') == 0, str(n('.vtt-dk')))
     check('le token n\'est plus a terre', not page.evaluate("document.querySelector('.vtt-tk[data-id=th]').classList.contains('down')"))
     # ennemi (MJ) : mêmes cases, trois coeurs = 1 PV ; invocation, token sans PV et clone exclus
+    # nouvelle serie : retour a 0 PV apres une serie reussie, les cases repartent de zero
+    page.evaluate("__vtt.setChar('harfang', Object.assign({}, __vtt.chars ? {} : {}, {hp: 0, ds: {q: ['h','h','h'], t: Date.now() - 60000}}))"); page.wait_for_timeout(500)
+    check('nouvelle serie : cases vides apres une serie reussie', n('.vtt-tk[data-id=th] .vtt-dk') == 5 and n('.vtt-dk.h') == 0 and n('.vtt-dk.act') == 1, str([n('.vtt-dk'), n('.vtt-dk.h'), n('.vtt-dk.act')]))
+    page.evaluate("document.querySelector('.vtt-dk.act').click()"); page.wait_for_timeout(200); page.evaluate("document.querySelector('.vtt-dsp [data-k=s]').click()"); page.wait_for_timeout(500)
+    check('nouvelle serie : un seul crane, aucun ancien coeur', n('.vtt-dk.s') == 1 and n('.vtt-dk.h') == 0, str([n('.vtt-dk.s'), n('.vtt-dk.h')]))
     check('aucune erreur JS', not errs, str(errs)); b.close()
     b, ctx, page = browser(p, gm=True, data=dict(data, vtt_token=[
         {'id': 'te', 'rev': 1, 'data': {'x': 400, 'y': 400, 'w': 120, 'n': 'Gobelin', 'hc': 0, 'hm': 7, 'src': 'img/tokens/chouette-r.webp'}},
