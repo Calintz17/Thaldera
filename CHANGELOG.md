@@ -118,3 +118,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v405 : jets de mort, cases des losanges réduites de moitié (14 px minimum, 12,5 % de la largeur du token).
 - v406 : jets de mort pour les tokens ennemis avec PV (stockés dans le token, MJ seul, dés du MJ). Exclus : tokens sans PV, invocations, main du mage, rejetons de l'ombre, chouette, double d'ombre et autres clones. Un soin manuel efface les jets.
 - v407 : jets de mort, un grand crâne s'affiche au centre du token d'un PJ ou d'un ennemi mort (trois échecs).
+- v408 : jets de mort, les cases d'un ennemi passé à 0 PV apparaissent tout de suite (plus besoin de recharger) et disparaissent au soin. Token mort : photo en noir et blanc assombrie de 20 % (plus de disque sombre).

@@ -500,8 +500,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-dk.pu { animation: dspulse .45s ease-out; }
 @keyframes dspulse { 0% { transform: scale(1); } 40% { transform: scale(1.4); filter: drop-shadow(0 0 6px rgba(255, 255, 255, .7)); } 100% { transform: scale(1); } }
 @keyframes dsact { 50% { box-shadow: 0 0 0 calc(4px / var(--k, 1)) rgba(228, 204, 153, .35); } }
-.vtt-tk.dead img { filter: grayscale(1) brightness(.45); }
-.vtt-tk.dead::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 2px #4a4f55; pointer-events: none; }
+.vtt-tk.dead img { filter: grayscale(1) brightness(.8); }
 .vtt-tk.dead { border-color: #4a4f55; }
 .vtt-dsp { position: fixed; z-index: 10000; width: 330px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 16px; background: #111a25; border: 1px solid #827451; box-shadow: inset 0 0 0 2px #0a1018, inset 0 0 0 3px rgba(216, 181, 106, .28), 0 8px 24px rgba(0, 0, 0, .55); display: flex; flex-direction: column; gap: 12px; font-family: 'Inter', system-ui, sans-serif; }
 .vtt-dsp .dh { display: flex; justify-content: space-between; align-items: baseline; }

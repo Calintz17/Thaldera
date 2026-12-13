@@ -1129,7 +1129,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       { /* jets de mort : cinq losanges au-dessus du token a 0 PV (et 4 s apres le troisieme coeur) */
         const dsEl = $('.vtt-ds', el), dds = dsOk(d) && dsOf(d), up = !!(dds && dds.t && Date.now() - dds.t < 4000 && !isDown(d));
         const dead = isDead(d), show = dsOk(d) && (isDown(d) || up), q = dsQ(d), act = show && !dead && !up && (d.pj || gm) ? q.length : -1;
-        const key = show ? (dead ? 'D' : q.join('')) + (up ? 'u' : '') : '';
+        const key = show ? 'S' + (dead ? 'D' : q.join('')) + (up ? 'u' : '') : '';
         el.classList.toggle('dead', dead);
         { const sk = $('.vtt-dsk', el); if (sk && sk.dataset.d !== String(dead)) { sk.dataset.d = String(dead); sk.innerHTML = dead ? DS_SK : ''; } }
         if (el._dk !== key) {
