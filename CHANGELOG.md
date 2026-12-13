@@ -120,3 +120,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v407 : jets de mort, un grand crâne s'affiche au centre du token d'un PJ ou d'un ennemi mort (trois échecs).
 - v408 : jets de mort, les cases d'un ennemi passé à 0 PV apparaissent tout de suite (plus besoin de recharger) et disparaissent au soin. Token mort : photo en noir et blanc assombrie de 20 % (plus de disque sombre).
 - v409 : jets de mort, une série réussie (trois cœurs) est terminée : si le token retombe à 0 PV plus tard dans le combat, une nouvelle série repart de zéro (plus de jets gardés en mémoire), pour les PJ et les ennemis.
+- v410 : Uruzal, nouvel asset d'Onaya, cinq PNJ avec leurs présentations (Clients de l'auberge, Loxam, Garde de la raffinerie, Garde de la ville, Garde Serpent), paysage du sacrifice de Balam Serpent (galerie du temple du Serpent), trois tokens de gardes dans la bibliothèque du VTT.

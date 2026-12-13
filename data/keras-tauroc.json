@@ -10849,9 +10849,9 @@
     ],
     "attitude": "neutre",
     "histoire": [],
-    "img": "img/pnj/onaya.webp?v=362",
-    "ovl": "img/presentations/ovl/onaya.webp",
-    "pres": "img/presentations/onaya.webp"
+    "img": "img/pnj/onaya.webp?v=410",
+    "ovl": "img/presentations/ovl/onaya.webp?v=410",
+    "pres": "img/presentations/onaya.webp?v=410"
   },
   {
     "id": "sel-yaxal",
@@ -11331,6 +11331,10 @@
       {
         "img": "img/paysages/uruzal/temple-du-serpent.webp",
         "legende": "Le temple du Serpent"
+      },
+      {
+        "img": "img/paysages/uruzal/sacrifice-de-balam-serpent.webp",
+        "legende": "Le sacrifice de Balam Serpent"
       }
     ],
     "pos": {
@@ -11766,6 +11770,132 @@
     "locked": true,
     "pres": "img/presentations/corin-mallow.webp",
     "ovl": "img/presentations/ovl/corin-mallow.webp"
+  },
+  {
+    "id": "clients-auberge",
+    "nom": "Clients de l'auberge",
+    "titre": "Just chillin'",
+    "type": "pnj",
+    "parent": "auberge-d-onaya",
+    "lieu": "auberge-d-onaya",
+    "statut": "vivant",
+    "resume": "Un groupe de trolls attablés à l'auberge d'Onaya.",
+    "connu": [
+      "Trois trolls sont assis à une table de l'auberge d'Onaya."
+    ],
+    "tailleAsset": "groupe",
+    "img": "img/pnj/clients-auberge.webp",
+    "attitude": "neutre",
+    "teinte": "#4f7a6a",
+    "alias": [
+      "clients de l'auberge",
+      "trolls de l'auberge"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/clients-auberge.webp",
+    "ovl": "img/presentations/ovl/clients-auberge.webp"
+  },
+  {
+    "id": "loxam",
+    "nom": "Loxam",
+    "titre": "Ancien chasseur",
+    "type": "pnj",
+    "parent": "auberge-d-onaya",
+    "lieu": "auberge-d-onaya",
+    "statut": "vivant",
+    "resume": "Nain sourd, client de l'auberge d'Onaya.",
+    "connu": [
+      "Loxam est un nain, ancien chasseur. Blessé, il est resté sourd comme un pot. Il passe ses journées à boire à l'auberge d'Onaya."
+    ],
+    "img": "img/pnj/loxam.webp",
+    "attitude": "neutre",
+    "teinte": "#9a5a3a",
+    "alias": [
+      "Loxam",
+      "nain sourd"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/loxam.webp",
+    "ovl": "img/presentations/ovl/loxam.webp"
+  },
+  {
+    "id": "garde-de-la-raffinerie",
+    "nom": "Garde de la raffinerie",
+    "titre": "Armored up",
+    "type": "pnj",
+    "parent": "quais-d-uruzal",
+    "lieu": "quais-d-uruzal",
+    "statut": "vivant",
+    "galerie": [
+      {
+        "img": "img/paysages/uruzal/raffinerie.webp",
+        "legende": "La raffinerie d'huile de baleine"
+      }
+    ],
+    "resume": "Garde en armure massive qui surveille la raffinerie d'huile des quais d'Uruzal.",
+    "connu": [
+      "Les gardes de la raffinerie d'huile de baleine portent une armure massive de pierre et de bois."
+    ],
+    "img": "img/pnj/garde-de-la-raffinerie.webp",
+    "attitude": "neutre",
+    "teinte": "#8a8a5a",
+    "alias": [
+      "gardes de la raffinerie"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/garde-de-la-raffinerie.webp",
+    "ovl": "img/presentations/ovl/garde-de-la-raffinerie.webp"
+  },
+  {
+    "id": "garde-de-la-ville",
+    "nom": "Garde de la ville",
+    "titre": "Ronde des quais",
+    "type": "pnj",
+    "parent": "quais-d-uruzal",
+    "lieu": "quais-d-uruzal",
+    "statut": "vivant",
+    "resume": "Garde d'Uruzal, casqué d'un masque d'oiseau noir à plumes.",
+    "connu": [
+      "Les gardes d'Uruzal portent un masque d'oiseau noir et un manteau de plumes."
+    ],
+    "img": "img/pnj/garde-de-la-ville.webp",
+    "attitude": "neutre",
+    "teinte": "#5a5a5a",
+    "alias": [
+      "gardes de la ville",
+      "garde d'Uruzal"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/garde-de-la-ville.webp",
+    "ovl": "img/presentations/ovl/garde-de-la-ville.webp"
+  },
+  {
+    "id": "garde-serpent",
+    "nom": "Garde Serpent",
+    "titre": "Sang froid",
+    "type": "pnj",
+    "parent": "temple-du-serpent",
+    "lieu": "temple-du-serpent",
+    "statut": "vivant",
+    "resume": "Garde du temple du Serpent d'Uruzal, armé d'une lance.",
+    "connu": [
+      "Les gardes du temple du Serpent ont une tête de reptile et se battent à la lance."
+    ],
+    "img": "img/pnj/garde-serpent.webp",
+    "attitude": "neutre",
+    "teinte": "#3a5a3a",
+    "alias": [
+      "gardes du temple du Serpent",
+      "garde du Serpent"
+    ],
+    "histoire": [],
+    "locked": true,
+    "pres": "img/presentations/garde-serpent.webp",
+    "ovl": "img/presentations/ovl/garde-serpent.webp"
   },
   {
     "id": "combat-contre-ahalkun",

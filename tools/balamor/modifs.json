@@ -137,12 +137,14 @@
       ],
       "attitude": "neutre",
       "histoire": [],
-      "img": "img/pnj/onaya.webp",
+      "img": "img/pnj/onaya.webp?v=410",
       "citation": {
         "texte": "Trois. Vous êtes trois. Ça fait onze mois que je n'ai pas eu trois. Asseyez-vous, la soupe est chaude et je meurs d'envie de savoir ce que vous faites ici.",
         "qui": "Onaya"
       },
-      "teinte": "#a8742a"
+      "teinte": "#a8742a",
+      "pres": "img/presentations/onaya.webp?v=410",
+      "ovl": "img/presentations/ovl/onaya.webp?v=410"
     }
   },
   "quete": {

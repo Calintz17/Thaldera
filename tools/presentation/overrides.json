@@ -42,5 +42,31 @@
   },
   "mere-de-la-toile": {
     "sous": "Elle a du réseau"
+  },
+  "clients-auberge": {
+    "titre": "Clients de l'auberge",
+    "sous": "Just chillin'",
+    "paysage": "img/paysages/uruzal/auberge.webp",
+    "cote": "gauche"
+  },
+  "loxam": {
+    "titre": "Loxam",
+    "sous": "Ancien chasseur",
+    "paysage": "img/paysages/uruzal/auberge.webp"
+  },
+  "garde-de-la-raffinerie": {
+    "titre": "Garde de la raffinerie",
+    "sous": "Armored up",
+    "paysage": "img/paysages/uruzal/raffinerie.webp"
+  },
+  "garde-de-la-ville": {
+    "titre": "Garde de la ville",
+    "sous": "Ronde des quais",
+    "paysage": "img/paysages/uruzal/arrivee.webp"
+  },
+  "garde-serpent": {
+    "titre": "Garde Serpent",
+    "sous": "Sang froid",
+    "paysage": "img/paysages/uruzal/temple-du-serpent.webp"
   }
 }
