@@ -51,6 +51,7 @@ with sync_playwright() as p:
     enter_mj(page); page.evaluate("document.querySelectorAll('.sc-ov,.mj-ov').forEach(e=>e.style.display='none')")
     page.evaluate("(()=>{const h=document.createElement('div');h.style.cssText='position:fixed;inset:0;z-index:2147483000';document.body.appendChild(h);__vtt.mount(h);__vtt.setMap({id:'tm',src:'img/cartes/agran.webp',title:'t'})})()"); page.wait_for_timeout(2500)
     cnt = lambda i: page.evaluate(f"document.querySelectorAll('.vtt-tk[data-id={i}] .vtt-dk').length")
+    check('crane central absent tant que vivant', page.evaluate("!document.querySelector('.vtt-tk[data-id=te] .vtt-dsk svg')"))
     check('ennemi a 0 PV : cinq cases', cnt('te') == 5, str(cnt('te')))
     check('invocation, sans PV, clone : aucune case', cnt('ts') == 0 and cnt('tn') == 0 and cnt('tc') == 0, str([cnt('ts'), cnt('tn'), cnt('tc')]))
     for k in 'hhh':
@@ -59,5 +60,6 @@ with sync_playwright() as p:
     check('ennemi : 3 coeurs = 1 PV', cnt('te') == 5)
     page.wait_for_timeout(4600)
     check('ennemi : cases retirees', cnt('te') == 0, str(cnt('te')))
+    page.evaluate("(()=>{const t=document.querySelector('.vtt-tk[data-id=te]');})()")
     check('aucune erreur JS (ennemi)', not errs, str(errs)); b.close()
 print('ECHEC' if fails else 'OK', fails)

@@ -512,3 +512,7 @@ video.vtt-img { object-fit: fill; }
 .vtt-dsp .dg button svg { width: 40px; height: 40px; color: #d8b56a; }
 .vtt-dsp .dg button.ok { border-color: #5fa86a; } .vtt-dsp .dg button.ko { border-color: #d63a3a; }
 .vtt-dsp .dg button:hover, .vtt-dsp .dg button:focus-visible { background: #192430; outline: none; }
+
+.vtt-dsk { position: absolute; left: 50%; top: 50%; width: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); display: none; pointer-events: none; z-index: 5; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .8)); }
+.vtt-tk.dead .vtt-dsk { display: block; }
+.vtt-dsk svg { width: 100%; height: 100%; display: block; }

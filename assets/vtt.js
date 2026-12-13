@@ -1112,7 +1112,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const d = t.d; if (d.mur && d.fr === .96) d.fr = .92;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
-        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><span class="vtt-ds"></span><i class="vtt-rz" title="Redimensionner"></i><i class="vtt-cn" data-c="tl"></i><i class="vtt-cn" data-c="tr"></i><i class="vtt-cn" data-c="bl"></i><i class="vtt-cn" data-c="br"></i><i class="vtt-ro" title="Pivoter"></i><span class="vtt-fl"></span>';
+        el.innerHTML = '<img alt="" draggable="false"><span class="vtt-nm"></span><span class="vtt-hp"><b class="hp"><i></i><s></s><em></em></b><b class="tp"><i></i><em></em></b></span><span class="vtt-st"></span><span class="vtt-ds"></span><span class="vtt-dsk"></span><i class="vtt-rz" title="Redimensionner"></i><i class="vtt-cn" data-c="tl"></i><i class="vtt-cn" data-c="tr"></i><i class="vtt-cn" data-c="bl"></i><i class="vtt-cn" data-c="br"></i><i class="vtt-ro" title="Pivoter"></i><span class="vtt-fl"></span>';
         tks.appendChild(el); els.set(id, el);
       }
       const im = $('img', el), sr = srcOf(d); if (im.getAttribute('src') !== sr) im.src = sr;
@@ -1131,6 +1131,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         const dead = isDead(d), show = dsOk(d) && (isDown(d) || up), q = dsQ(d), act = show && !dead && !up && (d.pj || gm) ? q.length : -1;
         const key = show ? (dead ? 'D' : q.join('')) + (up ? 'u' : '') : '';
         el.classList.toggle('dead', dead);
+        { const sk = $('.vtt-dsk', el); if (sk && sk.dataset.d !== String(dead)) { sk.dataset.d = String(dead); sk.innerHTML = dead ? DS_SK : ''; } }
         if (el._dk !== key) {
           const prev = el._dq, fresh = prev == null ? 99 : prev;
           dsEl.innerHTML = show ? [0, 1, 2, 3, 4].map(i => { const k = dead ? 's' : (q[i] || ''); return `<i class="vtt-dk${k ? ' ' + k : ''}${i === act ? ' act' : ''}${k && i >= fresh ? ' pu' : ''}" data-i="${i}">${k === 'h' ? DS_HT : k === 's' ? DS_SK : ''}</i>`; }).join('') : '';
