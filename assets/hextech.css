@@ -825,7 +825,7 @@ html[data-ui-theme] .qwin header h2,html[data-ui-theme] .ehead h2,html[data-ui-t
 html[data-ui-theme] .lp-sheet,html[data-ui-theme] .lp-body,html[data-ui-theme] .lp-mini-sheet,html[data-ui-theme] .lp-dmwrap {--lp-bg:var(--td-bg);--lp-card:var(--td-surface);--lp-card2:var(--td-raised);--lp-line:var(--td-softline);--lp-gold:var(--td-gold-ink);--lp-mut:var(--td-muted);--lp-muted:var(--td-muted);--hud-panel:var(--td-surface);--hud-ink:var(--td-text);--hud-dim:var(--td-muted);--body:'Inter',system-ui,sans-serif;color:var(--td-text);}
 html[data-ui-theme] .lp-ident h1,html[data-ui-theme] .lp-hero h1,html[data-ui-theme] .lp-ars-head h2,html[data-ui-theme] .lp-pop h3,html[data-ui-theme] .lp-tip h3 {font-family:'Source Serif 4',Georgia,serif;color:var(--td-text);}
 html[data-ui-theme] .lp-block,html[data-ui-theme] .lp-dmcard,html[data-ui-theme] .lp-hudcard,html[data-ui-theme] .lp-tile,html[data-ui-theme] .lp-mb,html[data-ui-theme] .mj-q,html[data-ui-theme] .mj-pick,html[data-ui-theme] .mj-music,html[data-ui-theme] .mj-init {border-color:var(--td-softline);border-radius:5px;}
-html[data-ui-theme] .lp-block,html[data-ui-theme] .lp-dmcard,html[data-ui-theme] .mj-q,html[data-ui-theme] .mj-pick,html[data-ui-theme] .mj-music,html[data-ui-theme] .mj-init {background-color:var(--td-surface);}
+html[data-ui-theme] .lp-block,html[data-ui-theme] .lp-dmcard,html[data-ui-theme] .mj-q,html[data-ui-theme] .mj-pick,html[data-ui-theme] .mj-music,html[data-ui-theme] .mj-msg,html[data-ui-theme] .mj-init {background-color:var(--td-surface);}
 html[data-ui-theme] .lp-tabs,html[data-ui-theme] .mj-tabs,html[data-ui-theme] .mj-mode,html[data-ui-theme] .sc-tabs {background:var(--td-field);border-color:var(--td-softline);border-radius:5px;}
 html[data-ui-theme] .lp-tabs button,html[data-ui-theme] .mj-tabs button,html[data-ui-theme] .mj-mode button,html[data-ui-theme] .sc-tabs button {color:var(--td-text);border-radius:4px;}
 html[data-ui-theme] .lp-tabs button.on,html[data-ui-theme] .mj-tabs button.on,html[data-ui-theme] .mj-mode button.on,html[data-ui-theme] .sc-tabs button.on,html[data-ui-theme] .efilter.active,html[data-ui-theme] .lp-chip.on {background:var(--td-selected);color:var(--td-selected-ink);border-color:var(--td-gold);box-shadow:inset 0 -2px var(--td-gold);}
@@ -1462,10 +1462,10 @@ html[data-ui-theme] {
  --hx-title-inset:24px;
  --hx-engraved-title-inset:34px;
 }
-html[data-ui-theme] :is(.qwin > header,.ewin .ehead,.sc-shop .sc-shh,.mj-pane > .bh,.mj-pick > .bh,.mj-music > .bh) {
+html[data-ui-theme] :is(.qwin > header,.ewin .ehead,.sc-shop .sc-shh,.mj-pane > .bh,.mj-pick > .bh,.mj-music > .bh,.mj-msg > .bh) {
  padding-inline-start:var(--hx-title-inset)
 }
-html[data-ui-theme] :is(.mj-pane > .bh,.mj-pick > .bh,.mj-music > .bh,.vtt-pop > .pg:first-child,.vtt-drawer > .pg:first-child) {
+html[data-ui-theme] :is(.mj-pane > .bh,.mj-pick > .bh,.mj-music > .bh,.mj-msg > .bh,.vtt-pop > .pg:first-child,.vtt-drawer > .pg:first-child) {
  padding-inline-start:var(--hx-engraved-title-inset)
 }
 html[data-ui-theme] .mj-init.float .bh > span {

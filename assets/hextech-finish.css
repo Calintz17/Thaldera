@@ -7,7 +7,7 @@ html[data-ui-theme] {
 }
 
 /* 1. Cadre gravé : un seul gabarit. --fb = fond, --ring = filet intérieur */
-html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn)) {
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-msg,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn)) {
   --fb:var(--panel);--ring:var(--panel-in);
   position:relative;isolation:isolate;
   border:1px solid var(--hx-frame-edge);border-radius:0;
@@ -25,7 +25,7 @@ html[data-ui-theme] :is(.lp-mini-sheet .lp-mb,.lp-block,.lp-att)::after {content
 /* 2. Titres : une seule voix (serif, petites capitales dorées) */
 html[data-ui-theme] :is(
   .lp-block > h3,.lp-lvh,.lp-mb > h3:first-child,.lp-att > h3,.lp-combatleft > h3,.lp-primary .lp-srow > h3,
-  .mj-pick > .bh,.mj-music > .bh,.mj-init > .bh,.mj-init .bh > span,.vtt-pop > .pg:first-child,.vtt-drawer > .pg:first-child,
+  .mj-pick > .bh,.mj-music > .bh,.mj-msg > .bh,.mj-init > .bh,.mj-init .bh > span,.vtt-pop > .pg:first-child,.vtt-drawer > .pg:first-child,
   .lp-pop > h3,.sc-sh > span,.qwin > header,.ewin .ehead) {
   font-family:'Source Serif 4',Georgia,serif;font-size:13px;font-weight:700;line-height:1.25;
   letter-spacing:.04em;text-transform:uppercase;color:var(--hx-title);
@@ -35,12 +35,12 @@ html[data-ui-theme] :is(.lp-block > h3,.lp-lvh,.lp-mb > h3:first-child,.lp-att >
 }
 
 /* en-têtes de cadre : pas de bandeau, texte décalé pour laisser voir le coin gravé */
-html[data-ui-theme] :is(.mj-pick > .bh,.mj-music > .bh,.lp-mini-sheet .lp-mb > h3:first-child,.lp-block > h3,.lp-att > h3) {
+html[data-ui-theme] :is(.mj-pick > .bh,.mj-music > .bh,.mj-msg > .bh,.lp-mini-sheet .lp-mb > h3:first-child,.lp-block > h3,.lp-att > h3) {
   background:none!important;border:0!important;box-shadow:none!important;
   margin:0 0 8px;padding:5px 12px 5px 38px!important;min-height:26px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
-html[data-ui-theme] :is(.mj-pick,.mj-music) {display:flex;flex-direction:column;overflow:hidden;padding:6px 8px 8px}
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-msg) {display:flex;flex-direction:column;overflow:hidden;padding:6px 8px 8px}
 html[data-ui-theme] .lp-mini-sheet .lp-mb,html[data-ui-theme] .lp-att {padding:10px 12px 12px}
 html[data-ui-theme] .lp-block:not(.lp-att) {padding:10px 14px 12px}
 html[data-ui-theme] .lp-block:not(.lp-att) > h3:first-child {margin-bottom:6px}
@@ -54,11 +54,11 @@ html[data-ui-theme] .mj-side .mj-pane.tour {padding:6px;overflow:hidden}
 html[data-ui-theme] .mj-side .mj-pane.tour iframe,html.lp-embed body,html.lp-embed[data-ui-theme] {background:transparent!important}
 html[data-ui-theme] .mj-board .mj-qb {background:none}
 /* contenu des cadres MJ : un panneau interne #111A25 */
-html[data-ui-theme] :is(.mj-pick .sc-gb,.mj-music .mj-qb) {background:none;border:0;padding:0 4px 2px;gap:6px}
+html[data-ui-theme] :is(.mj-pick .sc-gb,.mj-music .mj-qb,.mj-msg .mj-qb) {background:none;border:0;padding:0 4px 2px;gap:6px}
 html[data-ui-theme] .mj-pick .sc-list,html[data-ui-theme] .mj-music .mj-tl {
   background:var(--panel-in);border:1px solid #2a3340;border-radius:0;padding:2px;gap:0
 }
-html[data-ui-theme] :is(.mj-pick,.mj-music) :is(input,select,.cs-b) {background:var(--panel-in);border-color:#3b4350}
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-msg) :is(input,select,textarea,.cs-b) {background:var(--panel-in);border-color:#3b4350}
 html[data-ui-theme] .mj-pick .sc-tabs {background:none;border:0;padding:0;gap:4px}
 
 /* 4. Listes : panneau simple, lignes compactes sans effet bouton */
@@ -141,7 +141,7 @@ html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {
   color:var(--hx-title)!important;font:700 13px/1.25 'Source Serif 4',Georgia,serif!important;letter-spacing:.04em!important;text-transform:uppercase!important
 }
 html[data-ui-theme] .lp-mini-sheet .lp-mb > h3:first-child > span {font-weight:400!important;font-family:'Inter',system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:#a9a08c!important;font-size:11px!important}
-html[data-ui-theme] :is(.lp-mini-sheet,.lp-dmcard,.mj-pick,.mj-music) :is(button,input,select,textarea,.lp-pcoin,[class*="tile"]) {border-radius:0!important}
+html[data-ui-theme] :is(.lp-mini-sheet,.lp-dmcard,.mj-pick,.mj-music,.mj-msg) :is(button,input,select,textarea,.lp-pcoin,[class*="tile"]) {border-radius:0!important}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoins {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin-bottom:8px}
 html[data-ui-theme] .lp-mini-sheet .lp-mb.gold .lp-pcoin {
   display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:auto auto!important;
@@ -279,7 +279,7 @@ html.lp-embed[data-ui-theme] .lp-dmcard .lp-dmh {padding-bottom:0}
 html[data-ui-theme] .mj-board .mj-mid .mj-pick,html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:1 1 0!important;height:auto!important;min-height:250px}
 html[data-ui-theme] :is(.lp-stats,.lp-dmcard,.wcrest:not(.locked)) {--fb:var(--panel);--ring:var(--panel-in)}
 html[data-ui-theme] .wcrest.locked {--fb:#12171d;--ring:#0e1319}
-html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn),.lp-stats,.lp-dmcard,.wcrest) {
+html[data-ui-theme] :is(.mj-pick,.mj-music,.mj-msg,.mj-pane.tour,.lp-att,.lp-mini-sheet .lp-mb,.lp-block:not(.lp-att):not(.lp-armor-worn),.lp-stats,.lp-dmcard,.wcrest) {
   position:relative;isolation:isolate;border:1px solid var(--hx-frame-edge)!important;border-radius:0!important;
   box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 4px var(--hx-frame-ring)!important;
   background:

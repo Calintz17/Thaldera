@@ -11,6 +11,7 @@ Prerequis : `pip install playwright pillow`, Chrome installe (variable `CHROME`,
 | `spellfx.py [dossier]` | Anneau de lancement (element, taille, au-dessus du token), soin declenche par les PV, zones de sorts (forme, taille, element, centre, remplacement, concentration, rounds, empilement), droits du joueur sur sa zone | tout OK |
 | `tablet.py [dossier]` | iPad portrait et paysage, tactile : debordements sur l'accueil et les fiches, bouton Lancer, detail d'un sort | 0 debordement, cible >= 36 px |
 | `tablet_vtt.py [dossier]` | iPad, table de jeu cote joueur : token et carte deplacables au doigt, effet de sort, meteo, boutons d'outils | tout OK |
+| `message.py <dossier>` | Message MJ vers joueur : popup centré avec croix rouge, ciblage par fiche, message fermé non réaffiché, texte brut, envoi depuis le poste MJ | tout OK |
 | `kpi.py <etiquette> <url>` | Requetes, poids transfere par type, LCP, tas, noeuds (accueil, Liveplay, mobile 3G) | comparer deux versions |
 
 Seuils de `stress_vtt.py` proposes, pas contractuels. Limites : Chrome headless local, pas de test iOS, pas de multi-clients reels (voir `audit/AUDIT_V400.md`).

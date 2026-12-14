@@ -55,7 +55,7 @@
   const me = () => LS.get('lp-me');
   const $ = (s, r) => (r || document).querySelector(s);
 
-  let pickEl = null, musEl = null, iniEl = null, mode = LS.get('lp-gm-mode') === 'map' ? 'map' : 'assets', lastKind = '', LIB = [], CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, boardEl = null, reBtn = null, full = false;
+  let pickEl = null, musEl = null, msgEl = null, iniEl = null, mode = LS.get('lp-gm-mode') === 'map' ? 'map' : 'assets', lastKind = '', LIB = [], CFG = null, sb = null, scene = {}, rev = -1, closed = false, ovEl = null, gmEl = null, boardEl = null, reBtn = null, full = false;
 
   /* ---------- identite : joueur ou MJ ---------- */
   function trackWho() {
@@ -81,8 +81,8 @@
   async function refetch() {
     if (!sb) return;
     try {
-      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init', 'timer']);
-      (data || []).forEach(r => r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : r.id === 'timer' ? applyTimer(r) : apply(r));
+      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init', 'timer', 'msg']);
+      (data || []).forEach(r => r.id === 'msg' ? applyMsg(r) : r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : r.id === 'timer' ? applyTimer(r) : apply(r));
     } catch (e) { /* ignore */ }
   }
   async function connect() {
@@ -92,8 +92,8 @@
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
       if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
-      await refetch();
-      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
+      await refetch(); paintMsg();
+      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'msg' ? applyMsg(p.new) : p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
       setInterval(() => { if (!document.hidden) refetch(); }, 20000);
       if (ovEl) renderSide();
@@ -284,6 +284,52 @@
   // Les navigateurs exigent un geste de l'utilisateur : le premier clic relance la lecture bloquée.
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (locked) { locked = false; syncAudio(); } }, { capture: true }));
 
+  /* ---------- message du MJ a un joueur ---------- */
+  /* Le MJ ecrit un texte et choisit un joueur (ou tous) : il s'affiche au milieu de l'ecran du joueur jusqu'a ce qu'il ferme la croix rouge.
+     Etat dans live_scene (id 'msg', fonction msg_set). Un message deja ferme ne revient pas, un message vieux de plus de 15 minutes n'apparait pas a la reconnexion. */
+  let msgRev = -1, msgPop = null;
+  const MSG_SEEN = 'lp-msg-seen', MSG_OPEN = 'lp-gm-msg', MSG_TO = 'lp-gm-mto';
+  const MSG_HTML = '<header class="bh"><button type="button" class="mj-msgt" data-g="mmtoggle" aria-expanded="false"><span>Message à un joueur</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>'
+    + '<div class="mj-qb mj-msgb" hidden><textarea id="mj-mt" rows="4" maxlength="1500" placeholder="Écris ton message. Il s\'affichera au milieu de l\'écran du joueur."></textarea><div class="mj-msgr"><select id="mj-mto" aria-label="Destinataire"></select><button type="button" class="mj-msend" data-g="msend">Envoyer</button></div></div>';
+  function closeMsg() { if (msgPop) { LS.set(MSG_SEEN, msgPop.dataset.id); msgPop.remove(); msgPop = null; } }
+  function showMsg(d) {
+    if (msgPop) msgPop.remove();
+    const o = document.createElement('div'); o.className = 'sc-msg'; o.dataset.id = String(d.id || d.at || '');
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Message du MJ');
+    o.innerHTML = '<div class="sc-msg-card"><button type="button" class="sc-msg-x" aria-label="Fermer le message"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Message du MJ</h3><p></p></div>';
+    $('p', o).textContent = String(d.text || '');
+    $('.sc-msg-x', o).addEventListener('click', closeMsg);
+    document.body.appendChild(o); msgPop = o; $('.sc-msg-x', o).focus();
+  }
+  function applyMsg(r) {
+    if (!r || r.rev === msgRev) return;
+    msgRev = r.rev;
+    const d = r.data || {};
+    if (isGM() || !d.text) return;
+    if (d.to !== 'all' && d.to !== me()) return;
+    if (d.at && Date.now() - d.at > 900000) return;
+    if (LS.get(MSG_SEEN) === String(d.id || d.at || '')) return;
+    showMsg(d);
+  }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && msgPop) closeMsg(); });
+  function paintMsg() {
+    if (!msgEl) return;
+    const open = LS.get(MSG_OPEN) === '1', chars = (CFG && CFG.chars) || [], cur = LS.get(MSG_TO) || (chars[0] && chars[0].id) || 'all';
+    $('.mj-msgt', msgEl).setAttribute('aria-expanded', String(open));
+    msgEl.classList.toggle('open', open); $('.mj-msgb', msgEl).hidden = !open;
+    $('#mj-mto', msgEl).innerHTML = chars.map(c => `<option value="${esc(c.id)}"${cur === c.id ? ' selected' : ''}>${esc(c.court || c.n || c.id)}</option>`).join('') + `<option value="all"${cur === 'all' ? ' selected' : ''}>Tous les joueurs</option>`;
+  }
+  async function sendMsg() {
+    if (!sb) return toast('Hors ligne');
+    const ta = $('#mj-mt', msgEl), to = $('#mj-mto', msgEl).value || 'all', text = (ta.value || '').trim();
+    if (!text) return toast('Écris un message d\'abord');
+    const { data, error } = await sb.rpc('msg_set', { p_data: { to, text, id: Date.now() } });
+    if (error) return toast('Envoi impossible : ' + error.message);
+    msgRev = data; ta.value = '';
+    const c = ((CFG && CFG.chars) || []).find(x => x.id === to);
+    toast('Message envoyé à ' + (to === 'all' ? 'tous les joueurs' : (c ? (c.court || c.n) : to)));
+  }
+
   /* ---------- mode MJ : bascule et tableau de bord ---------- */
   const SEL_KEY = 'lp-gm-sel';
   const sel = () => { try { return JSON.parse(LS.get(SEL_KEY) || '{}'); } catch (e) { return {}; } };
@@ -319,7 +365,7 @@
     if (isGM() && onBoard()) openBoard(); else closeBoard();
     show();
   }
-  function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.unmountLite) V.unmountLite(boardEl); if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = pickEl = musEl = iniEl = null; document.body.classList.remove('mj-open'); } }
+  function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.unmountLite) V.unmountLite(boardEl); if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = pickEl = musEl = iniEl = msgEl = null; document.body.classList.remove('mj-open'); } }
   function openBoard() {
     if (boardEl) return;
     if (!CX() || !CX().DB.length) { setTimeout(() => { if (isGM() && onBoard()) openBoard(); }, 400); return; }
@@ -338,6 +384,7 @@
       <aside class="mj-side"><div class="mj-pane tour"><div class="bh"><span>Personnages</span></div><iframe title="Tour de contrôle des personnages" src="${esc(base)}#/live/dm?embed=1"></iframe></div></aside>`;
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
+    msgEl = document.createElement('section'); msgEl.className = 'mj-msg'; msgEl.innerHTML = MSG_HTML; paintMsg();
     iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh" tabindex="0" aria-label="Déplacer l’initiative avec les flèches"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
     iniEl.classList.toggle('edit', LS.get('lp-ini-edit') === '1'); iniDrag();
     document.body.appendChild(boardEl);
@@ -345,11 +392,12 @@
     gmEl = pickEl; layout();
     boardEl.addEventListener('click', onGMClick);
     boardEl.addEventListener('input', ev => { if (ev.target.id === 'sc-q') { setSel({ q: ev.target.value }); paintList(); } if (ev.target.id === 'mj-mq') { mq = ev.target.value; paintMusic(true); } });
-    boardEl.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.i === 'nm') addManual(); });
+    boardEl.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.i === 'nm') addManual(); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target.id === 'mj-mt') { ev.preventDefault(); sendMsg(); } });
     boardEl.addEventListener('change', ev => {
       const t = ev.target;
       if (t.id === 'sc-file') { doUpload([...t.files]); t.value = ''; return; }
       if (t.dataset.i === 'v') { setInitVal(t.dataset.id, t.value); return; }
+      if (t.id === 'mj-mto') { LS.set(MSG_TO, t.value); return; }
     });
     boardEl.addEventListener('dragstart', ev => {
       const b = ev.target.closest && ev.target.closest('.sc-tok,.sc-tk'); if (!b) return;
@@ -368,6 +416,7 @@
     const map = mode === 'map', mid = $('.mj-mid', boardEl), stage = $('.mj-stage', boardEl);
     if (pickEl.parentNode !== mid) mid.appendChild(pickEl);
     if (musEl.parentNode !== mid) mid.appendChild(musEl);
+    if (msgEl && msgEl.parentNode !== mid) mid.appendChild(msgEl);
     if (iniEl.parentNode !== stage) stage.appendChild(iniEl);
     iniEl.classList.add('float'); iniPlace();
     boardEl.classList.toggle('m-map', map); boardEl.classList.toggle('m-assets', !map);
@@ -742,6 +791,8 @@
       if (window.matchMedia && matchMedia('(pointer: coarse)').matches && window.__vtt.armToken) { const on = window.__vtt.armToken(d); boardEl.querySelectorAll('.sc-tk.armed').forEach(x => x.classList.remove('armed')); if (on) b.classList.add('armed'); return; }
       return window.__vtt.addToken(d);
     }
+    if (a === 'mmtoggle') { LS.set(MSG_OPEN, LS.get(MSG_OPEN) === '1' ? '0' : '1'); paintMsg(); const t = $('#mj-mt', msgEl); if (t && LS.get(MSG_OPEN) === '1') t.focus(); return; }
+    if (a === 'msend') return sendMsg();
     if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: loopPref(), from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
     if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });
