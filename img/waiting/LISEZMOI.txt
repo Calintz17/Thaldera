@@ -1,0 +1,2 @@
+Assets du mini-jeu Waiting (assets/waiting.js). Villes city1 a city6 (800 x 150, enchainables dans n'importe quel ordre), obstacles ob_*.png (20 px de large),
+olyssane.png (atlas 5 x 2 de 40 x 44) : pack d'Astra, a ne pas redessiner ni lisser. sky.png, far.png, ground.png : ciel, mer au loin et ponton de jeu (y = 128).

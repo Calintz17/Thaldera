@@ -12,19 +12,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Alegreya+Sans:wght@400;500;600;700;800&family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
-  <script src="assets/codex-ui.js?v=412"></script>
+  <script src="assets/codex-ui.js?v=413"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/codex.css?v=412">
-  <link rel="stylesheet" href="assets/arcane-theme.css?v=412">
-  <link rel="stylesheet" href="assets/ios-mobile.css?v=412" media="(max-width: 860px)">
-  <link rel="stylesheet" href="assets/documents.css?v=412">
-  <link rel="stylesheet" href="assets/patch.css?v=412">
-  <link rel="stylesheet" href="assets/liveplay.css?v=412">
-  <link rel="stylesheet" href="assets/liveplay-icons.css?v=412">
-  <link rel="stylesheet" href="assets/scene.css?v=412">
-  <link rel="stylesheet" href="assets/vtt.css?v=412">
-  <link rel="stylesheet" href="assets/hextech.css?v=412">
-  <link rel="stylesheet" href="assets/hextech-finish.css?v=412">
+  <link rel="stylesheet" href="assets/codex.css?v=413">
+  <link rel="stylesheet" href="assets/arcane-theme.css?v=413">
+  <link rel="stylesheet" href="assets/ios-mobile.css?v=413" media="(max-width: 860px)">
+  <link rel="stylesheet" href="assets/documents.css?v=413">
+  <link rel="stylesheet" href="assets/patch.css?v=413">
+  <link rel="stylesheet" href="assets/liveplay.css?v=413">
+  <link rel="stylesheet" href="assets/liveplay-icons.css?v=413">
+  <link rel="stylesheet" href="assets/scene.css?v=413">
+  <link rel="stylesheet" href="assets/vtt.css?v=413">
+  <link rel="stylesheet" href="assets/hextech.css?v=413">
+  <link rel="stylesheet" href="assets/hextech-finish.css?v=413">
+  <link rel="stylesheet" href="assets/waiting.css?v=413">
 </head>
 <body>
 <header class="top">
@@ -41,9 +42,7 @@
     <a href="#/" data-nav="monde"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 21 12 12 21 3 12z M8 8l8 3-3 5-5-8z"/></svg><span>Atlas</span></a>
     <button type="button" id="ebtn" class="qbtn" aria-haspopup="dialog" aria-expanded="false"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v3m0 14v3M2 12h3m14 0h3 M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14z M12 8l3 4-3 4-3-4z"/></svg><span>Explorer</span></button>
     <button type="button" id="knowledgebtn" class="qbtn td-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="knowledgemenu"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 3 7v12l9-3 9 3V7z M12 4v12 M6 10l3-1m6 0 3 1"/></svg><span>Savoir</span><span class="caret" aria-hidden="true">&#9662;</span></button>
-    
-    
-    
+    <button type="button" id="wgbtn" class="qbtn" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10M7 21h10M8 3c0 5 3 6 4 9-1 3-4 4-4 9M16 3c0 5-3 6-4 9 1 3 4 4 4 9"/></svg><span>Waiting</span></button>
     <button type="button" id="pnbtn" class="qbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="pnmenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.500l5-5 5 5M7 14.500l5 5 5-5"/></svg><span>Patch note</span><span class="caret" aria-hidden="true">&#9662;</span></button>
     <button type="button" id="lpbtn" class="qbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="lpmenu"><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 21 12 12 21 3 12z M7 12h3l2-4 2 8 2-4h2"/></svg><span>Liveplay</span><span class="caret" aria-hidden="true">&#9662;</span></button>
     <button type="button" id="mjbtn" class="qbtn" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="codex-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v12H4z M8 17l-2 3m10-3 2 3 M10 8l5 3-5 3z"/></svg><span>Scène</span></button>
@@ -75,12 +74,13 @@
 <div id="dlog" class="qlog" role="dialog" aria-label="Documents retrouvés" hidden></div>
 
 <noscript><p style="padding:2rem">Le codex demande JavaScript.</p></noscript>
-<script src="assets/app.js?v=412"></script>
-<script src="assets/spellfx.js?v=412" defer></script>
-<script src="assets/fxzone.js?v=412" defer></script>
-<script src="assets/dice.js?v=412" defer></script>
-<script src="assets/vtt.js?v=412" defer></script>
-<script src="assets/scene.js?v=412" defer></script>
-  <script src="assets/shop.js?v=412" defer></script>
+<script src="assets/app.js?v=413"></script>
+<script src="assets/spellfx.js?v=413" defer></script>
+<script src="assets/fxzone.js?v=413" defer></script>
+<script src="assets/dice.js?v=413" defer></script>
+<script src="assets/vtt.js?v=413" defer></script>
+<script src="assets/scene.js?v=413" defer></script>
+  <script src="assets/shop.js?v=413" defer></script>
+  <script src="assets/waiting.js?v=413" defer></script>
 </body>
 </html>

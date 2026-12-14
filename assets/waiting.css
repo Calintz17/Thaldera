@@ -1,0 +1,49 @@
+/* Waiting : mini-jeu de course. Cadre hextech grave (meme gabarit que les panneaux MJ), cadre du top 3, croix de fermeture. */
+.wg[hidden] { display: none; }
+.wg { position: fixed; inset: 0; z-index: 9800; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(5, 8, 14, .76); }
+.wg-win { --wg-w: 800px; --fb: #171d24; --ring: #111a25; position: relative; box-sizing: border-box; width: calc(var(--wg-w) + 36px); max-width: 100%; max-height: 100%; overflow: auto; padding: 8px 18px 18px; color: #f4e4c5; font-family: 'Inter', system-ui, sans-serif;
+  border: 1px solid #ad8451; border-radius: 0; box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 0 4px #855e3b, 0 22px 60px rgba(0, 0, 0, .6); background: var(--fb); }
+html[data-ui-theme] .wg-win { border: 1px solid var(--hx-frame-edge, #ad8451); box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 0 4px var(--hx-frame-ring, #855e3b), 0 22px 60px rgba(0, 0, 0, .6);
+  background:
+    var(--hx-coin) left 4px top 4px/30px 30px no-repeat,
+    var(--hx-coin-br) right 4px bottom 4px/30px 30px no-repeat,
+    linear-gradient(90deg, transparent, #e0b87a 22%, #e0b87a 78%, transparent) left 0 top 0/100% 1px no-repeat,
+    linear-gradient(180deg, transparent, var(--fb)) left 0 top 1px/100% 56px no-repeat,
+    repeating-linear-gradient(135deg, #d9af731c 0 1px, transparent 1px 8px) left 0 top 1px/100% 56px no-repeat,
+    var(--fb); }
+.wg-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0 4px 34px; margin: 0 0 8px; min-height: 36px; }
+.wg-h span { font: 700 13px/1.25 'Source Serif 4', Georgia, serif; letter-spacing: .04em; text-transform: uppercase; color: var(--hx-title, #f0d7a3); }
+.wg-x { flex: none; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; border-radius: 0;
+  border: 1px solid #997548; box-shadow: inset 0 0 0 1px #080e17; background: linear-gradient(180deg, #26313a, #111923 53%, #141c25); color: #ffcbc0; }
+.wg-x:hover, .wg-x:focus-visible { background: linear-gradient(#5a2f2d, #2a1819); border-color: #e0707f; color: #fff; outline: none; }
+.wg-stage { position: relative; width: var(--wg-w); max-width: 100%; margin: 0 auto; background: #0a0f18; border: 1px solid #5e4930; box-shadow: inset 0 0 0 1px #090e15; line-height: 0; }
+.wg-stage canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; user-select: none; -webkit-user-select: none; max-width: 100%; }
+.wg-ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; line-height: 1.3; pointer-events: none; }
+.wg-ov[hidden] { display: none; }
+.wg-ov > * { pointer-events: auto; }
+.wg-t { margin: 0; padding: 0 10px; text-align: center; font: 700 clamp(15px, calc(var(--wg-w) / 22), 30px)/1.2 'Source Serif 4', Georgia, serif; letter-spacing: .04em; text-transform: uppercase; color: #f0d7a3; text-shadow: 0 2px 0 #0a0f18, 0 0 14px #0a0f18; }
+.wg-t:empty { display: none; }
+.wg-go { min-height: 40px; padding: 0 26px; cursor: pointer; border-radius: 0; border: 1px solid #e0b376; box-shadow: inset 0 0 0 1px #080e17; background: linear-gradient(#453723, #251f1a); color: #ffe7b6; font: 700 14px/1 'Inter', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.wg-go:hover:not(:disabled), .wg-go:focus-visible { filter: brightness(1.2); outline: 2px solid #e4ba78; outline-offset: 2px; }
+.wg-go:disabled { opacity: .55; cursor: default; }
+.wg-go[hidden] { display: none; }
+/* petit cadre du top 3, toujours affiche */
+.wg-hs { --fb: #171d24; --ring: #111a25; position: absolute; top: 8px; right: 8px; box-sizing: border-box; min-width: 11.5em; padding: .5em .9em .6em 1.9em; font-size: clamp(9px, calc(var(--wg-w) / 46), 15px); line-height: 1.25; color: #f4e4c5;
+  border: 1px solid #ad8451; border-radius: 0; box-shadow: inset 0 0 0 2px var(--ring), inset 0 0 0 3px #855e3b; background: #171d24ee; pointer-events: none; }
+html[data-ui-theme] .wg-hs { border: 1px solid var(--hx-frame-edge, #ad8451); box-shadow: inset 0 0 0 2px var(--ring), inset 0 0 0 3px var(--hx-frame-ring, #855e3b);
+  background:
+    var(--hx-coin) left 2px top 2px/1.7em 1.7em no-repeat,
+    var(--hx-coin-br) right 2px bottom 2px/1.7em 1.7em no-repeat,
+    linear-gradient(90deg, transparent, #e0b87a 22%, #e0b87a 78%, transparent) left 0 top 0/100% 1px no-repeat,
+    #171d24ee; }
+.wg-hs h4 { margin: 0 0 .3em; font: 700 .92em/1.2 'Source Serif 4', Georgia, serif; letter-spacing: .05em; text-transform: uppercase; color: var(--hx-title, #f0d7a3); }
+.wg-hs ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .1em; }
+.wg-hs li { display: grid; grid-template-columns: 1.3em 1fr auto; gap: .5em; align-items: baseline; font-size: 1em; }
+.wg-hs li b { color: #c19a5e; font-weight: 700; }
+.wg-hs li em { font-style: normal; font-weight: 700; color: #ffe7b6; font-variant-numeric: tabular-nums; }
+.wg-hs li.me span, .wg-hs li.me em { color: #ffd27a; }
+.wg-hs li.nil { opacity: .45; }
+.wg-foot { padding-right: 22px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin: 10px auto 0; width: var(--wg-w); max-width: 100%; font-size: 12px; line-height: 1.4; color: #a9a08c; }
+.wg-foot b { color: #ffe7b6; font-variant-numeric: tabular-nums; }
+#wgbtn[hidden] { display: none; }
+@media (max-width: 560px) { .wg { padding: 8px; } .wg-win { padding: 6px 10px 10px; } .wg-foot { font-size: 11px; } }

@@ -62,7 +62,7 @@
     const m = /^#\/live\/([^/?]+)/.exec(location.hash);
     if (!m) return;
     if (m[1] === 'dm') { setGM(true); return; }
-    if (!isGM()) { LS.set('lp-me', m[1]); if (ovEl) renderSide(); }
+    if (!isGM()) { LS.set('lp-me', m[1]); if (ovEl) renderSide(); window.dispatchEvent(new CustomEvent('codex:who')); }
   }
 
   /* ---------- connexion ---------- */
