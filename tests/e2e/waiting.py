@@ -110,6 +110,26 @@ with sync_playwright() as p:
     check('aucune exception (partie complete)', not errs, str(errs))
     b.close()
 
+    # 3b. plusieurs joueurs en meme temps : un score envoye par un autre arrive en direct, sans toucher a la scene du MJ
+    b, ctx, page = browser(p, gm=False, data={'live_scene': [SC]}, size=(1440, 900), dsf=1); errs = []
+    page.on('pageerror', lambda e: errs.append(str(e)[:160]))
+    page.add_init_script("localStorage.setItem('lp-me','jane')")
+    page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(1800)
+    page.click('#wgbtn'); page.wait_for_timeout(1200)
+    hs0 = page.inner_text('.wg-hs').replace('\n', ' ')
+    ov0 = page.evaluate("document.querySelectorAll('.sc-ov').length")
+    page.evaluate("window.__SBS.emit({new:{id:'waiting',rev:9,data:{philippa:31,jane:7,harfang:25,mj:20}}})"); page.wait_for_timeout(250)
+    hs1 = page.inner_text('.wg-hs').replace('\n', ' ')
+    check('score d\'un autre joueur recu en direct (fenetre ouverte)', hs0.index('MJ') < hs0.index('Philippa') and hs1.index('Philippa') < hs1.index('Harfang') < hs1.index('MJ') and '31' in hs1 and '25' in hs1, hs1)
+    check('la mise a jour des scores n\'ouvre aucune scene', page.evaluate("document.querySelectorAll('.sc-ov').length") == ov0)
+    page.evaluate("window.__SBS.emit({new:{id:'waiting',rev:10,data:{philippa:31,jane:7,harfang:25,mj:20}}})"); page.wait_for_timeout(100)
+    page.click('.wg-x'); page.wait_for_timeout(200)
+    page.evaluate("window.__SBS.emit({new:{id:'waiting',rev:11,data:{philippa:40,jane:7,harfang:25,mj:20}}})"); page.wait_for_timeout(100)
+    page.click('#wgbtn'); page.wait_for_timeout(900)
+    check('scores recus fenetre fermee, affiches a la reouverture', '40' in page.inner_text('.wg-hs'), page.inner_text('.wg-hs').replace('\n', ' '))
+    check('aucune exception (multi-joueurs)', not errs, str(errs))
+    b.close()
+
     # 4. petit ecran
     b, ctx, page = browser(p, mobile=True, gm=False, data={'live_scene': [SC]}, size=(390, 844), dsf=2); errs = []
     page.on('pageerror', lambda e: errs.append(str(e)[:160]))

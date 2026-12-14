@@ -46,17 +46,19 @@
 
   /* ---------- scores (Supabase, repli local) ---------- */
   const sb = () => { const H = window.__shopHost; try { return H && H.sb ? H.sb() : null; } catch (e) { return null; } };
+  // les scores ne font que monter : on fusionne en gardant le maximum de chacun, ce qui rend l'ordre d'arrivee des messages sans importance
+  const merge = d => { Object.keys(WHO).forEach(k => { const v = parseInt(d && d[k], 10) || 0; if (v > (scores[k] || 0)) scores[k] = v; }); };
   const localBest = () => parseInt(LS.get('wg-best-' + who()) || '0', 10) || 0;
   async function loadScores() {
     const c = sb();
-    if (c) { try { const { data } = await c.from('live_scene').select('data').eq('id', 'waiting').maybeSingle(); if (data && data.data) { scores = data.data; fetched = true; } } catch (e) { /* hors ligne */ } }
+    if (c) { try { const { data } = await c.from('live_scene').select('data').eq('id', 'waiting').maybeSingle(); if (data && data.data) { merge(data.data); fetched = true; } } catch (e) { /* hors ligne */ } }
     paintScores();
   }
   async function submit(n) {
     const me = who(); if (!me || n <= 0) return;
     if (n > localBest()) LS.set('wg-best-' + me, String(n));
     const c = sb();
-    if (c) { try { const { data } = await c.rpc('waiting_submit', { p_who: me, p_score: n }); if (data && typeof data === 'object') { scores = data; fetched = true; } } catch (e) { /* hors ligne */ } }
+    if (c) { try { const { data } = await c.rpc('waiting_submit', { p_who: me, p_score: n }); if (data && typeof data === 'object') { merge(data); fetched = true; } } catch (e) { /* hors ligne */ } }
     if (!fetched) scores = Object.assign({}, scores, { [me]: Math.max(scores[me] || 0, n) });
     paintScores();
   }
@@ -231,6 +233,7 @@
     b.addEventListener('click', () => { if (open) close(); else openGame(); });
     refreshBtn();
   }
+  window.addEventListener('codex:waiting', ev => { const d = ev.detail && ev.detail.data; if (d && typeof d === 'object') { merge(d); fetched = true; paintScores(); } });
   ['codex:gm', 'codex:who', 'hashchange', 'storage', 'focus'].forEach(e => window.addEventListener(e, refreshBtn));
   document.addEventListener('DOMContentLoaded', mount);
   mount(); [400, 1200, 3000].forEach(ms => setTimeout(() => { mount(); refreshBtn(); }, ms));
