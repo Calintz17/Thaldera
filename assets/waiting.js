@@ -10,7 +10,7 @@
   /* ---------- constantes de jeu (pixels logiques 400 x 150, sol a y = 128) ---------- */
   const VW = 400, VH = 150, GY = 128, PX = 52;
   const GRAV = 1164, JV = 320;                       // apex 44 px, 0,55 s en l'air
-  const V0 = 140, VMAX = 380, ACC = 7.8;            // vitesse du sol en px/s
+  const V0 = 140, ACC = 7.8;                        // vitesse du sol en px/s, sans plafond
   const OBS = ['barrel', 'double_barrel', 'crate', 'stacked_crates', 'small_cannonballs', 'large_cannonballs', 'crate_barrel', 'powder_keg'];
   const FR = { run: [[0, 0], [40, 0], [80, 0], [120, 0], [160, 0], [0, 44]], jump: [40, 44], hit: [80, 44], idle: [[120, 44], [160, 44]] };
 
@@ -158,7 +158,11 @@
     if (state === 'count') { cdT += dt; if (cdT >= 3 * .72) { state = 'run'; runBanner = .6; last = performance.now(); } travel += 28 * dt; return; }
     if (state === 'idle') { travel += 26 * dt; t += dt; return; }
     if (state === 'over') { overT += dt; return; }
-    t += dt; speed = Math.min(VMAX, V0 + ACC * t); const d = speed * dt; travel += d;
+    const n = Math.max(1, Math.ceil(speed * dt / 8));          // pas de 8 px au plus : pas de traversee d'obstacle a grande vitesse
+    for (let i = 0; i < n && state === 'run'; i++) step(dt / n);
+  }
+  function step(dt) {
+    t += dt; speed = V0 + ACC * t; const d = speed * dt; travel += d;
     if (runBanner > 0) runBanner -= dt;
     // physique du saut
     if (py > 0 || vy > 0) { py += vy * dt; vy -= GRAV * dt; if (py <= 0) { py = 0; vy = 0; if (jbuf > 0) { vy = JV; jbuf = 0; } } }
