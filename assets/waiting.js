@@ -10,7 +10,7 @@
   /* ---------- constantes de jeu (pixels logiques 400 x 150, sol a y = 128) ---------- */
   const VW = 400, VH = 150, GY = 128, PX = 52;
   const GRAV = 1164, JV = 320;                       // apex 44 px, 0,55 s en l'air
-  const V0 = 140, VMAX = 380, ACC = 6.5;            // vitesse du sol en px/s
+  const V0 = 140, VMAX = 380, ACC = 7.8;            // vitesse du sol en px/s
   const OBS = ['barrel', 'double_barrel', 'crate', 'stacked_crates', 'small_cannonballs', 'large_cannonballs', 'crate_barrel', 'powder_keg'];
   const FR = { run: [[0, 0], [40, 0], [80, 0], [120, 0], [160, 0], [0, 44]], jump: [40, 44], hit: [80, 44], idle: [[120, 44], [160, 44]] };
 
@@ -141,11 +141,11 @@
     const first = pick(OBS);
     // largeur de groupe franchissable en un saut (obstacle le plus haut = 26 px), marge de securite comprise
     const room = speed * tAbove(26 + 4) - 18;
-    let n = 1;
-    for (let k = 2; k <= 3; k++) { if (k * 20 + (k - 1) * 3 <= room && Math.random() < .6) n = k; else break; }
+    let n = 1; const pc = .25 + Math.random() * .55;
+    for (let k = 2; k <= 3; k++) { if (k * 20 + (k - 1) * 3 <= room && Math.random() < pc) n = k; else break; }
     for (let i = 0; i < n; i++) { const name = i ? pick(OBS) : first; obs.push({ name, x: VW + 12 + i * 23, w: 20, h: hOf(name), done: false }); }
     // distance jusqu'au groupe suivant : largeur du groupe + temps de saut + temps de reaction
-    nextAt = n * 20 + (n - 1) * 3 + 20 + speed * (.72 + Math.random() * .55);
+    nextAt = n * 20 + (n - 1) * 3 + 20 + speed * (.7 + Math.random() * 1.3);
   }
   function lose() {
     state = 'over'; overT = 0; vy = 0;
@@ -179,13 +179,13 @@
   /* ---------- rendu ---------- */
   function tile(im, off, y = 0) { const w = im.width; let x = -(((off % w) + w) % w); for (; x < VW; x += w) ctx.drawImage(im, x, y); }
   function city() {
-    const off = Math.floor(travel * .7), i0 = Math.floor(off / 800);
+    const off = Math.floor(travel * .35), i0 = Math.floor(off / 800);
     while (seq.length < i0 + 3) { const b = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - .5); if (seq.length && b[0] === seq[seq.length - 1]) b.push(b.shift()); seq.push(...b); }
     for (let i = i0, x = -(off % 800); x < VW; i++, x += 800) ctx.drawImage(imgs['c' + seq[i]], x, 0);
   }
   function draw() {
     ctx.clearRect(0, 0, VW, VH);
-    tile(imgs.sky, Math.floor(travel * .1)); tile(imgs.far, Math.floor(travel * .3)); city();
+    tile(imgs.sky, Math.floor(travel * .04)); tile(imgs.far, Math.floor(travel * .15)); city();
     tile(imgs.ground, Math.floor(travel));
     for (const o of obs) ctx.drawImage(imgs['o_' + o.name], Math.round(o.x), GY - o.h);
     let f;

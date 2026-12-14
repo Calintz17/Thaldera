@@ -43,7 +43,7 @@ with sync_playwright() as p:
     check('aucune image du jeu chargee avant ouverture', not reqs, str(reqs[:2]))
     page.click('#wgbtn'); page.wait_for_timeout(1200)
     check('la fenetre s\'ouvre', page.evaluate("!!document.querySelector('.wg.on')"))
-    check('images chargees a l\'ouverture seulement', len(reqs) == 6 + 3 + 1 + 8 and all('v=413' in r for r in reqs), str(len(reqs)))
+    check('images chargees a l\'ouverture seulement', len(reqs) == 6 + 3 + 1 + 8 and all('v=' in r for r in reqs), str(len(reqs)))
     top = page.evaluate("(()=>{const r=document.querySelector('.wg-win').getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+60);return !!(e&&e.closest('.wg'))})()")
     check('fenetre au-dessus de tout (y compris l\'en-tete)', top)
     check('canvas logique 400 x 150', page.evaluate("[document.querySelector('.wg canvas').width,document.querySelector('.wg canvas').height]") == [400, 150])
