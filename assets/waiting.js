@@ -185,13 +185,13 @@
   /* ---------- rendu ---------- */
   function tile(im, off, y = 0) { const w = im.width; let x = -(((off % w) + w) % w); for (; x < VW; x += w) ctx.drawImage(im, x, y); }
   function city() {
-    const off = Math.floor(travel * .35), i0 = Math.floor(off / 800);
+    const off = Math.floor(travel * .245), i0 = Math.floor(off / 800);
     while (seq.length < i0 + 3) { const b = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - .5); if (seq.length && b[0] === seq[seq.length - 1]) b.push(b.shift()); seq.push(...b); }
     for (let i = i0, x = -(off % 800); x < VW; i++, x += 800) ctx.drawImage(imgs['c' + seq[i]], x, 0);
   }
   function draw() {
     ctx.clearRect(0, 0, VW, VH);
-    tile(imgs.sky, Math.floor(travel * .04)); tile(imgs.far, Math.floor(travel * .15)); city();
+    tile(imgs.sky, Math.floor(travel * .028)); tile(imgs.far, Math.floor(travel * .105)); city();
     tile(imgs.ground, Math.floor(travel));
     for (const o of obs) ctx.drawImage(imgs['o_' + o.name], Math.round(o.x), GY - o.h);
     let f;
