@@ -397,11 +397,11 @@
   let mq = '';
   const ALBUMS = ['Balamor', 'Minauros', 'Dis', 'Roshen Buru', 'Havre Noir', 'Port Doëlan', 'Individuelle'];
   const ALK = 'lp-gm-album';
-  const albumOf = n => /^(\d+[.\s]+)?Balamor/i.test(n) ? 'Balamor' : /Minauros/i.test(n) ? 'Minauros' : /^Dis\b/.test(n) ? 'Dis' : /Roshen Buru/i.test(n) ? 'Roshen Buru' : /^Havre Noir/i.test(n) ? 'Havre Noir' : /^Port Do[eë]lan/i.test(n) ? 'Port Doëlan' : 'Individuelle';
+  const albumOf = n => /^(\d+[.\s]+)?(?:Balamor|Uruzal)\b/i.test(n) ? 'Balamor' : /Minauros/i.test(n) ? 'Minauros' : /^Dis\b/.test(n) ? 'Dis' : /Roshen Buru/i.test(n) ? 'Roshen Buru' : /^Havre Noir/i.test(n) ? 'Havre Noir' : /^Port Do[eë]lan/i.test(n) ? 'Port Doëlan' : 'Individuelle';
   const titleOf = n => {
     let t = n.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\((?:\d+(?:\.\d+)?x|\d)\)/g, '').replace(/^\d+[.\s]+\s*/, '').replace(/\s+/g, ' ').trim();
     const al = albumOf(n);
-    if (al !== 'Individuelle') { t = t.replace(/^(?:Hell\s*-\s*)?(?:Balamor|Dis|Minauros|Roshen Buru|Havre Noir|Port Do[eë]lan)\s*(?:-\s*)?/i, '').trim(); const m = /^\((.*)\)(.*)$/.exec(t); if (m) t = (m[1] + m[2]).trim(); }
+    if (al !== 'Individuelle') { t = t.replace(/^(?:Hell\s*-\s*)?(?:Balamor|Uruzal|Dis|Minauros|Roshen Buru|Havre Noir|Port Do[eë]lan)\s*(?:-\s*)?/i, '').trim(); const m = /^\((.*)\)(.*)$/.exec(t); if (m) t = (m[1] + m[2]).trim(); }
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : n;
   };
   async function loadTracks() {
