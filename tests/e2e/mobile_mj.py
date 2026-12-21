@@ -40,6 +40,17 @@ with sync_playwright() as p:
             page.screenshot(path=f'{OUT}/{tag}_effet.png')
             check(f'{tag} : onglet Effet cliquable', True)
         except Exception as e: check(f'{tag} : onglet Effet cliquable', False, str(e)[:80])
+        # recherche dans Filtrer sans continent choisi, puis diffusion du resultat au doigt
+        page.evaluate("document.querySelector('.mj-pick').scrollIntoView({block:'start'})"); page.wait_for_timeout(200)
+        page.tap('.mj-pick .sc-tabs button:text-is("PNJ")'); page.wait_for_timeout(300)
+        page.tap('#sc-q'); page.keyboard.type('almar', delay=30); page.wait_for_timeout(700)
+        n = page.evaluate("document.querySelectorAll('.mj-pick .sc-list [data-g=pnj]').length")
+        check(f'{tag} : Filtrer trouve un PNJ sans choisir de continent', n >= 1, str(n))
+        before = page.evaluate("(window.__SBS.rpcArgs||[]).length")
+        page.tap('.mj-pick .sc-list [data-g=pnj]'); page.wait_for_timeout(900)
+        sent = page.evaluate("(window.__SBS.rpcArgs||[]).slice(%d).map(x=>x[0])" % before)
+        check(f'{tag} : toucher le resultat diffuse la scene', any('scene' in str(x) for x in sent), str(sent))
+        page.fill('#sc-q', '')
         # barre de boutons du haut : defile
         nv = page.evaluate("(()=>{const n=document.querySelector('.top .nav');n.scrollLeft=0;const a=[n.clientWidth,n.scrollWidth];n.scrollLeft=200;return a.concat([n.scrollLeft])})()")
         check(f'{tag} : boutons du haut sur une ligne qui defile', nv[1] > nv[0] and nv[2] > 0 and page.evaluate(R, '.top .nav')['h'] <= 40, str(nv))

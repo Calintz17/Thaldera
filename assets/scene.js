@@ -753,10 +753,11 @@
       list.innerHTML = Object.keys(g).map(r => `<section><h4>${esc(r)}</h4>${g[r].map(d => `<button type="button" class="sc-pnj sc-doc${scene.k === 'doc' && scene.id === d.id ? ' live' : ''}" data-g="doc" data-id="${esc(d.id)}"><img loading="lazy" decoding="async" src="${esc(d.pages[0])}" alt=""><span class="t"><b>${esc(d.titre)}</b><small>, ${esc(d.type)}${d.pages.length > 1 ? ' (' + d.pages.length + ' pages)' : ''}</small></span></button>`).join('')}</section>`).join('') || '<p class="sc-empty">Aucun document ici.</p>';
       return;
     }
-    if (!node) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville.</p>'; return; }
+    /* sans continent choisi, un nom tape dans Filtrer cherche dans tout le monde */
+    if (!node && !(s.q || '').trim()) { list.innerHTML = '<p class="sc-empty">Choisis un continent, une région, puis une ville, ou tape un nom dans Filtrer.</p>'; return; }
     const q = (s.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const fit = t => !q || String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
-    const places = descendants(node);
+    const places = node ? descendants(node) : [...new Map(cx.DB.filter(e => e.type === 'continent' && !e.locked).flatMap(descendants).map(e => [e.id, e])).values()];
     if (s.tab === 'land') {
       /* une seule grille carree (3 par ligne), rangee par lieu, titre dans la vignette */
       const cells = places.filter(p => p.galerie && p.galerie.some(g => !/jeu-bulak/.test(g.img)) && fit(p.nom)).flatMap(p => p.galerie.map((g, i) => /jeu-bulak/.test(g.img) ? '' : `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(p.nom + (g.legende ? ' : ' + g.legende : ''))}"><img loading="lazy" decoding="async" src="${esc(g.img)}" alt=""><span>${esc(g.legende || p.nom)}</span></button>`));
