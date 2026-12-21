@@ -124,18 +124,47 @@
     if (boardEl) paintBoard();
     if (isGM() && onBoard()) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
     if (isGM() && slides().length) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
-    if (!slides().length) { closeOv(); if (reBtn) reBtn.hidden = true; return; }
+    if (!slides().length) { if (ovEl && fsOn() && !isGM()) { paint(); return; } closeOv(); if (reBtn) reBtn.hidden = true; return; }
     if (closed) { closeOv(); if (reBtn) reBtn.hidden = false; return; }
     if (reBtn) reBtn.hidden = true;
     if (!ovEl) buildOv();
     paint();
   }
-  function closeOv() { const V = window.__vtt; if (V && V.unmountLite && ovEl) V.unmountLite(ovEl); if (V && ovEl && V.host() && ovEl.contains(V.host())) V.unmount(); if (ovEl) { ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
+  function closeOv() { const V = window.__vtt; if (V && V.unmountLite && ovEl) V.unmountLite(ovEl); if (V && ovEl && V.host() && ovEl.contains(V.host())) V.unmount(); if (ovEl) { if (tEl && ovEl.contains(tEl)) document.body.appendChild(tEl); ovEl.remove(); ovEl = null; } document.body.classList.remove('sc-open'); }
+  /* ---------- plein ecran de la scene (v418) : image, effets, tokens, sans aucun menu ---------- */
+  const FS_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+  const FS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>';
+  const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const FSBTN = '<button type="button" class="sc-fs" data-sc="fs" aria-label="Plein écran" aria-pressed="false" title="Plein écran (Échap pour quitter)"' + (FS_OK ? '' : ' hidden') + '>' + FS_IN + '</button>';
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const fsOn = () => !!(ovEl && fsEl() === ovEl);
+  function fsToggle() {
+    if (!ovEl) return;
+    if (fsOn()) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const p = x.call(document); if (p && p.catch) p.catch(() => {}); } return; }
+    const r = ovEl.requestFullscreen || ovEl.webkitRequestFullscreen;
+    if (!r) return toast('Plein écran indisponible sur ce navigateur');
+    const p = r.call(ovEl, { navigationUI: 'hide' });
+    if (p && p.catch) p.catch(() => toast('Plein écran refusé par le navigateur'));
+  }
+  function onFsChange() {
+    const on = fsOn();
+    if (ovEl) {
+      ovEl.classList.toggle('fs', on);
+      ovEl.querySelectorAll('.sc-fs').forEach(b => { b.innerHTML = on ? FS_OUT : FS_IN; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); b.title = on ? 'Quitter le plein écran (Échap)' : 'Plein écran (Échap pour quitter)'; });
+      if (on && ovEl._wake) ovEl._wake();
+    }
+    if (tEl) (on ? ovEl : document.body).appendChild(tEl);
+    sizeFrame(); window.dispatchEvent(new Event('resize'));
+    if (ovEl && isMap()) setTimeout(() => { const f = ovEl && $('.vtt-tools [data-t="fit"]', ovEl); if (f) f.click(); }, 150);
+    if (ovEl && !on) show();
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
   function buildOv() {
     ovEl = document.createElement('div');
     ovEl.id = 'sc-ov';
     ovEl.className = 'sc-ov' + (full ? ' full' : '') + (isGM() ? ' gm' : '');
-    ovEl.innerHTML = '<div class="sc-main"><div class="sc-vtt"></div><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div></div></div><aside class="sc-side"></aside><div class="sc-xs"><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button><button type="button" class="sc-stop" data-sc="stop">Arrêter le partage de la scène</button><button type="button" class="gmsw sc-gmsw" data-sc="gmsw" role="switch" aria-checked="' + gm + '" aria-label="Mode MJ"><span class="gl j">Joueur</span><i class="trk" aria-hidden="true"><b></b></i><span class="gl m">MJ</span></button></div>';
+    ovEl.innerHTML = '<div class="sc-main"><div class="sc-vtt"></div><div class="sc-frame"><div class="sc-bgs"></div><div class="sc-ovls"></div></div><div class="sc-cap"><span class="sc-t"></span><div class="sc-dots"></div>' + FSBTN + '</div>' + FSBTN.replace('class="sc-fs"', 'class="sc-fs fl"') + '</div><aside class="sc-side"></aside><div class="sc-xs"><button type="button" class="sc-x" aria-label="Fermer la scène">Fermer</button><button type="button" class="sc-stop" data-sc="stop">Arrêter le partage de la scène</button><button type="button" class="gmsw sc-gmsw" data-sc="gmsw" role="switch" aria-checked="' + gm + '" aria-label="Mode MJ"><span class="gl j">Joueur</span><i class="trk" aria-hidden="true"><b></b></i><span class="gl m">MJ</span></button></div>';
     document.body.appendChild(ovEl);
     document.body.classList.add('sc-open');
     ovEl.addEventListener('click', ev => {
@@ -148,7 +177,9 @@
       if (a === 'stop') push({});
       if (a === 'gmsw') setGM(!gm);
       if (a === 'dot') goTo(+b.dataset.i);
+      if (a === 'fs') fsToggle();
     });
+    { const el = ovEl; let it = 0; const wake = () => { el.classList.add('act'); clearTimeout(it); it = setTimeout(() => el.classList.remove('act'), 2500); }; el.addEventListener('mousemove', wake); el._wake = wake; }
     $('.sc-x', ovEl).addEventListener('click', () => { closed = true; show(); });
     window.addEventListener('resize', sizeFrame);
     renderSide(); sizeFrame();
@@ -510,7 +541,7 @@
   function tickTimer() { if (!tEl) return; tEl.textContent = tFmt(tElapsed()); placeTimer(); }
   function paintTimer() {
     if (!timer.on) { if (tEl) { tEl.remove(); tEl = null; } clearInterval(tInt); tInt = 0; return; }
-    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'sc-timer'; tEl.setAttribute('role', 'timer'); document.body.appendChild(tEl); }
+    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'sc-timer'; tEl.setAttribute('role', 'timer'); (fsOn() ? ovEl : document.body).appendChild(tEl); }
     tEl.classList.toggle('paused', !timer.run); tickTimer();
     if (!tInt) tInt = setInterval(tickTimer, 250);
   }
