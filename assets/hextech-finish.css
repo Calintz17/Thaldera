@@ -505,3 +505,44 @@ html[data-ui-theme] .vtt-tools .vtt-dice .dc-go:is(:hover,:focus-visible,:active
 @media(prefers-reduced-motion:reduce){html[data-ui-theme] .vtt-tools .vtt-dice .dc-go::after{animation:none}}
 html[data-ui-theme] .vtt-pop > .vtt-px,html[data-ui-theme] .vtt-tools .vtt-dice .dc-px {border:0!important;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
 html[data-ui-theme] .vtt-pop > .vtt-px::after,html[data-ui-theme] .vtt-dice .dc-px::after {display:none}
+
+/* v419 : poste MJ sur telephone. Panneaux entierement visibles, listes qui defilent, tailles reduites. */
+@media (max-width: 900px) {
+  html[data-ui-theme] .mj-board .mj-mid.mj-pane.ctl {overflow:visible;height:auto;padding:0;gap:8px}
+  html[data-ui-theme] .mj-board .mj-mid .mj-pick {flex:none!important;height:400px!important;min-height:0!important}
+  html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:none!important;height:340px!important;min-height:0!important}
+  html[data-ui-theme] .mj-board .mj-mid .mj-msg {flex:none}
+  html[data-ui-theme] .mj-board .mj-side {overflow:visible}
+  html[data-ui-theme] .mj-board .mj-side .mj-pane.tour {flex:none;height:max(480px,72dvh)}
+  html[data-ui-theme] .mj-board .mj-side .mj-pane.tour iframe {flex:1 1 auto;min-height:0;height:auto}
+  html[data-ui-theme] .mj-board :is(.sc-list,.mj-tl,.in-l) {overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+}
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) and (max-width: 900px) {
+  /* en-tete reduit : logo, recherche et bascule sur une ligne, boutons sur une seule ligne qui defile */
+  html[data-ui-theme] body.mj-open header.top {display:flex!important;flex-wrap:wrap!important;align-items:center;gap:4px 6px!important;padding:4px 8px!important;min-height:0!important;height:auto!important}
+  html[data-ui-theme] body.mj-open .top .brand {flex:0 0 auto;width:auto;margin:0}
+  html[data-ui-theme] body.mj-open .top .brand-codex {font-size:18px}
+  html[data-ui-theme] body.mj-open .top .search {flex:1 1 90px;order:2;min-width:0;margin:0;width:auto}
+  html[data-ui-theme] body.mj-open .top .search input {height:32px;min-height:0;font-size:13px;padding-top:0;padding-bottom:0}
+  html[data-ui-theme] body.mj-open .top .gmsw {order:3;margin:0;min-height:0!important;height:30px;padding:0 10px}
+  html[data-ui-theme] body.mj-open .top .nav {display:flex!important;order:4;flex:1 1 100%;width:100%;min-height:0!important;height:auto!important;margin:0;padding:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html[data-ui-theme] body.mj-open .top .nav::-webkit-scrollbar {display:none}
+  html[data-ui-theme] body.mj-open .top .nav :is(a,.qbtn) {flex:0 0 auto;height:28px!important;min-height:0!important;padding:0 8px;font-size:10px;white-space:nowrap}
+  html[data-ui-theme] body.mj-open .top .nav svg {width:12px;height:12px}
+  /* poste MJ : boutons, onglets et lignes plus compacts */
+  html[data-ui-theme] .mj-board :is(.sc-tabs button,.mj-tabs button,.mj-al,.mj-stbar button.tm,.mj-stbar button.stop,.mj-pane .tm,.mj-pane .stop) {min-height:32px;font-size:12px;padding-top:0;padding-bottom:0}
+  html[data-ui-theme] .mj-board .sc-gb {padding:8px;gap:6px}
+  html[data-ui-theme] .mj-board :is(.sc-gb select,.sc-gb input[type=search],.mj-music input[type=search]) {min-height:34px;height:34px;font-size:13px}
+  html[data-ui-theme] .mj-board .mj-trk {min-height:32px;font-size:12px}
+  html[data-ui-theme] .mj-board .mj-mh .ib {width:34px;height:34px}
+}
+@media (max-height: 500px) and (max-width: 900px) and (pointer: coarse) {
+  /* telephone en paysage : tout l'en-tete sur une ligne */
+  html[data-ui-theme] body.mj-open header.top {flex-wrap:nowrap!important}
+  html[data-ui-theme] body.mj-open .top .search {flex:0 1 200px}
+  html[data-ui-theme] body.mj-open .top .nav {flex:1 1 0;width:auto;min-width:0}
+  html[data-ui-theme] .mj-stage {height:clamp(220px,70dvh,560px)}
+  html[data-ui-theme] .vtt-tools.vtt-tools {flex-direction:row;flex-wrap:nowrap;width:auto;max-width:calc(100% - 20px);overflow-x:auto}
+  html[data-ui-theme] .vtt-tools.vtt-tools hr {display:none}
+  html[data-ui-theme] .vtt-tools.vtt-tools button {width:34px;height:34px;flex:none}
+}

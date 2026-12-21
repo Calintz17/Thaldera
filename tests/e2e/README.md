@@ -14,6 +14,7 @@ Prerequis : `pip install playwright pillow`, Chrome installe (variable `CHROME`,
 | `message.py <dossier>` | Message MJ vers joueur : popup centré avec croix rouge, ciblage par fiche, message fermé non réaffiché, texte brut, envoi depuis le poste MJ | tout OK |
 | `waiting.py <dossier>` | Mini-jeu Waiting : bouton réservé aux joueurs connectés et au MJ, fenêtre hextech avec croix, décompte 3-2-1-RUN, saut, collision, score par obstacle, top 3, envoi du score, Échap, mobile, scores d'un autre joueur reçus en direct sans ouvrir de scène | tout OK |
 | `fullscreen.py <dossier>` | Scène en plein écran : bouton hextech en bas à droite (légende ou carte), vrai plein écran, fiche et menus masqués, image sur tout l’écran, timer visible, plein écran conservé quand la scène est arrêtée puis relancée, sortie par le bouton, mobile | tout OK |
+| `mobile_mj.py <dossier>` | Poste MJ sur téléphone (portrait et paysage) : en-tête compact, panneaux Présentation, Musique et Personnages entiers, listes qui défilent, menus du haut dans l’écran, aucun débordement | tout OK |
 | `kpi.py <etiquette> <url>` | Requetes, poids transfere par type, LCP, tas, noeuds (accueil, Liveplay, mobile 3G) | comparer deux versions |
 
 Seuils de `stress_vtt.py` proposes, pas contractuels. Limites : Chrome headless local, pas de test iOS, pas de multi-clients reels (voir `audit/AUDIT_V400.md`).

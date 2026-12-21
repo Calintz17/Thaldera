@@ -397,9 +397,12 @@
     show();
   }
   function closeBoard() { if (boardEl) { const V = window.__vtt; if (V && V.unmountLite) V.unmountLite(boardEl); if (V && V.host() && boardEl.contains(V.host())) V.unmount(); boardEl.remove(); boardEl = null; gmEl = pickEl = musEl = iniEl = msgEl = null; document.body.classList.remove('mj-open'); } }
+  /* l'en-tete change de hauteur avec l'orientation : le poste MJ suit */
+  window.addEventListener('resize', () => { if (!boardEl) return; const t = $('header.top'); if (t) boardEl.style.setProperty('--mj-top', t.getBoundingClientRect().bottom + 'px'); });
   function openBoard() {
     if (boardEl) return;
     if (!CX() || !CX().DB.length) { setTimeout(() => { if (isGM() && onBoard()) openBoard(); }, 400); return; }
+    document.body.classList.add('mj-open');
     const top = $('header.top');
     boardEl = document.createElement('div');
     boardEl.id = 'mj-board'; boardEl.className = 'mj-board' + (LS.get('lp-gm-side') === '0' ? ' side-off' : '');

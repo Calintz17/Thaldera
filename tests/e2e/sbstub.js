@@ -10,6 +10,6 @@
     rpc:function(n,a){S.rpcs.push(n);(S.rpcArgs=S.rpcArgs||[]).push([n,a]);var h=(window.__SBS_RPC||{})[n];return Promise.resolve({data:typeof h==='function'?h(a):(h===undefined?null:h),error:null})},
     channel:function(n){return Ch(n)},
     removeChannel:function(c){S.removed++;S.live--;return Promise.resolve()},
-    storage:{from:function(){S.storage++;return{list:function(){return Promise.resolve({data:[],error:null})},getPublicUrl:function(n){return{data:{publicUrl:'/img/placeholder/x.webp'}}},upload:function(){return Promise.resolve({error:null})}}}}
+    storage:{from:function(){S.storage++;return{list:function(){return Promise.resolve({data:(window.__SBS_MUSIC||[]).map(function(n){return{name:n}}),error:null})},getPublicUrl:function(n){return{data:{publicUrl:'/img/placeholder/x.webp'}}},upload:function(){return Promise.resolve({error:null})}}}}
   }}};
 })();
