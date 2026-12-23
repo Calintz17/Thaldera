@@ -575,3 +575,19 @@ video.vtt-img { object-fit: fill; }
 @keyframes d20hexspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes d20hexglow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(232,193,128,.7)); } 50% { filter: drop-shadow(0 0 20px rgba(255,226,160,1)) drop-shadow(0 0 8px rgba(127,214,230,.9)); } }
 @media (prefers-reduced-motion: reduce) { .vtt-d20 .d20-hexfin .d20-hex { animation: none; } }
+
+/* v431 : foudre en couches, voile sombre, DD et verdict, Relancer / Continuer */
+.vtt-d20 .d20-bolt { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; mix-blend-mode: screen; }
+.vtt-d20.veil { background: rgba(3, 6, 14, .58); transition: opacity .7s ease, background .5s ease; }
+.vtt-d20 .d20-verdict { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: 'Cinzel', Georgia, serif; text-shadow: 0 2px 8px rgba(0, 0, 0, .85); opacity: 0; pointer-events: none; }
+.vtt-d20 .d20-verdict .dd { color: #ff5a4a; font-weight: 800; letter-spacing: .08em; }
+.vtt-d20 .d20-verdict b { font-weight: 800; font-size: 1.25em; letter-spacing: .06em; text-transform: uppercase; }
+.vtt-d20 .d20-verdict.ok b { color: #9ff0b0; }
+.vtt-d20 .d20-verdict.ko b { color: #ff6e5e; }
+.vtt-d20 .d20-rr { position: absolute; left: 50%; z-index: 6; display: flex; gap: 12px; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.vtt-d20 .d20-rr.on { opacity: 1; pointer-events: auto; }
+.vtt-d20 .d20-rr button { font: 700 14px/1 'Cinzel', Georgia, serif; letter-spacing: .06em; padding: 10px 18px; color: #f6e7c4; background: linear-gradient(#2b3a46, #121b25); border: 1px solid #997548; cursor: pointer; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%); }
+.vtt-d20 .d20-rr button.again { color: #ffe7b6; background: linear-gradient(#453723, #251f1a); border-color: #e0b376; }
+.vtt-d20 .d20-rr button:hover, .vtt-d20 .d20-rr button:focus-visible { filter: brightness(1.25); outline: none; }
+.vtt-d20.veil { animation: d20veil .45s ease-out both; }
+@keyframes d20veil { from { background: rgba(3, 6, 14, 0); } to { background: rgba(3, 6, 14, .58); } }

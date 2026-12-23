@@ -1363,11 +1363,12 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-ic { width: 18px; height: 18px; object-fit: contain; flex: none; vertical-align: middle; margin-right: 5px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .lp-rbar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 2px 0 12px; width: 100%; }
 .lp-rbtns { display: grid; grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; gap: 6px; width: 100%; }
-.lp-rb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 64px; padding: 4px 6px; font: 700 10px/1.1 'Inter', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #bda675; cursor: pointer; background: linear-gradient(180deg, #1c2833, #0d141c); border: 1px solid #6b5636; box-shadow: inset 0 0 0 1px #080e17; border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: color .12s, background .12s, border-color .12s, filter .12s; }
+.lp-rb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 74px; padding: 4px 6px; font: 700 10px/1.1 'Inter', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #bda675; cursor: pointer; background: linear-gradient(180deg, #1c2833, #0d141c); border: 1px solid #6b5636; box-shadow: inset 0 0 0 1px #080e17; border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: color .12s, background .12s, border-color .12s, filter .12s; }
 .lp-rb .lp-ic { width: 30px; height: 30px; margin: 0; }
 .lp-rb.a .lp-ic, .lp-rb.d .lp-ic { width: 42px; height: 30px; }
 .lp-rb span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.lp-rb b { font: 700 10px/1 'Cinzel', Georgia, serif; letter-spacing: 0; color: #7fd6e6; margin-left: 2px; }
+.lp-rb b { display: block; font: 700 10px/1 'Cinzel', Georgia, serif; letter-spacing: 0; color: #7fd6e6; margin: 3px 0 0; }
+.lp-rb span { white-space: normal; text-align: center; }
 .lp-rb:hover { color: #f6e7c4; border-color: #997548; background: linear-gradient(#2b3a46, #121b25); }
 .lp-rb:focus-visible, .lp-rbar .lp-rfx button:focus-visible { outline: 2px solid #e8c180; outline-offset: -3px; }
 html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.on, .lp-rb.on { color: #ffe7b6; background: linear-gradient(#453723, #251f1a); border-color: #e0b376; filter: drop-shadow(0 0 5px rgba(224, 179, 118, .45)); }

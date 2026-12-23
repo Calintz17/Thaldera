@@ -230,7 +230,7 @@
     const nat = set[chkKeep(c, set)].v, fl = chkFloor(c), base = fl && nat < fl.to ? fl.to : nat;
     return base + chkParts(c).reduce((a, p) => a + p.v, 0);
   }
-  const CHK_BASE = 900, CHK_STEP = 1050, CHK_FLY = 450, CHK_HOLD = 2600;
+  const CHK_BASE = 900, CHK_STEP = 800, CHK_FLY = 300, CHK_HOLD = 2600;
   const chkRevealMs = (c, tot) => Math.round(tot * 1000 + CHK_BASE + (chkParts(c).length + (chkFloor(c) ? 1 : 0)) * CHK_STEP + 150);
   function chkMs(c, tot) {
     const n = chkParts(c).length + (chkFloor(c) ? 1 : 0);
@@ -271,6 +271,35 @@
     const cv = box.querySelector('canvas'), dieY = LY.ty, kx = targets[keep][0];
     const dust = (x, y, n, sp, up) => { for (let k = 0; k < n; k++) { const d = dom('i', 'd20-dust' + (k % 3 === 0 ? ' c' : '')), a = Math.random() * 6.283, r0 = Math.random() * sp, sz = 3 + Math.random() * 5; d.style.cssText = 'left:' + (x + Math.cos(a) * r0) + 'px;top:' + (y + Math.sin(a) * r0) + 'px;width:' + sz + 'px;height:' + sz + 'px'; box.appendChild(d); const dx = (Math.random() - .5) * sp * .8, dy = (up ? -1 : (Math.random() - .5) * 2) * (20 + Math.random() * sp * .9); d.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(.4)', opacity: 0 }, { transform: 'translate(calc(-50% + ' + dx * .4 + 'px), calc(-50% + ' + dy * .4 + 'px)) rotate(135deg) scale(1)', opacity: 1, offset: .25 }, { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) rotate(270deg) scale(.1)', opacity: 0 }], { duration: 900 + Math.random() * 900, easing: 'ease-out' }).onfinish = () => d.remove(); } };
     const pulse = (k) => { if (!cv) return; cv.style.transformOrigin = kx + 'px ' + dieY + 'px'; cv.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(' + (1.06 + k * .02) + ')', filter: 'brightness(1.45) drop-shadow(0 0 22px rgba(255,220,140,.95))', offset: .3 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 760, easing: 'ease-out' }); const rg = hexRing(R * 2.6); rg.style.left = kx + 'px'; rg.style.top = dieY + 'px'; box.appendChild(rg); rg.animate([{ transform: 'translate(-50%,-50%) scale(.7) rotate(0deg)', opacity: .95 }, { transform: 'translate(-50%,-50%) scale(1.25) rotate(25deg)', opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => rg.remove(); dust(kx, dieY, 16, R * 1.3, false); };
+    /* foudre en couches : halo flou colore, trait colore, noyau blanc anguleux, branches ; 0,8 s par plaque, arrive en 0,3 s puis crepite */
+    const PAL = { phil: ['#2fe06b', '#a6ffc4'], harf: ['#ff4fae', '#ffd25e'], jane: ['#ff3030', '#ff9c88'], gm: ['#f0c45a', '#fff0b8'] }, pal = PAL[o.sty] || PAL.gm;
+    const bolt = (x1, y1, x2, y2, st) => {
+      const bc = document.createElement('canvas'), dpr = o.dpr; bc.width = Math.round(W * dpr); bc.height = Math.round(H * dpr); bc.className = 'd20-bolt'; box.appendChild(bc);
+      const g = bc.getContext('2d'), t0 = performance.now(), dur = CHK_STEP, fly = CHK_FLY, len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+      const mk = (n, amp) => { const pts = [[x1, y1]]; for (let k = 1; k < n; k++) { const f = k / n, e = Math.sin(f * Math.PI), j = (Math.random() - .5) * 2 * amp * e; pts.push([x1 + (x2 - x1) * f + nx * j, y1 + (y2 - y1) * f + ny * j]); } pts.push([x2, y2]); return pts; };
+      let main = mk(9, 26 * U), low = mk(5, 20 * U), br = [], lastJ = 0;
+      const mkBr = () => { br = []; for (let k = 0; k < 2; k++) { const i = 2 + Math.floor(Math.random() * (main.length - 4)), q = main[i], sg = k ? 1 : -1, l = (40 + Math.random() * 50) * U; br.push([q, [q[0] + nx * sg * l * .6 + (x2 - x1) / len * l * .5, q[1] + ny * sg * l * .6 + (y2 - y1) / len * l * .5], [q[0] + nx * sg * l * 1.1 + (x2 - x1) / len * l, q[1] + ny * sg * l * 1.1 + (y2 - y1) / len * l]]); } }; mkBr();
+      const trace = (pts, f) => { const m = Math.max(2, Math.ceil((pts.length - 1) * f) + 1); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < m; k++) { const last = k === m - 1 && f < 1, fr = last ? ((pts.length - 1) * f) - (k - 1) : 1, a = pts[k - 1], b = pts[k]; g.lineTo(a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, fr)), a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, fr))); } };
+      const frame = now => {
+        if (o.dead) return bc.remove();
+        const t = now - t0; if (t >= dur) return bc.remove();
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        if (t - lastJ > 55) { lastJ = t; main = mk(9, (t < fly ? 26 : 18) * U); low = mk(5, 20 * U); mkBr(); }
+        const f = Math.min(1, t / fly), fade = t < fly ? 1 : Math.max(0, 1 - (t - fly) / (dur - fly)), fl = (t > fly ? .55 + .45 * Math.random() : 1) * fade;
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.globalAlpha = .5 * fl; g.strokeStyle = pal[0]; g.shadowColor = pal[0]; g.shadowBlur = 34 * U; g.lineWidth = 16 * U; trace(main, f); g.stroke();
+        g.globalAlpha = .9 * fl; g.strokeStyle = pal[0]; g.shadowBlur = 14 * U; g.lineWidth = 6.5 * U; trace(main, f); g.stroke();
+        g.globalAlpha = .85 * fl; g.strokeStyle = pal[1]; g.shadowColor = pal[1]; g.shadowBlur = 8 * U; g.lineWidth = 3 * U; br.forEach(q => { g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.lineTo(q[2][0], q[2][1]); if (f > .5) g.stroke(); });
+        g.globalAlpha = fl; g.shadowBlur = 0; g.strokeStyle = '#fff'; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.lineWidth = 2.4 * U; trace(low, f); g.stroke();
+        g.globalAlpha = .75 * fl; g.filter = 'blur(' + Math.max(1, 2 * U) + 'px)'; g.lineWidth = 5 * U; g.strokeStyle = '#fff'; trace(main, f); g.stroke(); g.filter = 'none';
+        if (f >= 1) { /* reception : arcs electriques autour du chiffre */
+          g.globalAlpha = .9 * fade; g.shadowColor = pal[0]; g.shadowBlur = 12 * U; g.strokeStyle = pal[1]; g.lineWidth = 2 * U; g.lineJoin = 'round';
+          for (let k = 0; k < 5; k++) { const a0 = Math.random() * 6.283, r0 = fs0 * (.55 + Math.random() * .25); g.beginPath(); let a = a0; g.moveTo(x2 + Math.cos(a) * r0, nbY + Math.sin(a) * r0); for (let j = 0; j < 4; j++) { a += .22 + Math.random() * .12; const rr = r0 + (Math.random() - .5) * fs0 * .3; g.lineTo(x2 + Math.cos(a) * rr, nbY + Math.sin(a) * rr); } g.stroke(); }
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
     const steps = []; if (fl && nat < fl.to) steps.push({ l: fl.l, t: 'min ' + fl.to, set: fl.to, ic: 'ui/magic' });
     parts.forEach(p => steps.push({ l: p.l, t: (p.v > 0 ? '+' : '\u2212') + Math.abs(p.v), add: p.v, ic: p.ic }));
     /* ligne de calcul : lue par les lecteurs d'ecran seulement, l'image montre les plaques */
@@ -289,11 +318,7 @@
       /* la plaque s'allume et envoie un rayon vers le score */
       at(s0, () => {
         pl.el.classList.add('on'); pulse(i); dust(x1, plateY, 10, pw * .45, true);
-        const bm = dom('div', 'd20-beam' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : '')));
-        bm.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;height:' + L + 'px;width:' + Math.max(5, 7 * U) + 'px;transform:rotate(' + th + 'deg)'; bm.appendChild(dom('i', 'core')); bm.appendChild(dom('i', 'orb')); box.appendChild(bm);
-        bm.firstChild.animate([{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .7 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: CHK_FLY + 260, easing: 'ease-in', fill: 'forwards' });
-        bm.lastChild.animate([{ top: '0px', opacity: 1 }, { top: (L - 6) + 'px', opacity: 1, offset: .86 }, { top: (L - 6) + 'px', opacity: 0 }], { duration: CHK_FLY + 120, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' });
-        o.tm.push(setTimeout(() => { if (!o.dead) bm.remove(); }, CHK_FLY + 300));
+        bolt(x1, y1, x2, y2, st);
       });
       /* impact sur le score : onde hexagonale, etincelles, le chiffre monte */
       at(s0 + CHK_FLY, () => {
@@ -308,6 +333,7 @@
           sp.style.left = cx + 'px'; sp.style.top = nbY + 'px'; if (k % 3 === 0) sp.classList.add('c'); box.appendChild(sp);
           sp.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) rotate(225deg) scale(.2)', opacity: 0 }], { duration: 520 + (k % 4) * 50, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
         }
+        nb.animate([{ textShadow: '0 0 6px rgba(8,14,36,.9)' }, { textShadow: '0 0 26px ' + pal[0] + ', 0 0 10px ' + pal[1], offset: .25 }, { textShadow: '0 0 6px rgba(8,14,36,.9)' }], { duration: 640, easing: 'ease-out' });
         nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.45)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.95)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 520, easing: 'ease-out' });
         const m = 7; for (let k = 1; k <= m; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = String(Math.round(from + (acc - from) * (k / m))); }, 32 * k));
         if (st.set != null) {
@@ -324,9 +350,24 @@
       const fr = dom('div', 'd20-hexfin'); fr.style.cssText = 'left:' + kx + 'px;top:' + dieY + 'px;width:' + (R * 2.9) + 'px;height:' + (R * 2.9) + 'px'; fr.appendChild(hexRing(R * 2.9)); const h2 = hexRing(R * 2.45); h2.classList.add('rev'); fr.appendChild(h2); box.appendChild(fr);
       fr.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: .55 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
       dust(kx, dieY, 34, R * 1.9, false); dust(cx, nbY, 22, fs0 * 1.4, false); for (let k = 1; k <= 12; k++) at(end + k * 180, () => dust(kx, dieY, 5, R * 2, false));
+      /* DD fixe par le MJ : DD en rouge et verdict sous le de ; si c'est rate, Relancer / Continuer */
+      let dcv = null; for (const w of [window, window.parent, window.top]) { try { if (w && w.__lpDC > 0) { dcv = w.__lpDC; break; } } catch (e) { /* ignore */ } }
+      if (dcv) {
+        const ok = acc >= dcv, vd = dom('div', 'd20-verdict ' + (ok ? 'ok' : 'ko')); vd.style.left = (cx + fs0 * 1.9) + 'px'; vd.style.top = nbY + 'px'; vd.style.fontSize = Math.round(17 * U) + 'px';
+        vd.appendChild(dom('span', 'dd', 'DD ' + dcv)); vd.appendChild(dom('b', '', ok ? 'Réussite' : 'Échec')); box.appendChild(vd);
+        vd.animate([{ transform: 'translate(-50%,-30%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+        eq.appendChild(dom('span', 'r', ok ? 'Réussite' : 'Échec'));
+        if (!ok && typeof c.again === 'function' && !c.re) {
+          o.keep = 1; const bar = dom('div', 'd20-rr'); bar.style.top = Math.min(H - 34 * U, nbY + fs0 * 1.25) + 'px';
+          const mkb = (t, cls, fn) => { const b = dom('button', cls, t); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); bar.appendChild(b); return b; };
+          mkb('Relancer', 'again', () => { const f = c.again; o.stop(); setTimeout(f, 60); }); mkb('Continuer', 'go', () => { box.classList.add('out'); setTimeout(() => o.stop(), 600); });
+          box.appendChild(bar); at(300, () => { bar.classList.add('on'); const b0 = bar.firstChild; if (b0 && b0.focus) b0.focus({ preventScroll: true }); });
+        }
+      }
       eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.2)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 600, easing: 'ease-in-out' }); });
     const hold = end + CHK_HOLD;
-    o.tm.push(setTimeout(() => box.classList.add('out'), hold), setTimeout(() => o.stop(), hold + 700));
+    const hold2 = end + 12000;
+    o.tm.push(setTimeout(() => { if (!o.keep) box.classList.add('out'); }, hold), setTimeout(() => { if (!o.keep) o.stop(); }, hold + 700), setTimeout(() => { box.classList.add('out'); }, hold2), setTimeout(() => o.stop(), hold2 + 700));
   }
 
   /* ---------- lancer de des ---------- */
@@ -334,6 +375,7 @@
     const set = (spec.set || []).slice(0, 40).filter(d => TYPES.includes(d.f)), mod = spec.mod | 0, N = set.length; if (!N) return null;
     const chk = spec.chk && typeof spec.chk === 'object' && N <= 2 && set.every(d => d.f === 20) ? spec.chk : null;
     const o = mkBox(host), W = o.W, H = o.H, g = o.g, dpr = o.dpr, rand = rng(spec.t || Date.now()), box = o.box;
+    if (chk) o.box.classList.add('veil');
     let R = Math.max(26, Math.min(70, Math.min(W, H) * .095));
     if (N > 1) R = Math.max(15, Math.min(R, Math.sqrt(.5 * W * H / (13.9 * N))));
     const LY = chk ? chkLayout(W, H, 0) : null; if (chk) R = LY.R;
@@ -414,7 +456,7 @@
         drawDie(D, b, e >= T);
       });
       if (el < tot) o.setRaf(step);
-      else if (chk) { if (!o.chkDone) { o.chkDone = 1; chkStage(o, chk, set, targets, LY, nb, W, H); } }
+      else if (chk) { if (!o.chkDone) { o.chkDone = 1; o.sty = spec.sty; box.classList.add('veil'); chkStage(o, chk, set, targets, LY, nb, W, H); } }
       else {
         const cls = []; if (N === 1 && set[0].f === 20) { if (set[0].v === 20) cls.push('crit'); if (set[0].v === 1) cls.push('fail'); }
         /* total a la BG3 : la valeur reste sur le de, la somme s'affiche au milieu, puis chaque modificateur s'annonce clairement : somme +MOD = total */

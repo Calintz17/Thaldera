@@ -296,9 +296,10 @@
     }
     return D.chkRevealMs(spec.chk, 3.3);
   }
-  function jetCheck(id, kind, i) {
-    if (Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
+  function jetCheck(id, kind, i, re) {
+    if (!re && Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
     const r = checkSpec(id, kind, i); if (!r) return;
+    if (re) r.spec.chk.re = 1; else r.spec.chk.again = () => jetCheck(id, kind, i, true);
     if (r.fxu.length) { /* consomme les effets a usage unique et leurs charges */
       const st = S(id); let saved = false;
       r.fxu.forEach(x => { const f = x.f; if (f.once) delete st.rfx[f.id]; if (f.item) { const it = fxItem(st, f); if (it) it.used++; } });

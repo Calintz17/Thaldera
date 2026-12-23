@@ -39,7 +39,7 @@ with sync_playwright() as p:
         check('marque A sur la competence a avantage permanent (resume et fiche)', page.evaluate("document.querySelectorAll('.lp-sk.lp-av').length") == 2)
         check('marque D sur la sauvegarde a desavantage permanent', page.evaluate("document.querySelectorAll('.lp-tile.sv.lp-dv').length") == 1)
         # 1. Talent fiable : 4 devient 10, expertise Discretion avec avantage permanent (4 et 15 : on garde 15)
-        force(page, [4, 15]); tile(page, 'skill', 'Discrétion').click(); page.wait_for_timeout(9000)
+        force(page, [4, 15]); tile(page, 'skill', 'Discrétion').click(); page.wait_for_timeout(6900)
         page.screenshot(path=f'{OUT}/jane_discretion.png')
         check('deux d20 lances (avantage permanent)', page.evaluate("document.querySelectorAll('.lp-rollhost .vtt-d20').length") == 1)
         r = result(page); check('Discretion : 15 garde + 5 DEX + 8 expertise = 28', r == '= 28', r)

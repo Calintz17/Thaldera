@@ -81,8 +81,8 @@
   async function refetch() {
     if (!sb) return;
     try {
-      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init', 'timer', 'msg']);
-      (data || []).forEach(r => r.id === 'msg' ? applyMsg(r) : r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : r.id === 'timer' ? applyTimer(r) : apply(r));
+      const { data } = await sb.from('live_scene').select('id,data,rev').in('id', ['main', 'music', 'init', 'timer', 'msg', 'dc']);
+      (data || []).forEach(r => r.id === 'dc' ? applyDC(r) : r.id === 'msg' ? applyMsg(r) : r.id === 'music' ? applyMusic(r) : r.id === 'init' ? applyInit(r) : r.id === 'timer' ? applyTimer(r) : apply(r));
     } catch (e) { /* ignore */ }
   }
   async function connect() {
@@ -93,7 +93,7 @@
       if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch(); paintMsg();
-      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'waiting' ? window.dispatchEvent(new CustomEvent('codex:waiting', { detail: p.new })) : p.new.id === 'msg' ? applyMsg(p.new) : p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
+      sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'waiting' ? window.dispatchEvent(new CustomEvent('codex:waiting', { detail: p.new })) : p.new.id === 'dc' ? applyDC(p.new) : p.new.id === 'msg' ? applyMsg(p.new) : p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
       setInterval(() => { if (!document.hidden) refetch(); }, 20000);
       if (ovEl) renderSide();
@@ -350,6 +350,16 @@
     msgEl.classList.toggle('open', open); $('.mj-msgb', msgEl).hidden = !open;
     $('#mj-mto', msgEl).innerHTML = chars.map(c => `<option value="${esc(c.id)}"${cur === c.id ? ' selected' : ''}>${esc(c.court || c.n || c.id)}</option>`).join('') + `<option value="all"${cur === 'all' ? ' selected' : ''}>Tous les joueurs</option>`;
   }
+  /* difficulte du jet (DD) : le MJ la fixe, elle s'affiche sous le de a la fin d'un test. Ligne 'dc' de live_scene, fonction dc_set. */
+  let dcEl = null; window.__lpDC = null;
+  function paintDC() { if (!dcEl) return; const i = $('#mj-dc', dcEl); if (i && document.activeElement !== i) i.value = window.__lpDC || ''; $('.mj-dcs', dcEl).textContent = window.__lpDC ? 'DD actif : ' + window.__lpDC : 'Aucun DD'; }
+  function applyDC(r) { const v = r && r.data && +r.data.dc; window.__lpDC = v > 0 && v <= 40 ? v | 0 : null; paintDC(); }
+  async function setDC(v) {
+    if (!sb) return toast('Hors ligne');
+    const { error } = await sb.rpc('dc_set', { p_data: v ? { dc: v } : {} });
+    if (error) return toast('Envoi impossible : ' + error.message);
+    window.__lpDC = v || null; paintDC(); toast(v ? 'DD ' + v + ' actif pour les prochains jets' : 'DD effacé');
+  }
   async function sendMsg() {
     if (!sb) return toast('Hors ligne');
     const ta = $('#mj-mt', msgEl), to = $('#mj-mto', msgEl).value || 'all', text = (ta.value || '').trim();
@@ -419,6 +429,7 @@
     pickEl = document.createElement('section'); pickEl.className = 'mj-pick'; pickEl.innerHTML = '<header class="bh">Présentation</header><div class="mj-qb sc-gb"></div>';
     musEl = document.createElement('section'); musEl.className = 'mj-music'; musEl.innerHTML = '<header class="bh">Musique</header><div class="mj-qb"></div>';
     msgEl = document.createElement('section'); msgEl.className = 'mj-msg'; msgEl.innerHTML = MSG_HTML; paintMsg();
+    dcEl = document.createElement('section'); dcEl.className = 'mj-msg mj-dc open'; dcEl.innerHTML = '<header class="bh"><span>Difficulté des jets</span></header><div class="mj-qb"><div class="mj-msgr"><input id="mj-dc" type="number" min="1" max="40" inputmode="numeric" placeholder="DD" aria-label="Difficulté du jet"><button type="button" class="mj-msend" data-g="dcset">Fixer</button><button type="button" class="mj-msend" data-g="dcclr">Effacer</button></div><small class="mj-dcs"></small></div>'; paintDC();
     iniEl = document.createElement('section'); iniEl.className = 'mj-init'; iniEl.innerHTML = '<header class="bh" tabindex="0" aria-label="Déplacer l’initiative avec les flèches"><span>Initiative</span><button type="button" class="ib sm in-ed" data-g="iedit" aria-label="Gérer la liste" title="Gérer la liste">+</button><button type="button" class="ib sm in-x" data-g="iclose" aria-label="Clore le combat" title="Clore l\'initiative">×</button></header><div class="mj-qb"></div>';
     iniEl.classList.toggle('edit', LS.get('lp-ini-edit') === '1'); iniDrag();
     document.body.appendChild(boardEl);
@@ -451,6 +462,7 @@
     if (pickEl.parentNode !== mid) mid.appendChild(pickEl);
     if (musEl.parentNode !== mid) mid.appendChild(musEl);
     if (msgEl && msgEl.parentNode !== mid) mid.appendChild(msgEl);
+    if (dcEl && dcEl.parentNode !== mid) mid.appendChild(dcEl);
     if (iniEl.parentNode !== stage) stage.appendChild(iniEl);
     iniEl.classList.add('float'); iniPlace();
     boardEl.classList.toggle('m-map', map); boardEl.classList.toggle('m-assets', !map);
@@ -828,6 +840,8 @@
     }
     if (a === 'mmtoggle') { LS.set(MSG_OPEN, LS.get(MSG_OPEN) === '1' ? '0' : '1'); paintMsg(); const t = $('#mj-mt', msgEl); if (t && LS.get(MSG_OPEN) === '1') t.focus(); return; }
     if (a === 'msend') return sendMsg();
+    if (a === 'dcset') { const v = parseInt($('#mj-dc', dcEl).value, 10); return v > 0 && v <= 40 ? setDC(v) : toast('Entre un DD entre 1 et 40'); }
+    if (a === 'dcclr') return setDC(0);
     if (a === 'mplay') return pushMusic({ src: b.dataset.src, t: b.dataset.t, on: true, loop: loopPref(), from: 0 });
     if (a === 'mpause') { const on = !music.on, pos = aud && isFinite(aud.currentTime) ? aud.currentTime : 0; return pushMusic({ src: music.src, t: music.t, loop: !!music.loop, on, from: on ? (music.pos || pos) : 0, pos }); }
     if (a === 'mloop') { LS.set('lp-gm-loop', loopPref() ? '0' : '1'); if (!music.src) return paintMusic(); } if (a === 'mloop') return pushMusic({ src: music.src, t: music.t, on: !!music.on, loop: loopPref(), from: aud && music.on ? aud.currentTime : (music.pos || 0) });
