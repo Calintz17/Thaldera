@@ -78,6 +78,28 @@
   const me = () => LS.get('lp-me') || '';
 
   /* ---------- connexion et temps reel ---------- */
+  // Peers replay the same ordered set after reconnects and late joins.
+  const table=()=>window.__dice?.checks
+  let probe='',sentAt=0
+  function askChecks(){
+    if(!chan||!table())return
+    sentAt=Date.now();probe=table().identify({}).rollId
+    send('checkQuery',{probe,rows:table().snapshot()})
+  }
+  function answerChecks(m){
+    const t=table(),key=m.payload?.probe
+    if(t&&typeof key==='string'&&key.length===32){
+      t.sync(m.payload.rows)
+      send('checkState',{probe:key,clock:t.now(),rows:t.snapshot()})
+    }
+  }
+  function acceptChecks(m){
+    const p=m.payload,t=table()
+    if(t&&probe&&p?.probe===probe&&Date.now()-sentAt<5000){
+      t.sync(p.rows,Number(p.clock)+(Date.now()-sentAt)/2)
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)askChecks()})
   V.attach = o => {
     sb = o.sb; isGM = o.isGM; toast = o.toast; CFG = o.cfg;
     if (chan) return;
@@ -105,10 +127,13 @@
       .on('broadcast', { event: 'ping' }, m => { const p = m.payload || {}; if (p.lite) { if (lite) lite.ping(p); } else if (view) view.ping(p); })
       .on('broadcast', { event: 'd20' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) window.__dice.play(fx, { set: [{ f: 20, v: Math.max(1, Math.min(20, p.v | 0)) }], mod: 0, t: p.t }); })
       .on('broadcast', { event: 'cast' }, m => { if (view && isGM() && view.castFx && m.payload && m.payload.pj) view.castFx(m.payload); })
-      .on('broadcast', { event: 'roll' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if (fx && window.__dice) { if (p.coin != null) window.__dice.coin(fx, { v: p.coin, t: p.t }); else window.__dice.play(fx, p); } })
+      .on('broadcast', { event: 'checkRetry' },m=>table()?.receive(m.payload))
+      .on('broadcast', { event: 'checkQuery' },answerChecks)
+      .on('broadcast', { event: 'checkState' },acceptChecks)
+      .on('broadcast', { event: 'roll' }, m => { const p = m.payload || {}, fx = view ? view.fx : lite && lite.host; if(p.chk&&p.rollId&&table()){table().receive(p);return} if (fx && window.__dice) { if (p.coin != null) window.__dice.coin(fx, { v: p.coin, t: p.t }); else window.__dice.play(fx, p); } })
       .on('broadcast', { event: 'sfx' }, m => { if (view && view.sfx) view.sfx(m.payload); })
       .on('broadcast', { event: 'focus' }, m => { if (view) view.focus(m.payload); })
-      .subscribe();
+      .subscribe(status=>{if(status==='SUBSCRIBED')setTimeout(askChecks,0)});
     loadChars();
     fetch('data/wildshape.json').then(r => r.json()).then(j => { (j.beasts || []).forEach(b => { if (b.img) S.beasts[b.id] = b.file || b.id; }); if (view) view.paintAll(); }).catch(() => {});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadChars(); } });
@@ -224,6 +249,17 @@
   }
   /* jet de competence venu d'une fiche : diffuse a tous, joue ici si l'image de la scene est visible (renvoie false sinon, la fiche joue alors chez elle) */
   V.rollHost = () => { const h = view ? view.fx : lite && lite.host; if (!h || !h.isConnected) return null; const r = h.getBoundingClientRect(); return r.width > 200 && r.height > 160 ? h : null; };
+  V.rollCheck = (spec,host,done) => {
+    const t=table()
+    if(!t)return null
+    t.identify(spec)
+    const result=t.submit(spec,host,done)
+    send('roll',spec)
+    // Retry once with the same id. Duplicates never start a second throw.
+    setTimeout(()=>{if(result.busy())send('checkRetry',spec)},900)
+    setTimeout(askChecks,1250)
+    return result
+  }
   V.rollSpec = (spec, sendOnly) => { send('roll', spec); const d = window.__dice, fx = V.rollHost(); if (sendOnly || !d || !fx) return false; d.play(fx, spec); return true; };
   V.rollD20 = () => {
     const d = window.__dice, fx = view ? view.fx : lite && lite.host; if (!d || !fx) return null;

@@ -283,21 +283,30 @@
     const txt = `d20 ${vals.join(', ')}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
     return { fxu, spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
   }
-  let rollTimer = 0, rollUntil = 0;
-  function playCheck(spec) {
-    const D = window.__dice; if (!D) return 0;
-    let played = false;
-    const vs = []; for (const w of [window.parent, window.top, window]) { try { const v = w && w.__vtt; if (v && v.rollSpec && !vs.includes(v)) vs.push(v); } catch (e) { /* ignore */ } }
-    const vh = vs.find(v => v.rollHost()); if (vh) played = vh.rollSpec(spec); else if (vs[0]) vs[0].rollSpec(spec, true);
-    if (!played) {
-      document.querySelectorAll('.lp-rollhost').forEach(x => { if (x._dice) x._dice(); x.remove(); });
-      const h = document.createElement('div'); h.className = 'lp-rollhost'; document.body.appendChild(h);
-      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 3.3) + 900);
+  let pendingCheck=null
+  function playCheck(spec,done){
+    const D=window.__dice
+    if(!D?.checks){done();return null}
+    const vs=[]
+    for(const w of [window.parent,window.top,window]){
+      try{const v=w.__vtt;if(v?.rollCheck&&!vs.includes(v))vs.push(v)}catch(e){}
     }
-    return D.chkRevealMs(spec.chk, 3.3);
+    const mounted=vs.find(v=>v.rollHost())
+    const v=mounted||vs[0]||window.__vtt
+    let host=null
+    if(!mounted){
+      host=document.querySelector('.lp-rollhost')
+      if(!host){host=document.createElement('div');host.className='lp-rollhost';document.body.appendChild(host)}
+    }
+    const handle=v?.rollCheck?.(spec,host,done)||D.checks.submit(spec,host,done)
+    if(host){
+      const release=()=>{if(handle.busy()||host.childElementCount)setTimeout(release,500);else host.remove()}
+      setTimeout(release,handle.ms+100)
+    }
+    return handle
   }
   function jetCheck(id, kind, i) {
-    if (Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
+    if (pendingCheck?.busy()) return; /* le jet en cours occupe les des : meme duree que l'animation */
     const r = checkSpec(id, kind, i); if (!r) return;
     if (r.fxu.length) { /* consomme les effets a usage unique et leurs charges */
       const st = S(id); let saved = false;
@@ -305,9 +314,7 @@
       r.fxu.forEach(x => { if (x.f.res && x.f.once && !saved) { saved = true; resDelta(id, x.f.res, 1); } });
       if (!saved) say(id, `${r.fxu.map(x => x.f.n).join(', ')} : effet utilisé`, 'effect');
     }
-    clearTimeout(rollTimer); rollUntil = window.__dice ? Date.now() + window.__dice.chkMs(r.spec.chk, 3.3) : 0;
-    const ms = playCheck(r.spec), done = () => say(id, r.label, 'roll');
-    if (ms) rollTimer = setTimeout(done, ms); else done();
+    pendingCheck=playCheck(r.spec,()=>say(id,r.label,'roll'))
   }
   function atkLine(mod) { const r = rd(20); return { txt: `Toucher ${r + mod} (d20 ${r}${signed(mod)})`, nat: r, tot: r + mod }; }
   function jetSpell(id, sp) {
