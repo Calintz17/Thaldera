@@ -247,18 +247,14 @@
   const skIc = n => IC('skills', slug(n)), abIc = a => IC('stats', String(a).toLowerCase());
   const fxIc = f => f.ic ? IC(...f.ic.split('/')) : '';
   const FXG = ['inspi', 'guidance'];
-  const fxTray = (c, st) => {
-    const L = fxList(c).filter(f => !FXG.includes(f.id)); const sk = (c.skills || []).map(k => k[0]);
-    if (!L.length) return '';
-    return `<div class="lp-rfx" role="group" aria-label="Effets sur les prochains jets">${L.map(f => { const on = !!(st.rfx && st.rfx[f.id]), off = !on && !fxAvail(c, st, f);
-      return `<button type="button" data-act="rfx" data-f="${f.id}" class="${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(f.d || '')}"${off ? ' disabled' : ''}>${fxIc(f)}<span>${esc(f.n)}</span><b>${esc(f.tag)}</b></button>` + (on && f.pick ? `<select data-act="rfxsk" data-f="${f.id}" aria-label="Compétence de ${esc(f.n)}">${sk.map(n => `<option${st.rfx[f.id] === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''); }).join('')}</div>`;
-  };
-  /* barre des jets : avantage, desavantage, Inspiration bardique, Guidance (boutons a bascule), puis les effets propres au perso */
+  /* bloc dedie aux modificateurs de jet : avantage, desavantage, Inspiration, Guidance et effets propres au perso, tous en cases a bascule */
   const rollBar = (c, st) => {
-    const m = st.rollMode || '', on = id => !!(st.rfx && st.rfx[id]);
+    const m = st.rollMode || '', on = id => !!(st.rfx && st.rfx[id]), sk = (c.skills || []).map(k => k[0]);
     const mb = (v, ic, t, d) => `<button type="button" data-act="rmode" data-v="${v}" class="lp-rb ${v}${m === v ? ' on' : ''}" aria-pressed="${m === v}" title="${esc(d)}">${IC('ux', ic)}<span>${t}</span></button>`;
-    const fb = f => `<button type="button" data-act="rfx" data-f="${f.id}" class="lp-rb fx${on(f.id) ? ' on' : ''}" aria-pressed="${on(f.id)}" title="${esc(f.d || '')}">${fxIc(f)}<span>${esc(f.n)} <b>${esc(f.tag)}</b></span></button>`;
-    return `<div class="lp-rbar"><div class="lp-rbtns" role="group" aria-label="Modificateurs des prochains jets">${mb('a', 'adv', 'Avantage', 'Les prochains jets de caractéristique et de compétence se font avec avantage')}${mb('d', 'dis', 'Désavantage', 'Les prochains jets de caractéristique et de compétence se font avec désavantage')}${fxList(c).filter(f => FXG.includes(f.id)).map(fb).join('')}</div>${fxTray(c, st)}</div>`;
+    const L = fxList(c);
+    const fb = f => { const o = on(f.id), off = !o && !fxAvail(c, st, f); return `<button type="button" data-act="rfx" data-f="${f.id}" class="lp-rb fx${o ? ' on' : ''}" aria-pressed="${o}" title="${esc(f.d || '')}"${off ? ' disabled' : ''}>${fxIc(f)}<span>${esc(f.n)} <b>${esc(f.tag)}</b></span></button>`; };
+    const picks = L.filter(f => on(f.id) && f.pick).map(f => `<label class="lp-rpick">${esc(f.n)} <select data-act="rfxsk" data-f="${f.id}" aria-label="Compétence de ${esc(f.n)}">${sk.map(n => `<option${st.rfx[f.id] === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('');
+    return `<div class="lp-rbar"><h4 class="lp-msub lp-rtitle">Modificateurs de jet</h4><div class="lp-rbtns" role="group" aria-label="Modificateurs des prochains jets">${mb('a', 'adv', 'Avantage', 'Les prochains jets de caractéristique et de compétence se font avec avantage')}${mb('d', 'dis', 'Désavantage', 'Les prochains jets de caractéristique et de compétence se font avec désavantage')}${L.filter(f => FXG.includes(f.id)).map(fb).join('')}${L.filter(f => !FXG.includes(f.id)).map(fb).join('')}</div>${picks ? `<div class="lp-rpicks">${picks}</div>` : ''}</div>`;
   };
   const CK = (grp, c, key) => { const m = effAdv(c, S(c.id), grp, key); return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
   const CA = (kind, i, label) => ` data-act="chk" data-k="${kind}" data-i="${i}" role="button" tabindex="0" aria-label="Lancer ${esc(label)}"`;
