@@ -234,7 +234,6 @@
   const GFX = [
     { id: 'inspi', n: 'Inspiration', tag: '+d6', ic: 'ux/bardic', die: 6, kinds: ['abil', 'skill', 'save'], once: 1, d: 'Inspiration bardique : un barde allié te donne un d6, à ajouter une fois à un jet' },
     { id: 'guidance', n: 'Guidance', tag: '+d4', ic: 'ux/guidance', die: 4, kinds: ['abil', 'skill'], once: 1, d: 'Guidance : +1d4 à un test de caractéristique ou de compétence, une fois' },
-    { id: 'assist', n: 'Assistance', tag: '+d4', ic: 'ux/assist', die: 4, kinds: ['skill'], pick: 'skill', d: '+1d4 aux tests de la compétence choisie pendant 1 minute' },
     { id: 'sanstrace', n: 'Passage sans trace', tag: '+10', ic: 'skills/discretion', flat: 10, kinds: ['skill'], skills: ['Discrétion'], d: '+10 aux tests de Discrétion pendant 1 heure' }
   ];
   const fxList = c => (c.rollfx || []).map(f => Object.assign({ tag: f.die ? '+d' + f.die : '+' + f.flat }, f)).concat(GFX);
@@ -254,9 +253,9 @@
     const L = fxList(c);
     const fb = f => { const o = on(f.id), off = !o && !fxAvail(c, st, f); return `<button type="button" data-act="rfx" data-f="${f.id}" class="lp-rb fx${o ? ' on' : ''}" aria-pressed="${o}" title="${esc(f.d || '')}"${off ? ' disabled' : ''}>${fxIc(f)}<span>${esc(f.n)} <b>${esc(f.tag)}</b></span></button>`; };
     const picks = L.filter(f => on(f.id) && f.pick).map(f => `<label class="lp-rpick">${esc(f.n)} <select data-act="rfxsk" data-f="${f.id}" aria-label="Compétence de ${esc(f.n)}">${sk.map(n => `<option${st.rfx[f.id] === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('');
-    return `<div class="lp-rbar"><h4 class="lp-msub lp-rtitle">Modificateurs de jet</h4><div class="lp-rbtns" role="group" aria-label="Modificateurs des prochains jets">${mb('a', 'adv', 'Avantage', 'Les prochains jets de caractéristique et de compétence se font avec avantage')}${mb('d', 'dis', 'Désavantage', 'Les prochains jets de caractéristique et de compétence se font avec désavantage')}${L.filter(f => FXG.includes(f.id)).map(fb).join('')}${L.filter(f => !FXG.includes(f.id)).map(fb).join('')}</div>${picks ? `<div class="lp-rpicks">${picks}</div>` : ''}</div>`;
+    return `<div class="lp-rbar"><h4 class="lp-msub lp-rtitle">Modificateurs de jet</h4><div class="lp-rbtns" style="--n:${Math.min(6, 2 + L.length)}" role="group" aria-label="Modificateurs des prochains jets">${mb('a', 'adv', 'Avantage', 'Les prochains jets de caractéristique et de compétence se font avec avantage')}${mb('d', 'dis', 'Désavantage', 'Les prochains jets de caractéristique et de compétence se font avec désavantage')}${L.filter(f => FXG.includes(f.id)).map(fb).join('')}${L.filter(f => !FXG.includes(f.id)).map(fb).join('')}</div>${picks ? `<div class="lp-rpicks">${picks}</div>` : ''}</div>`;
   };
-  const CK = (grp, c, key) => { const m = effAdv(c, S(c.id), grp, key); return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
+  const CK = (grp, c, key) => { const m = ((c.adv || {})[grp] || {})[key] || ''; return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
   const CA = (kind, i, label) => ` data-act="chk" data-k="${kind}" data-i="${i}" role="button" tabindex="0" aria-label="Lancer ${esc(label)}"`;
   const modTxt = t => parseInt(String(t == null ? '' : t).replace(/\u2212/g, '-'), 10) || 0;
   function checkSpec(id, kind, i) {
@@ -267,10 +266,10 @@
     else if (kind === 'save') { const a = cv.saves[i]; if (!a) return null; ab = a[0]; title = ABN[ab] || ab; sub = 'Jet de sauvegarde'; total = modTxt(a[1]); flag = a[2] ? 'P' : ''; key = ab; grp = 'saves'; }
     else { const k = cv.skills[i]; if (!k) return null; ab = k[1]; title = k[0]; sub = ABN[ab] || ab; total = +k[2] || 0; flag = k[3] || ''; key = k[0]; grp = 'skills'; }
     const am = abOf(ab); let rem = total;
-    if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem }); }
-    else { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem }); }
+    if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb, ic: 'ui/experience' }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem, ic: 'ui/magic' }); }
+    else { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem, ic: flag ? 'skills/' + slug(title) : 'ui/magic' }); }
     const adv = effAdv(c, st, grp, key), rn = window.__dice ? window.__dice.rollN : rd, fxu = [];
-    fxList(c).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v }); fxu.push({ f, v }); } });
+    fxList(c).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v, ic: f.ic || '' }); fxu.push({ f, v }); } });
     let fl = null;
     if (kind === 'skill') {
       if (c.reliable && /[PE]/.test(flag)) fl = { l: 'Talent fiable', to: 10 };
@@ -293,9 +292,9 @@
     if (!played) {
       document.querySelectorAll('.lp-rollhost').forEach(x => { if (x._dice) x._dice(); x.remove(); });
       const h = document.createElement('div'); h.className = 'lp-rollhost'; document.body.appendChild(h);
-      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 2.1) + 900);
+      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 3.3) + 900);
     }
-    return D.chkRevealMs(spec.chk, 2.1);
+    return D.chkRevealMs(spec.chk, 3.3);
   }
   function jetCheck(id, kind, i) {
     if (Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
@@ -306,8 +305,8 @@
       r.fxu.forEach(x => { if (x.f.res && x.f.once && !saved) { saved = true; resDelta(id, x.f.res, 1); } });
       if (!saved) say(id, `${r.fxu.map(x => x.f.n).join(', ')} : effet utilisé`, 'effect');
     }
-    clearTimeout(rollTimer); rollUntil = window.__dice ? Date.now() + window.__dice.chkMs(r.spec.chk, 2.1) : 0;
-    const ms = playCheck(r.spec), done = () => showRoll(id, r.title, [r.txt], r.label, r.tot);
+    clearTimeout(rollTimer); rollUntil = window.__dice ? Date.now() + window.__dice.chkMs(r.spec.chk, 3.3) : 0;
+    const ms = playCheck(r.spec), done = () => say(id, r.label, 'roll');
     if (ms) rollTimer = setTimeout(done, ms); else done();
   }
   function atkLine(mod) { const r = rd(20); return { txt: `Toucher ${r + mod} (d20 ${r}${signed(mod)})`, nat: r, tot: r + mod }; }

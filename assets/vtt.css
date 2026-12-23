@@ -561,3 +561,17 @@ video.vtt-img { object-fit: fill; }
 .vtt-d20 .d20-spark { position: absolute; z-index: 3; width: 9px; height: 9px; pointer-events: none; background: #f6e7c4; box-shadow: 0 0 10px 2px rgba(232,193,128,.9); }
 .vtt-d20 .d20-spark.c { background: #bff3fb; box-shadow: 0 0 10px 2px rgba(127,214,230,.9); }
 @media (prefers-reduced-motion: reduce) { .vtt-d20 .d20-keep { animation: none; } }
+
+/* v430 : jet de competence, icones des aides, poussiere d'etoiles, cadre hextech final */
+.vtt-d20 .d20-plate { gap: 1px; }
+.vtt-d20 .d20-plate .d20-pic { height: 1.35em; width: auto; max-width: 70%; object-fit: contain; margin-bottom: 1px; filter: drop-shadow(0 0 6px rgba(232,193,128,.6)); }
+.vtt-d20 .d20-plate::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(127,214,230,.35); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); pointer-events: none; }
+.vtt-d20 .d20-plate.on::after { border-color: rgba(255,236,170,.9); }
+.vtt-d20 .d20-dust { position: absolute; z-index: 5; pointer-events: none; background: #fff3cf; box-shadow: 0 0 8px 2px rgba(255,214,120,.95); opacity: 0; }
+.vtt-d20 .d20-dust.c { background: #d6fbff; box-shadow: 0 0 8px 2px rgba(127,214,230,.95); }
+.vtt-d20 .d20-hexfin { position: absolute; z-index: 1; pointer-events: none; }
+.vtt-d20 .d20-hexfin .d20-hex { left: 50%; top: 50%; transform: translate(-50%, -50%); animation: d20hexspin 14s linear infinite, d20hexglow 1.8s ease-in-out infinite; }
+.vtt-d20 .d20-hexfin .d20-hex.rev { animation: d20hexspin 20s linear infinite reverse, d20hexglow 1.8s ease-in-out .9s infinite; opacity: .75; }
+@keyframes d20hexspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes d20hexglow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(232,193,128,.7)); } 50% { filter: drop-shadow(0 0 20px rgba(255,226,160,1)) drop-shadow(0 0 8px rgba(127,214,230,.9)); } }
+@media (prefers-reduced-motion: reduce) { .vtt-d20 .d20-hexfin .d20-hex { animation: none; } }

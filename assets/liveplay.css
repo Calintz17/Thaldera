@@ -1422,7 +1422,7 @@ html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.d.on, .lp-rb.d.on { color: #
 /* v428 : un seul bloc de 6 cases a bascule, au gabarit des cases FOR/DEX (icone et case de meme taille) */
 .lp-rbar { display: block; margin: 0 0 10px; padding: 0; }
 .lp-rbar .lp-rtitle { margin: 4px 0 6px; }
-.lp-rbtns { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; justify-content: stretch !important; gap: 6px !important; width: 100%; }
+.lp-rbtns { display: grid !important; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)) !important; justify-content: stretch !important; gap: 6px !important; width: 100%; }
 .lp-rbtns .lp-rb, .lp-mini-sheet .lp-rbar .lp-rb, html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb { height: auto !important; min-height: 50px !important; padding: 5px 4px !important; gap: 3px !important; flex-direction: column; justify-content: center; text-align: center; }
 .lp-rbtns .lp-rb .lp-ic, .lp-rb.a .lp-ic, .lp-rb.d .lp-ic { width: auto !important; max-width: 100%; height: 24px !important; margin: 0 !important; }
 .lp-mini-sheet .lp-rbtns .lp-rb .lp-ic { height: 17px !important; }
