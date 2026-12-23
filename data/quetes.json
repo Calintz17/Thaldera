@@ -90,7 +90,7 @@
   },
   {
    "titre": "La Mère de la Toile",
-   "texte": "Un étrange « zombie-araignée » nous a attaqués à Keras Tauroc, et Tobiya, corrompu dans les égouts de Roshen Buru, servait la Mère de la Toile. Elle veut des araignées dans toutes les villes d'Istra pour lever une armée. La piste mène à Balamor."
+   "texte": "Un étrange « zombie-araignée » nous a attaqués à Keras Tauroc, et Tobiya, corrompu dans les égouts de Roshen Buru, servait la Mère de la Toile. Elle veut des araignées dans toutes les villes d'Istra pour lever une armée. La piste mène à Balamor. À Uruzal, un ancien chasseur nain dit avoir croisé des araignées dans la forêt au nord de la ville. Yaxune confirme que ce pourrait être le Visage de l'Araignée, et que nous devons empêcher sa réapparition. La Mère de la Toile se trouve probablement dans la jungle au nord d'Uruzal. À la raffinerie, des caisses stockées sous la menace partent par bateau vers le continent : leur contenu reste à découvrir."
   },
   {
    "titre": "Le secret de Sycomore",
@@ -118,7 +118,11 @@
   },
   {
    "titre": "Un contact à Uruzal",
-   "texte": "Les rapports du pavillon des Diplomates désignent Onaya, aubergiste d'Uruzal, comme point de contact sympathique, prête à parler aux étrangers. Les rapports parlent surtout de contrebande de sel Yaxal et de bois-fer Xalan."
+   "texte": "Onaya, aubergiste d'Uruzal, nous a accueillis et guidés en ville malgré le danger : elle parle trop et le Visage du Serpent la surveille. Elle économise pour prendre le Balam Kaal et découvrir d'autres continents. Philippa pense lui proposer de nous rejoindre dans le sous-marin, et les nains sont appelés à Balamor pour nous chercher."
+  },
+  {
+   "titre": "Le sang de Balam",
+   "texte": "Les fioles ambrées que le père de Harfang fait venir de Balamor contiennent du sang divin. À Uruzal, nous avons vu le sang du sacrifice virer à l'ambre sur la stèle, et une silhouette en recueillir une partie dans la foule. Il faut interroger Onaya pour savoir si quelqu'un peut analyser ou altérer ce liquide."
   }
  ]
 }

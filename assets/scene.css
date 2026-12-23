@@ -934,3 +934,10 @@ html[data-ui-theme] .mj-msg .mj-msgt span { font-family: 'Source Serif 4', Georg
 .sc-ov.fs .sc-fs.fl { opacity: 0; transition: opacity .25s; }
 .sc-ov.fs.act .sc-fs.fl { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .sc-ov.fs .sc-fs.fl { transition: none; } }
+
+/* v422 : plein ecran accessible fiche depliee, pastille musique decalee a gauche quand une scene est ouverte (tablette) */
+.sc-sh .sc-fs { width: 34px; height: 30px; padding: 0; }
+.sc-sh .sc-fs svg { width: 16px; height: 16px; }
+body:has(.sc-ov:not(.gm)) .sc-music { left: 14px; right: auto; transform: none; max-width: min(460px, calc(100vw - 28px)); }
+body:has(.sc-ov.fs) .sc-music { display: none; }
+@media (max-width: 600px) { body:has(.sc-ov:not(.gm)) .sc-music { bottom: 66px; } }

@@ -882,6 +882,61 @@
         "Jane a volé les 3000 pièces d'or du Passeur pendant la bataille contre Ahalkun. Il ne l'a pas encore constaté.",
         "Le Passeur juge les fioles ambrées impies et détournées de la vraie religion de Balam."
       ]
+    },
+    {
+      "titre": "Uruzal : La langue fendue et le sacrifice",
+      "date": "Philippa + Jane + Harfang",
+      "resume": "• Le groupe débarque du Balam Kaal à Uruzal. Un passant leur indique l'auberge d'Onaya, et ils comprennent vite qu'un étranger à Balamor n'est pas le bienvenu.\n• À l'auberge, Onaya les reçoit plutôt mal devant quelques clients. Puis elle leur glisse de la retrouver une heure plus tard à l'arrière : parler aux étrangers est mal vu. Elle leur décrit la ville et ses visages, et leur dit que le Visage du Serpent, par la prêtresse Yaxune, la surveille parce qu'elle parle trop.\n• Onaya fait la guide jusqu'au temple. Elle avoue rêver de quitter la ville, d'économiser assez pour prendre le Balam Kaal et de découvrir d'autres continents. Elle explique aussi ce qu'est le Visage de l'Aigle.\n• Yaxune, les yeux jaunes comme ceux de Risset, annonce que la jungle ne les accueillera pas et qu'ils ne traverseront pas la ville sans la bénédiction de Balam Serpent. Philippa se prête au rituel : la prêtresse lui fend la langue sur la longueur, comme celle d'un serpent. Jane et Harfang refusent. Yaxune exige aussi que le groupe ait quitté la ville avant le lendemain.\n• Chez Ozhal, le vendeur de manarous, seule Philippa, bénie, peut louer une monture. En chemin, la rue parle d'un sacrifice prévu le lendemain : un membre du Visage de l'Aigle serait désigné. Le groupe craint pour Onaya.\n• Tour de la ville : le vendeur de charmes d'os (rien d'acheté), la boucherie (sans incident) et la champignonnière de Sennek. Sennek paraît étrange. Philippa repart avec un bocal de champignons et promet de les planter pour en étendre la culture.\n• De retour au temple, Jane et Harfang passent finalement par la langue fendue. Ozhal accepte alors de louer trois manarous, mais Harfang a compris qu'il peut se changer en manarou ou en chouette pour survoler la rivière. Seule Philippa garde un manarou, qu'elle dompte difficilement.\n• Les trois font mine de quitter la ville, puis reviennent discrètement et passent la nuit chez Onaya. Au matin, un ancien chasseur nain leur raconte un peu n'importe quoi, mais il dit avoir croisé des araignées dans la forêt au nord. Yaxune confirme : il pourrait s'agir du Visage de l'Araignée, dont c'est la première mention, et il faut empêcher sa réapparition.\n• Yaxune arrive chez Onaya avec une escorte de gardes et pointe du doigt. Tout le monde croit à Onaya, mais la victime est une vieille troll, cliente de l'auberge.\n• Pendant les préparatifs du sacrifice, le groupe file à la raffinerie. Corin Mallow a les yeux éclatés et a été menacé récemment. Les joueurs se font passer pour l'inspection d'hygiène de Yaxune. Mallow les prend pour des complices de ses menaces, avoue tout et ouvre la réserve : elle est pleine de caisses qu'un inconnu l'a forcé à stocker, avant de les charger sur un bateau en route pour le continent. Ils parlent aussi à Tiberian. Le groupe ne brûle pas les caisses et envisage de prévenir Yaxune, sans l'avoir encore fait.\n• Dans la foule, le groupe assiste au sacrifice. Yaxune invoque un serpent géant spectral. Les joueurs comprennent que ce serpent est l'invocation d'un dieu. Il tue la troll.\n• Une fois la foule partie, Philippa, Jane et Harfang inspectent le corps. Le sang qui coule de la stèle jusqu'au sol vire à l'ambre : c'est un composant de l'élixir que le père de Harfang fait importer de Balamor. Jane voit une silhouette se pencher pour recueillir un peu de ce liquide avant de disparaître dans la foule.\n• Suite : interroger Onaya à la prochaine session pour savoir si quelqu'un peut analyser ou altérer le liquide. Philippa pense proposer à Onaya de les rejoindre dans le sous-marin, et les nains du sous-marin ont été appelés pour venir les chercher à Balamor.",
+      "liens": [
+        {
+          "id": "uruzal"
+        },
+        {
+          "id": "onaya"
+        },
+        {
+          "id": "auberge-d-onaya"
+        },
+        {
+          "id": "yaxune"
+        },
+        {
+          "id": "temple-du-serpent"
+        },
+        {
+          "id": "ozhal"
+        },
+        {
+          "id": "dock-d-ozhal"
+        },
+        {
+          "id": "champignonniere-de-sennek"
+        },
+        {
+          "id": "sennek"
+        },
+        {
+          "id": "corin-mallow"
+        },
+        {
+          "id": "quais-d-uruzal"
+        },
+        {
+          "id": "fioles-ambrees"
+        },
+        {
+          "id": "balam-kaal"
+        },
+        {
+          "id": "harfang-tsuren"
+        }
+      ],
+      "secrets": [
+        "Le sang du sacrifice, répandu sur la stèle, devient ambré : c'est un composant de l'élixir ambré que le père de Harfang importe de Balamor.",
+        "Une silhouette inconnue a recueilli une partie de ce sang dans la foule avant de disparaître.",
+        "Corin Mallow stocke sous la menace des caisses pour un inconnu. Elles partent par bateau vers le continent.",
+        "Yaxune pense que des araignées dans la jungle au nord pourraient annoncer le retour du Visage de l'Araignée."
+      ]
     }
   ]
 }
