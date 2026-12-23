@@ -4029,7 +4029,7 @@
       ],
       "rollfx": [
         {
-          "id": "confetti",
+          "id": "confetti", "ic": "skills/representation",
           "n": "Confettis dramatiques",
           "die": 4,
           "kinds": [
@@ -7448,7 +7448,7 @@
           "a": "B"
         },
         {
-          "id": "whisp",
+          "id": "whisp", "ic": "ux/murmures",
           "nom": "Murmures du lien",
           "sub": "+1d4 à un test de SAG, INT ou CHA, après le jet",
           "max": 5,
@@ -11198,7 +11198,7 @@
       ],
       "rollfx": [
         {
-          "id": "whisp",
+          "id": "whisp", "ic": "ux/murmures",
           "n": "Murmures du lien",
           "die": 4,
           "kinds": [
