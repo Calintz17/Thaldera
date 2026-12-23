@@ -263,15 +263,28 @@
         if(row.job){row.job.slot=row.slot;row.job.start=row.start}
       }
     }
+    /* resultat lu par les lecteurs d'ecran (et par les tests) : de garde, plancher, bonus, total */
+    function announce(row){
+      const host=window.__vtt?.rollHost?.()||row.host; if(!host||!host.isConnected)return
+      const p=row.p,c=p.chk,set=p.set,keep=chkKeep(c,set),nat=set[keep].v,fl=chkFloor(c)
+      const eq=document.createElement('div'),add=(t,cls)=>{const x=document.createElement('span');x.textContent=t;if(cls)x.className=cls;eq.appendChild(x)}
+      eq.className='d20-eq2';eq.setAttribute('role','status');eq.dataset.title=String(c.title||'')
+      add(String(nat));if(fl&&nat<fl.to)add('\u2192 '+fl.to)
+      chkParts(c).forEach(q=>add((q.v>0?'+':'\u2212')+Math.abs(q.v)))
+      add('= '+chkTotal(c,set),'r')
+      host.querySelectorAll('.d20-eq2').forEach(x=>x.remove());host.appendChild(eq)
+    }
     function update(){
       clearTimeout(timer)
       const t=now()
+      for(const row of schedule)if(!row.said && t>=row.reveal){row.said=1;announce(row)}
       for(const row of schedule)if(row.done && t>=row.reveal){
         const f=row.done;row.done=null;try{f()}catch(e){console.error(e)}
       }
       if(!schedule.some(row=>row.end>t)){
         log.clear();schedule=[]
         if(stage){stage.remove();stage=null}
+        document.querySelectorAll('.d20-eq2').forEach(x=>x.remove())
         cancelAnimationFrame(frame);frame=0
         return
       }

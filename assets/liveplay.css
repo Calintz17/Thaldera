@@ -1442,3 +1442,39 @@ html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.a.on, html[data-ui-theme] .l
 .lp-defenseicon.img.gen.resist{box-shadow:0 0 0 2px #52d9ed,0 0 0 3px #0b121a}
 .lp-defenseicon.img.gen.vulnerable{box-shadow:0 0 0 2px #f06068,0 0 0 3px #0b121a}
 .lp-defenseicon.img.gen img{border-radius:50%}
+
+/* v435 : boutons de modificateurs de jet en style hextech : coins coupes, double liseré or, voyant losange (allume = actif) */
+.lp-rbar .lp-rbtns button.lp-rb:not(#_) {
+  --cut: 9px; --rim1: #8d6e3d; --rim2: #4a3820; --led: #5b4a2c; --ledg: transparent;
+  position: relative !important; isolation: isolate; border: 0 !important; border-radius: 0 !important; filter: none !important;
+  background: linear-gradient(180deg, var(--rim1), var(--rim2)) !important; color: #c9b88a !important;
+  min-height: 60px !important; padding: 8px 4px 6px !important; cursor: pointer;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+}
+.lp-rbar .lp-rbtns button.lp-rb:not(#_)::before {
+  content: ''; position: absolute; inset: 2px; z-index: -1;
+  background: linear-gradient(180deg, #1a2733, #0a1017); box-shadow: inset 0 0 0 1px rgba(255, 224, 160, .06);
+  clip-path: polygon(calc(var(--cut) - 2px) 0, calc(100% - var(--cut) + 2px) 0, 100% calc(var(--cut) - 2px), 100% calc(100% - var(--cut) + 2px), calc(100% - var(--cut) + 2px) 100%, calc(var(--cut) - 2px) 100%, 0 calc(100% - var(--cut) + 2px), 0 calc(var(--cut) - 2px));
+  transition: background .18s ease;
+}
+.lp-rbar .lp-rbtns button.lp-rb:not(#_)::after {
+  content: ''; position: absolute; top: 6px; right: 12px; width: 6px; height: 6px; transform: rotate(45deg);
+  border: 1px solid #7d6a45; background: var(--led); box-shadow: 0 0 0 transparent; transition: background .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.lp-rbar .lp-rbtns button.lp-rb:not(#_):hover:not(:disabled) { --rim1: #c9a461; --rim2: #7a5c2e; color: #f6e7c4 !important; transform: translateY(-1px); }
+.lp-rbar .lp-rbtns button.lp-rb:not(#_):hover:not(:disabled)::before { background: linear-gradient(180deg, #243646, #101922); }
+.lp-rbar .lp-rbtns button.lp-rb:not(#_):active:not(:disabled) { transform: translateY(0); }
+.lp-rbar .lp-rbtns button.lp-rb:not(#_):focus-visible { outline: 2px solid #f1d18c; outline-offset: 2px; }
+.lp-rbar .lp-rbtns button.lp-rb.on:not(#_) { --rim1: #ffe6a8; --rim2: #c18d3e; --led: #ffd77a; color: #fff2cf !important; }
+.lp-rbar .lp-rbtns button.lp-rb.on:not(#_)::before { background: radial-gradient(120% 90% at 50% 0%, #6a5120 0%, #3a2c14 55%, #231a0b 100%); box-shadow: inset 0 0 14px rgba(255, 205, 110, .28), inset 0 0 0 1px rgba(255, 232, 170, .18); }
+.lp-rbar .lp-rbtns button.lp-rb.on:not(#_)::after { border-color: #fff0c0; box-shadow: 0 0 8px 2px rgba(255, 210, 110, .8); }
+.lp-rbar .lp-rbtns button.lp-rb.a.on:not(#_)::after { background: #6fe6a0; border-color: #d6ffe6; box-shadow: 0 0 8px 2px rgba(90, 230, 150, .85); }
+.lp-rbar .lp-rbtns button.lp-rb.d.on:not(#_)::after { background: #ff7a70; border-color: #ffd6d2; box-shadow: 0 0 8px 2px rgba(255, 110, 100, .85); }
+.lp-rbar .lp-rbtns button.lp-rb:disabled:not(#_) { opacity: .4; cursor: not-allowed; }
+.lp-rbar .lp-rbtns button.lp-rb .lp-ic:not(#_) { filter: grayscale(.45) brightness(.85); transition: filter .18s ease; }
+.lp-rbar .lp-rbtns button.lp-rb.on .lp-ic:not(#_) { filter: drop-shadow(0 0 4px rgba(255, 215, 130, .7)); }
+@media (prefers-reduced-motion: reduce) { .lp-rbar .lp-rbtns button.lp-rb:not(#_), .lp-rbar .lp-rbtns button.lp-rb:not(#_)::before, .lp-rbar .lp-rbtns button.lp-rb:not(#_)::after { transition: none; } }
+.lp-rbar .lp-rbtns button.lp-rb b:not(#_) { display: block !important; margin: 2px 0 0 !important; }
+.lp-tile.ab > span, .lp-tile.sv > span { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
+.lp-stats .lp-tile.ab, .lp-stats .lp-tile.sv, .lp-quickabilities .lp-tile, .lp-mini-sheet .lp-tile.ab, .lp-mini-sheet .lp-tile.sv { padding-left: 8px !important; padding-right: 8px !important; }

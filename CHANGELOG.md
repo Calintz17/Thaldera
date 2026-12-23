@@ -142,3 +142,5 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v429 : icônes de conditions BG3 à la place des points de couleur (jeton, menu, tiroir, fiche), icône de rituel d'origine rétablie, sommeil magique et bannissement avec icônes génériques BG3.
 - v430 (en attente de validation) : jet de compétence plus long (lancer de 3,1 s), aides en plaques hextech avec icônes, dé qui pulse à chaque aide, poussière d'étoiles, cadre hextech autour du dé au résultat; barre de jets sans Assistance et pleine largeur; plus de marque d'avantage sur les cases quand le bouton est actif; plus de récap en haut de la fiche après un test.
 - v431/v432 : foudre en couches isolee dans dice.js (drawBolt, 0,8 s par plaque, couleur par personnage, arcs sur le total), voile sombre pendant le jet, tag +d sur sa propre ligne
+- v434 (Astra) : jets V7, file partagee a deux places (le 3e attend son tour)
+- v435 : boutons de modificateurs de jet en style hextech (coins coupes, voyant losange allume quand actif), icones retirees des caracteristiques et sauvegardes, resultat du test relu par les lecteurs d'ecran, tests adaptes au design v434

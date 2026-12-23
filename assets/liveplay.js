@@ -243,7 +243,7 @@
   const effAdv = (c, st, grp, key) => { const perm = ((c.adv || {})[grp] || {})[key] || '', tmp = st.rollMode || ''; return perm && tmp ? (perm === tmp ? perm : '') : (perm || tmp); };
   const IC = (kind, key, cls) => `<img class="lp-ic${cls ? ' ' + cls : ''}" src="img/icones/bg3/${kind}/${key}.webp" alt="" loading="lazy" decoding="async">`;
   const slug = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-');
-  const skIc = n => IC('skills', slug(n)), abIc = a => IC('stats', String(a).toLowerCase());
+  const skIc = n => IC('skills', slug(n)), abIc = a => '';
   const fxIc = f => f.ic ? IC(...f.ic.split('/')) : '';
   const FXG = ['inspi', 'guidance'];
   /* bloc dedie aux modificateurs de jet : avantage, desavantage, Inspiration, Guidance et effets propres au perso, tous en cases a bascule */
