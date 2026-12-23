@@ -230,13 +230,19 @@
     const nat = set[chkKeep(c, set)].v, fl = chkFloor(c), base = fl && nat < fl.to ? fl.to : nat;
     return base + chkParts(c).reduce((a, p) => a + p.v, 0);
   }
-  const CHK_BASE = 1300, CHK_STEP = 2700, CHK_FLY = 1750;
+  const CHK_BASE = 450, CHK_STEP = 1150, CHK_FLY = 820;
   const chkRevealMs = (c, tot) => Math.round(tot * 1000 + CHK_BASE + (chkParts(c).length + (chkFloor(c) ? 1 : 0)) * CHK_STEP + 300);
   function chkMs(c, tot) {
     const n = chkParts(c).length + (chkFloor(c) ? 1 : 0);
-    return Math.round(tot * 1000 + CHK_BASE + n * CHK_STEP + 900 + (n ? 3600 : 2600));
+    return Math.round(tot * 1000 + CHK_BASE + n * CHK_STEP + 300 + (n ? 1500 : 1300) + 500);
   }
   const dom = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const hexRing = size => {
+    const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-50 -50 100 100'); sv.setAttribute('class', 'd20-hex');
+    sv.style.width = sv.style.height = Math.round(size) + 'px';
+    [['#e8c180', 2.4, 1], ['#7fd6e6', 1, .8]].forEach(([c, w, sc]) => { const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', '0,-46 40,-23 40,23 0,46 -40,23 -40,-23'); pg.setAttribute('fill', 'none'); pg.setAttribute('stroke', c); pg.setAttribute('stroke-width', w); pg.setAttribute('transform', 'scale(' + sc + ')'); sv.appendChild(pg); });
+    return sv;
+  };
   function chkStage(o, c, set, targets, R, fs0, nb, W, H, tot) {
     const box = o.box, U = Math.max(.75, Math.min(1.9, Math.min(W, H) / 620)), keep = chkKeep(c, set), nat = set[keep].v, fl = chkFloor(c), parts = chkParts(c);
     const nbY = parseFloat(nb.style.top), cx = W / 2;
@@ -263,18 +269,17 @@
     parts.forEach(p => steps.push({ l: p.l, t: (p.v > 0 ? '+' : '\u2212') + Math.abs(p.v), add: p.v }));
     const fmt = v => String(v);
     steps.forEach((st, i) => {
-      const s0 = CHK_BASE + i * CHK_STEP, side = i % 2 ? 1 : -1, dx0 = side * Math.min(W * .36, 430 * U), dy0 = (i % 2 ? -1 : 1) * 80 * U - 10 * U;
-      /* annonce : la plaque apparait sur le cote, flotte, puis part comme un projectile */
+      const s0 = CHK_BASE + i * CHK_STEP, side = i % 2 ? 1 : -1, dx0 = side * Math.min(W * .16, 150 * U), dyB = H - nbY + 90 * U;
+      /* la plaque monte du bas de l'image et frappe le chiffre */
       at(s0, () => {
-        const ch = dom('div', 'd20-chip' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : ''))); ch.style.left = cx + 'px'; ch.style.top = nbY + 'px'; ch.style.fontSize = Math.round(42 * U) + 'px';
+        const ch = dom('div', 'd20-chip' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : ''))); ch.style.left = cx + 'px'; ch.style.top = nbY + 'px'; ch.style.fontSize = Math.round(40 * U) + 'px';
         ch.appendChild(dom('b', '', st.t)); ch.appendChild(dom('small', '', st.l)); box.appendChild(ch);
-        const hv = i => 'translate(calc(-50% + ' + dx0 + 'px), calc(-50% + ' + (dy0 + i) + 'px))';
+        const at0 = (x, y) => 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y + 'px))';
         ch.animate([
-          { transform: hv(30) + ' scale(.1) rotate(' + (-side * 25) + 'deg)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' },
-          { transform: hv(0) + ' scale(1.12) rotate(0deg)', opacity: 1, offset: .13, easing: 'ease-in-out' },
-          { transform: hv(-10) + ' scale(1)', opacity: 1, offset: .3, easing: 'ease-in-out' },
-          { transform: hv(4) + ' scale(1.03)', opacity: 1, offset: .48, easing: 'cubic-bezier(.55,0,.95,.5)' },
-          { transform: 'translate(-50%, -50%) scale(.55)', opacity: 1, offset: 1 }
+          { transform: at0(dx0, dyB) + ' scale(.7) rotate(' + (side * 10) + 'deg)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
+          { transform: at0(dx0 * .75, dyB * .66) + ' scale(.95) rotate(' + (side * 6) + 'deg)', opacity: 1, offset: .16, easing: 'cubic-bezier(.35,0,.65,1)' },
+          { transform: at0(dx0 * .1, dyB * .06) + ' scale(1.08) rotate(0deg)', opacity: 1, offset: .86, easing: 'ease-in' },
+          { transform: 'translate(-50%, -50%) scale(.6)', opacity: 1, offset: 1 }
         ], { duration: CHK_FLY, fill: 'forwards' });
         o.tm.push(setTimeout(() => { if (!o.dead) ch.remove(); }, CHK_FLY + 20));
       });
@@ -282,23 +287,23 @@
       at(s0 + CHK_FLY, () => {
         const from = acc; acc = st.set != null ? st.set : acc + st.add;
         const flash = dom('div', 'd20-flash'); flash.style.left = cx + 'px'; flash.style.top = nbY + 'px'; flash.style.width = flash.style.height = Math.round(fs0 * 3.2) + 'px'; box.appendChild(flash);
-        flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => flash.remove();
-        const ring = dom('div', 'd20-ring'); ring.style.left = cx + 'px'; ring.style.top = nbY + 'px'; box.appendChild(ring);
-        ring.animate([{ width: '0px', height: '0px', opacity: .95 }, { width: Math.round(fs0 * 4.4) + 'px', height: Math.round(fs0 * 4.4) + 'px', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => ring.remove();
-        for (let k = 0; k < 16; k++) {
-          const sp = dom('i', 'd20-spark'), a = (k / 16) * 6.283 + (k % 2) * .2, dist = fs0 * (1.1 + (k % 3) * .35);
-          sp.style.left = cx + 'px'; sp.style.top = nbY + 'px'; box.appendChild(sp);
-          sp.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) scale(.2)', opacity: 0 }], { duration: 760 + (k % 4) * 60, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
+        flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => flash.remove();
+        const hx = hexRing(fs0 * 4.4); hx.style.left = cx + 'px'; hx.style.top = nbY + 'px'; box.appendChild(hx);
+        hx.animate([{ transform: 'translate(-50%,-50%) scale(.25) rotate(0deg)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1) rotate(30deg)', opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => hx.remove();
+        for (let k = 0; k < 12; k++) {
+          const sp = dom('i', 'd20-spark'), a = (k / 12) * 6.283 + (k % 2) * .26, dist = fs0 * (1 + (k % 3) * .35);
+          sp.style.left = cx + 'px'; sp.style.top = nbY + 'px'; if (k % 3 === 0) sp.classList.add('c'); box.appendChild(sp);
+          sp.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) rotate(225deg) scale(.2)', opacity: 0 }], { duration: 560 + (k % 4) * 50, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
         }
-        nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.55)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.94)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 800, easing: 'ease-out' });
-        const n = 14; for (let k = 1; k <= n; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = fmt(Math.round(from + (acc - from) * (k / n))); }, 40 * k));
+        nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.55)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.94)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 560, easing: 'ease-out' });
+        const n = 8; for (let k = 1; k <= n; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = fmt(Math.round(from + (acc - from) * (k / n))); }, 35 * k));
         if (st.set != null) { eq.firstChild.classList.add('x'); addTerm('\u2192 ' + st.set, 'f'); } else addTerm(st.t, st.add < 0 ? 'm neg' : 'm');
       });
     });
-    const end = CHK_BASE + steps.length * CHK_STEP + 300;
+    const end = CHK_BASE + steps.length * CHK_STEP + 200;
     /* total : le chiffre se pose en or, la ligne de calcul reste lisible */
-    at(end, () => { box.classList.add('final'); eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.22)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 900, easing: 'ease-in-out' }); });
-    const hold = end + (steps.length ? 3600 : 2600);
+    at(end, () => { box.classList.add('final'); eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.22)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 650, easing: 'ease-in-out' }); });
+    const hold = end + (steps.length ? 1500 : 1300);
     o.tm.push(setTimeout(() => box.classList.add('out'), hold), setTimeout(() => o.stop(), hold + 700));
   }
 
@@ -337,7 +342,7 @@
       let om = [0, 1, 2].map(() => (r() - .5) * 2); const ol = len(om) || 1; om = om.map(x => x / ol * (13 + r() * 4));
       return { d, G, tf, qT, st, q: qNorm([r() - .5, r() - .5, r() - .5, r() - .5]), om, tx: targets[i][0], ty: targets[i][1], delay: N > 1 ? i * .06 + r() * .14 : 0, simT: 0, last: 0, rr: R * (d.f === 6 ? .86 : d.f === 4 ? 1.1 : 1), kr: r, lk: lookOf(spec.sty, d.f) };
     });
-    const total = chk ? chkTotal(chk, set) : set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
+    const total = chk ? chkTotal(chk, set) : set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = chk ? 1.9 : 2.9, TB = chk ? 1.15 : 1.75, GR = 1150, t0 = performance.now();
     const nb = document.createElement('b'); nb.className = 'd20-n';
     const fs0 = chk ? R * 1.2 : N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = chk ? chk.title : label(set, mod), raw = chk ? set[chkKeep(chk, set)].v : set.reduce((q, d) => q + d.v, 0);
     const chips = (Array.isArray(spec.mods) ? spec.mods.map(x => x | 0) : mod ? [mod] : []).filter(Boolean);

@@ -15,7 +15,11 @@ def lp_with_adv(r):
     for c in d['chars']:
         if c['id'] == 'jane': c['adv'] = {'skills': {'Discrétion': 'a'}, 'saves': {'CON': 'd'}}
     r.fulfill(status=200, content_type='application/json', body=json.dumps(d))
-def force(page, seq):
+def force(page, seq, wait=True):
+    if wait:
+        try: page.wait_for_function("!document.querySelector('.vtt-d20')", timeout=25000)
+        except Exception: pass
+        page.wait_for_timeout(700)
     page.evaluate("s=>{window.__seq=s.slice();window.__dice.rollN=()=>window.__seq.shift()}", seq)
 def tile(fr, kind, name):
     return fr.locator(f'[data-act="chk"][data-k="{kind}"]').filter(has_text=name).first
@@ -58,6 +62,22 @@ with sync_playwright() as p:
         # 5. caracteristique brute
         force(page, [12]); tile(page, 'abil', 'INT').click()
         r = result(page); check('Test d\'INT : 12 + 4 = 16', r == '= 16', r)
+        # 6. le jet en cours occupe les des : un second clic pendant l'animation est ignore
+        page.wait_for_timeout(500)
+        force(page, [8]); tile(page, 'skill', 'Survie').click(); page.wait_for_timeout(300)
+        force(page, [19], False); tile(page, 'skill', 'Nature').click(); page.wait_for_timeout(300)
+        r = result(page); check('second clic ignore pendant l\'animation (Survie : 8 + 1 + 4 = 13... pas Nature)', page.evaluate("document.querySelector('.d20-ti b').textContent") == 'Survie', r)
+        page.wait_for_timeout(500)
+        # 7. mode temporaire : avantage choisi sur la fiche, desavantage temporaire + avantage permanent = normal
+        page.locator('.lp-rmode button[data-v="a"]').first.click(); page.wait_for_timeout(500)
+        force(page, [3, 9]); tile(page, 'skill', 'Athlétisme').click()
+        r = result(page); check('mode avantage temporaire : 3 et 9, on garde 9 + 0', r == '= 9', r)
+        page.wait_for_timeout(500)
+        page.locator('.lp-rmode button[data-v="d"]').first.click(); page.wait_for_timeout(500)
+        force(page, [14]); tile(page, 'skill', 'Discrétion').click()
+        r = result(page); check('avantage permanent + desavantage temporaire = un seul d20 (14 + 5 + 8 = 27)', r == '= 27', r)
+        check('un seul de lance', page.evaluate("document.querySelector('.d20-veil')") is None)
+        page.screenshot(path=f'{OUT}/jane_mode.png')
         check('aucune exception (Jane)', not errs, str(errs)); b.close()
     # Philippa : Langue d'argent
     b, ctx, page = browser(p, gm=False, size=(1200, 800), dsf=1); errs = []

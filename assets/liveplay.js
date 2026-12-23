@@ -243,7 +243,7 @@
     const am = abOf(ab); let rem = total;
     if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem }); }
     else { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem }); }
-    const adv = ((c.adv || {})[grp] || {})[key] || '';
+    const perm = ((c.adv || {})[grp] || {})[key] || '', tmp = st.rollMode || '', adv = perm && tmp ? (perm === tmp ? perm : '') : (perm || tmp);
     let fl = null;
     if (kind === 'skill') {
       if (c.reliable && /[PE]/.test(flag)) fl = { l: 'Talent fiable', to: 10 };
@@ -257,7 +257,8 @@
     const txt = `d20 ${vals.join(', ')}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
     return { spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
   }
-  let rollTimer = 0;
+  let rollTimer = 0, rollUntil = 0;
+  const rmode = st => `<span class="lp-rmode" role="group" aria-label="Mode des prochains jets">${[['', 'Normal'], ['a', 'Avantage'], ['d', 'Désavantage']].map(m => `<button type="button" data-act="rmode" data-v="${m[0]}" class="${m[0]} ${(st.rollMode || '') === m[0] ? 'on' : ''}" aria-pressed="${(st.rollMode || '') === m[0]}">${m[1]}</button>`).join('')}</span>`;
   function playCheck(spec) {
     const D = window.__dice; if (!D) return 0;
     let played = false;
@@ -266,13 +267,14 @@
     if (!played) {
       document.querySelectorAll('.lp-rollhost').forEach(x => { if (x._dice) x._dice(); x.remove(); });
       const h = document.createElement('div'); h.className = 'lp-rollhost'; document.body.appendChild(h);
-      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 3.2) + 900);
+      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 2.1) + 900);
     }
-    return D.chkRevealMs(spec.chk, 3.2);
+    return D.chkRevealMs(spec.chk, 2.1);
   }
   function jetCheck(id, kind, i) {
+    if (Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
     const r = checkSpec(id, kind, i); if (!r) return;
-    clearTimeout(rollTimer);
+    clearTimeout(rollTimer); rollUntil = window.__dice ? Date.now() + window.__dice.chkMs(r.spec.chk, 2.1) : 0;
     const ms = playCheck(r.spec), done = () => showRoll(id, r.title, [r.txt], r.label, r.tot);
     if (ms) rollTimer = setTimeout(done, ms); else done();
   }
@@ -1609,7 +1611,7 @@
     const onMap = !!vttOf();
     const abBody = `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`, skBody = `<div class="lp-sk6">${skills}</div>`, resBody = `<div class="lp-slots">${slotRows(c, st, false)}</div>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
-      ${onMap ? bubble('ab', 'Caractéristiques', abBody) + bubble('res', 'Ressources', resBody) + bubble('sk', 'Compétences', skBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Compétences', skBody) + bubble('ab', 'Caractéristiques', abBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
+      ${onMap ? bubble('ab', 'Caractéristiques', abBody) + bubble('res', 'Ressources', resBody) + bubble('sk', 'Compétences', rmode(st) + skBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Compétences', rmode(st) + skBody) + bubble('ab', 'Caractéristiques', abBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
     const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
@@ -1651,7 +1653,7 @@
         <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map((a, i) => `<div class="lp-tile sv ${a[2] ? 'p' : ''}${CK('saves', c, a[0])}"${CA('save', i, 'Sauvegarde de ' + (ABN[a[0]] || a[0]))}><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
       </section>
 
-      <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}. Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
+      <section class="lp-block lp-skills"><h3>Compétences${rmode(st)}<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}. Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${ficheExtra(c, st)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
@@ -1772,6 +1774,7 @@
     if (a === 'pwx') { hideTip(); view.poppw = [b.dataset.key, +b.dataset.i]; return render(); }
     if (a === 'rollx') { view.roll = null; return render(); }
     if (a === 'chk') return jetCheck(c, b.dataset.k, +b.dataset.i);
+    if (a === 'rmode') { const st = S(c), v = b.dataset.v; if ((st.rollMode || '') === v) return; st.rollMode = v; if (!v) delete st.rollMode; return say(c, v === 'a' ? 'Jets de caractéristique et de compétence en avantage' : v === 'd' ? 'Jets de caractéristique et de compétence en désavantage' : 'Jets en mode normal', 'effect'); }
     if (a === 'jetsp') return jetSpell(c, cfgOf(c).spells.find(x => x.n === b.dataset.key));
     if (a === 'noteedit') { if (view.noteEdit === c) { const t = root.querySelector('#lp-note'), st = S(c); const v = t ? t.value : st.note; view.noteEdit = null; view.noteDraft = null; if (v !== st.note) { st.note = v; return save(c, { label: 'Notes modifiées', kind: 'note' }); } return render(); } view.noteEdit = c; view.noteDraft = null; render(); const t = root.querySelector('#lp-note'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
     if (a === 'undo') return undo(c);
