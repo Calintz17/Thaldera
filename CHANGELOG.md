@@ -144,3 +144,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v431/v432 : foudre en couches isolee dans dice.js (drawBolt, 0,8 s par plaque, couleur par personnage, arcs sur le total), voile sombre pendant le jet, tag +d sur sa propre ligne
 - v434 (Astra) : jets V7, file partagee a deux places (le 3e attend son tour)
 - v435 : boutons de modificateurs de jet en style hextech (coins coupes, voyant losange allume quand actif), icones retirees des caracteristiques et sauvegardes, resultat du test relu par les lecteurs d'ecran, tests adaptes au design v434
+- v436 : un effet de jet lie a un objet (Confettis dramatiques) n'apparait que si l'objet est equipe (la bourse a maintenant un bouton Equiper / Ranger)

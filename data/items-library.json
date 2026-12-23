@@ -624,6 +624,7 @@
    "type": "Objet merveilleux",
    "flavor": "Petite bourse de tissu bariolé",
    "d": "3 charges. Lors d'un test de Charisme (Représentation), dépensez 1 charge (après le d20, avant le résultat) pour ajouter 1d4. Sur un 1 au d4, les confettis tombent mal mais le bonus s'applique quand même.",
+   "eq": true,
    "max": 3,
    "vendors": [
     {

@@ -236,7 +236,9 @@
     { id: 'guidance', n: 'Guidance', tag: '+d4', ic: 'ux/guidance', die: 4, kinds: ['abil', 'skill'], once: 1, d: 'Guidance : +1d4 à un test de caractéristique ou de compétence, une fois' },
     { id: 'sanstrace', n: 'Passage sans trace', tag: '+10', ic: 'skills/discretion', flat: 10, kinds: ['skill'], skills: ['Discrétion'], d: '+10 aux tests de Discrétion pendant 1 heure' }
   ];
-  const fxList = c => (c.rollfx || []).map(f => Object.assign({ tag: f.die ? '+d' + f.die : '+' + f.flat }, f)).concat(GFX);
+  /* un effet lie a un objet n'apparait que si l'objet est equipe cette partie (libeq) : la bourse de confettis, par exemple, se range et s'equipe */
+  const fxEquipped = (st, f) => { const it = fxItem(st, f); return !!it && (st.libeq || []).includes(it.id); };
+  const fxList = (c, st) => (c.rollfx || []).filter(f => !f.item || fxEquipped(st || S(c.id), f)).map(f => Object.assign({ tag: f.die ? '+d' + f.die : '+' + f.flat }, f)).concat(GFX);
   const fxItem = (st, f) => (st.items || []).find(it => it.n === f.item && it.qty > 0);
   const fxAvail = (c, st, f) => (!f.res || left(c, st, f.res) > 0) && (!f.item || (fxItem(st, f) && fxItem(st, f).used < (fxItem(st, f).max || 1)));
   const fxHit = (f, st, kind, ab, title) => !!(st.rfx && st.rfx[f.id]) && f.kinds.includes(kind) && (!f.abs || f.abs.includes(ab)) && (!f.skills || f.skills.includes(title)) && (!f.pick || kind === 'skill' && st.rfx[f.id] === title);
@@ -250,7 +252,7 @@
   const rollBar = (c, st) => {
     const m = st.rollMode || '', on = id => !!(st.rfx && st.rfx[id]), sk = (c.skills || []).map(k => k[0]);
     const mb = (v, ic, t, d) => `<button type="button" data-act="rmode" data-v="${v}" class="lp-rb ${v}${m === v ? ' on' : ''}" aria-pressed="${m === v}" title="${esc(d)}">${IC('ux', ic)}<span>${t}</span></button>`;
-    const L = fxList(c);
+    const L = fxList(c, st);
     const fb = f => { const o = on(f.id), off = !o && !fxAvail(c, st, f); return `<button type="button" data-act="rfx" data-f="${f.id}" class="lp-rb fx${o ? ' on' : ''}" aria-pressed="${o}" title="${esc(f.d || '')}"${off ? ' disabled' : ''}>${fxIc(f)}<span>${esc(f.n)} <b>${esc(f.tag)}</b></span></button>`; };
     const picks = L.filter(f => on(f.id) && f.pick).map(f => `<label class="lp-rpick">${esc(f.n)} <select data-act="rfxsk" data-f="${f.id}" aria-label="Compétence de ${esc(f.n)}">${sk.map(n => `<option${st.rfx[f.id] === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`).join('');
     return `<div class="lp-rbar"><h4 class="lp-msub lp-rtitle">Modificateurs de jet</h4><div class="lp-rbtns" style="--n:${Math.min(6, 2 + L.length)}" role="group" aria-label="Modificateurs des prochains jets">${mb('a', 'adv', 'Avantage', 'Les prochains jets de caractéristique et de compétence se font avec avantage')}${mb('d', 'dis', 'Désavantage', 'Les prochains jets de caractéristique et de compétence se font avec désavantage')}${L.filter(f => FXG.includes(f.id)).map(fb).join('')}${L.filter(f => !FXG.includes(f.id)).map(fb).join('')}</div>${picks ? `<div class="lp-rpicks">${picks}</div>` : ''}</div>`;
@@ -269,7 +271,7 @@
     if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb, ic: 'ui/experience' }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem, ic: 'ui/magic' }); }
     else { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem, ic: flag ? 'skills/' + slug(title) : 'ui/magic' }); }
     const adv = effAdv(c, st, grp, key), rn = window.__dice ? window.__dice.rollN : rd, fxu = [];
-    fxList(c).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v, ic: f.ic || '' }); fxu.push({ f, v }); } });
+    fxList(c, st).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v, ic: f.ic || '' }); fxu.push({ f, v }); } });
     let fl = null;
     if (kind === 'skill') {
       if (c.reliable && /[PE]/.test(flag)) fl = { l: 'Talent fiable', to: 10 };
@@ -842,7 +844,7 @@
     }
     const it = st.items.find(x => x.id === d.id); if (!it) return;
     if (a === 'libeq' && (() => { const L0 = libOf(it); return L0 && (L0.weapon || L0.ac || L0.spd); })()) return toggleEq(id, it.n);
-    if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
+    if (a === 'libeq') { const on = (st.libeq || []).includes(it.id); st.libeq = on ? st.libeq.filter(x => x !== it.id) : (st.libeq || []).concat(it.id); if (on) (cfgOf(id).rollfx || []).forEach(f => { if (f.item === it.n && st.rfx) delete st.rfx[f.id]; }); return say(id, `${on ? 'Range' : 'Équipe'} ${it.n}`, 'eq'); }
     if (a === 'libdrink') { if (it.qty <= 0) return; it.qty--; const g = st.hpLoss || 0; st.hpLoss = 0; return say(id, `Boit ${it.n} : PV perdus restaurés${g ? ' (+' + g + ' PV)' : ''} (reste ${it.qty})`, 'item'); }
     if (a === 'use') {
       const ex = elixirOf(it);
@@ -1818,7 +1820,7 @@
     if (a === 'pwx') { hideTip(); view.poppw = [b.dataset.key, +b.dataset.i]; return render(); }
     if (a === 'rollx') { view.roll = null; return render(); }
     if (a === 'chk') return jetCheck(c, b.dataset.k, +b.dataset.i);
-    if (a === 'rfx') { const st = S(c), f = fxList(cfgOf(c)).find(x => x.id === b.dataset.f); if (!f) return; if (st.rfx[f.id]) delete st.rfx[f.id]; else st.rfx[f.id] = f.pick ? (cfgOf(c).skills[0] || [''])[0] : 1; return say(c, `${f.n} : ${st.rfx[f.id] ? 'actif' : 'terminé'}`, 'effect'); }
+    if (a === 'rfx') { const st = S(c), f = fxList(cfgOf(c), st).find(x => x.id === b.dataset.f); if (!f) return; if (st.rfx[f.id]) delete st.rfx[f.id]; else st.rfx[f.id] = f.pick ? (cfgOf(c).skills[0] || [''])[0] : 1; return say(c, `${f.n} : ${st.rfx[f.id] ? 'actif' : 'terminé'}`, 'effect'); }
     if (a === 'rmode') { const st = S(c); let v = b.dataset.v; if ((st.rollMode || '') === v) v = ''; st.rollMode = v; if (!v) delete st.rollMode; return say(c, v === 'a' ? 'Jets de caractéristique et de compétence en avantage' : v === 'd' ? 'Jets de caractéristique et de compétence en désavantage' : 'Jets en mode normal', 'effect'); }
     if (a === 'jetsp') return jetSpell(c, cfgOf(c).spells.find(x => x.n === b.dataset.key));
     if (a === 'noteedit') { if (view.noteEdit === c) { const t = root.querySelector('#lp-note'), st = S(c); const v = t ? t.value : st.note; view.noteEdit = null; view.noteDraft = null; if (v !== st.note) { st.note = v; return save(c, { label: 'Notes modifiées', kind: 'note' }); } return render(); } view.noteEdit = c; view.noteDraft = null; render(); const t = root.querySelector('#lp-note'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
