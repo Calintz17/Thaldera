@@ -230,11 +230,11 @@
     const nat = set[chkKeep(c, set)].v, fl = chkFloor(c), base = fl && nat < fl.to ? fl.to : nat;
     return base + chkParts(c).reduce((a, p) => a + p.v, 0);
   }
-  const CHK_BASE = 450, CHK_STEP = 1150, CHK_FLY = 820;
-  const chkRevealMs = (c, tot) => Math.round(tot * 1000 + CHK_BASE + (chkParts(c).length + (chkFloor(c) ? 1 : 0)) * CHK_STEP + 300);
+  const CHK_BASE = 700, CHK_STEP = 820, CHK_FLY = 400;
+  const chkRevealMs = (c, tot) => Math.round(tot * 1000 + CHK_BASE + (chkParts(c).length + (chkFloor(c) ? 1 : 0)) * CHK_STEP + 150);
   function chkMs(c, tot) {
     const n = chkParts(c).length + (chkFloor(c) ? 1 : 0);
-    return Math.round(tot * 1000 + CHK_BASE + n * CHK_STEP + 300 + (n ? 1500 : 1300) + 500);
+    return Math.round(tot * 1000 + CHK_BASE + n * CHK_STEP + 150 + (n ? 1400 : 1200) + 500);
   }
   const dom = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const hexRing = size => {
@@ -243,14 +243,21 @@
     [['#e8c180', 2.4, 1], ['#7fd6e6', 1, .8]].forEach(([c, w, sc]) => { const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', '0,-46 40,-23 40,23 0,46 -40,23 -40,-23'); pg.setAttribute('fill', 'none'); pg.setAttribute('stroke', c); pg.setAttribute('stroke-width', w); pg.setAttribute('transform', 'scale(' + sc + ')'); sv.appendChild(pg); });
     return sv;
   };
-  function chkStage(o, c, set, targets, R, fs0, nb, W, H, tot) {
-    const box = o.box, U = Math.max(.75, Math.min(1.9, Math.min(W, H) / 620)), keep = chkKeep(c, set), nat = set[keep].v, fl = chkFloor(c), parts = chkParts(c);
-    const nbY = parseFloat(nb.style.top), cx = W / 2;
+  /* mise en page du jet : titre, des, plaques de modificateurs sous les des, puis le score global.
+     Les plaques restent sous les des. Chacune envoie un rayon vers le score, qui monte a l'arrivee. */
+  function chkLayout(W, H, n) {
+    const U = Math.max(.75, Math.min(1.9, Math.min(W, H) / 620)), R = Math.max(36, Math.min(100, Math.min(W, H) * .125)), fs0 = R * 1.05, titleH = 78 * U, ph = 64 * U, gap = 16 * U;
+    const ty0 = titleH + R * 1.05, plate0 = ty0 + R * 1.24 + gap + ph / 2, nb0 = plate0 + ph / 2 + gap + fs0 * .52, bottom = nb0 + fs0 * .62;
+    const oy = Math.max(0, (H - bottom) * .42);
+    return { U, R, fs0, ph, ty: ty0 + oy, plateY: plate0 + oy, nbY: nb0 + oy, oy };
+  }
+  function chkStage(o, c, set, targets, LY, nb, W, H) {
+    const box = o.box, { U, R, fs0, ph, plateY, nbY } = LY, keep = chkKeep(c, set), nat = set[keep].v, fl = chkFloor(c), parts = chkParts(c), cx = W / 2;
     box.classList.add('done', 'chk'); if (nat === 20) box.classList.add('crit'); if (nat === 1) box.classList.add('fail');
     nb.textContent = String(nat);
     const at = (ms, fn) => o.tm.push(setTimeout(() => { if (!o.dead) fn(); }, ms));
     /* titre et mode */
-    const ti = dom('div', 'd20-ti'); ti.style.top = Math.max(8, targets[0][1] - R * 1.2 - 62 * U) + 'px'; ti.style.fontSize = Math.round(24 * U) + 'px';
+    const ti = dom('div', 'd20-ti'); ti.style.top = (LY.oy + 6 * U) + 'px'; ti.style.fontSize = Math.round(24 * U) + 'px';
     ti.appendChild(dom('b', '', String(c.title || 'Jet').slice(0, 40))); if (c.sub) ti.appendChild(dom('small', '', String(c.sub).slice(0, 40)));
     if (c.adv === 'a' || c.adv === 'd') ti.appendChild(dom('em', 'adv ' + c.adv, c.adv === 'a' ? 'Avantage' : 'Désavantage'));
     if (nat === 20 || nat === 1) ti.appendChild(dom('em', 'nat ' + (nat === 20 ? 'c' : 'f'), nat === 20 ? '20 naturel' : '1 naturel'));
@@ -261,49 +268,57 @@
       const d = dom('div', i === keep ? 'd20-keep' : 'd20-veil'); const r = R * 1.12;
       d.style.cssText = 'left:' + (t[0] - r) + 'px;top:' + (t[1] - r) + 'px;width:' + (2 * r) + 'px;height:' + (2 * r) + 'px'; box.appendChild(d);
     });
-    /* ligne des termes, sous le chiffre */
-    const eq = dom('div', 'd20-eq2'); eq.style.top = (nbY + fs0 * .72) + 'px'; eq.style.fontSize = Math.round(28 * U) + 'px'; box.appendChild(eq);
-    const addTerm = (txt, cls) => { eq.appendChild(dom('span', cls || '', txt)); };
-    let acc = nat; addTerm(String(nat), 'n');
     const steps = []; if (fl && nat < fl.to) steps.push({ l: fl.l, t: 'min ' + fl.to, set: fl.to });
     parts.forEach(p => steps.push({ l: p.l, t: (p.v > 0 ? '+' : '\u2212') + Math.abs(p.v), add: p.v }));
-    const fmt = v => String(v);
+    /* ligne de calcul : lue par les lecteurs d'ecran seulement, l'image montre les plaques */
+    const eq = dom('div', 'd20-eq2'); box.appendChild(eq);
+    let acc = nat; eq.appendChild(dom('span', 'n', String(nat)));
+    /* plaques : elles montent du bas et se posent sous les des */
+    const n = steps.length, pw = Math.min(150 * U, (W * .92) / Math.max(1, n) - 8 * U), pitch = pw + 10 * U, x0 = cx - pitch * (n - 1) / 2, plates = [];
     steps.forEach((st, i) => {
-      const s0 = CHK_BASE + i * CHK_STEP, side = i % 2 ? 1 : -1, dx0 = side * Math.min(W * .16, 150 * U), dyB = H - nbY + 90 * U;
-      /* la plaque monte du bas de l'image et frappe le chiffre */
+      const x = x0 + i * pitch, ch = dom('div', 'd20-plate' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : '')));
+      ch.style.cssText = 'left:' + x + 'px;top:' + plateY + 'px;width:' + pw + 'px;height:' + ph + 'px;font-size:' + Math.round(24 * U) + 'px;opacity:0';
+      ch.appendChild(dom('b', '', st.t)); ch.appendChild(dom('small', '', st.l)); box.appendChild(ch); plates.push({ el: ch, x });
+      at(60 + i * 90, () => ch.animate([{ transform: 'translate(-50%, calc(-50% + ' + Math.round(150 * U) + 'px)) scale(.8)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.04)', opacity: 1, offset: .75 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 440, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
+    });
+    steps.forEach((st, i) => {
+      const s0 = CHK_BASE + i * CHK_STEP, pl = plates[i], x1 = pl.x, y1 = plateY + ph / 2 - 2, x2 = cx, y2 = nbY - fs0 * .42, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), th = Math.atan2(-dx, dy) * 180 / Math.PI;
+      /* la plaque s'allume et envoie un rayon vers le score */
       at(s0, () => {
-        const ch = dom('div', 'd20-chip' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : ''))); ch.style.left = cx + 'px'; ch.style.top = nbY + 'px'; ch.style.fontSize = Math.round(40 * U) + 'px';
-        ch.appendChild(dom('b', '', st.t)); ch.appendChild(dom('small', '', st.l)); box.appendChild(ch);
-        const at0 = (x, y) => 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y + 'px))';
-        ch.animate([
-          { transform: at0(dx0, dyB) + ' scale(.7) rotate(' + (side * 10) + 'deg)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
-          { transform: at0(dx0 * .75, dyB * .66) + ' scale(.95) rotate(' + (side * 6) + 'deg)', opacity: 1, offset: .16, easing: 'cubic-bezier(.35,0,.65,1)' },
-          { transform: at0(dx0 * .1, dyB * .06) + ' scale(1.08) rotate(0deg)', opacity: 1, offset: .86, easing: 'ease-in' },
-          { transform: 'translate(-50%, -50%) scale(.6)', opacity: 1, offset: 1 }
-        ], { duration: CHK_FLY, fill: 'forwards' });
-        o.tm.push(setTimeout(() => { if (!o.dead) ch.remove(); }, CHK_FLY + 20));
+        pl.el.classList.add('on');
+        const bm = dom('div', 'd20-beam' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : '')));
+        bm.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;height:' + L + 'px;width:' + Math.max(5, 7 * U) + 'px;transform:rotate(' + th + 'deg)'; bm.appendChild(dom('i', 'core')); bm.appendChild(dom('i', 'orb')); box.appendChild(bm);
+        bm.firstChild.animate([{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .7 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: CHK_FLY + 260, easing: 'ease-in', fill: 'forwards' });
+        bm.lastChild.animate([{ top: '0px', opacity: 1 }, { top: (L - 6) + 'px', opacity: 1, offset: .86 }, { top: (L - 6) + 'px', opacity: 0 }], { duration: CHK_FLY + 120, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' });
+        o.tm.push(setTimeout(() => { if (!o.dead) bm.remove(); }, CHK_FLY + 300));
       });
-      /* impact : choc, etincelles, le chiffre monte */
+      /* impact sur le score : onde hexagonale, etincelles, le chiffre monte */
       at(s0 + CHK_FLY, () => {
+        pl.el.classList.remove('on'); pl.el.classList.add('spent');
         const from = acc; acc = st.set != null ? st.set : acc + st.add;
         const flash = dom('div', 'd20-flash'); flash.style.left = cx + 'px'; flash.style.top = nbY + 'px'; flash.style.width = flash.style.height = Math.round(fs0 * 3.2) + 'px'; box.appendChild(flash);
         flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => flash.remove();
         const hx = hexRing(fs0 * 4.4); hx.style.left = cx + 'px'; hx.style.top = nbY + 'px'; box.appendChild(hx);
         hx.animate([{ transform: 'translate(-50%,-50%) scale(.25) rotate(0deg)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1) rotate(30deg)', opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => hx.remove();
-        for (let k = 0; k < 12; k++) {
-          const sp = dom('i', 'd20-spark'), a = (k / 12) * 6.283 + (k % 2) * .26, dist = fs0 * (1 + (k % 3) * .35);
+        for (let k = 0; k < 10; k++) {
+          const sp = dom('i', 'd20-spark'), a = (k / 10) * 6.283 + (k % 2) * .26, dist = fs0 * (.95 + (k % 3) * .35);
           sp.style.left = cx + 'px'; sp.style.top = nbY + 'px'; if (k % 3 === 0) sp.classList.add('c'); box.appendChild(sp);
-          sp.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) rotate(225deg) scale(.2)', opacity: 0 }], { duration: 560 + (k % 4) * 50, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
+          sp.animate([{ transform: 'translate(-50%,-50%) rotate(45deg) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) rotate(225deg) scale(.2)', opacity: 0 }], { duration: 520 + (k % 4) * 50, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
         }
-        nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.55)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.94)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 560, easing: 'ease-out' });
-        const n = 8; for (let k = 1; k <= n; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = fmt(Math.round(from + (acc - from) * (k / n))); }, 35 * k));
-        if (st.set != null) { eq.firstChild.classList.add('x'); addTerm('\u2192 ' + st.set, 'f'); } else addTerm(st.t, st.add < 0 ? 'm neg' : 'm');
+        nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.45)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.95)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 520, easing: 'ease-out' });
+        const m = 7; for (let k = 1; k <= m; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = String(Math.round(from + (acc - from) * (k / m))); }, 32 * k));
+        if (st.set != null) {
+          /* plancher : l'ancien chiffre se detache du score, barre, puis s'efface */
+          const old = dom('div', 'd20-old', String(from)); old.style.left = (cx - fs0 * 1.15) + 'px'; old.style.top = nbY + 'px'; old.style.fontSize = Math.round(fs0 * .5) + 'px'; box.appendChild(old);
+          old.animate([{ transform: 'translate(-50%,-50%) scale(1.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .65 }, { transform: 'translate(-50%, calc(-50% - 18px)) scale(.9)', opacity: 0 }], { duration: 1100, easing: 'ease-out' }).onfinish = () => old.remove();
+          eq.firstChild.classList.add('x'); eq.appendChild(dom('span', 'f', '\u2192 ' + st.set));
+        } else eq.appendChild(dom('span', st.add < 0 ? 'm neg' : 'm', st.t));
       });
     });
-    const end = CHK_BASE + steps.length * CHK_STEP + 200;
-    /* total : le chiffre se pose en or, la ligne de calcul reste lisible */
-    at(end, () => { box.classList.add('final'); eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.22)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 650, easing: 'ease-in-out' }); });
-    const hold = end + (steps.length ? 1500 : 1300);
+    const end = CHK_BASE + steps.length * CHK_STEP + 150;
+    /* total : le chiffre se pose en or */
+    at(end, () => { box.classList.add('final'); eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.2)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 600, easing: 'ease-in-out' }); });
+    const hold = end + (steps.length ? 1400 : 1200);
     o.tm.push(setTimeout(() => box.classList.add('out'), hold), setTimeout(() => o.stop(), hold + 700));
   }
 
@@ -314,11 +329,11 @@
     const o = mkBox(host), W = o.W, H = o.H, g = o.g, dpr = o.dpr, rand = rng(spec.t || Date.now()), box = o.box;
     let R = Math.max(26, Math.min(70, Math.min(W, H) * .095));
     if (N > 1) R = Math.max(15, Math.min(R, Math.sqrt(.5 * W * H / (13.9 * N))));
-    if (chk) R = Math.max(40, Math.min(120, Math.min(W, H) * .15));
+    const LY = chk ? chkLayout(W, H, 0) : null; if (chk) R = LY.R;
     const mg = R * 1.05, cx = W / 2, cy = H / 2, excl = N > 1 ? Math.max(70, Math.min(W, H) * .17) + R : 0;
     /* positions finales : dispersees, hors de la zone centrale ou s'affichera le total */
     const targets = []; let dmin = R * 2.2;
-    if (chk) { const ty = cy - R * 1.45; (N === 2 ? [[cx - R * 1.3, ty], [cx + R * 1.3, ty]] : [[cx, ty]]).forEach(t => targets.push(t)); }
+    if (chk) { const ty = LY.ty; (N === 2 ? [[cx - R * 1.3, ty], [cx + R * 1.3, ty]] : [[cx, ty]]).forEach(t => targets.push(t)); }
     else for (let i = 0; i < N; i++) {
       if (N === 1) { targets.push([cx, cy - R * 1.25]); break; }
       let ok = null, tries = 0;
@@ -344,11 +359,11 @@
     });
     const total = chk ? chkTotal(chk, set) : set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = chk ? 1.9 : 2.9, TB = chk ? 1.15 : 1.75, GR = 1150, t0 = performance.now();
     const nb = document.createElement('b'); nb.className = 'd20-n';
-    const fs0 = chk ? R * 1.2 : N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = chk ? chk.title : label(set, mod), raw = chk ? set[chkKeep(chk, set)].v : set.reduce((q, d) => q + d.v, 0);
+    const fs0 = chk ? LY.fs0 : N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = chk ? chk.title : label(set, mod), raw = chk ? set[chkKeep(chk, set)].v : set.reduce((q, d) => q + d.v, 0);
     const chips = (Array.isArray(spec.mods) ? spec.mods.map(x => x | 0) : mod ? [mod] : []).filter(Boolean);
     const nat = !chk && N === 1 && set[0].f === 20 && (set[0].v === 1 || set[0].v === 20) ? set[0].v : 0;
     nb.style.fontSize = (nat ? fs0 * .8 : fs0) + 'px'; nb.textContent = nat ? 'NAT ' + nat : raw;
-    if (chk) nb.style.top = (targets[0][1] + R * 1.2 + fs0 * .6) + 'px'; else if (N === 1) nb.style.top = (cy + R * 1.2 + fs0 * .55) + 'px';
+    if (chk) nb.style.top = LY.nbY + 'px'; else if (N === 1) nb.style.top = (cy + R * 1.2 + fs0 * .55) + 'px';
     if (!chk && N === 1 && !nat && !chips.length) nb.style.display = 'none';
     box.appendChild(nb);
     const tot = T + Math.max(...dice.map(d => d.delay));
@@ -392,7 +407,7 @@
         drawDie(D, b, e >= T);
       });
       if (el < tot) o.setRaf(step);
-      else if (chk) { if (!o.chkDone) { o.chkDone = 1; chkStage(o, chk, set, targets, R, fs0, nb, W, H, tot); } }
+      else if (chk) { if (!o.chkDone) { o.chkDone = 1; chkStage(o, chk, set, targets, LY, nb, W, H); } }
       else {
         const cls = []; if (N === 1 && set[0].f === 20) { if (set[0].v === 20) cls.push('crit'); if (set[0].v === 1) cls.push('fail'); }
         /* total a la BG3 : la valeur reste sur le de, la somme s'affiche au milieu, puis chaque modificateur s'annonce clairement : somme +MOD = total */
