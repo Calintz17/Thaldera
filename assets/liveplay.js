@@ -230,7 +230,23 @@
      plancher a 10 (Talent fiable de Jane, Langue d'argent de Philippa). L'animation se joue sur la scene si elle est visible, sinon sur la fiche. */
   const ABN = { FOR: 'Force', DEX: 'Dextérité', CON: 'Constitution', INT: 'Intelligence', SAG: 'Sagesse', CHA: 'Charisme' };
   const STYOF = { philippa: 'phil', harfang: 'harf', jane: 'jane' };
-  const CK = (grp, c, key) => { const m = ((c.adv || {})[grp] || {})[key]; return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
+  /* effets de jet : bonus de des ou fixes, venant d'un don, d'un objet ou d'un sort d'allie. Ils s'activent depuis la fiche et se consomment au jet. */
+  const GFX = [
+    { id: 'inspi', n: 'Inspiration', tag: '+d6', die: 6, kinds: ['abil', 'skill', 'save'], once: 1, d: 'Un barde allié te donne un d6 : +1d6 à un jet, une seule fois' },
+    { id: 'assist', n: 'Assistance', tag: '+d4', die: 4, kinds: ['skill'], pick: 'skill', d: '+1d4 aux tests de la compétence choisie pendant 1 minute' },
+    { id: 'sanstrace', n: 'Passage sans trace', tag: '+10', flat: 10, kinds: ['skill'], skills: ['Discrétion'], d: '+10 aux tests de Discrétion pendant 1 heure' }
+  ];
+  const fxList = c => (c.rollfx || []).map(f => Object.assign({ tag: f.die ? '+d' + f.die : '+' + f.flat }, f)).concat(GFX);
+  const fxItem = (st, f) => (st.items || []).find(it => it.n === f.item && it.qty > 0);
+  const fxAvail = (c, st, f) => (!f.res || left(c, st, f.res) > 0) && (!f.item || (fxItem(st, f) && fxItem(st, f).used < (fxItem(st, f).max || 1)));
+  const fxHit = (f, st, kind, ab, title) => !!(st.rfx && st.rfx[f.id]) && f.kinds.includes(kind) && (!f.abs || f.abs.includes(ab)) && (!f.skills || f.skills.includes(title)) && (!f.pick || kind === 'skill' && st.rfx[f.id] === title);
+  const effAdv = (c, st, grp, key) => { const perm = ((c.adv || {})[grp] || {})[key] || '', tmp = st.rollMode || ''; return perm && tmp ? (perm === tmp ? perm : '') : (perm || tmp); };
+  const fxTray = (c, st) => {
+    const L = fxList(c); const sk = (c.skills || []).map(k => k[0]);
+    return `<div class="lp-rfx" role="group" aria-label="Effets sur les prochains jets">${L.map(f => { const on = !!(st.rfx && st.rfx[f.id]), off = !on && !fxAvail(c, st, f);
+      return `<button type="button" data-act="rfx" data-f="${f.id}" class="${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(f.d || '')}"${off ? ' disabled' : ''}><b>${esc(f.tag)}</b>${esc(f.n)}</button>` + (on && f.pick ? `<select data-act="rfxsk" data-f="${f.id}" aria-label="Compétence de ${esc(f.n)}">${sk.map(n => `<option${st.rfx[f.id] === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''); }).join('')}</div>`;
+  };
+  const CK = (grp, c, key) => { const m = effAdv(c, S(c.id), grp, key); return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
   const CA = (kind, i, label) => ` data-act="chk" data-k="${kind}" data-i="${i}" role="button" tabindex="0" aria-label="Lancer ${esc(label)}"`;
   const modTxt = t => parseInt(String(t == null ? '' : t).replace(/\u2212/g, '-'), 10) || 0;
   function checkSpec(id, kind, i) {
@@ -243,19 +259,20 @@
     const am = abOf(ab); let rem = total;
     if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem }); }
     else { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem }); }
-    const perm = ((c.adv || {})[grp] || {})[key] || '', tmp = st.rollMode || '', adv = perm && tmp ? (perm === tmp ? perm : '') : (perm || tmp);
+    const adv = effAdv(c, st, grp, key), rn = window.__dice ? window.__dice.rollN : rd, fxu = [];
+    fxList(c).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v }); fxu.push({ f, v }); } });
     let fl = null;
     if (kind === 'skill') {
       if (c.reliable && /[PE]/.test(flag)) fl = { l: 'Talent fiable', to: 10 };
       (c.minroll || []).forEach(m => { if ((m.skills || []).includes(title) && (!fl || m.min > fl.to)) fl = { l: m.n, to: m.min }; });
     }
-    const rn = window.__dice ? window.__dice.rollN : rd, vals = adv ? [rn(20), rn(20)] : [rn(20)];
+    const vals = adv ? [rn(20), rn(20)] : [rn(20)];
     const eff = vals.map(v => fl && v < fl.to ? fl.to : v), keep = adv === 'a' ? (eff[1] > eff[0] ? 1 : 0) : adv === 'd' ? (eff[1] < eff[0] ? 1 : 0) : 0;
     const nat = vals[keep], base = eff[keep], tot = base + parts.reduce((a, p) => a + p.v, 0);
     const chk = { title, sub, parts, keep, adv, floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
     const spec = { set: vals.map(v => ({ f: 20, v })), mod: parts.reduce((a, p) => a + p.v, 0), mods: parts.map(p => p.v), t: Date.now(), sty: STYOF[id] || 'gm', chk };
     const txt = `d20 ${vals.join(', ')}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
-    return { spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
+    return { fxu, spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
   }
   let rollTimer = 0, rollUntil = 0;
   const rmode = st => `<span class="lp-rmode" role="group" aria-label="Mode des prochains jets">${[['', 'Normal'], ['a', 'Avantage'], ['d', 'Désavantage']].map(m => `<button type="button" data-act="rmode" data-v="${m[0]}" class="${m[0]} ${(st.rollMode || '') === m[0] ? 'on' : ''}" aria-pressed="${(st.rollMode || '') === m[0]}">${m[1]}</button>`).join('')}</span>`;
@@ -274,6 +291,12 @@
   function jetCheck(id, kind, i) {
     if (Date.now() < rollUntil) return; /* le jet en cours occupe les des : meme duree que l'animation */
     const r = checkSpec(id, kind, i); if (!r) return;
+    if (r.fxu.length) { /* consomme les effets a usage unique et leurs charges */
+      const st = S(id); let saved = false;
+      r.fxu.forEach(x => { const f = x.f; if (f.once) delete st.rfx[f.id]; if (f.item) { const it = fxItem(st, f); if (it) it.used++; } });
+      r.fxu.forEach(x => { if (x.f.res && x.f.once && !saved) { saved = true; resDelta(id, x.f.res, 1); } });
+      if (!saved) say(id, `${r.fxu.map(x => x.f.n).join(', ')} : effet utilisé`, 'effect');
+    }
     clearTimeout(rollTimer); rollUntil = window.__dice ? Date.now() + window.__dice.chkMs(r.spec.chk, 2.1) : 0;
     const ms = playCheck(r.spec), done = () => showRoll(id, r.title, [r.txt], r.label, r.tot);
     if (ms) rollTimer = setTimeout(done, ms); else done();
@@ -423,7 +446,7 @@
     { const d = o.ds && typeof o.ds === 'object' ? o.ds : null, q = d && Array.isArray(d.q) ? d.q.filter(x => x === 'h' || x === 's').slice(0, 5) : [], t = d && +d.t > 0 ? +d.t : 0;
       o.ds = (o.hp <= 0 || (t && Date.now() - t < 4000)) && (q.length || t) ? { q, t } : null; }
     o.elixirs = (Array.isArray(o.elixirs) ? o.elixirs : []).filter(x => x && x.id && x.n).map(x => ({ id: String(x.id), k: x.k || '', n: String(x.n), h: +x.h || 0, d: String(x.d || ''), def: Array.isArray(x.def) ? x.def.filter(y => Array.isArray(y) && y.length === 2) : [], ac: +x.ac || 0, pick: x.pick || '' }));
-    o.tmp = Math.max(0, Math.floor(+o.tmp || 0)); o.tmpMax = o.tmp > 0 ? Math.max(o.tmp, Math.floor(+o.tmpMax || 0)) : 0;
+    o.rollMode = o.rollMode === 'a' || o.rollMode === 'd' ? o.rollMode : ''; if (!o.rollMode) delete o.rollMode; o.rfx = o.rfx && typeof o.rfx === 'object' && !Array.isArray(o.rfx) ? o.rfx : {}; o.tmp = Math.max(0, Math.floor(+o.tmp || 0)); o.tmpMax = o.tmp > 0 ? Math.max(o.tmp, Math.floor(+o.tmpMax || 0)) : 0;
     o.status = (Array.isArray(o.status) ? o.status : []).filter((k, i, a) => STATUS_INFO[k] && a.indexOf(k) === i);
     { const f = o.form; o.form = f && typeof f === 'object' && f.id ? { id: String(f.id), max: Math.max(1, Math.floor(+f.max || 1)), hp: 0, used: (f.used && typeof f.used === 'object') ? f.used : {} } : null; if (o.form) o.form.hp = Math.max(0, Math.min(o.form.max, Math.floor(+f.hp || 0))); }
     return o;
@@ -633,6 +656,7 @@
   }
   function rest(id, type) {
     const c = cfgOf(id), st = S(id), notes = [];
+    st.rfx = {};
     c.resources.forEach(r => {
       const u = st.res[r.id] || 0;
       if (type === 'court') {
@@ -931,9 +955,9 @@
     return `<div class="lp-defensechips" aria-label="Résistances, immunités et vulnérabilités">${defenseEntries(c,st).map(x=>chip(...x)).join('')}</div>`;
   }
   function combatSummary(c,st){
-    const chars=(c.abil||[]).map(a=>`<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('');
-    const skills=(c.skills||[]).map(k=>`<div class="lp-sk ${k[3]||'n'}"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
-    return `<section class="lp-block lp-resb lp-combatsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Ressources de combat</h3><div class="lp-slots">${slotRows(c,st,false)}</div></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences</h3><div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c,st,false)}</div>${defensePanel(c,st)}</div></section>`;
+    const chars=(c.abil||[]).map((a,i)=>`<div class="lp-tile ab${CK('abil',c,a[0])}"${CA('abil',i,ABN[a[0]]||a[0])}><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('');
+    const skills=(c.skills||[]).map((k,i)=>`<div class="lp-sk ${k[3]||'n'}${CK('skills',c,k[0])}" title="${esc(k[0])} (${k[1]}). Cliquer pour lancer"${CA('skill',i,k[0])}><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
+    return `<section class="lp-block lp-resb lp-combatsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Ressources de combat</h3><div class="lp-slots">${slotRows(c,st,false)}</div></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences${rmode(st)}</h3>${fxTray(c,st)}<div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c,st,false)}</div>${defensePanel(c,st)}</div></section>`;
   }
   /* bandeau des objets equipes : une ligne par objet, bonus en texte, pouvoirs en pastilles */
 
@@ -1520,10 +1544,10 @@
   }
   function formSummary(c, st, fm) {
     const { b, f, fs, cv } = fm;
-    const chars = cv.abil.map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('');
-    const skills = cv.skills.map(k => `<div class="lp-sk ${k[3] || 'n'}"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
+    const chars = cv.abil.map((a, i) => `<div class="lp-tile ab${CK('abil', c, a[0])}"${CA('abil', i, ABN[a[0]] || a[0])}><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('');
+    const skills = cv.skills.map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]}). Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
     const rows = [['Forme', `${b.n} (${b.size.toLowerCase()}, FP ${b.crt})`], ['PV de forme', `${f.hp}/${f.max}`], ['PV de Harfang', `${st.hp}/${c.hp}`], ['Vitesse', fs.spd.parts[0].replace('Forme : ', '')], ['Sens', fs.senses.join(', ') || 'Aucun'], ['Durée', `${wsHours(c)} h`]];
-    return `<section class="lp-block lp-resb lp-combatsummary lp-formsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Forme sauvage</h3><dl class="lp-formdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences</h3><div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c, st, false)}</div>${defensePanel(c, st)}</div></section>`;
+    return `<section class="lp-block lp-resb lp-combatsummary lp-formsummary"><div class="lp-combatlayout"><div class="lp-combatleft"><h3>Forme sauvage</h3><dl class="lp-formdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div><div class="lp-combatright"><h3>Caractéristiques</h3><div class="lp-quickabilities">${chars}</div><h3>Compétences${rmode(st)}</h3>${fxTray(c,st)}<div class="lp-quickskills">${skills}</div></div></div><div class="lp-summaryfooter"><b>Équipé</b><div class="lp-equippedlinks">${equippedLinks(c, st, false)}</div>${defensePanel(c, st)}</div></section>`;
   }
   const BLOCKED_IN_FORM = ['cast', 'jetsp', 'pwuse', 'rpw', 'rhit', 'rdmg', 'itjet', 'ituse', 'libdrink', 'resd', 'elixpick'];
   function actionsPanel(c, st) {
@@ -1611,7 +1635,7 @@
     const onMap = !!vttOf();
     const abBody = `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`, skBody = `<div class="lp-sk6">${skills}</div>`, resBody = `<div class="lp-slots">${slotRows(c, st, false)}</div>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
-      ${onMap ? bubble('ab', 'Caractéristiques', abBody) + bubble('res', 'Ressources', resBody) + bubble('sk', 'Compétences', rmode(st) + skBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Compétences', rmode(st) + skBody) + bubble('ab', 'Caractéristiques', abBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
+      ${onMap ? bubble('ab', 'Caractéristiques', abBody) + bubble('res', 'Ressources', resBody) + bubble('sk', 'Compétences', rmode(st) + fxTray(c, st) + skBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Compétences', rmode(st) + fxTray(c, st) + skBody) + bubble('ab', 'Caractéristiques', abBody) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
     const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
     const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
@@ -1653,7 +1677,7 @@
         <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map((a, i) => `<div class="lp-tile sv ${a[2] ? 'p' : ''}${CK('saves', c, a[0])}"${CA('save', i, 'Sauvegarde de ' + (ABN[a[0]] || a[0]))}><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
       </section>
 
-      <section class="lp-block lp-skills"><h3>Compétences${rmode(st)}<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}. Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
+      <section class="lp-block lp-skills"><h3>Compétences${rmode(st)}<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3>${fxTray(c, st)}<div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}. Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${ficheExtra(c, st)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
@@ -1715,7 +1739,7 @@
     sub = (sub || '').split('?')[0];
     const keepDM = view._dmOpen; view._dmOpen = false;
     view.solo = /[?&]solo=1/.test(location.hash);
-    view.fromDM = (!!keepDM && sub !== 'dm' && sub !== '') || view.solo;
+    view.fromDM = (!!keepDM && sub !== 'dm' && sub !== '') || (view.solo && /[?&]dm=1/.test(location.hash));
     view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null;
     view.cast = null; view.heal = null; view.confirm = null; view.open = null; view.q = ''; view.act = 'all';
     if (sub === 'dm') view.mode = 'dm';
@@ -1774,6 +1798,7 @@
     if (a === 'pwx') { hideTip(); view.poppw = [b.dataset.key, +b.dataset.i]; return render(); }
     if (a === 'rollx') { view.roll = null; return render(); }
     if (a === 'chk') return jetCheck(c, b.dataset.k, +b.dataset.i);
+    if (a === 'rfx') { const st = S(c), f = fxList(cfgOf(c)).find(x => x.id === b.dataset.f); if (!f) return; if (st.rfx[f.id]) delete st.rfx[f.id]; else st.rfx[f.id] = f.pick ? (cfgOf(c).skills[0] || [''])[0] : 1; return say(c, `${f.n} : ${st.rfx[f.id] ? 'actif' : 'terminé'}`, 'effect'); }
     if (a === 'rmode') { const st = S(c), v = b.dataset.v; if ((st.rollMode || '') === v) return; st.rollMode = v; if (!v) delete st.rollMode; return say(c, v === 'a' ? 'Jets de caractéristique et de compétence en avantage' : v === 'd' ? 'Jets de caractéristique et de compétence en désavantage' : 'Jets en mode normal', 'effect'); }
     if (a === 'jetsp') return jetSpell(c, cfgOf(c).spells.find(x => x.n === b.dataset.key));
     if (a === 'noteedit') { if (view.noteEdit === c) { const t = root.querySelector('#lp-note'), st = S(c); const v = t ? t.value : st.note; view.noteEdit = null; view.noteDraft = null; if (v !== st.note) { st.note = v; return save(c, { label: 'Notes modifiées', kind: 'note' }); } return render(); } view.noteEdit = c; view.noteDraft = null; render(); const t = root.querySelector('#lp-note'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
@@ -1861,6 +1886,7 @@
     if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     if (stale()) return;
+    root.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.act === 'rfxsk') { const id = view.char, st = S(id); if (st.rfx && st.rfx[t.dataset.f]) { st.rfx[t.dataset.f] = t.value; say(id, `Assistance : ${t.value}`, 'effect'); } } });
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('lp-click')) { e.preventDefault(); e.target.click(); } });
     root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
     root.addEventListener('mouseover', e => { if (window.matchMedia && matchMedia('(hover: none)').matches) return; const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);

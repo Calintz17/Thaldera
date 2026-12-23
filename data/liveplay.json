@@ -4026,6 +4026,22 @@
       "attDefault": [
         "Hat of Refuge",
         "Pyrrite Bracers"
+      ],
+      "rollfx": [
+        {
+          "id": "confetti",
+          "n": "Confettis dramatiques",
+          "die": 4,
+          "kinds": [
+            "skill"
+          ],
+          "skills": [
+            "Représentation"
+          ],
+          "item": "Bourse à Confettis Dramatiques",
+          "once": 1,
+          "d": "+1d4 à un test de Représentation, 1 charge de la bourse"
+        }
       ]
     },
     {
@@ -11179,6 +11195,25 @@
         "Delegate's Plumage",
         "Dague d'Honnêteté",
         "Fukuro Kaen"
+      ],
+      "rollfx": [
+        {
+          "id": "whisp",
+          "n": "Murmures du lien",
+          "die": 4,
+          "kinds": [
+            "abil",
+            "skill"
+          ],
+          "abs": [
+            "INT",
+            "SAG",
+            "CHA"
+          ],
+          "res": "whisp",
+          "once": 1,
+          "d": "+1d4 à un test de SAG, INT ou CHA, 1 charge"
+        }
       ]
     }
   ]

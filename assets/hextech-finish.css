@@ -546,3 +546,30 @@ html[data-ui-theme] .vtt-pop > .vtt-px::after,html[data-ui-theme] .vtt-dice .dc-
   html[data-ui-theme] .vtt-tools.vtt-tools hr {display:none}
   html[data-ui-theme] .vtt-tools.vtt-tools button {width:34px;height:34px;flex:none}
 }
+
+/* ===== v425 : un seul bouton de fermeture pour tous les menus : croix dans un hexagone, en haut a droite du panneau ===== */
+:root { --hx-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8 21 7v10l-9 5.2L3 17V7z' fill='%2317202a' stroke='%23b28a55' stroke-width='1.3'/%3E%3Cpath d='M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8' stroke='%23e8c180' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); --hx-xs: 26px; }
+@media (pointer: coarse) { :root { --hx-xs: 40px; } }
+.qx, .eclose, .lp-px, .lp-rollb [data-act="rollx"], .sc-msg-x, .wg-x, .sc-shh [data-act="x"], .vtt-drawer .dh [data-d="x"] {
+  appearance: none; -webkit-appearance: none; display: inline-block !important; flex: none !important; box-sizing: border-box !important;
+  width: var(--hx-xs) !important; height: var(--hx-xs) !important; min-width: var(--hx-xs) !important; min-height: var(--hx-xs) !important; max-width: var(--hx-xs) !important;
+  padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline-offset: 2px;
+  font-size: 0 !important; line-height: 0 !important; color: transparent !important; cursor: pointer; overflow: hidden; text-indent: -9999px;
+  background: var(--hx-x) center / 26px 26px no-repeat !important; transition: filter .12s, transform .08s;
+}
+.qx > *, .eclose > *, .lp-px > *, .lp-rollb [data-act="rollx"] > *, .sc-msg-x > *, .wg-x > *, .sc-shh [data-act="x"] > *, .vtt-drawer .dh [data-d="x"] > * { display: none !important; }
+.qx:hover, .eclose:hover, .lp-px:hover, .lp-rollb [data-act="rollx"]:hover, .sc-msg-x:hover, .wg-x:hover, .sc-shh [data-act="x"]:hover, .vtt-drawer .dh [data-d="x"]:hover,
+.qx:focus-visible, .eclose:focus-visible, .lp-px:focus-visible, .lp-rollb [data-act="rollx"]:focus-visible, .sc-msg-x:focus-visible, .wg-x:focus-visible { filter: brightness(1.35) drop-shadow(0 0 4px #e8c18088); background-color: transparent !important; outline: 1px solid #e8c180; }
+.qx:active, .eclose:active, .lp-px:active, .lp-rollb [data-act="rollx"]:active, .sc-msg-x:active, .wg-x:active { transform: scale(.9); }
+/* meme place partout : coin haut droit des panneaux a position libre */
+.lp-px, .sc-msg-x { position: absolute !important; top: 10px !important; right: 10px !important; left: auto !important; z-index: 3; }
+.lp-rollb [data-act="rollx"] { margin-left: auto !important; align-self: flex-start; }
+.vtt-px { width: var(--hx-xs); height: var(--hx-xs); }
+.qwin, .ewin, .wg-win, .sc-msg-card { position: relative; }
+.qwin .qx, .ewin .eclose { position: absolute !important; top: 10px !important; right: 10px !important; z-index: 3; }
+.qwin > header, .ewin .ehead { padding-right: 52px !important; }
+html[data-ui-theme] .vtt-pop > .vtt-px { top: 10px; right: 10px; }
+.wg-h .wg-x { margin-left: auto !important; }
+.sc-shh [data-act="x"] { position: absolute !important; top: 50% !important; right: 10px !important; transform: translateY(-50%); }
+.sc-shh [data-act="x"]:active { transform: translateY(-50%) scale(.9); }
+.sc-shh { padding-right: 46px !important; }

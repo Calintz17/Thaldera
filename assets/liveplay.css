@@ -1345,3 +1345,16 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-rmode button:hover { color: #f6e7c4; background: linear-gradient(#3a4a52, #19242f); }
 .lp-rmode button.on { color: #0b121a; background: linear-gradient(180deg, #d6b676, #997548); border-color: #d6b676; }
 .lp-rmode button.on.d { color: #2a0b0a; background: linear-gradient(180deg, #e8857f, #a9433f); border-color: #e8857f; }
+
+/* v425 : effets de jet (bonus de des d'un don, d'un objet ou d'un sort allie) sous le titre des competences */
+.lp-rfx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.lp-rfx button { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 12px 0 8px; font: 700 10px/1 'Inter', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9fb0bb; background: linear-gradient(#19242f, #0b121a); border: 1px solid #5a4a30; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.lp-rfx button b { font: 700 11px/1 'Cinzel', Georgia, serif; letter-spacing: 0; color: #7fd6e6; }
+.lp-rfx button:hover:not(:disabled) { color: #f6e7c4; border-color: #997548; }
+.lp-rfx button.on { color: #1a1306; background: linear-gradient(#f0d59a, #c8a05e); border-color: #e8c180; }
+.lp-rfx button.on b { color: #0b3a47; }
+.lp-rfx button:disabled { opacity: .4; cursor: not-allowed; }
+.lp-rfx select { height: 26px; max-width: 150px; padding: 0 6px; font: 600 11px 'Inter', system-ui, sans-serif; color: #e8c180; background: #0b121a; border: 1px solid #997548; }
+
+/* v425 : le portrait de Jane est un recadrage aux bords francs (droite et bas) : on les fond dans le fond de la page */
+.lp-char-jane .lp-portrait { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 100%), linear-gradient(180deg, #000 76%, transparent 100%); mask-image: linear-gradient(90deg, #000 78%, transparent 100%), linear-gradient(180deg, #000 76%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
