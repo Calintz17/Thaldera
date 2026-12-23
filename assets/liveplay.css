@@ -1409,3 +1409,12 @@ html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.d.on, .lp-rb.d.on { color: #
 .lp-mini-sheet .lp-rbar .lp-rfx button { height: 30px !important; padding: 0 12px 0 8px !important; border-radius: 0 !important; border: 1px solid #5a4a30 !important; background: linear-gradient(#19242f, #0b121a) !important; color: #9fb0bb !important; font-size: 10px !important; }
 .lp-mini-sheet .lp-rbar .lp-rfx button.on { background: linear-gradient(#453723, #251f1a) !important; color: #ffe7b6 !important; border-color: #e0b376 !important; }
 .lp-mini-sheet .lp-rbar .lp-rfx button:hover:not(:disabled):not(.on) { color: #f6e7c4 !important; border-color: #997548 !important; }
+
+/* v427 : boucliers de résistance, d'immunité et de vulnérabilité (pack BG3) */
+.lp-defenseicon.img{width:17px;height:25px;flex:0 0 17px}
+.lp-defenseicon.img img{display:block;width:100%;height:100%;object-fit:contain}
+.lp-mini-sheet .lp-tile .lp-ic { width: 18px; height: 18px; margin-right: 4px; }
+.lp-primary .lp-r7 .lp-tile span .lp-bg3{width:18px;height:18px}
+.lp-mini-sheet .lp-tile span img.lp-ic{width:17px!important;height:17px!important;margin:0 4px 0 0}
+.lp-mini-sheet .lp-tile span i,.lp-mini-sheet .lp-tile i.ti{width:auto!important;height:auto!important;display:inline-flex}
+.lp-mini-sheet .lp-tile .lp-bg3{width:16px!important;height:16px!important}
