@@ -954,6 +954,8 @@
   const DEFIMG = new Set(['acid','bludgeoning','cold','fire','force','lightning','magic','necrotic','piercing','poison','psychic','radiant','slashing','thunder']);
   function defenseIcon(k,n){
     const nm=nrm0(n), ty=(nm==='sommeil magique'||nm==='bannissement') ? '' : (DMG[nm] || (/^magi/.test(nm) ? 'magic' : ''));
+    const gen = nm === 'sommeil magique' ? 'sleep' : nm === 'bannissement' ? 'banish' : '';
+    if (gen) return `<span class="lp-defenseicon img gen ${k}" aria-hidden="true"><img src="img/icones/bg3/def/${gen}.webp" alt="" loading="lazy" decoding="async"></span>`;
     if (DEFIMG.has(ty)) return `<span class="lp-defenseicon img ${k}" aria-hidden="true"><img src="img/icones/bg3/def/${ty}-${k==='vulnerable'?'vuln':k}.webp" alt="" loading="lazy" decoding="async"></span>`;
     const name=nrm0(n),d=DMG[name],fallback=name==='sommeil magique'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9 9 0 1 0 10 13A9 9 0 0 1 12 2Z" fill="#b5a6e3" stroke="#e9ddff" stroke-width=".6"/><path d="M15 3h6l-6 6h6" fill="none" stroke="#eee5ff" stroke-width="1.5" stroke-linejoin="round"/></svg>':name==='bannissement'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11" fill="#47385d" stroke="#cfb7f4" stroke-width="2"/><path d="m9 12 5 0-2-2m2 2-2 2" fill="none" stroke="#f4e3ff" stroke-width="1.7"/></svg>':bg3('magic');
     const outline=k==='immune'?'#9ca3af':'#a58c64';

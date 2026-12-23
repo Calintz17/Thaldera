@@ -24,7 +24,7 @@
 .lp-bg3.i-temp{background-image:url(../img/icones/bg3/ui/temp.webp)}
 .lp-bg3.i-rest{background-image:url(../img/icones/bg3/ui/rest.webp)}
 .lp-bg3.i-concentration{background-image:url(../img/icones/bg3/ui/concentration.webp)}
-.lp-bg3.i-ritual{background-image:url(../img/icones/bg3/ui/ritual.webp)}
+.lp-bg3.i-ritual{background-image:url(../img/icones/bg3/ui/ritual.webp);image-rendering:pixelated}
 .lp-bg3.i-move{background-image:url(../img/icones/bg3/ui/move.webp)}
 .lp-bg3.i-initiative{background-image:url(../img/icones/bg3/ui/initiative.webp)}
 .lp-bg3.i-save{background-image:url(../img/icones/bg3/ui/save.webp)}
@@ -37,3 +37,24 @@
 .lp-bg3.i-advantage{background-image:url(../img/icones/bg3/ui/advantage.webp)}
 .lp-bg3.i-disadvantage{background-image:url(../img/icones/bg3/ui/disadvantage.webp)}
 .lp-bg3.i-sneak{background-image:url(../img/icones/bg3/ui/sneak.webp)}
+
+/* v429 : icones de conditions BG3 a la place des points de couleur */
+.s-bane{--si:url(../img/icones/bg3/cond/bane.webp)}
+.s-cursed{--si:url(../img/icones/bg3/cond/cursed.webp)}
+.s-blinded{--si:url(../img/icones/bg3/cond/blinded.webp)}
+.s-charmed{--si:url(../img/icones/bg3/cond/charmed.webp)}
+.s-paralyzed{--si:url(../img/icones/bg3/cond/paralyzed.webp)}
+.s-poisoned{--si:url(../img/icones/bg3/cond/poisoned.webp)}
+.s-burning{--si:url(../img/icones/bg3/cond/burning.webp)}
+.s-unsettled{--si:url(../img/icones/bg3/cond/unsettled.webp)}
+.s-hex{--si:url(../img/icones/bg3/cond/hex.webp)}
+.s-grappled{--si:url(../img/icones/bg3/cond/grappled.webp)}
+.s-prone{--si:url(../img/icones/bg3/cond/prone.webp)}
+.s-morphed{--si:url(../img/icones/bg3/cond/morphed.webp)}
+.s-confused{--si:url(../img/icones/bg3/cond/confused.webp)}
+
+.vtt-st i[class^="s-"]::before,.lp-stpill[class*=" s-"]::before{background:var(--si,none) center/contain no-repeat!important;border-radius:0!important;width:16px!important;height:16px!important}
+.vtt-st i[class^="s-"]::before{margin-right:4px!important;vertical-align:-4px}
+.vtt-st i[class^="s-"]{padding-left:4px!important}
+.lp-stpill[class*=" s-"]{padding-left:4px!important;gap:4px}
+.vtt-drawer .dl button[class*="s-"] i,.vtt-menu .mgs .mc[class*="s-"] i{width:20px!important;height:20px!important;border-radius:0!important;background:var(--si,var(--sc)) center/contain no-repeat!important}

@@ -1435,3 +1435,9 @@ html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.a.on, html[data-ui-theme] .l
 .lp-rpick { font: 600 10px 'Inter', system-ui, sans-serif; color: #e8c180; display: inline-flex; gap: 6px; align-items: center; }
 .lp-rpick select { height: 26px; max-width: 160px; padding: 0 6px; font: 600 11px 'Inter', system-ui, sans-serif; color: #e8c180; background: #0b121a; border: 1px solid #997548; }
 @media (max-width: 520px) { .lp-rbtns { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+/* v429 : sommeil magique et bannissement, icones generiques BG3 cerclees selon le statut */
+.lp-defenseicon.img.gen{width:24px;height:24px;flex:0 0 24px;border-radius:50%;box-shadow:0 0 0 2px #7d8794,0 0 0 3px #0b121a}
+.lp-defenseicon.img.gen.immune{box-shadow:0 0 0 2px #e8c180,0 0 0 3px #0b121a}
+.lp-defenseicon.img.gen.resist{box-shadow:0 0 0 2px #52d9ed,0 0 0 3px #0b121a}
+.lp-defenseicon.img.gen.vulnerable{box-shadow:0 0 0 2px #f06068,0 0 0 3px #0b121a}
+.lp-defenseicon.img.gen img{border-radius:50%}
