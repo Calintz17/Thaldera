@@ -222,6 +222,9 @@
       marks.forEach((k, i) => setTimeout(() => dsMark(ref, k), i * 500));
     }, shown ? 2300 : 150);
   }
+  /* jet de competence venu d'une fiche : diffuse a tous, joue ici si l'image de la scene est visible (renvoie false sinon, la fiche joue alors chez elle) */
+  V.rollHost = () => { const h = view ? view.fx : lite && lite.host; if (!h || !h.isConnected) return null; const r = h.getBoundingClientRect(); return r.width > 200 && r.height > 160 ? h : null; };
+  V.rollSpec = (spec, sendOnly) => { send('roll', spec); const d = window.__dice, fx = V.rollHost(); if (sendOnly || !d || !fx) return false; d.play(fx, spec); return true; };
   V.rollD20 = () => {
     const d = window.__dice, fx = view ? view.fx : lite && lite.host; if (!d || !fx) return null;
     const v = d.rollN(20), p = { set: [{ f: 20, v }], mod: 0, mods: [], t: Date.now(), sty: styOf() };

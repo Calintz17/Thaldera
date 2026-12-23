@@ -225,6 +225,57 @@
   }
   const signed = n => (n >= 0 ? '+' : '') + n;
   function showRoll(id, title, lines, label, big) { view.roll = { char: id, title, lines, big: big == null ? '' : big }; return say(id, label || `${title} : ${lines.join(', ')}`, 'roll'); }
+  /* ---------- jets cliquables (v423) : caracteristique, sauvegarde, competence ----------
+     Clic sur une tuile : d20 + modificateurs decomposes (caracteristique, maitrise), avantage ou desavantage permanent (c.adv),
+     plancher a 10 (Talent fiable de Jane, Langue d'argent de Philippa). L'animation se joue sur la scene si elle est visible, sinon sur la fiche. */
+  const ABN = { FOR: 'Force', DEX: 'Dextérité', CON: 'Constitution', INT: 'Intelligence', SAG: 'Sagesse', CHA: 'Charisme' };
+  const STYOF = { philippa: 'phil', harfang: 'harf', jane: 'jane' };
+  const CK = (grp, c, key) => { const m = ((c.adv || {})[grp] || {})[key]; return ' lp-click' + (m === 'a' ? ' lp-av' : m === 'd' ? ' lp-dv' : ''); };
+  const CA = (kind, i, label) => ` data-act="chk" data-k="${kind}" data-i="${i}" role="button" tabindex="0" aria-label="Lancer ${esc(label)}"`;
+  const modTxt = t => parseInt(String(t == null ? '' : t).replace(/\u2212/g, '-'), 10) || 0;
+  function checkSpec(id, kind, i) {
+    const c = cfgOf(id), st = S(id), fm = formOf(c, st), cv = fm ? fm.cv : c, pb = pbOf(cv);
+    const abOf = ab => { const a = (cv.abil || []).find(x => x[0] === ab); return a ? modTxt(a[2]) : 0; };
+    let title = '', sub = '', ab = '', total = 0, flag = '', key = '', grp = 'abil', parts = [];
+    if (kind === 'abil') { const a = cv.abil[i]; if (!a) return null; ab = a[0]; title = ABN[ab] || ab; sub = 'Test de caractéristique'; total = modTxt(a[2]); key = ab; }
+    else if (kind === 'save') { const a = cv.saves[i]; if (!a) return null; ab = a[0]; title = ABN[ab] || ab; sub = 'Jet de sauvegarde'; total = modTxt(a[1]); flag = a[2] ? 'P' : ''; key = ab; grp = 'saves'; }
+    else { const k = cv.skills[i]; if (!k) return null; ab = k[1]; title = k[0]; sub = ABN[ab] || ab; total = +k[2] || 0; flag = k[3] || ''; key = k[0]; grp = 'skills'; }
+    const am = abOf(ab); let rem = total;
+    if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem }); }
+    else { parts.push({ l: ABN[ab] || ab, v: am }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem }); }
+    const adv = ((c.adv || {})[grp] || {})[key] || '';
+    let fl = null;
+    if (kind === 'skill') {
+      if (c.reliable && /[PE]/.test(flag)) fl = { l: 'Talent fiable', to: 10 };
+      (c.minroll || []).forEach(m => { if ((m.skills || []).includes(title) && (!fl || m.min > fl.to)) fl = { l: m.n, to: m.min }; });
+    }
+    const rn = window.__dice ? window.__dice.rollN : rd, vals = adv ? [rn(20), rn(20)] : [rn(20)];
+    const eff = vals.map(v => fl && v < fl.to ? fl.to : v), keep = adv === 'a' ? (eff[1] > eff[0] ? 1 : 0) : adv === 'd' ? (eff[1] < eff[0] ? 1 : 0) : 0;
+    const nat = vals[keep], base = eff[keep], tot = base + parts.reduce((a, p) => a + p.v, 0);
+    const chk = { title, sub, parts, keep, adv, floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
+    const spec = { set: vals.map(v => ({ f: 20, v })), mod: parts.reduce((a, p) => a + p.v, 0), mods: parts.map(p => p.v), t: Date.now(), sty: STYOF[id] || 'gm', chk };
+    const txt = `d20 ${vals.join(', ')}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
+    return { spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
+  }
+  let rollTimer = 0;
+  function playCheck(spec) {
+    const D = window.__dice; if (!D) return 0;
+    let played = false;
+    const vs = []; for (const w of [window.parent, window.top, window]) { try { const v = w && w.__vtt; if (v && v.rollSpec && !vs.includes(v)) vs.push(v); } catch (e) { /* ignore */ } }
+    const vh = vs.find(v => v.rollHost()); if (vh) played = vh.rollSpec(spec); else if (vs[0]) vs[0].rollSpec(spec, true);
+    if (!played) {
+      document.querySelectorAll('.lp-rollhost').forEach(x => { if (x._dice) x._dice(); x.remove(); });
+      const h = document.createElement('div'); h.className = 'lp-rollhost'; document.body.appendChild(h);
+      D.play(h, spec); setTimeout(() => h.remove(), D.chkMs(spec.chk, 3.2) + 900);
+    }
+    return D.chkRevealMs(spec.chk, 3.2);
+  }
+  function jetCheck(id, kind, i) {
+    const r = checkSpec(id, kind, i); if (!r) return;
+    clearTimeout(rollTimer);
+    const ms = playCheck(r.spec), done = () => showRoll(id, r.title, [r.txt], r.label, r.tot);
+    if (ms) rollTimer = setTimeout(done, ms); else done();
+  }
   function atkLine(mod) { const r = rd(20); return { txt: `Toucher ${r + mod} (d20 ${r}${signed(mod)})`, nat: r, tot: r + mod }; }
   function jetSpell(id, sp) {
     const c = cfgOf(id), st = S(id), pk = pickPool(c, st, sp), lvl = poolLvl(c, sp, pk.cur, st), L = []; let big = null;
@@ -1551,9 +1602,9 @@
     const tab = tabs.some(t => t[0] === view.tab) ? view.tab : 'fiche';
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
     const tile = (v, l, ic) => `<div class="lp-tile"><i class="ti">${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('save') })[ic] || '<svg class="lp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z"/></svg>'}</i><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
-    const abil = (cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
-    const saves = (cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
-    const skills = (cv.skills || []).map(k => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})"><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
+    const abil = (cv.abil || []).map((a, i) => `<div class="lp-tile ab${CK('abil', c, a[0])}"${CA('abil', i, ABN[a[0]] || a[0])}><span>${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
+    const saves = (cv.saves || []).map((a, i) => `<div class="lp-tile sv ${a[2] ? 'p' : ''}${CK('saves', c, a[0])}"${CA('save', i, 'Sauvegarde de ' + (ABN[a[0]] || a[0]))}><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
+    const skills = (cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]}). Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
     const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
     const onMap = !!vttOf();
     const abBody = `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`, skBody = `<div class="lp-sk6">${skills}</div>`, resBody = `<div class="lp-slots">${slotRows(c, st, false)}</div>`;
@@ -1596,11 +1647,11 @@
       ${fm ? formSummary(c, st, fm) : combatSummary(c,st)}
       <div class="lp-main"><div class="lp-tabs ${tabs.length+(fm?1:0)>5?'t6':''}" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" class="${tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" aria-selected="${tab === k}"><span>${n}</span></button>${k === 'shape' ? formPill : ''}`).join('')}</div>
       ${tab === 'fiche' ? `      <section class="lp-stats">
-        <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map(a => `<div class="lp-tile ab"><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
-        <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map(a => `<div class="lp-tile sv ${a[2] ? 'p' : ''}"><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
+        <div class="lp-srow"><h3>Caractéristiques</h3><div class="lp-r6">${(cv.abil || []).map((a, i) => `<div class="lp-tile ab${CK('abil', c, a[0])}"${CA('abil', i, ABN[a[0]] || a[0])}><span>${esc(a[0])}</span><b>${esc(a[1])}</b><em>${esc(a[2])}</em></div>`).join('')}</div></div>
+        <div class="lp-srow"><h3>Jets de sauvegarde</h3><div class="lp-r6">${(cv.saves || []).map((a, i) => `<div class="lp-tile sv ${a[2] ? 'p' : ''}${CK('saves', c, a[0])}"${CA('save', i, 'Sauvegarde de ' + (ABN[a[0]] || a[0]))}><span>${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
       </section>
 
-      <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}"><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
+      <section class="lp-block lp-skills"><h3>Compétences<small>Modificateurs de compétence${c.reliable ? ' (Talent fiable : 10 minimum sur les maîtrisées)' : ''}</small></h3><div class="lp-sk6">${(cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]})${k[3] === 'E' ? ', expertise' : k[3] === 'P' ? ', maîtrise' : k[3] === 'H' ? ', demi-maîtrise' : ''}. Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${esc(k[0])}<em>${k[1]}</em></span><b>${signed(k[2])}</b></div>`).join('')}</div></section>
       
       ${ficheExtra(c, st)}
 ` : tab === 'arsenal' && c.id === 'philippa' ? arsenalPanel(c, st) : tab === 'armes' ? (fm ? `<p class="lp-formnote">Sous forme de bête, les objets actifs sont inutilisables. Les bonus passifs restent en vigueur.</p>` : '') + equipPanel(c, st) : tab === 'capa' ? featsPanel(c,st) : tab === 'shape' ? shapePanel(c, st) : tab === 'actions' ? (fm ? formActions(c, st, fm) : actionsPanel(c, st)) : spellsPanel(c, st)}</div></div></div>`;
@@ -1720,6 +1771,7 @@
     if (a === 'gopen') { hideTip(); view.popsp = b.dataset.key; return render(); }
     if (a === 'pwx') { hideTip(); view.poppw = [b.dataset.key, +b.dataset.i]; return render(); }
     if (a === 'rollx') { view.roll = null; return render(); }
+    if (a === 'chk') return jetCheck(c, b.dataset.k, +b.dataset.i);
     if (a === 'jetsp') return jetSpell(c, cfgOf(c).spells.find(x => x.n === b.dataset.key));
     if (a === 'noteedit') { if (view.noteEdit === c) { const t = root.querySelector('#lp-note'), st = S(c); const v = t ? t.value : st.note; view.noteEdit = null; view.noteDraft = null; if (v !== st.note) { st.note = v; return save(c, { label: 'Notes modifiées', kind: 'note' }); } return render(); } view.noteEdit = c; view.noteDraft = null; render(); const t = root.querySelector('#lp-note'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
     if (a === 'undo') return undo(c);
@@ -1806,6 +1858,7 @@
     if (stale()) return;
     if (!GL) { try { buildGlossary(await fetch('data/glossary.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { GL = {}; } }
     if (stale()) return;
+    root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('lp-click')) { e.preventDefault(); e.target.click(); } });
     root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
     root.addEventListener('mouseover', e => { if (window.matchMedia && matchMedia('(hover: none)').matches) return; const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }

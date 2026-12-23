@@ -3840,6 +3840,16 @@
           "P"
         ]
       ],
+      "minroll": [
+        {
+          "n": "Langue d'argent",
+          "min": 10,
+          "skills": [
+            "Persuasion",
+            "Tromperie"
+          ]
+        }
+      ],
       "defenses": [
         [
           "immune",

@@ -218,16 +218,103 @@
     });
   }
 
+
+  /* ---------- jet de competence, sauvegarde ou caracteristique (v423) ----------
+     spec.chk = { title, sub, parts:[{l, v}], keep, adv:'a'|'d'|'', floor:{l, to}|null }
+     Un ou deux d20 (avantage, desavantage). Le de garde pose son chiffre, chaque modificateur arrive en plaque doree et frappe le chiffre,
+     qui monte avec un rebond jusqu'au total. Tout est dessine en DOM avec textContent (les libelles viennent du reseau). */
+  const chkKeep = (c, set) => Math.max(0, Math.min(set.length - 1, c.keep | 0));
+  const chkParts = c => (Array.isArray(c.parts) ? c.parts : []).slice(0, 8).map(p => ({ l: String(p && p.l || '').slice(0, 28), v: (p && p.v | 0) || 0 })).filter(p => p.v);
+  const chkFloor = c => c.floor && typeof c.floor === 'object' ? { l: String(c.floor.l || '').slice(0, 28), to: c.floor.to | 0 } : null;
+  function chkTotal(c, set) {
+    const nat = set[chkKeep(c, set)].v, fl = chkFloor(c), base = fl && nat < fl.to ? fl.to : nat;
+    return base + chkParts(c).reduce((a, p) => a + p.v, 0);
+  }
+  const CHK_BASE = 1300, CHK_STEP = 2700, CHK_FLY = 1750;
+  const chkRevealMs = (c, tot) => Math.round(tot * 1000 + CHK_BASE + (chkParts(c).length + (chkFloor(c) ? 1 : 0)) * CHK_STEP + 300);
+  function chkMs(c, tot) {
+    const n = chkParts(c).length + (chkFloor(c) ? 1 : 0);
+    return Math.round(tot * 1000 + CHK_BASE + n * CHK_STEP + 900 + (n ? 3600 : 2600));
+  }
+  const dom = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  function chkStage(o, c, set, targets, R, fs0, nb, W, H, tot) {
+    const box = o.box, U = Math.max(.75, Math.min(1.9, Math.min(W, H) / 620)), keep = chkKeep(c, set), nat = set[keep].v, fl = chkFloor(c), parts = chkParts(c);
+    const nbY = parseFloat(nb.style.top), cx = W / 2;
+    box.classList.add('done', 'chk'); if (nat === 20) box.classList.add('crit'); if (nat === 1) box.classList.add('fail');
+    nb.textContent = String(nat);
+    const at = (ms, fn) => o.tm.push(setTimeout(() => { if (!o.dead) fn(); }, ms));
+    /* titre et mode */
+    const ti = dom('div', 'd20-ti'); ti.style.top = Math.max(8, targets[0][1] - R * 1.2 - 62 * U) + 'px'; ti.style.fontSize = Math.round(24 * U) + 'px';
+    ti.appendChild(dom('b', '', String(c.title || 'Jet').slice(0, 40))); if (c.sub) ti.appendChild(dom('small', '', String(c.sub).slice(0, 40)));
+    if (c.adv === 'a' || c.adv === 'd') ti.appendChild(dom('em', 'adv ' + c.adv, c.adv === 'a' ? 'Avantage' : 'Désavantage'));
+    if (nat === 20 || nat === 1) ti.appendChild(dom('em', 'nat ' + (nat === 20 ? 'c' : 'f'), nat === 20 ? '20 naturel' : '1 naturel'));
+    box.appendChild(ti);
+    /* de garde : halo, de ecarte : voile */
+    targets.forEach((t, i) => {
+      if (set.length < 2) return;
+      const d = dom('div', i === keep ? 'd20-keep' : 'd20-veil'); const r = R * 1.12;
+      d.style.cssText = 'left:' + (t[0] - r) + 'px;top:' + (t[1] - r) + 'px;width:' + (2 * r) + 'px;height:' + (2 * r) + 'px'; box.appendChild(d);
+    });
+    /* ligne des termes, sous le chiffre */
+    const eq = dom('div', 'd20-eq2'); eq.style.top = (nbY + fs0 * .72) + 'px'; eq.style.fontSize = Math.round(28 * U) + 'px'; box.appendChild(eq);
+    const addTerm = (txt, cls) => { eq.appendChild(dom('span', cls || '', txt)); };
+    let acc = nat; addTerm(String(nat), 'n');
+    const steps = []; if (fl && nat < fl.to) steps.push({ l: fl.l, t: 'min ' + fl.to, set: fl.to });
+    parts.forEach(p => steps.push({ l: p.l, t: (p.v > 0 ? '+' : '\u2212') + Math.abs(p.v), add: p.v }));
+    const fmt = v => String(v);
+    steps.forEach((st, i) => {
+      const s0 = CHK_BASE + i * CHK_STEP, side = i % 2 ? 1 : -1, dx0 = side * Math.min(W * .36, 430 * U), dy0 = (i % 2 ? -1 : 1) * 80 * U - 10 * U;
+      /* annonce : la plaque apparait sur le cote, flotte, puis part comme un projectile */
+      at(s0, () => {
+        const ch = dom('div', 'd20-chip' + (st.set != null ? ' fl' : (st.add < 0 ? ' neg' : ''))); ch.style.left = cx + 'px'; ch.style.top = nbY + 'px'; ch.style.fontSize = Math.round(42 * U) + 'px';
+        ch.appendChild(dom('b', '', st.t)); ch.appendChild(dom('small', '', st.l)); box.appendChild(ch);
+        const hv = i => 'translate(calc(-50% + ' + dx0 + 'px), calc(-50% + ' + (dy0 + i) + 'px))';
+        ch.animate([
+          { transform: hv(30) + ' scale(.1) rotate(' + (-side * 25) + 'deg)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,1.5,.4,1)' },
+          { transform: hv(0) + ' scale(1.12) rotate(0deg)', opacity: 1, offset: .13, easing: 'ease-in-out' },
+          { transform: hv(-10) + ' scale(1)', opacity: 1, offset: .3, easing: 'ease-in-out' },
+          { transform: hv(4) + ' scale(1.03)', opacity: 1, offset: .48, easing: 'cubic-bezier(.55,0,.95,.5)' },
+          { transform: 'translate(-50%, -50%) scale(.55)', opacity: 1, offset: 1 }
+        ], { duration: CHK_FLY, fill: 'forwards' });
+        o.tm.push(setTimeout(() => { if (!o.dead) ch.remove(); }, CHK_FLY + 20));
+      });
+      /* impact : choc, etincelles, le chiffre monte */
+      at(s0 + CHK_FLY, () => {
+        const from = acc; acc = st.set != null ? st.set : acc + st.add;
+        const flash = dom('div', 'd20-flash'); flash.style.left = cx + 'px'; flash.style.top = nbY + 'px'; flash.style.width = flash.style.height = Math.round(fs0 * 3.2) + 'px'; box.appendChild(flash);
+        flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => flash.remove();
+        const ring = dom('div', 'd20-ring'); ring.style.left = cx + 'px'; ring.style.top = nbY + 'px'; box.appendChild(ring);
+        ring.animate([{ width: '0px', height: '0px', opacity: .95 }, { width: Math.round(fs0 * 4.4) + 'px', height: Math.round(fs0 * 4.4) + 'px', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => ring.remove();
+        for (let k = 0; k < 16; k++) {
+          const sp = dom('i', 'd20-spark'), a = (k / 16) * 6.283 + (k % 2) * .2, dist = fs0 * (1.1 + (k % 3) * .35);
+          sp.style.left = cx + 'px'; sp.style.top = nbY + 'px'; box.appendChild(sp);
+          sp.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * dist + 'px), calc(-50% + ' + Math.sin(a) * dist + 'px)) scale(.2)', opacity: 0 }], { duration: 760 + (k % 4) * 60, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => sp.remove();
+        }
+        nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.55)', offset: .22 }, { transform: 'translate(-50%,-46%) scale(.94)', offset: .6 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 800, easing: 'ease-out' });
+        const n = 14; for (let k = 1; k <= n; k++) o.tm.push(setTimeout(() => { if (!o.dead) nb.textContent = fmt(Math.round(from + (acc - from) * (k / n))); }, 40 * k));
+        if (st.set != null) { eq.firstChild.classList.add('x'); addTerm('\u2192 ' + st.set, 'f'); } else addTerm(st.t, st.add < 0 ? 'm neg' : 'm');
+      });
+    });
+    const end = CHK_BASE + steps.length * CHK_STEP + 300;
+    /* total : le chiffre se pose en or, la ligne de calcul reste lisible */
+    at(end, () => { box.classList.add('final'); eq.appendChild(dom('span', 'r', '= ' + acc)); nb.animate([{ transform: 'translate(-50%,-46%) scale(1)' }, { transform: 'translate(-50%,-46%) scale(1.22)', offset: .4 }, { transform: 'translate(-50%,-46%) scale(1)' }], { duration: 900, easing: 'ease-in-out' }); });
+    const hold = end + (steps.length ? 3600 : 2600);
+    o.tm.push(setTimeout(() => box.classList.add('out'), hold), setTimeout(() => o.stop(), hold + 700));
+  }
+
   /* ---------- lancer de des ---------- */
   function play(host, spec) {
     const set = (spec.set || []).slice(0, 40).filter(d => TYPES.includes(d.f)), mod = spec.mod | 0, N = set.length; if (!N) return null;
+    const chk = spec.chk && typeof spec.chk === 'object' && N <= 2 && set.every(d => d.f === 20) ? spec.chk : null;
     const o = mkBox(host), W = o.W, H = o.H, g = o.g, dpr = o.dpr, rand = rng(spec.t || Date.now()), box = o.box;
     let R = Math.max(26, Math.min(70, Math.min(W, H) * .095));
     if (N > 1) R = Math.max(15, Math.min(R, Math.sqrt(.5 * W * H / (13.9 * N))));
+    if (chk) R = Math.max(40, Math.min(120, Math.min(W, H) * .15));
     const mg = R * 1.05, cx = W / 2, cy = H / 2, excl = N > 1 ? Math.max(70, Math.min(W, H) * .17) + R : 0;
     /* positions finales : dispersees, hors de la zone centrale ou s'affichera le total */
     const targets = []; let dmin = R * 2.2;
-    for (let i = 0; i < N; i++) {
+    if (chk) { const ty = cy - R * 1.45; (N === 2 ? [[cx - R * 1.3, ty], [cx + R * 1.3, ty]] : [[cx, ty]]).forEach(t => targets.push(t)); }
+    else for (let i = 0; i < N; i++) {
       if (N === 1) { targets.push([cx, cy - R * 1.25]); break; }
       let ok = null, tries = 0;
       while (!ok) {
@@ -250,14 +337,14 @@
       let om = [0, 1, 2].map(() => (r() - .5) * 2); const ol = len(om) || 1; om = om.map(x => x / ol * (13 + r() * 4));
       return { d, G, tf, qT, st, q: qNorm([r() - .5, r() - .5, r() - .5, r() - .5]), om, tx: targets[i][0], ty: targets[i][1], delay: N > 1 ? i * .06 + r() * .14 : 0, simT: 0, last: 0, rr: R * (d.f === 6 ? .86 : d.f === 4 ? 1.1 : 1), kr: r, lk: lookOf(spec.sty, d.f) };
     });
-    const total = set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
+    const total = chk ? chkTotal(chk, set) : set.reduce((s, d) => s + d.v, 0) + mod, fin = N === 1 ? 1.2 : 1, T = 2.9, TB = 1.75, GR = 1150, t0 = performance.now();
     const nb = document.createElement('b'); nb.className = 'd20-n';
-    const fs0 = N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = label(set, mod), raw = set.reduce((q, d) => q + d.v, 0);
+    const fs0 = chk ? R * 1.2 : N === 1 ? Math.max(20, R * .31) : Math.max(24, Math.min(75, Math.min(W, H) * .1)), lb = chk ? chk.title : label(set, mod), raw = chk ? set[chkKeep(chk, set)].v : set.reduce((q, d) => q + d.v, 0);
     const chips = (Array.isArray(spec.mods) ? spec.mods.map(x => x | 0) : mod ? [mod] : []).filter(Boolean);
-    const nat = N === 1 && set[0].f === 20 && (set[0].v === 1 || set[0].v === 20) ? set[0].v : 0;
+    const nat = !chk && N === 1 && set[0].f === 20 && (set[0].v === 1 || set[0].v === 20) ? set[0].v : 0;
     nb.style.fontSize = (nat ? fs0 * .8 : fs0) + 'px'; nb.textContent = nat ? 'NAT ' + nat : raw;
-    if (N === 1) nb.style.top = (cy + R * 1.2 + fs0 * .55) + 'px';
-    if (N === 1 && !nat && !chips.length) nb.style.display = 'none';
+    if (chk) nb.style.top = (targets[0][1] + R * 1.2 + fs0 * .6) + 'px'; else if (N === 1) nb.style.top = (cy + R * 1.2 + fs0 * .55) + 'px';
+    if (!chk && N === 1 && !nat && !chips.length) nb.style.display = 'none';
     box.appendChild(nb);
     const tot = T + Math.max(...dice.map(d => d.delay));
     const L = [-.45, .62, .64], ll = Math.hypot(...L);
@@ -300,6 +387,7 @@
         drawDie(D, b, e >= T);
       });
       if (el < tot) o.setRaf(step);
+      else if (chk) { if (!o.chkDone) { o.chkDone = 1; chkStage(o, chk, set, targets, R, fs0, nb, W, H, tot); } }
       else {
         const cls = []; if (N === 1 && set[0].f === 20) { if (set[0].v === 20) cls.push('crit'); if (set[0].v === 1) cls.push('fail'); }
         /* total a la BG3 : la valeur reste sur le de, la somme s'affiche au milieu, puis chaque modificateur s'annonce clairement : somme +MOD = total */
@@ -322,7 +410,7 @@
       }
     };
     o.setRaf(step);
-    return { total, label: lb, stop: o.stop };
+    return { total, label: lb, stop: o.stop, ms: chk ? chkMs(chk, tot) : 0 };
   }
 
   /* ---------- pile ou face : piece d'acier lourde, gravee du vevé de Gran Brijit (OUI) et du sceau de Vassago (NON) ---------- */
@@ -390,5 +478,5 @@
     return { stop: o.stop };
   }
 
-  window.__dice = { sheet, STY, TYPES, rollN, play, coin, label, geo, clear: host => { if (host && host._dice) host._dice(); } };
+  window.__dice = { sheet, STY, TYPES, rollN, play, coin, label, geo, chkTotal, chkMs, chkKeep, chkRevealMs, clear: host => { if (host && host._dice) host._dice(); } };
 })();

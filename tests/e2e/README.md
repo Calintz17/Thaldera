@@ -17,6 +17,7 @@ Prerequis : `pip install playwright pillow`, Chrome installe (variable `CHROME`,
 | `mobile_mj.py <dossier>` | Poste MJ sur téléphone (portrait et paysage) : en-tête compact, panneaux Présentation, Musique et Personnages entiers, listes qui défilent, menus du haut dans l’écran, aucun débordement | tout OK |
 | `cartes.py <dossier>` | Maps intégrées : la carte Uruzal, Rituel du serpent, est listée dans Map, le fichier est servi et la carte se charge dans le VTT | tout OK |
 | `tablet_scene.py <dossier>` | Scène joueur sur iPad : plein écran sans chevauchement avec la musique, accessible fiche dépliée | tout OK |
+| `checkroll.py <dossier>` | Jets cliquables : calcul, Talent fiable, Langue d'argent, avantage et désavantage, animation, lecture sur la scène | tout OK |
 | `kpi.py <etiquette> <url>` | Requetes, poids transfere par type, LCP, tas, noeuds (accueil, Liveplay, mobile 3G) | comparer deux versions |
 
 Seuils de `stress_vtt.py` proposes, pas contractuels. Limites : Chrome headless local, pas de test iOS, pas de multi-clients reels (voir `audit/AUDIT_V400.md`).

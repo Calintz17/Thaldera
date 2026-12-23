@@ -1,0 +1,94 @@
+"""Banc des jets cliquables de la fiche : caracteristiques, sauvegardes, competences.
+Verifie le calcul (d20 + caracteristique + maitrise), Talent fiable (Jane), Langue d'argent (Philippa), avantage et desavantage permanents,
+l'animation (plaques de bonus qui frappent le chiffre), le journal, et la lecture sur la scene d'un joueur.
+Usage : PYTHONPATH=tests/e2e python3 tests/e2e/checkroll.py <dossier>"""
+import sys, os, json
+from common import *
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/chk'; os.makedirs(OUT, exist_ok=True)
+base = serve(port=8861); fails = []
+def check(n, c, i=''):
+    print('OK   ' if c else 'ECHEC', n, i)
+    if not c: fails.append(n)
+LP = json.load(open(os.path.join(ROOT, 'data/liveplay.json'), encoding='utf-8'))
+def lp_with_adv(r):
+    d = json.loads(json.dumps(LP))
+    for c in d['chars']:
+        if c['id'] == 'jane': c['adv'] = {'skills': {'Discrétion': 'a'}, 'saves': {'CON': 'd'}}
+    r.fulfill(status=200, content_type='application/json', body=json.dumps(d))
+def force(page, seq):
+    page.evaluate("s=>{window.__seq=s.slice();window.__dice.rollN=()=>window.__seq.shift()}", seq)
+def tile(fr, kind, name):
+    return fr.locator(f'[data-act="chk"][data-k="{kind}"]').filter(has_text=name).first
+def result(page):
+    page.wait_for_function("document.querySelector('.d20-eq2 .r')", timeout=30000)
+    return page.evaluate("document.querySelector('.d20-eq2 .r').textContent")
+with sync_playwright() as p:
+    for who, sheet_cases in (('jane', None),):
+        b, ctx, page = browser(p, gm=False, size=(1200, 800), dsf=1); errs = []
+        ctx.route('**/data/liveplay.json*', lp_with_adv)
+        page.add_init_script("localStorage.setItem('lp-me','jane')")
+        page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        page.goto(base + 'index.html#/live/jane', wait_until='load'); page.wait_for_timeout(2500)
+        page.evaluate("document.querySelector('[data-act=\"tab\"][data-v=\"fiche\"]')&&document.querySelector('[data-act=\"tab\"][data-v=\"fiche\"]').click()"); page.wait_for_timeout(500)
+        n = page.evaluate("document.querySelectorAll('[data-act=\"chk\"]').length")
+        check('tuiles cliquables presentes (6 caracteristiques, 6 sauvegardes, 18 competences)', n == 30, str(n))
+        check('marque A sur la competence a avantage permanent', page.evaluate("document.querySelectorAll('.lp-sk.lp-av').length") == 1)
+        check('marque D sur la sauvegarde a desavantage permanent', page.evaluate("document.querySelectorAll('.lp-tile.sv.lp-dv').length") == 1)
+        # 1. Talent fiable : 4 devient 10, expertise Discretion avec avantage permanent (4 et 15 : on garde 15)
+        force(page, [4, 15]); tile(page, 'skill', 'Discrétion').click(); page.wait_for_timeout(5200)
+        page.screenshot(path=f'{OUT}/jane_discretion.png')
+        check('deux d20 lances (avantage permanent)', page.evaluate("document.querySelectorAll('.lp-rollhost .vtt-d20').length") == 1)
+        r = result(page); check('Discretion : 15 garde + 5 DEX + 8 expertise = 28', r == '= 28', r)
+        page.wait_for_function("document.querySelector('.lp-rollb')", timeout=15000)
+        bn = page.evaluate("document.querySelector('.lp-rollb').innerText.replace(/\\s+/g,' ')")
+        check('bandeau de resultat dans la fiche', '28' in bn, bn)
+        page.wait_for_timeout(5000)
+        # 2. Talent fiable seul : 4 devient 10
+        force(page, [4]); tile(page, 'skill', 'Perception').click()
+        r = result(page); check('Perception : 4 devient 10 (Talent fiable) + 1 SAG + 8 expertise = 19', r == '= 19', r)
+        chips = page.evaluate("[...document.querySelectorAll('.d20-eq2 span')].map(x=>x.textContent).join(' ')")
+        check('plancher annonce', '10' in chips, chips)
+        page.wait_for_timeout(500)
+        # 3. competence non maitrisee : pas de plancher
+        force(page, [3]); tile(page, 'skill', 'Athlétisme').click()
+        r = result(page); check('Athletisme sans maitrise : 3 + 0 = 3', r == '= 3', r)
+        # 4. desavantage permanent sur la sauvegarde de CON : 18 et 7 donnent 7
+        force(page, [18, 7]); tile(page, 'save', 'CON').click()
+        r = result(page); check('Sauvegarde CON a desavantage : 7 + 2 = 9', r == '= 9', r)
+        # 5. caracteristique brute
+        force(page, [12]); tile(page, 'abil', 'INT').click()
+        r = result(page); check('Test d\'INT : 12 + 4 = 16', r == '= 16', r)
+        check('aucune exception (Jane)', not errs, str(errs)); b.close()
+    # Philippa : Langue d'argent
+    b, ctx, page = browser(p, gm=False, size=(1200, 800), dsf=1); errs = []
+    page.add_init_script("localStorage.setItem('lp-me','philippa')")
+    page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    page.goto(base + 'index.html#/live/philippa', wait_until='load'); page.wait_for_timeout(2500)
+    page.evaluate("document.querySelector('[data-act=\"tab\"][data-v=\"fiche\"]')&&document.querySelector('[data-act=\"tab\"][data-v=\"fiche\"]').click()"); page.wait_for_timeout(500)
+    force(page, [3]); tile(page, 'skill', 'Persuasion').click()
+    r = result(page); check('Persuasion : 3 devient 10 (Langue d\'argent) + 5 CHA + 2 demi-maitrise = 17', r == '= 17', r)
+    page.screenshot(path=f'{OUT}/philippa_persuasion.png'); page.wait_for_timeout(6000)
+    force(page, [3]); tile(page, 'skill', 'Athlétisme').click()
+    r = result(page); check('Athletisme (pas de Langue d\'argent) : 3 + 3 + 2 = 8', r == '= 8', r)
+    page.wait_for_timeout(500)
+    force(page, [6]); tile(page, 'skill', 'Tromperie').click()
+    r = result(page); check('Tromperie : 6 devient 10 + 5 + 2 = 17', r == '= 17', r)
+    check('aucune exception (Philippa)', not errs, str(errs)); b.close()
+    # lecture sur la scene : la fiche est dans un cadre, l'animation se joue sur l'image de la scene
+    scn = {'id': 'main', 'rev': 5, 'data': {'k': 'land', 't': 'Uruzal', 'n': 0, 's': [{'i': 'img/paysages/uruzal/sacrifice-de-balam-serpent.webp', 'c': 'Le sacrifice'}]}}
+    b, ctx, page = browser(p, gm=False, data={'live_scene': [scn]}, size=(1440, 900), dsf=1); errs = []
+    page.add_init_script("localStorage.setItem('lp-me','jane')")
+    page.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(3200)
+    fr = page.frame_locator('.sc-side iframe')
+    fr.locator('[data-act="tab"][data-v="fiche"]').click(); page.wait_for_timeout(600)
+    page.evaluate("document.querySelector('.sc-side iframe').contentWindow.__dice.rollN=(()=>{let q=[11];return()=>q.shift()})()")
+    page.evaluate("window.__dice.rollN=(()=>{let q=[11];return()=>q.shift()})()")
+    fr.locator('[data-act="chk"][data-k="skill"]').filter(has_text='Tromperie').first.click(); page.wait_for_timeout(5500)
+    on_scene = page.evaluate("!!document.querySelector('.sc-frame .vtt-d20.chk, .sc-ov .vtt-d20.chk')")
+    check('l\'animation se joue sur l\'image de la scene', on_scene)
+    check('pas de calque local dans la fiche', page.evaluate("!document.querySelector('.sc-side iframe').contentDocument.querySelector('.lp-rollhost')"))
+    page.screenshot(path=f'{OUT}/scene_jane_tromperie.png')
+    check('aucune exception (scene)', not errs, str(errs)); b.close()
+print('\nECHECS :', fails) if fails else print('\nTout OK')
+sys.exit(1 if fails else 0)
