@@ -6419,7 +6419,24 @@
     "pos": {
       "x": 0.399,
       "y": 0.273
-    }
+    },
+    "galerie": [
+      {
+        "img": "img/paysages/uruzal/arrivee.webp",
+        "legende": "L'arrivée à Uruzal"
+      },
+      {
+        "img": "img/paysages/uruzal/rue.webp",
+        "legende": "Les pontons d'Uruzal"
+      }
+    ],
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/uruzal.webp",
+        "legende": "Plan d'Uruzal"
+      }
+    ]
   },
   {
     "id": "tzakar",
@@ -11086,10 +11103,9 @@
       }
     ],
     "pos": {
-      "x": 0.505,
-      "y": 0.49
-    },
-    "locked": true
+      "x": 0.515,
+      "y": 0.4834
+    }
   },
   {
     "id": "quais-d-uruzal",
@@ -11113,10 +11129,9 @@
       }
     ],
     "pos": {
-      "x": 0.64,
-      "y": 0.68
-    },
-    "locked": true
+      "x": 0.6427,
+      "y": 0.6949
+    }
   },
   {
     "id": "hote-des-quais",
@@ -11144,7 +11159,6 @@
       "qui": "L'hôte des quais"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/hote-des-quais.webp",
     "ovl": "img/presentations/ovl/hote-des-quais.webp"
   },
@@ -11168,10 +11182,9 @@
       }
     ],
     "pos": {
-      "x": 0.82,
-      "y": 0.45
-    },
-    "locked": true
+      "x": 0.7375,
+      "y": 0.3197
+    }
   },
   {
     "id": "umtar",
@@ -11197,7 +11210,6 @@
       "qui": "Umtar"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/umtar.webp",
     "ovl": "img/presentations/ovl/umtar.webp"
   },
@@ -11221,10 +11233,9 @@
       }
     ],
     "pos": {
-      "x": 0.625,
-      "y": 0.515
-    },
-    "locked": true
+      "x": 0.7455,
+      "y": 0.4581
+    }
   },
   {
     "id": "sennek",
@@ -11251,7 +11262,6 @@
       "qui": "Sennek"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/sennek.webp",
     "ovl": "img/presentations/ovl/sennek.webp"
   },
@@ -11276,10 +11286,9 @@
       }
     ],
     "pos": {
-      "x": 0.72,
-      "y": 0.4
-    },
-    "locked": true
+      "x": 0.8782,
+      "y": 0.2093
+    }
   },
   {
     "id": "ahkun",
@@ -11308,7 +11317,6 @@
       "qui": "Ahkun"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/ahkun.webp",
     "ovl": "img/presentations/ovl/ahkun.webp"
   },
@@ -11338,10 +11346,9 @@
       }
     ],
     "pos": {
-      "x": 0.326,
-      "y": 0.81
-    },
-    "locked": true
+      "x": 0.3294,
+      "y": 0.8213
+    }
   },
   {
     "id": "yaxune",
@@ -11367,7 +11374,6 @@
       "qui": "Yaxune"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/yaxune.webp",
     "ovl": "img/presentations/ovl/yaxune.webp"
   },
@@ -11392,10 +11398,9 @@
       }
     ],
     "pos": {
-      "x": 0.52,
-      "y": 0.82
-    },
-    "locked": true
+      "x": 0.5499,
+      "y": 0.2266
+    }
   },
   {
     "id": "ozhal",
@@ -11420,7 +11425,6 @@
       "qui": "Ozhal"
     },
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/ozhal.webp",
     "ovl": "img/presentations/ovl/ozhal.webp"
   },
@@ -11641,7 +11645,6 @@
       "raies d'Ozhal"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/manaru.webp",
     "ovl": "img/presentations/ovl/manaru.webp"
   },
@@ -11667,7 +11670,6 @@
       "cavaliers de Manaru"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/chevaucheurs-manaru.webp",
     "ovl": "img/presentations/ovl/chevaucheurs-manaru.webp"
   },
@@ -11698,7 +11700,6 @@
       "envoyés du Tribunal de Chair"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/envoyes-du-tribunal.webp",
     "ovl": "img/presentations/ovl/envoyes-du-tribunal.webp"
   },
@@ -11736,7 +11737,6 @@
       "Ixmara"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/ouvriers-raffinerie.webp",
     "ovl": "img/presentations/ovl/ouvriers-raffinerie.webp"
   },
@@ -11767,7 +11767,6 @@
       "patron de la raffinerie"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/corin-mallow.webp",
     "ovl": "img/presentations/ovl/corin-mallow.webp"
   },
@@ -11792,7 +11791,6 @@
       "trolls de l'auberge"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/clients-auberge.webp",
     "ovl": "img/presentations/ovl/clients-auberge.webp"
   },
@@ -11816,7 +11814,6 @@
       "nain sourd"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/loxam.webp",
     "ovl": "img/presentations/ovl/loxam.webp"
   },
@@ -11845,7 +11842,6 @@
       "gardes de la raffinerie"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/garde-de-la-raffinerie.webp",
     "ovl": "img/presentations/ovl/garde-de-la-raffinerie.webp"
   },
@@ -11869,7 +11865,6 @@
       "garde d'Uruzal"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/garde-de-la-ville.webp",
     "ovl": "img/presentations/ovl/garde-de-la-ville.webp"
   },
@@ -11893,7 +11888,6 @@
       "garde du Serpent"
     ],
     "histoire": [],
-    "locked": true,
     "pres": "img/presentations/garde-serpent.webp",
     "ovl": "img/presentations/ovl/garde-serpent.webp"
   },
