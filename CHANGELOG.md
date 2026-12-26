@@ -145,3 +145,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v434 (Astra) : jets V7, file partagee a deux places (le 3e attend son tour)
 - v435 : boutons de modificateurs de jet en style hextech (coins coupes, voyant losange allume quand actif), icones retirees des caracteristiques et sauvegardes, resultat du test relu par les lecteurs d'ecran, tests adaptes au design v434
 - v436 : un effet de jet lie a un objet (Confettis dramatiques) n'apparait que si l'objet est equipe (la bourse a maintenant un bouton Equiper / Ranger)
+- v437 : le Hat of Refuge de Philippa est un objet a attunement (3 max comme la main du Reliquaire et les Pyrrite Bracers)
