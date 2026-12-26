@@ -148,3 +148,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v437 : le Hat of Refuge de Philippa est un objet a attunement (3 max comme la main du Reliquaire et les Pyrrite Bracers)
 - v438 : carte du temple de Yaxune a Uruzal (masquee aux joueurs, disponible dans le choix de cartes du VTT)
 - v439 : carte du temple de Yaxune en meilleure resolution
+- v440 : pose "Yaxune et le rituel d'ambre" (Derangee en plein rituel), reservee au mode MJ : ajoutee au paquet PNJ de la scene, absente de la fiche Codex

@@ -130,6 +130,10 @@ def ovl_jobs(by, only):
                     out.append(dict(base, id=f'{i}__{k}', pnj=f['img'], sous=f.get('label') or ''))
         elif e.get('img') and (ROOT / e['img'].split('?')[0]).exists():
             out.append(dict(base, id=i, pnj=e['img'].split('?')[0], sous=o.get('sous') or subtitle(by, e, short)))
+        # scenesMJ : poses supplementaires, reservees au mode MJ (paquet PNJ de la scene), absentes de la fiche Codex
+        for k, m in enumerate(e.get('scenesMJ') or []):
+            if m.get('img') and (ROOT / m['img']).exists():
+                out.append(dict(base, id=f'{i}__mj{k}', pnj=m['img'], sous=m.get('label') or ''))
     return out
 
 async def render(items, overlay=False):

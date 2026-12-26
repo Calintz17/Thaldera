@@ -11383,7 +11383,16 @@
     },
     "histoire": [],
     "pres": "img/presentations/yaxune.webp",
-    "ovl": "img/presentations/ovl/yaxune.webp"
+    "ovl": "img/presentations/ovl/yaxune.webp",
+    "scenesMJ": [
+      {
+        "img": "img/pnj/yaxune-rituel-d-ambre.webp",
+        "fond": "img/paysages/uruzal/temple-du-serpent.webp",
+        "label": "Dérangée en plein rituel",
+        "legende": "Yaxune et le rituel d'ambre",
+        "ovl": "img/presentations/ovl/yaxune__mj0.webp"
+      }
+    ]
   },
   {
     "id": "dock-d-ozhal",

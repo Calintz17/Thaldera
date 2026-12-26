@@ -839,6 +839,8 @@
     if (a === 'pnj') {
       const e = cx.BY[b.dataset.id], s = cx.sceneOf(e), gal = (s && s.gallery) || [];
       const sl = gal.map(g => ({ i: g.img, o: g.ovl || (g.cut && g.cut.ovl) || '', c: g.legende || '' })).filter(x => x.i);
+      /* scenesMJ : poses reservees au MJ, ajoutees au paquet mais jamais montrees dans la fiche Codex */
+      (e.scenesMJ || []).forEach(m => { if (m.fond && m.ovl) sl.push({ i: m.fond, o: m.ovl, c: m.legende || m.label || '' }); });
       if (!sl.some(x => x.o)) return toast('Pas de paquet pour ' + e.nom);
       return push({ k: 'pnj', id: e.id, t: e.nom + (e.titre ? ', ' + e.titre : ''), s: sl, n: 0 });
     }
