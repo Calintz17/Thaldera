@@ -146,3 +146,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v435 : boutons de modificateurs de jet en style hextech (coins coupes, voyant losange allume quand actif), icones retirees des caracteristiques et sauvegardes, resultat du test relu par les lecteurs d'ecran, tests adaptes au design v434
 - v436 : un effet de jet lie a un objet (Confettis dramatiques) n'apparait que si l'objet est equipe (la bourse a maintenant un bouton Equiper / Ranger)
 - v437 : le Hat of Refuge de Philippa est un objet a attunement (3 max comme la main du Reliquaire et les Pyrrite Bracers)
+- v438 : carte du temple de Yaxune a Uruzal (masquee aux joueurs, disponible dans le choix de cartes du VTT)

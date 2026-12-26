@@ -11345,6 +11345,14 @@
         "legende": "Le sacrifice de Balam Serpent"
       }
     ],
+    "cartes": [
+      {
+        "id": "temple-yaxune",
+        "img": "img/cartes/uruzal-temple-yaxune.webp",
+        "cache": true,
+        "legende": "Uruzal, le temple de Yaxune"
+      }
+    ],
     "pos": {
       "x": 0.3294,
       "y": 0.8213
