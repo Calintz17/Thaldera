@@ -147,3 +147,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v436 : un effet de jet lie a un objet (Confettis dramatiques) n'apparait que si l'objet est equipe (la bourse a maintenant un bouton Equiper / Ranger)
 - v437 : le Hat of Refuge de Philippa est un objet a attunement (3 max comme la main du Reliquaire et les Pyrrite Bracers)
 - v438 : carte du temple de Yaxune a Uruzal (masquee aux joueurs, disponible dans le choix de cartes du VTT)
+- v439 : carte du temple de Yaxune en meilleure resolution
