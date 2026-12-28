@@ -6452,6 +6452,11 @@
     ],
     "cartes": [
       {
+        "id": "plan",
+        "img": "img/cartes/tzakar.webp",
+        "legende": "Plan de Tzakar"
+      },
+      {
         "id": "temple-jaguar",
         "img": "img/cartes/tzakar-temple-jaguar.webp",
         "cache": true,
@@ -11105,6 +11110,11 @@
     "pos": {
       "x": 0.515,
       "y": 0.4834
+    },
+    "rune": {
+      "ordre": 6,
+      "etat": "active",
+      "note": "Rune de téléportation posée par Philippa dans l'auberge d'Onaya, à Uruzal."
     }
   },
   {
