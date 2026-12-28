@@ -74,8 +74,14 @@
     document.head.appendChild(s);
     setTimeout(() => rej(new Error('timeout')), 8000);
   });
+  /* partage aux joueurs : le MJ peut masquer l'ecran partage sans perdre son propre affichage (v450).
+     shareOn : null = pas encore connu, false = les joueurs ne voient rien, true = les joueurs voient la scene du MJ */
+  let shareOn = null, lrev = 0;
+  const hasScene = d => !!(d && ((d.s && d.s.length) || d.k || d.t));
+  const derive = () => { if (shareOn === null) shareOn = hasScene(scene); };
   function apply(r) {
     if (!r || r.rev === rev) return;
+    if (isGM()) { if (shareOn === null) shareOn = hasScene(r.data); else if (!shareOn) return; }
     rev = r.rev; scene = r.data || {}; closed = false; show();
   }
   async function refetch() {
@@ -103,11 +109,26 @@
   /* asset precedent : le MJ bascule d'un affichage a l'autre (map, document, landscape) sans repasser par la liste */
   let prevScene = null; try { prevScene = JSON.parse(LS.get('lp-prev-scene') || 'null'); } catch (e) { prevScene = null; }
   const sceneKey = x => x && (x.k || x.t || (x.s && x.s.length)) ? (x.k || '') + '|' + (x.id || '') + '|' + (x.n || 0) : '';
+  const keepPrev = d => { if (sceneKey(scene) && sceneKey(scene) !== sceneKey(d)) { prevScene = scene; try { LS.set('lp-prev-scene', JSON.stringify(prevScene)); } catch (e) { /* ignore */ } } };
+  async function setShare(on) {
+    if (!sb) return toast('Hors ligne');
+    on = !!on; const was = shareOn; derive();
+    if (!on) shareOn = false;
+    const { data, error } = await sb.rpc('scene_set', { p_data: on ? (scene || {}) : {} });
+    if (error) { shareOn = was; paintGMState(); return toast('Envoi impossible : ' + error.message); }
+    if (on) { shareOn = true; rev = data; }
+    toast(on ? 'Les joueurs voient ton écran' : 'Écran masqué aux joueurs');
+    paintGMState();
+  }
+  const shareNow = () => shareOn === null ? hasScene(scene) : shareOn;
+  const stopAct = () => (isGM() && shareOn) ? setShare(false) : push({});
   async function push(d) {
     if (!sb) return toast('Hors ligne');
+    if (isGM()) derive();
+    if (isGM() && !shareOn) { keepPrev(d); rev = 'L' + (++lrev); scene = d || {}; closed = false; show(); paintGMState(); return; }
     const { data, error } = await sb.rpc('scene_set', { p_data: d || {} });
     if (error) return toast('Envoi impossible : ' + error.message);
-    if (sceneKey(scene) && sceneKey(scene) !== sceneKey(d)) { prevScene = scene; try { LS.set('lp-prev-scene', JSON.stringify(prevScene)); } catch (e) { /* ignore */ } }
+    keepPrev(d);
     apply({ rev: data, data: d || {} });
     paintGMState();
   }
@@ -175,7 +196,7 @@
       if (a === 'close') { closed = true; show(); return; }
       if (a === 'full') { full = !full; ovEl.classList.toggle('full', full); renderSide(); sizeFrame(); }
       if (a === 'go') nav(+b.dataset.d);
-      if (a === 'stop') push({});
+      if (a === 'stop') stopAct();
       if (a === 'gmsw') setGM(!gm);
       if (a === 'dot') goTo(+b.dataset.i);
       if (a === 'fs') fsToggle();
@@ -375,6 +396,7 @@
   let resumeBoard = false;
   function setGM(on) {
     gm = !!on && unlocked();
+    if (!gm) shareOn = null;
     LS.set('thal-gm', gm ? '1' : '0');
     document.documentElement.classList.toggle('gm', gm);
     document.querySelectorAll('.gmsw').forEach(el => el.setAttribute('aria-checked', String(gm)));
@@ -463,7 +485,7 @@
     if (kind && kind !== lastKind) { mode = kind; LS.set('lp-gm-mode', mode); layout(); }
     if (kind) lastKind = kind;
     const showMap = mode === 'map' && map, prev = $('.mj-prev', boardEl);
-    $('.mj-st', boardEl).textContent = sl.length ? (map ? 'Map : ' : 'En diffusion : ') + (scene.t || '') : 'Aucune scène partagée';
+    $('.mj-st', boardEl).textContent = sl.length ? (map ? 'Map : ' : (shareOn === null ? hasScene(scene) : shareOn) ? 'En diffusion : ' : 'Ton écran : ') + (scene.t || '') : 'Aucune scène affichée';
     boardEl.classList.toggle('has-map', showMap);
     const V = window.__vtt;
     if (showMap) { mapIn($('.mj-vtt', boardEl)); }
@@ -671,7 +693,7 @@
     try { fr.contentWindow.postMessage({ lpTurn: { on, name: ch ? ch.court : '' } }, '*'); } catch (e) { /* ignore */ }
   }
   function paintGMState() {
-    const stop = boardEl && $('.mj-stbar [data-g="stop"]', boardEl); if (stop) stop.disabled = !slides().length;
+    { const stop = boardEl && $('.mj-stbar [data-g="stop"]', boardEl); if (stop) { const on = shareNow(); stop.disabled = false; stop.textContent = on ? 'Arrêter le partage' : 'Go live'; stop.classList.toggle('go', !on); stop.title = on ? 'Les joueurs ne voient plus ton écran' : 'Les joueurs voient ton écran'; } }
     { const bk = boardEl && $('.mj-stbar [data-g="back"]', boardEl); if (bk) bk.disabled = !(prevScene && sceneKey(prevScene)); }
     const tg = boardEl && $('.mj-stbar [data-g="tgo"]', boardEl), ts = boardEl && $('.mj-stbar [data-g="tstop"]', boardEl);
     if (tg) { tg.textContent = !timer.on ? 'Lancer le timer' : timer.run ? 'Pause timer' : 'Reprendre timer'; tg.classList.toggle('live', !!timer.on && !!timer.run); }
@@ -841,7 +863,7 @@
     if (a === 'mstop') return pushMusic({});
     if (a === 'malb') { LS.set(ALK, b.dataset.a); return paintMusic(); }
     if (a === 'back') return goBack();
-    if (a === 'stop') return push({});
+    if (a === 'stop') return setShare(!shareNow());
     if (a === 'tab') { setSel({ tab: b.dataset.v }); paintGM(); return; }
     if (a === 'pnj') {
       const e = cx.BY[b.dataset.id], s = cx.sceneOf(e), gal = (s && s.gallery) || [];

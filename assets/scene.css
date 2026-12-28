@@ -941,3 +941,5 @@ html[data-ui-theme] .mj-msg .mj-msgt span { font-family: 'Source Serif 4', Georg
 body:has(.sc-ov:not(.gm)) .sc-music { left: 14px; right: auto; transform: none; max-width: min(460px, calc(100vw - 28px)); }
 body:has(.sc-ov.fs) .sc-music { display: none; }
 @media (max-width: 600px) { body:has(.sc-ov:not(.gm)) .sc-music { bottom: 66px; } }
+
+.mj-stbar button.stop.go:not(:disabled), html[data-ui-theme] .mj-stbar button.stop.go:not(:disabled) { background: #2f8f5b; border-color: #2f8f5b; color: #fff; --hx-edge: #3fae74; }

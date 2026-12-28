@@ -158,3 +158,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v447 : Train Heist en double map (toit / interieur), Enfers visibles dans le menu du MJ, 12 pins masques de Tzakar
 - v448 : Minauros complet dans le VTT : Marais Maudit, Gare de Viltyre, Quartier des Visiteurs (double map toit/interieur), Camp de Refugies
 - v449 : le selecteur MJ lit les sous-dossiers des buckets (tokens/Minauros, tokens/Azuren Kai), groupes par plan
+- v450 : un seul bouton pour le partage : Arreter le partage (rouge) masque l ecran aux joueurs sans vider celui du MJ, Go live (vert) le remet pour tout le monde ; masque au depart
