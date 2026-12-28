@@ -109,7 +109,7 @@ def jobs(by, only):
         land = o.get('paysage') or landscape(by, e)
         if not land or PH in land or not (ROOT / land).exists() or not (ROOT / e['img'].split('?')[0]).exists():
             skipped.append(i); continue
-        out.append(dict(id=i, paysage=land, pnj=e['img'].split('?')[0], titre=o.get('titre') or clean(e['nom']), sous=o.get('sous') or subtitle(by, e, short),
+        out.append(dict(id=i, paysage=land, pnj=e['img'].split('?')[0], titre='' if o.get('notexte') else (o.get('titre') or clean(e['nom'])), sous='' if o.get('notexte') else (o.get('sous') or subtitle(by, e, short)),
                         couleur=o.get('couleur'), cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe', grand=e.get('tailleAsset') == 'grand'))
     return out, skipped
 
@@ -121,7 +121,7 @@ def ovl_jobs(by, only):
     for i, e in by.items():
         if e.get('type') != 'pnj' or (only and i not in only): continue
         o = ov.get(i, {})
-        base = dict(titre=o.get('titre') or clean(e['nom']), couleur=o.get('couleur'),
+        base = dict(titre='' if o.get('notexte') else (o.get('titre') or clean(e['nom'])), couleur=o.get('couleur'),
                     cote=o.get('cote') or ('gauche' if hash_side(i) else 'droite'), mini=e.get('tailleAsset') == 'mini', groupe=e.get('tailleAsset') == 'groupe', grand=e.get('tailleAsset') == 'grand')
         steps = e.get('etapes') or (e.get('formes') if e.get('formes') and len(e['formes']) > 1 else None)
         if steps:
@@ -129,7 +129,7 @@ def ovl_jobs(by, only):
                 if f.get('img') and (ROOT / f['img']).exists():
                     out.append(dict(base, id=f'{i}__{k}', pnj=f['img'], sous=f.get('label') or ''))
         elif e.get('img') and (ROOT / e['img'].split('?')[0]).exists():
-            out.append(dict(base, id=i, pnj=e['img'].split('?')[0], sous=o.get('sous') or subtitle(by, e, short)))
+            out.append(dict(base, id=i, pnj=e['img'].split('?')[0], sous='' if o.get('notexte') else (o.get('sous') or subtitle(by, e, short))))
         # scenesMJ : poses supplementaires, reservees au mode MJ (paquet PNJ de la scene), absentes de la fiche Codex
         for k, m in enumerate(e.get('scenesMJ') or []):
             if m.get('img') and (ROOT / m['img']).exists():
@@ -153,7 +153,7 @@ async def render(items, overlay=False):
                 await pg.evaluate("""([bg,pnj,t,s,c,side,pw,ovl])=>new Promise(res=>{
                   document.body.className=side+(ovl?' o':'')+(pw==='grand'?' big':'');
                   const root=document.getElementById('c'); root.style.setProperty('--c',c); if(pw&&pw!=='grand') root.style.setProperty('--pw',pw);
-                  const T=document.getElementById('t'),S=document.getElementById('s'); T.textContent=t; S.textContent=s;
+                  const T=document.getElementById('t'),S=document.getElementById('s'); T.textContent=t; S.textContent=s; if(!t&&!s){document.getElementById('band').remove();document.getElementById('txt').remove();}
                   let n=ovl?1:2; const ok=()=>{if(--n===0)document.fonts.ready.then(()=>{
                     const w=T.scrollWidth; if(w>560) T.style.fontSize=(93.5*560/w)+'px'; let fs=62; while(S.offsetHeight>130&&fs>38){fs-=2;S.style.fontSize=fs+'px';S.style.lineHeight=fs+'px';} res();})};
                   const a=document.getElementById('bg'),b=document.getElementById('pnj');

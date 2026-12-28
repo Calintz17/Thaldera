@@ -6420,7 +6420,12 @@
     },
     "resume": "Le marais de Minauros s'est empoisonné.",
     "connu": [],
-    "galerie": [],
+    "galerie": [
+      {
+        "img": "img/paysages/minauros/tree-cups.webp",
+        "legende": "Les coupes"
+      }
+    ],
     "cartes": [
       {
         "id": "plan",
@@ -12558,7 +12563,8 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/argonath-minauros.webp",
-    "ovl": "img/presentations/ovl/argonath-minauros.webp"
+    "ovl": "img/presentations/ovl/argonath-minauros.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "argonath-minauros-p2",
@@ -12575,7 +12581,8 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/argonath-minauros-p2.webp",
-    "ovl": "img/presentations/ovl/argonath-minauros-p2.webp"
+    "ovl": "img/presentations/ovl/argonath-minauros-p2.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "baazrel",
@@ -12626,7 +12633,8 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/conducteur-du-train.webp",
-    "ovl": "img/presentations/ovl/conducteur-du-train.webp"
+    "ovl": "img/presentations/ovl/conducteur-du-train.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "esclave-de-la-carriere",
@@ -12900,7 +12908,8 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/seigneur-orlok.webp",
-    "ovl": "img/presentations/ovl/seigneur-orlok.webp"
+    "ovl": "img/presentations/ovl/seigneur-orlok.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "seigneur-de-guerre",
@@ -13106,7 +13115,13 @@
     "histoire": [],
     "tailleAsset": "groupe",
     "pres": "img/presentations/employes-de-la-banque.webp",
-    "ovl": "img/presentations/employes-de-la-banque.webp"
+    "ovl": "img/presentations/employes-de-la-banque.webp",
+    "galerie": [
+      {
+        "img": "img/presentations/employes-de-la-banque.webp",
+        "legende": "Employés de la banque"
+      }
+    ]
   },
   {
     "id": "hamatulas",
@@ -13124,7 +13139,13 @@
     "histoire": [],
     "tailleAsset": "groupe",
     "pres": "img/presentations/hamatulas.webp",
-    "ovl": "img/presentations/hamatulas.webp"
+    "ovl": "img/presentations/hamatulas.webp",
+    "galerie": [
+      {
+        "img": "img/presentations/hamatulas.webp",
+        "legende": "Hamatulas"
+      }
+    ]
   },
   {
     "id": "noyes-du-marais",
@@ -13142,7 +13163,13 @@
     "histoire": [],
     "tailleAsset": "groupe",
     "pres": "img/presentations/noyes-du-marais.webp",
-    "ovl": "img/presentations/noyes-du-marais.webp"
+    "ovl": "img/presentations/noyes-du-marais.webp",
+    "galerie": [
+      {
+        "img": "img/presentations/noyes-du-marais.webp",
+        "legende": "Les noyés du marais"
+      }
+    ]
   },
   {
     "id": "refugies-du-marais",
@@ -13160,7 +13187,13 @@
     "histoire": [],
     "tailleAsset": "groupe",
     "pres": "img/presentations/refugies-du-marais.webp",
-    "ovl": "img/presentations/refugies-du-marais.webp"
+    "ovl": "img/presentations/refugies-du-marais.webp",
+    "galerie": [
+      {
+        "img": "img/presentations/refugies-du-marais.webp",
+        "legende": "Les réfugiés du marais"
+      }
+    ]
   },
   {
     "id": "zebubs",
@@ -13178,7 +13211,13 @@
     "histoire": [],
     "tailleAsset": "groupe",
     "pres": "img/presentations/zebubs.webp",
-    "ovl": "img/presentations/zebubs.webp"
+    "ovl": "img/presentations/zebubs.webp",
+    "galerie": [
+      {
+        "img": "img/presentations/zebubs.webp",
+        "legende": "Zebubs"
+      }
+    ]
   },
   {
     "id": "auberge-de-malvina",
@@ -13273,6 +13312,7 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/gardiens-des-noyes.webp",
-    "ovl": "img/presentations/ovl/gardiens-des-noyes.webp"
+    "ovl": "img/presentations/ovl/gardiens-des-noyes.webp",
+    "tailleAsset": "grand"
   }
 ]

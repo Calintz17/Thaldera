@@ -163,3 +163,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v452 : PNJ et paysages de Minauros (35 PNJ, 5 panneaux, 8 lieux), tous masques
 - v453 : Minauros, nouveaux paysages (repaire d'Argonath, auberge de Malvina, forge des chaines, train des ames), groupe forme demon, Kytons Chasseurs en grand
 - v454 : Gardiens des Noyes (Minauros, masque)
+- v455 : PNJ Minauros en grand format (Argonath, Conducteur, Gardiens, Orlok), panneaux sans paysage, groupe demon sans texte, paysage des coupes

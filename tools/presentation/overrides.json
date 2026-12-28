@@ -249,7 +249,8 @@
     "paysage": "img/paysages/minauros/marais.webp",
     "cote": "gauche",
     "titre": "Harfang, Jane et Philippa",
-    "sous": "Forme démon"
+    "sous": "Forme démon",
+    "notexte": true
   },
   "gardiens-des-noyes": {
     "paysage": "img/paysages/minauros/grele.webp",
