@@ -6360,9 +6360,88 @@
     "connu": [
       "Gran Brijit prévient que les humains y sont traqués, chassés et capturés aussitôt pour être transformés en esclaves, que le marais de Minauros s'est empoisonné, et que son influence y est faible.",
       "Elle charge le groupe de descendre, de tuer Argonath, Naberoth et Absalom et de remonter en se faisant le moins remarquer possible."
-    ],
-    "alias": [
-      "Minauros"
+    ]
+  },
+  {
+    "id": "avernus",
+    "type": "region",
+    "nom": "Avernus",
+    "titre": "Plan des Enfers",
+    "parent": "enfers",
+    "locked": true,
+    "ordre": 1,
+    "accent": "#b8452f",
+    "couleur": "#b8452f",
+    "zone": {
+      "x": 0.05,
+      "y": 0.05,
+      "w": 0.9,
+      "h": 0.28
+    },
+    "resume": "",
+    "connu": [],
+    "galerie": []
+  },
+  {
+    "id": "dis",
+    "type": "region",
+    "nom": "Dis",
+    "titre": "Plan des Enfers",
+    "parent": "enfers",
+    "locked": true,
+    "ordre": 2,
+    "accent": "#8c93a3",
+    "couleur": "#8c93a3",
+    "zone": {
+      "x": 0.05,
+      "y": 0.36,
+      "w": 0.9,
+      "h": 0.28
+    },
+    "resume": "",
+    "connu": [],
+    "galerie": []
+  },
+  {
+    "id": "minauros",
+    "type": "region",
+    "nom": "Minauros",
+    "titre": "Plan des Enfers",
+    "parent": "enfers",
+    "locked": true,
+    "ordre": 3,
+    "accent": "#6b8f3a",
+    "couleur": "#6b8f3a",
+    "zone": {
+      "x": 0.05,
+      "y": 0.67,
+      "w": 0.9,
+      "h": 0.28
+    },
+    "resume": "Le marais de Minauros s'est empoisonné.",
+    "connu": [],
+    "galerie": []
+  },
+  {
+    "id": "cite-de-dis",
+    "type": "ville",
+    "nom": "Cité de Dis",
+    "titre": "Plan de Dis",
+    "parent": "dis",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/dis-ville.webp",
+        "legende": "Plan de la Cité de Dis"
+      }
     ]
   },
   {
@@ -6454,7 +6533,8 @@
       {
         "id": "plan",
         "img": "img/cartes/tzakar.webp",
-        "legende": "Plan de Tzakar"
+        "legende": "Plan de Tzakar",
+        "cache": true
       },
       {
         "id": "temple-jaguar",
