@@ -33,11 +33,25 @@
     "phases": [
       {
         "n": "Minauros - Train Heist, Toit.webp",
-        "l": "Toit"
+        "l": "P1 Toit"
       },
       {
         "n": "Minauros - Train Heist, Intérieur.webp",
-        "l": "Intérieur"
+        "l": "P2 Intérieur"
+      }
+    ]
+  },
+  {
+    "id": "minauros-visiteurs",
+    "titre": "Quartier des Visiteurs, Viltyre",
+    "phases": [
+      {
+        "n": "Minauros - Viltyre Quartier des Visiteurs, Toit.webp",
+        "l": "P1 Toit"
+      },
+      {
+        "n": "Minauros - Viltyre Quartier des Visiteurs, Intérieur.webp",
+        "l": "P2 Intérieur"
       }
     ]
   }

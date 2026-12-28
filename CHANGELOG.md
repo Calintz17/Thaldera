@@ -156,3 +156,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v445 : Enfers masques : carte des neuf plans, zones d'Avernus/Dis/Minauros, Viltyre, Minauros (ville), repaire d'Argonath, Carriere des Esclaves (locked) ; maps de Minauros dans le VTT
 - v446 : doublon Tzakar - City Map retire du selecteur de maps du VTT
 - v447 : Train Heist en double map (toit / interieur), Enfers visibles dans le menu du MJ, 12 pins masques de Tzakar
+- v448 : Minauros complet dans le VTT : Marais Maudit, Gare de Viltyre, Quartier des Visiteurs (double map toit/interieur), Camp de Refugies
