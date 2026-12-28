@@ -6637,6 +6637,186 @@
     }
   },
   {
+    "id": "tzakar-temple-de-balam-jaguar",
+    "type": "lieu",
+    "nom": "Le temple de Balam Jaguar",
+    "titre": "Temple de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.177,
+      "y": 0.507
+    }
+  },
+  {
+    "id": "tzakar-scierie-de-xalan",
+    "type": "lieu",
+    "nom": "La scierie de Xalan",
+    "titre": "Scierie de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.45,
+      "y": 0.23
+    }
+  },
+  {
+    "id": "tzakar-taverne-de-petzu",
+    "type": "lieu",
+    "nom": "La taverne de Petzu",
+    "titre": "Taverne de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.4,
+      "y": 0.19
+    }
+  },
+  {
+    "id": "tzakar-echoppe-du-tanneur",
+    "type": "lieu",
+    "nom": "L'échoppe du tanneur",
+    "titre": "Échoppe de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.527,
+      "y": 0.352
+    }
+  },
+  {
+    "id": "tzakar-guilde-des-chasseurs",
+    "type": "lieu",
+    "nom": "La Guilde des Chasseurs",
+    "titre": "Guilde de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.44,
+      "y": 0.56
+    }
+  },
+  {
+    "id": "tzakar-docks",
+    "type": "lieu",
+    "nom": "Les docks de Tzakar",
+    "titre": "Docks de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.52,
+      "y": 0.78
+    }
+  },
+  {
+    "id": "tzakar-auberge",
+    "type": "lieu",
+    "nom": "L'auberge des docks",
+    "titre": "Auberge de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.56,
+      "y": 0.72
+    }
+  },
+  {
+    "id": "tzakar-auberge-pauvre",
+    "type": "lieu",
+    "nom": "L'auberge pauvre",
+    "titre": "Auberge de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.833,
+      "y": 0.52
+    }
+  },
+  {
+    "id": "tzakar-marche",
+    "type": "lieu",
+    "nom": "Le marché de Tzakar",
+    "titre": "Marché de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.72,
+      "y": 0.414
+    }
+  },
+  {
+    "id": "tzakar-maisons-des-reves",
+    "type": "lieu",
+    "nom": "Les maisons des rêves",
+    "titre": "Fumerie de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.907,
+      "y": 0.326
+    }
+  },
+  {
+    "id": "tzakar-cartomancie",
+    "type": "lieu",
+    "nom": "La cartomancie",
+    "titre": "Échoppe de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.693,
+      "y": 0.687
+    }
+  },
+  {
+    "id": "tzakar-digue-sud",
+    "type": "lieu",
+    "nom": "La digue sud",
+    "titre": "Digue de Tzakar",
+    "parent": "tzakar",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.533,
+      "y": 0.907
+    }
+  },
+  {
     "id": "foret-d-aruzen",
     "type": "ville",
     "nom": "La forêt d'Azuren",

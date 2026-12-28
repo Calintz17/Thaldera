@@ -155,3 +155,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v444 : arborescence des Enfers masquee (locked) : plans Avernus, Dis, Minauros sous le continent, Cite de Dis avec son plan ; plan de Tzakar masque aux joueurs (posterieur a Uruzal)
 - v445 : Enfers masques : carte des neuf plans, zones d'Avernus/Dis/Minauros, Viltyre, Minauros (ville), repaire d'Argonath, Carriere des Esclaves (locked) ; maps de Minauros dans le VTT
 - v446 : doublon Tzakar - City Map retire du selecteur de maps du VTT
+- v447 : Train Heist en double map (toit / interieur), Enfers visibles dans le menu du MJ, 12 pins masques de Tzakar

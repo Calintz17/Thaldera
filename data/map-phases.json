@@ -26,5 +26,19 @@
         "l": "P2"
       }
     ]
+  },
+  {
+    "id": "minauros-train-heist",
+    "titre": "Train Heist, Minauros",
+    "phases": [
+      {
+        "n": "Minauros - Train Heist, Toit.webp",
+        "l": "Toit"
+      },
+      {
+        "n": "Minauros - Train Heist, Intérieur.webp",
+        "l": "Intérieur"
+      }
+    ]
   }
 ]
