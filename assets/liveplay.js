@@ -1914,7 +1914,7 @@
     root.addEventListener('mouseover', e => { if (window.matchMedia && matchMedia('(hover: none)').matches) return; const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }
-    if (!LIBS.length) { try { buildLib(await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (err) { LIBS = []; } }
+    if (!LIBS.length) { try { buildLib(await (window.__itemsLib = window.__itemsLib || fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json()))); } catch (err) { LIBS = []; } }
     if (stale()) return;
     bindShop();
     go(sub);

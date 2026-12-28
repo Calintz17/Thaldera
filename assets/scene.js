@@ -789,7 +789,7 @@
     const places = node ? descendants(node) : [...new Map(cx.DB.filter(e => e.type === 'continent').flatMap(descendants).map(e => [e.id, e])).values()];
     if (s.tab === 'land') {
       /* une seule grille carree (3 par ligne), rangee par lieu, titre dans la vignette */
-      const cells = places.filter(p => p.galerie && p.galerie.some(g => !/jeu-bulak/.test(g.img)) && fit(p.nom)).flatMap(p => p.galerie.map((g, i) => /jeu-bulak/.test(g.img) ? '' : `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(p.nom + (g.legende ? ' : ' + g.legende : ''))}"><img loading="lazy" decoding="async" src="${esc(g.img)}" alt=""><span>${esc(g.legende || p.nom)}</span></button>`));
+      const cells = places.filter(p => p.galerie && p.galerie.some(g => !/jeu-bulak/.test(g.img)) && fit(p.nom)).flatMap(p => p.galerie.map((g, i) => /jeu-bulak/.test(g.img) ? '' : `<button type="button" data-g="land" data-id="${esc(p.id)}" data-i="${i}" title="${esc(p.nom + (g.legende ? ' : ' + g.legende : ''))}">${timg(g.img)}<span>${esc(g.legende || p.nom)}</span></button>`));
       const groups = cells.length ? [`<div class="sc-grid sc-landgrid">${cells.join('')}</div>`] : [];
       list.innerHTML = groups.join('') || '<p class="sc-empty">Aucun landscape ici.</p>';
       return;
@@ -797,8 +797,10 @@
     const seen = new Set(), pn = [];
     places.forEach(pl => pnjsAtAll(pl).forEach(p => { if (!seen.has(p.id) && p.type === 'pnj' && !p.redirige && (p.ovl || (p.formes || []).some(f => f.ovl) || (p.etapes || []).some(f => f.ovl)) && fit(p.nom + ' ' + (p.titre || ''))) { seen.add(p.id); pn.push(p); } }));
     pn.sort((a, b) => (a.ordre ?? 99) - (b.ordre ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
-    list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(p.img || '')}" alt=""><span class="t"><b>${esc(p.nom)}</b>${p.titre ? '<small>, ' + esc(p.titre) + '</small>' : ''}</span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
+    list.innerHTML = pn.map(p => `<button type="button" class="sc-pnj" data-g="pnj" data-id="${esc(p.id)}">${timg(p.img)}<span class="t"><b>${esc(p.nom)}</b>${p.titre ? '<small>, ' + esc(p.titre) + '</small>' : ''}</span></button>`).join('') || '<p class="sc-empty">Aucun paquet PNJ ici.</p>';
   }
+  const thumbOf = u => 'img/t/' + String(u || '').split('?')[0].replace(/^img\//, '').replace(/\//g, '__');
+  const timg = (u, extra) => `<img ${extra || ''}loading="lazy" decoding="async" src="${esc(thumbOf(u))}" onerror="this.onerror=null;this.src='${esc(u || '')}'" alt="">`;
   function paintAssets(list, s, node) {
     const q = nrm(s.q || ''), kind = s.tab, V = window.__vtt;
     let items = ASSETS[kind].filter(it => !q || nrm(it.label + ' ' + it.city).includes(q));

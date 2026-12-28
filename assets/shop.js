@@ -13,7 +13,7 @@
   async function lib() {
     if (LIB) return LIB;
     try {
-      const j = await fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json());
+      const j = await (window.__itemsLib = window.__itemsLib || fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json()));
       LIB = j.items || []; byV = {};
       LIB.forEach(it => (it.vendors || []).forEach(v => { (byV[v.n] = byV[v.n] || []).push({ it, v }); }));
     } catch (e) { LIB = []; byV = {}; }
