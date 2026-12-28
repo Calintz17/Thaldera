@@ -8,7 +8,7 @@
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
   let sb = null, isGM = () => false, toast = () => {}, CFG = null, chan = null;
   const DEF_GRID = { on: false, size: 100, ox: 0, oy: 0, col: '#ffffff', op: .35 };
-  const S = { id: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), walls: new Map(), gmShow: true, mapRev: -1, opt: { hp: false, vis: false, vr: 60 }, chars: {}, beasts: {} };
+  const S = { id: '', wid: '', src: '', title: '', grid: Object.assign({}, DEF_GRID), tokens: new Map(), walls: new Map(), gmShow: true, mapRev: -1, opt: { hp: false, vis: false, vr: 60 }, chars: {}, beasts: {} };
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
@@ -112,7 +112,7 @@
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_wall' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.walls.delete(id) && view) view.paintWalls(); return; }
-        const r = p.new; if (!r || r.map !== S.id) return;
+        const r = p.new; if (!r || r.map !== S.wid) return;
         const cur = S.walls.get(r.id); if (cur && cur.rev >= r.rev) return;
         S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); if (view) view.paintWalls();
       })
@@ -481,7 +481,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const [m, t, w] = await Promise.all([
         sb.from('vtt_map').select('id,data,rev').eq('id', S.id),
         sb.from('vtt_token').select('id,data,rev').eq('map', S.id),
-        sb.from('vtt_wall').select('id,data,rev').eq('map', S.id)
+        sb.from('vtt_wall').select('id,data,rev').eq('map', S.wid || S.id)
       ]);
       if (w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
       const row = (m.data || [])[0];
@@ -518,14 +518,39 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     if (view) view.paintAll(); hUi();
   };
   const saveTok = id => { const t = S.tokens.get(id); if (!t) return; if (!undoing) { const cur = JSON.stringify(t.d), prev = shadow.has(id) ? shadow.get(id) : null; if (prev !== cur) hPush({ id, prev }); } hSnap(id); t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
-  const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.id, p_data: w.d }, 'mur'); };
+  const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.wid || S.id, p_data: w.d }, 'mur'); };
   const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
   const delTok = id => { const t0 = S.tokens.get(id); if (!undoing && t0) hPush({ id, del: 1, prev: shadow.get(id) || JSON.stringify(t0.d) }); shadow.delete(id); S.tokens.delete(id); saved.delete(id); if (view) view.drop(id); call('vtt_token_del', { p_id: id }, 'token'); };
 
+  /* phases d'une meme map (P1, P2...) : tokens, PV, grille et exploration partages sous l'id de la map, murs propres a chaque phase (wid).
+     Au premier passage sur une phase sans murs, le MJ copie ceux de la phase quittee ; ensuite plus aucun lien. */
+  async function loadWalls(prev) {
+    if (!sb || !S.wid) return; const wid = S.wid;
+    try {
+      const w = await sb.from('vtt_wall').select('id,data,rev').eq('map', wid); if (wid !== S.wid) return;
+      const rows = (w && w.data) || [];
+      if (!rows.length && prev && prev.size && isGM()) {
+        const mk = await sb.from('vtt_map').select('id').eq('id', 'ph:' + wid); if (wid !== S.wid) return;
+        if (!(mk && mk.data && mk.data.length)) {
+          await call('vtt_map_set', { p_id: 'ph:' + wid, p_data: { phase: 1 } }, 'phase');
+          prev.forEach(o => { const id = rid(); S.walls.set(id, { id, rev: 0, d: JSON.parse(JSON.stringify(o.d)) }); saveWall(id); });
+          if (view) view.paintWalls(); return;
+        }
+      }
+      rows.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); });
+      if (view) view.paintWalls();
+    } catch (e) { /* ignore */ }
+  }
   V.setMap = m => {
     if (!m || !m.id) return;
-    if (m.id !== S.id) { S.id = m.id; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; S.opt = { hp: false, vis: false, vr: 60 }; if (view) view.reset(); load(); }
-    S.src = m.src; S.title = m.title || ''; if (view) view.setSrc();
+    const wid = m.wid || m.id, swap = m.id === S.id && S.src && m.src !== S.src;
+    if (m.id !== S.id) { S.id = m.id; S.wid = wid; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; S.opt = { hp: false, vis: false, vr: 60 }; if (view) view.reset(); load(); }
+    else if (wid !== S.wid) { const prev = S.walls; S.wid = wid; S.walls = new Map(); if (view) view.paintWalls(); loadWalls(prev); }
+    S.src = m.src; S.title = m.title || ''; if (swap) S.swap = 1; if (view) view.setSrc();
+  };
+  V.phaseUi = () => {
+    if (!view || !view.host) return; const b = view.host.querySelector('.vtt-tools [data-t="ph"]'); if (!b) return;
+    const on = !!(V.hooks.phases && V.hooks.phases()); b.hidden = !on; if (!on) { b.classList.remove('on'); const pp = view.host.querySelector('.vtt-pop'); if (pp && pp.querySelector('.phg')) pp.hidden = true; }
   };
   V.mounted = () => !!view;
   V.host = () => view && view.host;
@@ -547,6 +572,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
 
   /* ---------- icones ---------- */
   const I = {
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     sel: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10.5 19z" fill="currentColor"/></svg>',
     ping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.7 4.7a10.4 10.4 0 0 0 0 14.6M19.3 4.7a10.4 10.4 0 0 1 0 14.6"/></svg>',
@@ -575,7 +601,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         <button type="button" class="on" data-t="sel" title="Déplacer (tokens et vue)">${I.sel}</button>
         <button type="button" data-t="ping" title="Ping : cliquer pour signaler un point">${I.ping}</button>
         <button type="button" data-t="ruler" title="Mesure : règle, cercle, cône, cube, rayon">${I.ruler}</button><button type="button" data-t="d20" title="Dés et pile ou face (visibles par tous)">${I.d20}</button>
-        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button><button type="button" data-t="fz" title="Animations : eau, rivière, toile, acide, feu, lampe">${I.fz}</button>` : ''}
+        ${gm ? `<hr><button type="button" data-t="undo" title="Annuler (Ctrl+Z)" disabled>${I.undo}</button><button type="button" data-t="grid" title="Grille et calibrage">${I.grid}</button><button type="button" data-t="timer" title="Timer rouge pour les joueurs">${I.clock}</button><button type="button" data-t="pen" title="Vision : murs, portes, fenêtres, lumières">${I.eye}</button><button type="button" data-t="layer" class="on" title="Afficher la couche MJ">${I.crown}</button><button type="button" data-t="init" class="${V.initOn ? 'on' : ''}" title="Initiative : ouvrir ou clore le combat">${I.list}</button><button type="button" data-t="wx" title="Météo : pluie, orage, brume sur toute la map">${I.cloud}</button><button type="button" data-t="fz" title="Animations : eau, rivière, toile, acide, feu, lampe">${I.fz}</button><button type="button" data-t="ph" hidden title="Phases de la map : changer l'image sans toucher aux tokens">${I.layers}</button>` : ''}
         <hr><button type="button" data-t="zin" title="Zoom avant">${I.plus}</button><button type="button" data-t="zout" title="Zoom arrière">${I.minus}</button><button type="button" data-t="fit" title="Ajuster à l'écran">${I.fit}</button>
       </div>
       <div class="vtt-drawer" hidden></div><div class="vtt-pop" hidden></div><div class="vtt-menu" hidden></div><div class="vtt-rl" hidden></div><div class="vtt-dl" hidden></div><div class="vtt-msg"></div></div>`;
@@ -798,9 +824,18 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const isVid = u => /\.(mp4|webm)(\?|#|$)/i.test(u || '');
     let vid = null;
     function setSrc() {
-      if (img.dataset.src === S.src) return;
-      img.dataset.src = S.src; msg.textContent = 'Chargement de la map…'; msg.hidden = false;
       const ready = (w, h) => { W = w; H = h; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
+      if (img.dataset.src === S.src) return;
+      if (S.swap && W && !isVid(S.src) && !vid && img.dataset.src) {
+        S.swap = 0; const u = S.src; if (S.swapU === u) return; S.swapU = u; const pre = new Image();
+        pre.onload = () => {
+          if (S.src !== u) return; img.dataset.src = u; img.style.transition = 'opacity .25s'; img.style.opacity = '0';
+          setTimeout(() => { img.onload = () => { if (img.naturalWidth !== W || img.naturalHeight !== H) ready(img.naturalWidth, img.naturalHeight); img.style.opacity = ''; paintWalls(); fogQ(); }; img.src = u; S.swapU = ''; }, 260);
+        };
+        pre.onerror = () => { S.swapU = ''; toast('Map introuvable'); };
+        pre.src = u; return;
+      }
+      img.dataset.src = S.src; msg.textContent = 'Chargement de la map…'; msg.hidden = false;
       if (vid) { vid.remove(); vid = null; }
       if (isVid(S.src)) {
         img.style.display = 'none'; img.removeAttribute('src');
@@ -1087,6 +1122,11 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const WXI = ['Légère', 'Modérée', 'Forte', 'Intense', 'Tempête'];
     const wxLab = i => WXI[Math.min(4, Math.floor((i - 1) / 20))];
     const wxWind = w => w < 25 ? 'Calme' : w < 65 ? 'Léger' : 'Fort', wxDay = w => w < 34 ? 'Matin' : w < 67 ? 'Midi' : w < 112 ? 'Soir' : 'Nuit', wxSec = (t, w) => t === 'sun' ? wxDay(w) : wxWind(w);
+    function popPh() {
+      const p = V.hooks.phases && V.hooks.phases(); if (!p) { pop.hidden = true; return; }
+      pop.innerHTML = `<div class="pg"><b>Phases de la map</b></div><div class="wxg phg">${p.l.map((l, i) => `<button type="button" data-ph="${i}" class="${i === p.i ? 'on' : ''}">${esc(l)}</button>`).join('')}</div><small class="fzh2">Change seulement l'image : tokens, PV, effets au sol et exploration restent. Les murs sont propres à chaque phase (copiés de la phase quittée au premier passage).</small>`;
+    }
+    pop.addEventListener('click', ev => { const b = ev.target.closest('[data-ph]'); if (!b || !gm || !V.hooks.phaseSet) return; V.hooks.phaseSet(+b.dataset.ph); setTimeout(popPh, 350); });
     async function popWx() {
       const wp = S.opt.wp, cur = S.opt.wx || '', keepSl = pop.querySelector('.wxs input:active');
       if (!wxList) { pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>'; wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n)); }
@@ -1910,7 +1950,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     /* barre d'outils et reglages de grille */
     function setTool(t) {
       tool = t; closeMenu(); pop.style.left = pop.style.top = '';
-      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer', 'wx', 'fz'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
+      root.querySelectorAll('.vtt-tools [data-t]').forEach(b => { if (['sel', 'ping', 'ruler', 'grid', 'pen', 'timer', 'wx', 'fz', 'ph'].includes(b.dataset.t)) b.classList.toggle('on', b.dataset.t === t || (t === 'calib' && b.dataset.t === 'grid')); });
       root.dataset.tool = t;
       if (pen) { pen = null; paintPen(); }
       clearInterval(tmrI); if (t !== 'ruler' && meas) { meas = null; renderMeas(); send('meas', { k: null }); }
@@ -1978,6 +2018,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       else if (t === 'd20') { if (!pop.hidden || tool !== 'sel') setTool('sel'); toggleDice(root.querySelector('.vtt-tools'), b, () => root); }
       else if (t === 'init') { if (V.hooks.initToggle) V.hooks.initToggle(); }
       else if (t === 'wx') { if (!pop.hidden && pop.querySelector('.wxg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popWx(); } }
+      else if (t === 'ph') { if (!pop.hidden && pop.querySelector('.phg')) { pop.hidden = true; b.classList.remove('on'); } else { setTool('sel'); pop.hidden = false; b.classList.add('on'); popPh(); } }
       else if (t === 'layer') { S.gmShow = !S.gmShow; b.classList.toggle('on', S.gmShow); paintAll(); }
       else if (t === 'grid') setTool(tool === 'grid' || tool === 'calib' ? 'sel' : 'grid');
       else if (['ruler', 'timer', 'pen', 'fz'].includes(t) && tool === t && !pop.hidden) setTool('sel');

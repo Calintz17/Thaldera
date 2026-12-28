@@ -149,3 +149,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v438 : carte du temple de Yaxune a Uruzal (masquee aux joueurs, disponible dans le choix de cartes du VTT)
 - v439 : carte du temple de Yaxune en meilleure resolution
 - v440 : pose "Yaxune et le rituel d'ambre" (Derangee en plein rituel), reservee au mode MJ : ajoutee au paquet PNJ de la scene, absente de la fiche Codex
+- v441 : phases de map (data/map-phases.json) : bouton Phases dans la barre MJ du VTT, l'image change sans toucher aux tokens, PV, effets ni exploration ; murs propres a chaque phase (copie de la phase quittee au premier passage) ; cartes Roshen Buru boss des egouts P1 et P2

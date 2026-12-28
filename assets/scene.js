@@ -88,9 +88,10 @@
   async function connect() {
     try {
       CFG = await fetch('data/live-light.json?v=' + VER).then(r => r.json());
+      try { PHASES = await fetch('data/map-phases.json?v=' + VER).then(r => r.json()); } catch (e) { PHASES = []; }
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.phases = () => (isMap() && scene.ph && scene.ph.l) ? { l: scene.ph.l, i: scene.ph.i | 0 } : null; window.__vtt.hooks.phaseSet = i => { const g = PHASES.find(x => scene.ph && x.id === scene.ph.g), s = g && phaseScene(g, i); if (!s) return toast('Phase introuvable'); if (i === (scene.ph.i | 0)) return; push(Object.assign({}, scene, { s: s.s, t: s.t, ph: s.ph })); }; window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch(); paintMsg();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'waiting' ? window.dispatchEvent(new CustomEvent('codex:waiting', { detail: p.new })) : p.new.id === 'msg' ? applyMsg(p.new) : p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
@@ -191,7 +192,7 @@
     ovEl.style.setProperty('--sc-w', w + 'px');
   }
   const isMap = () => scene.k === 'map' && slides().length > 0;
-  function mapIn(host) { const V = window.__vtt; if (!V) return; V.setMap({ id: String(scene.id), src: slides()[0].i, title: scene.t }); V.mount(host); }
+  function mapIn(host) { const V = window.__vtt; if (!V) return; const id = String(scene.id), pi = (scene.ph && scene.ph.i) | 0; V.setMap({ id, wid: pi ? id + '~p' + (pi + 1) : id, src: slides()[0].i, title: scene.t }); V.mount(host); if (V.phaseUi) V.phaseUi(); }
   function paint() {
     ovEl.classList.toggle('map', isMap());
     { const dc = scene.k === 'doc'; if (ovEl.classList.contains('doc') !== dc) { ovEl.classList.toggle('doc', dc); sizeFrame(); } }
@@ -694,9 +695,13 @@
   const FXB = ['Feu - Carre.webp','Feu - Cercle.webp','Feu - Mur.webp','Foudre - Carre.webp','Foudre - Cercle.webp','Foudre - Mur.webp','Glace - Carre.webp','Glace - Cercle.webp','Glace - Mur.webp','Magie - Carre.webp','Magie - Cercle.webp','Magie - Mur.webp','Poison - Carre.webp','Poison - Cercle.webp','Poison - Mur.webp','Rose - Carre.webp','Rose - Cercle.webp','Rose - Mur.webp','Tenebres - Carre.webp','Tenebres - Cercle.webp','Tenebres - Mur.webp','Terre - Carre.webp','Terre - Cercle.webp','Terre - Mur.webp','Eau - Carre.webp','Eau - Cercle.webp','Eau - Mur.webp','Necro - Carre.webp','Necro - Cercle.webp','Necro - Mur.webp','Radiant - Carre.webp','Radiant - Cercle.webp','Radiant - Mur.webp','Vent - Carre.webp','Vent - Cercle.webp','Vent - Mur.webp','Acide - Carre.webp','Acide - Cercle.webp','Acide - Mur.webp','Tonnerre - Carre.webp','Tonnerre - Cercle.webp','Tonnerre - Mur.webp','Acide - Cone.webp','Eau - Cone.webp','Feu - Cone.webp','Foudre - Cone.webp','Glace - Cone.webp','Magie - Cone.webp','Necro - Cone.webp','Poison - Cone.webp','Radiant - Cone.webp','Rose - Cone.webp','Tenebres - Cone.webp','Terre - Cone.webp','Tonnerre - Cone.webp','Vent - Cone.webp'];
   const FXV = ((document.querySelector('script[src*="scene.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   /* cartes de villes du Savoir, pre-chargees (img/cartes), sans epingles */
-  const CMAPS = [['agran','Agran'],['azuren-kai','Azuren Kai'],['brakka','Brakka'],['camont','Camont'],['cap-cornes','Cap Cornes'],['corvalis','Corvalis'],['havre-noir','Havre Noir'],['keras-tauroc','Keras Tauroc'],['leyenmil','Leyenmill'],['lunsk','Lunsk'],['obaline','Obaline'],['outreterre','Outreterre'],['port-blanc','Port Blanc'],['port-doelan','Port Doëlan'],['pyrrah','Pyrrah'],['roshen-buru-ville','Roshen Buru','Ville'],['roshen-buru-palais','Roshen Buru','Palais'],['seiran-vale','Seiran Vale'],['uruzal','Uruzal'],['uruzal-rituel-serpent','Uruzal','Rituel du serpent'],['uruzal-temple-yaxune','Uruzal','Temple de Yaxune'],['balamor-bulak','Balamor','Plateau du Bulak'],['tzakar-temple-jaguar','Tzakar','Temple du Jaguar'],['voros','Voros'],['istra','Istra','Carte du continent'],['thaldera','Thaldera','Carte du continent'],['thaldera-factions','Thaldera','Carte des factions']];
+  const CMAPS = [['agran','Agran'],['azuren-kai','Azuren Kai'],['brakka','Brakka'],['camont','Camont'],['cap-cornes','Cap Cornes'],['corvalis','Corvalis'],['havre-noir','Havre Noir'],['keras-tauroc','Keras Tauroc'],['leyenmil','Leyenmill'],['lunsk','Lunsk'],['obaline','Obaline'],['outreterre','Outreterre'],['port-blanc','Port Blanc'],['port-doelan','Port Doëlan'],['pyrrah','Pyrrah'],['roshen-buru-ville','Roshen Buru','Ville'],['roshen-buru-palais','Roshen Buru','Palais'],['seiran-vale','Seiran Vale'],['uruzal','Uruzal'],['uruzal-rituel-serpent','Uruzal','Rituel du serpent'],['uruzal-temple-yaxune','Uruzal','Temple de Yaxune'],['roshen-buru-egouts-p1','Roshen Buru','Boss des égouts, P1'],['roshen-buru-egouts-p2','Roshen Buru','Boss des égouts, P2'],['balamor-bulak','Balamor','Plateau du Bulak'],['tzakar-temple-jaguar','Tzakar','Temple du Jaguar'],['voros','Voros'],['istra','Istra','Carte du continent'],['thaldera','Thaldera','Carte du continent'],['thaldera-factions','Thaldera','Carte des factions']];
   const cmapItems = () => CMAPS.map(([f, city, lab]) => ({ n: city + ' - ' + (lab || 'Plan de la ville') + '.webp', url: new URL('img/cartes/' + f + '.webp', location.href).href, size: 0, th: '' }));
   let ASSETS = { map: [], tok: [], fx: [] };
+  /* phases d'une meme map (data/map-phases.json) : la scene garde l'id de la 1re phase, seule l'image change */
+  let PHASES = [];
+  const phaseOf = n => { for (const g of PHASES) { const i = g.phases.findIndex(p => p.n === n); if (i >= 0) return { g, i }; } return null; };
+  const phaseScene = (g, i) => { const it = ASSETS.map.find(x => x.n === g.phases[i].n); return it ? { k: 'map', id: g.phases[0].n, t: it.label + ', ' + it.city, s: [{ i: it.url, o: '', c: it.label }], n: 0, ph: { g: g.id, i, l: g.phases.map(p => p.l) } } : null; };
   async function loadAssets() {
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
@@ -778,7 +783,7 @@
     if (kind === 'map') {
       const TOPC = ['istra', 'thaldera'], rk = it => { const i = TOPC.indexOf(nrm(it.city)); return i < 0 ? 99 : i; };
       const rows = items.sort((a, b) => rk(a) - rk(b) || a.city.localeCompare(b.city, 'fr') || a.label.localeCompare(b.label, 'fr', { numeric: true }))
-        .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && scene.id === it.n ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
+        .map(it => `<button type="button" class="sc-pnj sc-map${scene.k === 'map' && (scene.ph ? (phaseOf(it.n) && PHASES.find(g => g.id === scene.ph.g).phases[scene.ph.i].n === it.n) : scene.id === it.n) ? ' live' : ''}" data-g="map" data-i="${idx(it)}"><span class="t"><b>${esc(it.label)}</b><small>, ${esc(it.city)}</small></span></button>`).join('');
       list.innerHTML = rows || '<p class="sc-empty">Aucune map ici. Aucun fichier.</p>'; return;
     }
     if (kind === 'fx') {
@@ -819,7 +824,7 @@
     if (a === 'go') return nav(+b.dataset.d);
     if (a === 'seam') { const off = boardEl.classList.toggle('side-off'); LS.set('lp-gm-side', off ? '0' : '1'); return; }
     if (a === 'pane') { LS.set('lp-gm-pane', b.dataset.v); boardEl.querySelectorAll('.mj-tabs button').forEach(x => x.classList.toggle('on', x === b)); return layout(); }
-    if (a === 'map') { const m = ASSETS.map[+b.dataset.i]; if (!m) return; return push({ k: 'map', id: m.n, t: m.label + ', ' + m.city, s: [{ i: m.url, o: '', c: m.label }], n: 0 }); }
+    if (a === 'map') { const m = ASSETS.map[+b.dataset.i]; if (!m) return; const ph = phaseOf(m.n), ps = ph && phaseScene(ph.g, ph.i); if (ps) return push(ps); return push({ k: 'map', id: m.n, t: m.label + ', ' + m.city, s: [{ i: m.url, o: '', c: m.label }], n: 0 }); }
     if (a === 'tok') {
       if (!(window.__vtt && window.__vtt.mounted())) return toast('Lance d\'abord une map'); const d = tokOf(b); if (!d) return;
       /* tactile : pas de glisser-deposer fiable sur iPad, on arme le token puis on touche la map pour le poser */
