@@ -699,12 +699,14 @@
   const cmapItems = () => CMAPS.map(([f, city, lab]) => ({ n: city + ' - ' + (lab || 'Plan de la ville') + '.webp', url: new URL('img/cartes/' + f + '.webp', location.href).href, size: 0, th: '' }));
   let ASSETS = { map: [], tok: [], fx: [] };
   /* phases d'une meme map (data/map-phases.json) : la scene garde l'id de la 1re phase, seule l'image change */
+  const MAP_HIDE = ['Tzakar - City Map.jpg'];
   let PHASES = [];
   const phaseOf = n => { for (const g of PHASES) { const i = g.phases.findIndex(p => p.n === n); if (i >= 0) return { g, i }; } return null; };
   const phaseScene = (g, i) => { const it = ASSETS.map.find(x => x.n === g.phases[i].n); return it ? { k: 'map', id: g.phases[0].n, t: it.label + ', ' + it.city, s: [{ i: it.url, o: '', c: it.label }], n: 0, ph: { g: g.id, i, l: g.phases.map(p => p.l) } } : null; };
   async function loadAssets() {
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
-    const [m, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
+    const [m0, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
+    const m = m0.filter(x => !MAP_HIDE.includes(x.n)); /* doublons retires du selecteur (le fichier reste dans le stockage) */
     const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
     ASSETS = { map: m.concat(cmapItems().filter(x => !m.some(y => y.n === x.n))).map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).concat(TOKB.filter(([f, n]) => !t.some(y => y.n === n)).map(([f, n]) => ({ n, url: new URL('img/tokens/' + f, location.href).href, size: 0, th: '' }))).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
