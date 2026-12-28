@@ -72,6 +72,12 @@ with sync_playwright() as p:
     check('P2 revisite : pas de seconde copie', page.evaluate("__DB.vtt_wall.length") == n_before, str(page.evaluate("__DB.vtt_wall.length")))
     check('P1 intacte', page.evaluate("__DB.vtt_wall.filter(w=>w.map===%s).map(w=>w.data.x2).join()" % json.dumps(P1)) == '400,400')
     page.screenshot(path=f'{OUT}/p2.png')
+    # deuxieme groupe : prison de Mentiri (Dis), choisie directement par P2
+    page.fill('#sc-q', 'mentiri'); page.wait_for_timeout(500)
+    it = page.evaluate("[...document.querySelectorAll('.mj-pick .sc-list [data-g=map]')].map(e=>e.textContent)")
+    check('Mentiri : deux phases dans le selecteur', len(it) == 2, str(it))
+    page.click('.mj-pick .sc-list [data-g=map]:has-text("P2")'); page.wait_for_timeout(2500)
+    check('Mentiri : P2 choisie directement, bouton Phases visible', page.evaluate("(()=>{const b=document.querySelector('.vtt-tools [data-t=ph]');return !!b&&!b.hidden})()") and 'mentiri-p2' in page.evaluate("document.querySelector('.vtt-img').getAttribute('src')"))
     check('aucune exception page', not errs, str(errs))
     b.close()
 print('Tout OK' if not fails else 'ECHECS : ' + ', '.join(fails))

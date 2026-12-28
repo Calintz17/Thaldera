@@ -12,5 +12,19 @@
         "l": "P2"
       }
     ]
+  },
+  {
+    "id": "dis-prison-mentiri",
+    "titre": "Prison de Mentiri, Dis",
+    "phases": [
+      {
+        "n": "Dis - Prison de Mentiri, P1.webp",
+        "l": "P1"
+      },
+      {
+        "n": "Dis - Prison de Mentiri, P2.webp",
+        "l": "P2"
+      }
+    ]
   }
 ]
