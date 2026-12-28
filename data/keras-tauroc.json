@@ -6448,6 +6448,11 @@
         "id": "plan",
         "img": "img/cartes/minauros-viltyre.webp",
         "legende": "Plan de Viltyre"
+      },
+      {
+        "id": "banque",
+        "img": "img/cartes/minauros-banque.webp",
+        "legende": "Banque des derniers jours"
       }
     ]
   },
