@@ -250,5 +250,11 @@
     "cote": "gauche",
     "titre": "Harfang, Jane et Philippa",
     "sous": "Forme démon"
+  },
+  "gardiens-des-noyes": {
+    "paysage": "img/paysages/minauros/grele.webp",
+    "cote": "droite",
+    "titre": "Gardiens des Noyés",
+    "sous": "Infernal"
   }
 }

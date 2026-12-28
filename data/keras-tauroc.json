@@ -13257,5 +13257,22 @@
     "tailleAsset": "groupe",
     "pres": "img/presentations/groupe-forme-demon.webp",
     "ovl": "img/presentations/ovl/groupe-forme-demon.webp"
+  },
+  {
+    "id": "gardiens-des-noyes",
+    "type": "pnj",
+    "nom": "Gardiens des Noyés",
+    "titre": "Infernal",
+    "parent": "marais-de-minauros",
+    "lieu": "marais-de-minauros",
+    "locked": true,
+    "statut": "vivant",
+    "resume": "",
+    "connu": [],
+    "img": "img/pnj/gardiens-des-noyes.webp",
+    "attitude": "neutre",
+    "histoire": [],
+    "pres": "img/presentations/gardiens-des-noyes.webp",
+    "ovl": "img/presentations/ovl/gardiens-des-noyes.webp"
   }
 ]
