@@ -2083,9 +2083,17 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   const noAcc = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
   V.list = async bucket => {
     if (!sb) return [];
-    const { data, error } = await sb.storage.from(bucket).list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+    const opt = { limit: 1000, sortBy: { column: 'name', order: 'asc' } }, ok = /\.(webp|png|jpe?g|gif|webm|mp4)$/i;
+    const { data, error } = await sb.storage.from(bucket).list('', opt);
     if (error) return [];
-    return (data || []).filter(f => /\.(webp|png|jpe?g|gif|webm|mp4)$/i.test(f.name)).map(f => ({ n: f.name, url: sb.storage.from(bucket).getPublicUrl(f.name).data.publicUrl, size: (f.metadata && f.metadata.size) || 0 }));
+    const root = data || [], out = [];
+    const add = (f, dir) => { const path = dir ? dir + '/' + f.name : f.name; out.push({ n: path, dir, url: sb.storage.from(bucket).getPublicUrl(path).data.publicUrl, size: (f.metadata && f.metadata.size) || 0 }); };
+    root.filter(f => ok.test(f.name)).forEach(f => add(f, ''));
+    /* sous-dossiers du bucket (ex. tokens/Minauros/...) : un niveau */
+    const dirs = root.filter(f => !ok.test(f.name) && !f.id && f.name && !f.name.startsWith('.'));
+    const subs = await Promise.all(dirs.map(d => sb.storage.from(bucket).list(d.name, opt).then(r => ({ d: d.name, l: r.data || [] })).catch(() => ({ d: d.name, l: [] }))));
+    subs.forEach(({ d, l }) => l.filter(f => ok.test(f.name)).forEach(f => add(f, d)));
+    return out;
   };
   const safeName = s => noAcc(s).replace(/[^A-Za-z0-9 _().,'\-]/g, '').replace(/\s+/g, ' ').trim();
   async function toWebp(file, maxDim, q) {

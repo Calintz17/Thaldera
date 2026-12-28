@@ -688,7 +688,7 @@
     return (entCache[k] = r ? r.id : '');
   }
   const ancIds = id => { const out = new Set(), BY = CX().BY; let e = BY[id], g = 0; while (e && g++ < 12) { out.add(e.id); e = BY[e.parent]; } return out; };
-  const parseAsset = (n, kind) => { const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
+  const parseAsset = (n, kind) => { const sl = n.indexOf('/'); if (sl > 0) { const dir = n.slice(0, sl); let lab = n.slice(sl + 1).replace(/\.[^.]+$/, ''); if (lab.toLowerCase().startsWith(dir.toLowerCase() + ' - ')) lab = lab.slice(dir.length + 3); return { city: dir.replace(/-/g, ' '), label: lab }; } const base = n.replace(/\.[^.]+$/, ''), i = base.indexOf(' - '); const city = i > 0 ? base.slice(0, i) : base; let label = i > 0 ? base.slice(i + 3) : ''; if (!label) label = kind === 'map' ? 'Plan général' : base; return { city: city.replace(/-/g, ' '), label }; };
   /* bibliotheque d'effets integree (img/fx) : cercles et carres animes par element */
   /* tokens livres avec le depot (hors stockage) : [fichier, nom affiche] */
   const TOKB = [['balamor-mere-de-la-toile.webp', 'Balamor - La Mère de la Toile.webp'], ['uruzal-garde-de-la-raffinerie.webp', 'Uruzal - Garde de la raffinerie.webp'], ['uruzal-garde-de-la-ville.webp', 'Uruzal - Garde de la ville.webp'], ['uruzal-garde-serpent.webp', 'Uruzal - Garde Serpent.webp']];

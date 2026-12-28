@@ -157,3 +157,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v446 : doublon Tzakar - City Map retire du selecteur de maps du VTT
 - v447 : Train Heist en double map (toit / interieur), Enfers visibles dans le menu du MJ, 12 pins masques de Tzakar
 - v448 : Minauros complet dans le VTT : Marais Maudit, Gare de Viltyre, Quartier des Visiteurs (double map toit/interieur), Camp de Refugies
+- v449 : le selecteur MJ lit les sous-dossiers des buckets (tokens/Minauros, tokens/Azuren Kai), groupes par plan
