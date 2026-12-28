@@ -6349,8 +6349,8 @@
     "cartes": [
       {
         "id": "carte",
-        "img": "img/placeholder/carte-noire.svg",
-        "legende": ""
+        "img": "img/cartes/enfers-9-plans.webp",
+        "legende": "Les neuf plans des Enfers"
       }
     ],
     "blason": "img/blasons/enfers.webp",
@@ -6373,10 +6373,10 @@
     "accent": "#b8452f",
     "couleur": "#b8452f",
     "zone": {
-      "x": 0.05,
-      "y": 0.05,
-      "w": 0.9,
-      "h": 0.28
+      "x": 0.035,
+      "y": 0.025,
+      "w": 0.93,
+      "h": 0.1
     },
     "resume": "",
     "connu": [],
@@ -6393,10 +6393,10 @@
     "accent": "#8c93a3",
     "couleur": "#8c93a3",
     "zone": {
-      "x": 0.05,
-      "y": 0.36,
-      "w": 0.9,
-      "h": 0.28
+      "x": 0.035,
+      "y": 0.127,
+      "w": 0.93,
+      "h": 0.1
     },
     "resume": "",
     "connu": [],
@@ -6413,14 +6413,102 @@
     "accent": "#6b8f3a",
     "couleur": "#6b8f3a",
     "zone": {
-      "x": 0.05,
-      "y": 0.67,
-      "w": 0.9,
-      "h": 0.28
+      "x": 0.035,
+      "y": 0.231,
+      "w": 0.93,
+      "h": 0.1
     },
     "resume": "Le marais de Minauros s'est empoisonné.",
     "connu": [],
-    "galerie": []
+    "galerie": [],
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/minauros-plan.webp",
+        "legende": "Plan de Minauros"
+      }
+    ]
+  },
+  {
+    "id": "viltyre",
+    "type": "ville",
+    "nom": "Viltyre",
+    "titre": "Ville de Minauros",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.3,
+      "y": 0.5
+    },
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/minauros-viltyre.webp",
+        "legende": "Plan de Viltyre"
+      }
+    ]
+  },
+  {
+    "id": "minauros-ville",
+    "type": "ville",
+    "nom": "Minauros",
+    "titre": "Ville de Minauros",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.6,
+      "y": 0.35
+    }
+  },
+  {
+    "id": "repaire-d-argonath",
+    "type": "lieu",
+    "nom": "Le repaire d'Argonath",
+    "titre": "Repaire d'Argonath",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.75,
+      "y": 0.6
+    },
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/minauros-argonath.webp",
+        "legende": "Repaire d'Argonath"
+      }
+    ]
+  },
+  {
+    "id": "carriere-des-esclaves",
+    "type": "lieu",
+    "nom": "La Carrière des Esclaves",
+    "titre": "Carrière de Minauros",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [],
+    "pos": {
+      "x": 0.45,
+      "y": 0.75
+    },
+    "cartes": [
+      {
+        "id": "plan",
+        "img": "img/cartes/minauros-carriere-esclaves.webp",
+        "legende": "Carrière des Esclaves"
+      }
+    ]
   },
   {
     "id": "cite-de-dis",

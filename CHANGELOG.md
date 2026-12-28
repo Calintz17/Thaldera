@@ -153,3 +153,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v442 : import des maps du scenario de Dis (ville, ville annotee, allee des squelettes, Bridge of Finality, Thanatorium, prison de Mentiri P1 et P2) ; prison de Mentiri en double map avec phases
 - v443 : rune de teleportation posee par Philippa dans l'auberge d'Onaya (journal des runes et pin sur la map d'Uruzal) ; plan de Tzakar sans noms de lieux (carte du Codex et VTT), pret pour des pins a la main
 - v444 : arborescence des Enfers masquee (locked) : plans Avernus, Dis, Minauros sous le continent, Cite de Dis avec son plan ; plan de Tzakar masque aux joueurs (posterieur a Uruzal)
+- v445 : Enfers masques : carte des neuf plans, zones d'Avernus/Dis/Minauros, Viltyre, Minauros (ville), repaire d'Argonath, Carriere des Esclaves (locked) ; maps de Minauros dans le VTT
