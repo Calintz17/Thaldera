@@ -95,7 +95,7 @@
     "sous": "Souriant"
   },
   "conducteur-du-train": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/train-des-ames.webp",
     "cote": "gauche",
     "sous": "sncf : à l'heure cette fois"
   },
@@ -149,7 +149,7 @@
     "sous": "Guide Touristique"
   },
   "machinistes-infernaux": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/train-des-ames.webp",
     "cote": "gauche",
     "sous": "Billets et abonnements s'il vous plaît"
   },
@@ -159,7 +159,7 @@
     "sous": "Veut savoir si les promotions s'appliquent"
   },
   "malvina": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/auberge-malvina.webp",
     "cote": "droite",
     "sous": "Aubergiste ?"
   },
@@ -189,12 +189,12 @@
     "sous": "De l'intérêt pour les intérêts"
   },
   "velgrave": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/marchands.webp",
     "cote": "gauche",
     "sous": "Deal-broker ambitieux"
   },
   "xaphoros": {
-    "paysage": "img/paysages/minauros/marchands.webp",
+    "paysage": "img/paysages/minauros/forge-des-chaines.webp",
     "cote": "gauche",
     "sous": "Savoir changer de chaîne"
   },
@@ -229,20 +229,26 @@
     "sous": "Blessé"
   },
   "fielons-d-argonath": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/repaire-argonath.webp",
     "cote": "gauche",
     "sous": "Support émotionnel"
   },
   "argonath-minauros": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/repaire-argonath.webp",
     "cote": "gauche",
     "sous": "Cette fois, vous êtes chez lui",
     "titre": "Argonath"
   },
   "argonath-minauros-p2": {
-    "paysage": "img/paysages/minauros/marais.webp",
+    "paysage": "img/paysages/minauros/repaire-argonath.webp",
     "cote": "gauche",
     "titre": "Argonath",
     "sous": "Conversation is over"
+  },
+  "groupe-forme-demon": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "titre": "Harfang, Jane et Philippa",
+    "sous": "Forme démon"
   }
 }

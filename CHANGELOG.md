@@ -161,3 +161,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v450 : un seul bouton pour le partage : Arreter le partage (rouge) masque l ecran aux joueurs sans vider celui du MJ, Go live (vert) le remet pour tout le monde ; masque au depart
 - v451 : map de la Banque des derniers jours (Viltyre, Minauros), dans le VTT et sur la fiche masquee de Viltyre
 - v452 : PNJ et paysages de Minauros (35 PNJ, 5 panneaux, 8 lieux), tous masques
+- v453 : Minauros, nouveaux paysages (repaire d'Argonath, auberge de Malvina, forge des chaines, train des ames), groupe forme demon, Kytons Chasseurs en grand

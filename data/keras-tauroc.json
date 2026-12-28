@@ -6485,7 +6485,12 @@
     "locked": true,
     "resume": "",
     "connu": [],
-    "galerie": [],
+    "galerie": [
+      {
+        "img": "img/paysages/minauros/repaire-argonath.webp",
+        "legende": "Le repaire d'Argonath"
+      }
+    ],
     "pos": {
       "x": 0.75,
       "y": 0.6
@@ -12611,8 +12616,8 @@
     "type": "pnj",
     "nom": "Conducteur du train",
     "titre": "sncf : à l'heure cette fois",
-    "parent": "gare-de-viltyre",
-    "lieu": "gare-de-viltyre",
+    "parent": "train-des-ames",
+    "lieu": "train-des-ames",
     "locked": true,
     "statut": "vivant",
     "resume": "",
@@ -12774,7 +12779,8 @@
     "attitude": "neutre",
     "histoire": [],
     "pres": "img/presentations/kytons-chasseurs.webp",
-    "ovl": "img/presentations/ovl/kytons-chasseurs.webp"
+    "ovl": "img/presentations/ovl/kytons-chasseurs.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "lucy",
@@ -12798,8 +12804,8 @@
     "type": "pnj",
     "nom": "Machinistes Infernaux",
     "titre": "Billets et abonnements s'il vous plaît",
-    "parent": "gare-de-viltyre",
-    "lieu": "gare-de-viltyre",
+    "parent": "train-des-ames",
+    "lieu": "train-des-ames",
     "locked": true,
     "statut": "vivant",
     "resume": "",
@@ -12833,8 +12839,8 @@
     "type": "pnj",
     "nom": "Malvina",
     "titre": "Aubergiste ?",
-    "parent": "marais-de-minauros",
-    "lieu": "marais-de-minauros",
+    "parent": "auberge-de-malvina",
+    "lieu": "auberge-de-malvina",
     "locked": true,
     "statut": "vivant",
     "resume": "",
@@ -12935,8 +12941,8 @@
     "type": "pnj",
     "nom": "Velgrave",
     "titre": "Deal-broker ambitieux",
-    "parent": "marais-de-minauros",
-    "lieu": "marais-de-minauros",
+    "parent": "quartier-des-marchands",
+    "lieu": "quartier-des-marchands",
     "locked": true,
     "statut": "vivant",
     "resume": "",
@@ -12952,8 +12958,8 @@
     "type": "pnj",
     "nom": "Xaphoros",
     "titre": "Savoir changer de chaîne",
-    "parent": "quartier-des-marchands",
-    "lieu": "quartier-des-marchands",
+    "parent": "forge-des-chaines",
+    "lieu": "forge-des-chaines",
     "locked": true,
     "statut": "vivant",
     "resume": "",
@@ -13173,5 +13179,83 @@
     "tailleAsset": "groupe",
     "pres": "img/presentations/zebubs.webp",
     "ovl": "img/presentations/zebubs.webp"
+  },
+  {
+    "id": "auberge-de-malvina",
+    "type": "lieu",
+    "nom": "L'auberge de Malvina",
+    "titre": "Marais de Minauros",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [
+      {
+        "img": "img/paysages/minauros/auberge-malvina.webp",
+        "legende": "L'auberge de Malvina"
+      }
+    ],
+    "pos": {
+      "x": 0.3,
+      "y": 0.3
+    }
+  },
+  {
+    "id": "forge-des-chaines",
+    "type": "lieu",
+    "nom": "La forge des chaînes",
+    "titre": "Viltyre",
+    "parent": "viltyre",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [
+      {
+        "img": "img/paysages/minauros/forge-des-chaines.webp",
+        "legende": "La forge des chaînes"
+      }
+    ],
+    "pos": {
+      "x": 0.35,
+      "y": 0.45
+    }
+  },
+  {
+    "id": "train-des-ames",
+    "type": "lieu",
+    "nom": "Le train des âmes",
+    "titre": "Minauros",
+    "parent": "minauros",
+    "locked": true,
+    "resume": "",
+    "connu": [],
+    "galerie": [
+      {
+        "img": "img/paysages/minauros/train-des-ames.webp",
+        "legende": "Le train des âmes"
+      }
+    ],
+    "pos": {
+      "x": 0.5,
+      "y": 0.55
+    }
+  },
+  {
+    "id": "groupe-forme-demon",
+    "type": "pnj",
+    "nom": "Harfang, Jane et Philippa",
+    "titre": "Forme démon",
+    "parent": "marais-de-minauros",
+    "lieu": "marais-de-minauros",
+    "locked": true,
+    "statut": "vivant",
+    "resume": "",
+    "connu": [],
+    "img": "img/pnj/groupe-forme-demon.webp",
+    "attitude": "neutre",
+    "histoire": [],
+    "tailleAsset": "groupe",
+    "pres": "img/presentations/groupe-forme-demon.webp",
+    "ovl": "img/presentations/ovl/groupe-forme-demon.webp"
   }
 ]
