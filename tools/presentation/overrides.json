@@ -68,5 +68,181 @@
     "titre": "Garde Serpent",
     "sous": "Sang froid",
     "paysage": "img/paysages/uruzal/temple-du-serpent.webp"
+  },
+  "agares": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "« Fléau des Esclaves »"
+  },
+  "ancient-ooze-dragon": {
+    "paysage": "img/paysages/minauros/banque-int.webp",
+    "cote": "gauche",
+    "sous": "Gardien de coffre"
+  },
+  "angora-la-douce": {
+    "paysage": "img/paysages/minauros/carriere.webp",
+    "cote": "gauche",
+    "sous": "Gère sa carrière"
+  },
+  "baazrel": {
+    "paysage": "img/paysages/minauros/marchands.webp",
+    "cote": "gauche",
+    "sous": "Il a tout scarifié pour en arriver là."
+  },
+  "cazimir": {
+    "paysage": "img/paysages/minauros/gare.webp",
+    "cote": "droite",
+    "sous": "Souriant"
+  },
+  "conducteur-du-train": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "sncf : à l'heure cette fois"
+  },
+  "esclave-de-la-carriere": {
+    "paysage": "img/paysages/minauros/carriere.webp",
+    "cote": "gauche",
+    "sous": "Not having a good time"
+  },
+  "esclave-du-marche": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "droite",
+    "sous": "C'est foutu pour lui"
+  },
+  "esclave-3": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "gauche"
+  },
+  "fey-unseelie": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "gauche",
+    "sous": "A un plan machiavélique"
+  },
+  "flagelleur-mental": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "gauche",
+    "sous": "Cherche des cerveaux"
+  },
+  "garde-kyton": {
+    "paysage": "img/paysages/minauros/kyton.webp",
+    "cote": "gauche",
+    "sous": "Vous n'avez rien à faire ici et vous le savez"
+  },
+  "halveck": {
+    "paysage": "img/paysages/minauros/marchands.webp",
+    "cote": "gauche",
+    "sous": "Vous cherchez quelque chose ?"
+  },
+  "hellspawn": {
+    "paysage": "img/paysages/minauros/carriere.webp",
+    "cote": "gauche",
+    "sous": "Head of Productivity"
+  },
+  "kytons-chasseurs": {
+    "paysage": "img/paysages/minauros/visiteurs.webp",
+    "cote": "gauche",
+    "sous": "« je vous voiiiis »"
+  },
+  "lucy": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "Guide Touristique"
+  },
+  "machinistes-infernaux": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "Billets et abonnements s'il vous plaît"
+  },
+  "mage-noir": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "droite",
+    "sous": "Veut savoir si les promotions s'appliquent"
+  },
+  "malvina": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "droite",
+    "sous": "Aubergiste ?"
+  },
+  "mandra": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "droite",
+    "sous": "Survivante Réaliste"
+  },
+  "owlbear-corrompu": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "D&D Classic, Roman's Style"
+  },
+  "seigneur-orlok": {
+    "paysage": "img/paysages/minauros/kyton.webp",
+    "cote": "gauche",
+    "sous": "Vous êtes chez lui"
+  },
+  "seigneur-de-guerre": {
+    "paysage": "img/paysages/minauros/marche-esclaves.webp",
+    "cote": "droite",
+    "sous": "Cherche chair à canon"
+  },
+  "thexira": {
+    "paysage": "img/paysages/minauros/banque-int.webp",
+    "cote": "droite",
+    "sous": "De l'intérêt pour les intérêts"
+  },
+  "velgrave": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "Deal-broker ambitieux"
+  },
+  "xaphoros": {
+    "paysage": "img/paysages/minauros/marchands.webp",
+    "cote": "gauche",
+    "sous": "Savoir changer de chaîne"
+  },
+  "nummira": {
+    "paysage": "img/paysages/minauros/banque-int.webp",
+    "cote": "gauche",
+    "sous": "Directrice de la banque"
+  },
+  "belna": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "gauche",
+    "sous": "Blasée"
+  },
+  "conit": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "gauche",
+    "sous": "Pleutre"
+  },
+  "cyane": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "gauche",
+    "sous": "Courageuse"
+  },
+  "amanys": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "gauche",
+    "sous": "Étrange"
+  },
+  "verath": {
+    "paysage": "img/paysages/minauros/refugies.webp",
+    "cote": "gauche",
+    "sous": "Blessé"
+  },
+  "fielons-d-argonath": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "Support émotionnel"
+  },
+  "argonath-minauros": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "sous": "Cette fois, vous êtes chez lui",
+    "titre": "Argonath"
+  },
+  "argonath-minauros-p2": {
+    "paysage": "img/paysages/minauros/marais.webp",
+    "cote": "gauche",
+    "titre": "Argonath",
+    "sous": "Conversation is over"
   }
 }
