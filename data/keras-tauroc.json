@@ -11488,7 +11488,15 @@
       "ordre": 6,
       "etat": "active",
       "note": "Rune de téléportation posée par Philippa dans l'auberge d'Onaya, à Uruzal."
-    }
+    },
+    "cartes": [
+      {
+        "id": "auberge-onaya",
+        "img": "img/cartes/uruzal-auberge-onaya.webp",
+        "cache": true,
+        "legende": "Uruzal, l'auberge d'Onaya"
+      }
+    ]
   },
   {
     "id": "quais-d-uruzal",
