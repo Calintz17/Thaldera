@@ -298,7 +298,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function geo() {
       const hr = host.getBoundingClientRect(); let im = null; host.querySelectorAll('img.bg, .sc-bgs img').forEach(e => { if (!im && e.naturalWidth && e.getBoundingClientRect().width > 4) im = e; });
       let x = 0, y = 0, w = hr.width, h = hr.height; if (im) { AR = im.naturalHeight / im.naturalWidth; const sc = Math.min(hr.width / im.naturalWidth, hr.height / im.naturalHeight); w = im.naturalWidth * sc; h = im.naturalHeight * sc; x = (hr.width - w) / 2; y = (hr.height - h) / 2; }
-      stage.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      stage.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px` + (gm ? '' : ';overflow:hidden');
       zl.style.cssText = `width:1000px;height:${1000 * AR}px;transform:scale(${w / 1000})`; sv.setAttribute('viewBox', `0 0 1000 ${1000 * AR}`);
     }
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { geo(); paintH(); }) : null; if (ro) ro.observe(host);
@@ -809,7 +809,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (el._aus) auraPos(el, box);
       if (el._sfx) sfxPos(el, box);
     }
-    const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
+    const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -824,7 +824,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const isVid = u => /\.(mp4|webm)(\?|#|$)/i.test(u || '');
     let vid = null;
     function setSrc() {
-      const ready = (w, h) => { W = w; H = h; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
+      const ready = (w, h) => { W = w; H = h; if (!gm) world.style.clipPath = 'inset(0)'; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
       if (img.dataset.src === S.src) return;
       if (S.swap && W && !isVid(S.src) && !vid && img.dataset.src) {
         S.swap = 0; const u = S.src; if (S.swapU === u) return; S.swapU = u; const pre = new Image();
