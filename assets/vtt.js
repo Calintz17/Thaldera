@@ -809,7 +809,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (el._aus) auraPos(el, box);
       if (el._sfx) sfxPos(el, box);
     }
-    const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
+    let wcT = 0; const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; world.style.willChange = 'transform'; clearTimeout(wcT); wcT = setTimeout(() => { world.style.willChange = 'auto'; }, 220); root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {

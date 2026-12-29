@@ -167,3 +167,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v456 : passe d'optimisation : vignettes (img/t) pour les grilles PNJ et Landscape du poste Scene, bibliotheque d'objets chargee une seule fois, aucune donnee de map touchee
 - v457 : carte de l'auberge d'Onaya a Uruzal
 - v458 : les joueurs ne voient plus rien en dehors du cadre de la map (effets, jetons, sorts), donnees des maps inchangees
+- v459 : icones de porte et fenetre nettes apres un zoom (la couche de la map est re-rasterisee une fois le zoom termine)
