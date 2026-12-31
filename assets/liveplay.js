@@ -2317,13 +2317,26 @@
         if(match)for(const cat of gear){const k=lookup.get(cat+'|'+clean(match[1]));if(k)return k}
       }
     }
+    const philippaArt = {
+    "Sorts|Acceptation": "philippa-acceptation.png",
+    "Sorts|Clémence du Seuil": "philippa-clemenceduseuil.png",
+    "Sorts|Déni par la Garde": "philippa-deniparlagarde.png",
+    "Sorts|Effondrement du Monde": "philippa-effondrementdumonde.png",
+    "Sorts|Équilibre Forcé": "philippa-equilibreforce.png",
+    "Sorts|Gravité Funèbre": "philippa-gravitefunebre.png",
+    "Sorts|Mémoire de la Chair": "philippa-memoiredelachair.png",
+    "Sorts|Poids de l'Éternité": "philippa-poidsdeleternite.png",
+    "Sorts|Procession de la Tombe": "philippa-processiondelatombe.png",
+    "Sorts|Veil Shield, Quiet Passing": "philippa-veilshieldquietpassing.png",
+    "Sorts|Zone de vérité": "philippa-zonedeverite.png"
+}
     function art(k){
       if(!k)return
       const img=new Image()
       img.alt='';img.className='lex-art'+(gear.includes(k.split('|')[0])?' gear':'')
       img.dataset.lexKey=k
       img.onerror=()=>img.remove()
-      img.src='img/vignettes/'+entries[k][1]
+      img.src='img/vignettes/'+((view.char==='philippa' && philippaArt[k]) || entries[k][1])
       return img
     }
     return function decorate(container,source){
@@ -2986,21 +2999,42 @@
   function compactSpell(c,st,sp){
     const key=esc(sp.n),editable=!!sp.lst,prepared=editable&&(st.prep||[]).includes(sp.n)
     const inactive=!isEq(c,st,sp.src)||(editable&&!prepared)
+    const available=!inactive&&!sp.loadoutHidden&&!(sp.defense&&(st.defenseEffects||[]).some(e=>e.spell===sp.n&&isEq(c,st,e.source)))&&poolsFor(c,st,sp).length>0
     const action=editable?(prepared?'Retirer':'Équiper'):'Détails'
-    return `<button type="button" class="compact-spell ${prepared?'prepared':''} ${inactive?'inactive':''}" data-act="${editable?'prep':'gopen'}" data-key="${key}" data-tip="s|${key}" aria-label="${action} ${key}" ${editable?'aria-pressed="'+prepared+'"':''}>
+    return `<button type="button" class="compact-spell ${available?'prepared':''} ${inactive?'inactive':''}" data-act="${editable?'prep':'gopen'}" data-key="${key}" data-tip="s|${key}" aria-label="${action} ${key}" ${editable?'aria-pressed="'+prepared+'"':''}>
       <span class="lp-cardtitle"><b>${key}</b>${sp.en?`<small class="lp-en">${esc(sp.en)}</small>`:''}</span>
       <span class="marker" aria-label="${esc(displayAct(sp))}">${ico(displayAct(sp))}</span>
       ${editable?`<span class="toggle-label">${action}</span>`:`<span class="fixed">${sp.loadoutHidden?'Hors liste':sp.src?(inactive?'Non porté':'Objet'):'Permanent'}</span>`}</button>`
   }
   function spellsPanel(c,st){
     const compact=true
+    const prepared=c.spells.filter(sp=>sp.lst&&(st.prep||[]).includes(sp.n))
+    function heading(lv){
+      const parts=[]
+      for(const l of c.lists||[]){
+        const spells=c.spells.filter(sp=>sp.lst===l.id&&sp.lv===lv)
+        if(!spells.length)continue
+        const selected=prepared.filter(sp=>sp.lst===l.id)
+        const n=selected.filter(sp=>sp.lv===lv).length
+        const prefix=c.lists.length>1?l.nom.split(' (')[0]+' ':''
+        if(!lv)parts.push(prefix+n+'/'+(l.cant||'∞'))
+        else {
+          const total=selected.filter(sp=>sp.lv>0).length
+          parts.push(prefix+n+' préparé'+(n===1?'':'s')+' ('+total+'/'+(l.max||'∞')+' au total)')
+        }
+      }
+      const title=lv?'Niveau '+lv:'Cantrips'
+      if(!parts.length)return title
+      if(!lv&&parts.length===1)return title+' - '+esc(parts[0])
+      return title+' - '+parts.map(v=>'<span>'+esc(v)+'</span>').join('')
+    }
 
     const nq=nrm0(view.q.trim()),list=c.spells.filter(s=>(view.act==='all'||displayAct(s)===view.act)&&(!nq||nrm0(s.n+' '+(s.en||'')+' '+s.d+' '+spellSource(c,s)).includes(nq)));
     const levels=[...new Set(list.map(s=>s.lv))].sort((a,b)=>a-b);
     const counters=(c.lists||[]).map(l=>{const selected=c.spells.filter(s=>s.lst===l.id&&(st.prep||[]).includes(s.n));return `<span><b>${esc(l.nom)}</b> : ${selected.filter(s=>s.lv===0).length}${l.cant?'/'+l.cant:''} cantrips / ${selected.filter(s=>s.lv>0).length}${l.max?'/'+l.max:''} sorts</span>`;}).join('');
     return `<div class="lp-loadoutsummary">${counters}</div>${actionFilters(view.q,view.act,true)}${levels.map(lv=>{
       const ls=list.filter(s=>s.lv===lv).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
-      return `<h4 class="lp-lvh">${lv===0?'Cantrips':'Niveau '+lv}</h4><div class="${compact?'compact-grid':'lp-grid lp-hotgrid lp-spellgrid'}">${ls.map(s=>compact?compactSpell(c,st,s):spellCard(c,st,s,false)).join('')}</div>`;
+      return `<h4 class="lp-lvh prep7">${heading(lv)}</h4><div class="${compact?'compact-grid':'lp-grid lp-hotgrid lp-spellgrid'}">${ls.map(s=>compact?compactSpell(c,st,s):spellCard(c,st,s,false)).join('')}</div>`;
     }).join('')||'<p class="lp-empty">Aucun résultat.</p>'}`;
   }
   function featsPanel(c,st) {

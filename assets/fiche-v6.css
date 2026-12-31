@@ -167,3 +167,5 @@ html body>.lp-tip .sort-infos div:not(:has(img)){display:flex;flex-direction:col
 html body>.lp-tip .sort-infos div:not(:has(img)){align-items:flex-start!important;margin-left:5px;padding-left:22px;border:0}
 html body>.lp-tip .sort-infos div{align-content:center}
 html body .dense5 .lp-sheet .lp-main .lp-itemcard .lp-ctl .lp-eqstate.on{gap:0!important}
+
+html body .lp-sheet .lp-main h4.lp-lvh.prep7{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.prep7 span{font:500 12px/1.35 var(--body);text-transform:none;letter-spacing:normal;color:#bcc9d2}
