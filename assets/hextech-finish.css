@@ -558,8 +558,19 @@ html[data-ui-theme] .vtt-pop > .vtt-px::after,html[data-ui-theme] .vtt-dice .dc-
   background: var(--hx-x) center / 26px 26px no-repeat !important; transition: filter .12s, transform .08s;
 }
 .qx > *, .eclose > *, .lp-px > *, .lp-rollb [data-act="rollx"] > *, .sc-msg-x > *, .wg-x > *, .sc-shh [data-act="x"] > *, .vtt-drawer .dh [data-d="x"] > * { display: none !important; }
-.qx:hover, .eclose:hover, .lp-px:hover, .lp-rollb [data-act="rollx"]:hover, .sc-msg-x:hover, .wg-x:hover, .sc-shh [data-act="x"]:hover, .vtt-drawer .dh [data-d="x"]:hover,
-.qx:focus-visible, .eclose:focus-visible, .lp-px:focus-visible, .lp-rollb [data-act="rollx"]:focus-visible, .sc-msg-x:focus-visible, .wg-x:focus-visible { filter: brightness(1.35) drop-shadow(0 0 4px #e8c18088); background-color: transparent !important; outline: 1px solid #e8c180; }
+.qx:is(:hover,:focus-visible), .eclose:is(:hover,:focus-visible), .lp-px:is(:hover,:focus-visible), .lp-rollb [data-act="rollx"]:is(:hover,:focus-visible), .sc-msg-x:is(:hover,:focus-visible), .wg-x:is(:hover,:focus-visible), .sc-shh [data-act="x"]:is(:hover,:focus-visible), .vtt-drawer .dh [data-d="x"]:is(:hover,:focus-visible) {
+  outline:none!important;
+  background-color:transparent!important;
+  background-image:var(--hx-x)!important;
+  overflow:visible!important;
+  filter:brightness(1.22) drop-shadow(0 0 3px #e8c18080);
+}
+.qx:is(:hover,:focus-visible)::after, .eclose:is(:hover,:focus-visible)::after, .lp-px:is(:hover,:focus-visible)::after, .lp-rollb [data-act="rollx"]:is(:hover,:focus-visible)::after, .sc-msg-x:is(:hover,:focus-visible)::after, .wg-x:is(:hover,:focus-visible)::after, .sc-shh [data-act="x"]:is(:hover,:focus-visible)::after, .vtt-drawer .dh [data-d="x"]:is(:hover,:focus-visible)::after {
+  content:""!important; display:block!important; position:absolute!important;
+  inset:50% auto auto 50%!important; width:33px!important; height:33px!important;
+  transform:translate(-50%,-50%)!important; pointer-events:none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -3 30 30'%3E%3Cpath d='M12 -1.6 23.8 5.2v13.6L12 25.6.2 18.8V5.2z' fill='none' stroke='%23efce8c' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat!important;
+}
 .qx:active, .eclose:active, .lp-px:active, .lp-rollb [data-act="rollx"]:active, .sc-msg-x:active, .wg-x:active { transform: scale(.9); }
 /* meme place partout : coin haut droit des panneaux a position libre */
 .lp-px, .sc-msg-x { position: absolute !important; top: 10px !important; right: 10px !important; left: auto !important; z-index: 3; }

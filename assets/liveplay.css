@@ -1493,3 +1493,10 @@ img.lex-art{display:block;object-fit:contain!important;padding:0!important;margi
 :is(.lp-tip,.lp-pop)>.lex-art.gear{width:72px;height:72px}
 :is(.lp-tip,.lp-pop):has(>.lex-art)>p:not(.lp-pm){clear:both}
 :is(.lp-tip,.lp-pop):has(>.lex-art):after{display:block;content:'';clear:both}
+
+/* Vignettes équipement : le thème rétablit position:static sur les titres. */
+html[data-ui-theme] .lp-sheet .lp-itemcard.lp-spellplain .lp-sname:has(>.lex-art.gear) .lp-cardtitle {
+  position:absolute!important;
+  inset:0 var(--space,25px) auto 51px!important;
+  grid-template-columns:minmax(0,1fr);
+}
