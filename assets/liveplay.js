@@ -390,19 +390,82 @@
 
   /* infobulles et fenetres */
   const nl = t => damageText(t).replace(/\n/g, '<br>');
-  function spellBody(c, sp, st) {
+  function richSpell(c,s){
+    const rows=[]
+    function add(i,label,value){
+      if(!value)return
+      const icons={range:'6/range.webp',time:'5/time.png',focus:'5/focus.webp',save:'6/save.webp',book:'5/book.webp'}
+      if(label==='Incantation')icons.cast=s.t==='Action'?'6/action.png':s.t==='Action bonus'?'6/bonus.png':s.t==='Réaction'?'6/reaction.png':'5/time.png'
+      const icon=icons[i]?'<img alt="" src="img/survol'+icons[i]+'">':''
+      rows.push('<div>'+icon+'<span>'+label+'</span><b>'+esc(String(value))+'</b></div>')
+    }
+    const p=s.p||'',d=s.d||'',txt=p+' '+d
+    const shape=(s.area||p).match(/^(Cône|Cube|Ligne|Émanation|Sphère|Rayon) (?:de )?(\d+) ft/i)
+    const wall=/^Wall of |^Wind Wall$/.test(s.en||'')
+    const form=txt.match(/\b(cylindre|sphère|cône|cube|ligne|émanation)\b[^.,;:]{0,32}?(\d+) ft/i)
+    const title=x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase()
+    const zone=wall?'Mur ou anneau':shape?shape[1]:form?title(form[1]):''
+    const radial=txt.match(/(\d+) ft de rayon\b|rayon (?:de )?(\d+) ft/i)
+    const diameter=txt.match(/(\d+) ft de diamètre/i)
+    const height=txt.match(/(\d+) ft de haut/i)
+    const r=radial?Number(radial[1]||radial[2]):shape&&['Émanation','Rayon'].includes(zone)?Number(shape[2]):0
+    const size=shape?.[2]||form?.[2]
+    const special={
+      'Booming Blade':[['range','Portée','5 ft'],['area','Cible','1 créature']],
+      'Bones of the Earth':[['range','Portée',p],['area','Piliers','6 maximum'],['span','Diamètre','5 ft chacun'],['high','Hauteur','30 ft max']],
+      'Pyrotechnics':[['range','Portée',p],['area','Flamme','Cube de 5 ft'],['radius','Artifice','Rayon 10 ft'],['radius','Fumée','Rayon 20 ft'],['span','⌀ fumée','40 ft']],
+      'Tidal Wave':[['range','Portée',p],['area','Zone','Vague'],['span','Longueur','30 ft'],['span','Largeur','10 ft'],['high','Hauteur','10 ft']]
+    }[s.en]
+    if(Array.isArray(special))special.forEach(entry=>add(...entry))
+    else{
+    add('range','Portée',shape?(s.en==="Heroes' Feast"?'À côté de soi':'Soi'):p.split(' (cylindre')[0])
+    if(wall)add('area','Forme',/anneau|cercle/i.test(d)?'Mur ou anneau':'Mur')
+    else if(zone||r)add('area','Zone',zone==='Rayon'?'Autour de soi':zone||'Circulaire')
+    if(!wall&&r){
+      add('radius','Rayon',r+' ft')
+      add('span','Diamètre',2*r+' ft')
+    }else if(diameter)add('span',wall?'Anneau ⌀':'Diamètre',diameter[1]+' ft')
+    else if(size)add('span',zone==='Cube'?'Côté':['Ligne','Cône'].includes(zone)?'Longueur':'Dimension',size+' ft')
+    if(height)add('high','Hauteur',height[1]+' ft')
+    if(wall){
+      const len=d.match(/(\d+) ft de long/),thick=d.match(/(\d+) ft d'épaisseur/)
+      if(len)add('span','Longueur',len[1]+' ft')
+      if(thick)add('span','Épaisseur',thick[1]+' ft')
+      if(s.en==='Wall of Water')add('high','Anneau haut.','20 ft')
+    }
+    if(zone==='Ligne'){
+      const width=txt.match(/(?:ft (?:sur|x) |ligne[^.,]*?)(\d+) ft de large/i)||txt.match(/ft (?:sur|x) (\d+) ft/i)
+      if(width)add('span','Largeur',width[1]+' ft')
+    }
+    }
+    add('cast','Incantation',s.castTime||s.t)
+    add('time','Durée',s.duration)
+    if(s.c)add('focus','Concentration','Requise')
+    if(s.ritual)add('book','Rituel','+10 min')
+    if(s.save)add('save','Sauvegarde',s.save)
+    if(s.atk)add('cast','Jet','Attaque')
+    if(s.cost?.n)add('cast','Coût',s.cost.n+' charge'+(s.cost.n>1?'s':''))
+    return '<section class="sort-infos">'+rows.join('')+'</section>'
+  }
+  function spellBody(c, sp, st, rich=false) {
     const g = sp.gid && GL && GL[sp.gid];
     let h = `<h3>${esc(sp.n)}</h3>${sp.en ? `<span class="lp-en">${esc(sp.en)}</span>` : ''}<p class="lp-pm">${sp.lv ? 'Niveau ' + sp.lv : 'Cantrip'}<i class="gap"></i>${esc(sp.t==='Hors combat'?(sp.castTime||'Temps d’incantation variable'):sp.t)}${sp.p ? '<i class="gap"></i>' + esc(sp.p) : ''}${sp.c ? '<i class="gap"></i>Concentration' : ''}</p>`;
+    if(rich){
+      h=h.split('<p class="lp-pm">')[0]+`<p class="lp-pm">${sp.lv?'Niveau '+sp.lv:'Cantrip'} · ${esc(spellSource(c,sp))}</p>`
+      h+=richSpell(c,sp)+`<p>${nl(dcify(c,sp.d))}</p>`
+      if(sp.ruleSource)h+=`<p class="lp-pm">${esc(sp.ruleSource)}</p>`
+    }else{
     h += `<p class="lp-originline">${esc(spellSource(c,sp))}</p>`;
     h += `<p>${nl(dcify(c, sp.d))}</p>`; if(sp.ruleSource||sp.duration)h+=`<p class="lp-pm">${esc([sp.ruleSource,sp.duration,sp.ritual?'Rituel (+10 min)':''].filter(Boolean).join(' / '))}</p>`;
+    }
     if (st && sp.lv >= 0) { const pk = pickPool(c, st, sp), lv = poolLvl(c, sp, pk.cur, st), sb = surchOf(c, st, sp, pk.cur), x = spellDice(c, sp, lv); if (sp.lv > 0 && lv > sp.lv) { const note = perLevelNote(sp, lv), bits = [x ? diceStr(x) : '', note].filter(Boolean); if (bits.length || sb) h += `<p class="lp-hl">Au niveau ${lv}${sb ? ' (Surcharge Élémentaire +' + sb + ')' : ''}${bits.length ? ' : ' + bits.join(', ') : ''}</p>`; } }
     return h;
   }
-  function tipHtml(spec,context) {
-    if(spec.startsWith('dm|')) {const parts=spec.split('|'); return tipHtml(parts.slice(2).join('|'),parts[1]);}
+  function tipHtml(spec,context,rich=false) {
+    if(spec.startsWith('dm|')) {const parts=spec.split('|'); return tipHtml(parts.slice(2).join('|'),parts[1],rich);}
     const [k, a, b] = spec.split('|'), c = cfgOf(context||view.char); let h = '';
     if (k === 'k' && GL && GL[a]) { const g = GL[a]; h = `<h3>${esc(g.fr)}</h3>${g.en ? `<span class="lp-en">${esc(g.en)}</span>` : ''}${String(g.text).split('\n').map(l => `<p>${nl(l)}</p>`).join('')}`; }
-    else if (c && k === 's') { const sp = c.spells.find(x => x.n === a); if (sp) h = spellBody(c, sp, S(c.id)); }
+    else if (c && k === 's') { const sp = c.spells.find(x => x.n === a); if (sp) h = spellBody(c, sp, S(c.id), rich); }
     else if (c && k === 'p') { const w = c.weapons.find(x => x.n === a), o = w && w.pw[+b]; if (o) h = `<h3>${esc(o.n)}</h3><p class="lp-pm">${ico(typeOfPw(o.a))} ${esc(typeOfPw(o.a))}<i class="gap"></i>${esc(w.n)}</p><p>${nl(dcify(c, o.d))}</p>`; }
     else if (c && k === 'r') { const r = resOf(c, a); if (r) { const f = (c.feats || []).find(x => x.res === a), it = r.src && [].concat(c.weapons || [], c.gear || []).find(x => x.n === r.src); h = `<h3>${esc(r.nom)}</h3>${f && f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p class="lp-pm">${r.a ? ico(typeOfPw(r.a)) + ' ' + esc(typeOfPw(r.a)) + '<i class="gap"></i>' : ''}${r.max} utilisation${r.max > 1 ? 's' : ''}<i class="gap"></i>${esc(REST_LABEL[r.reset] || r.reset)}${r.src ? '<i class="gap"></i>' + esc(r.src) : ''}</p><p>${nl(dcify(c, r.d || (f && f.d) || (it && it.note) || r.sub || ''))}</p>`; } }
     else if (c && k === 'w') { const w0 = [...c.weapons,...(c.gear||[])].find(x => x.n === a), w = c.weapons.includes(w0) ? effW(c, S(c.id), w0) : w0; if (w) h = `<h3>${esc(w.n)}</h3>${w.arc ? `<span class="lp-en">${esc(w.arc)}</span>` : ''}<p class="lp-pm">${w.hit ? 'Toucher '+esc(w.hit) : ''}${w.dmg ? ' / '+damageText(w.dmg) : ''}</p><p>${nl(dcify(c,w.note))}</p>${(w.pw||[]).filter(o=>typeof o==='object'&&/reliquary rend|attaque sournoise|sneak attack/i.test(o.n||'')).map(o=>`<p><b>${esc(o.n)}</b> : ${nl(dcify(c,o.d||''))}</p>`).join('')}`; }
@@ -2264,8 +2327,17 @@
       return img
     }
     return function decorate(container,source){
+      for(const select of container.querySelectorAll('.compact-actions select.lp-pool')){
+        const label=document.createElement('span')
+        label.className='level5'
+        label.setAttribute('aria-hidden','true')
+        function syncLabel(){label.textContent=select.selectedOptions[0]?.textContent.split(' / ')[0].replace('Ressource','Ress.')||''}
+        syncLabel()
+        select.addEventListener('change',syncLabel)
+        select.after(label)
+      }
       const tooltip=container.matches('.lp-tip')
-      if(!tooltip)for(const h of container.querySelectorAll('.lp-spellplain .lp-sname')){
+      if(!tooltip)for(const h of container.querySelectorAll('.lp-spellplain .lp-sname, .compact-spell')){
         const name=h.querySelector('.lp-cardtitle b')?.textContent
         const type=(h.dataset.tip||h.closest('[data-tip]')?.dataset.tip||'').split('|')[0]
         const img=art(identify(name,type))
@@ -2286,10 +2358,15 @@
   })()
 
   function showTip(el) {
-    const t = document.querySelector('body > .lp-tip') || root.querySelector('.lp-tip'); if (!t) return; const h = tipHtml(el.dataset.tip); if (!h) return hideTip();
+    const t = document.querySelector('body > .lp-tip') || root.querySelector('.lp-tip'); if (!t) return; const h = tipHtml(el.dataset.tip,null,true); if (!h) return hideTip();
     t.innerHTML = h; decorateCards(t,el); t.classList.add('on'); if(t.parentNode!==document.body)document.body.appendChild(t);
     const r = el.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
     let x = Math.min(Math.max(8, r.left), vw - tw - 8), y = r.bottom + 8; if (y + th > vh - 8) y = Math.max(8, r.top - th - 8);
+    if(t.querySelector('.sort-infos')&&y<r.bottom&&y+th>r.top){
+      if(r.right+tw+16<=vw)x=r.right+8
+      else if(r.left>=tw+16)x=r.left-tw-8
+      y=Math.max(8,Math.min(vh-th-8,r.top+(r.height-th)/2))
+    }
     t.style.left = x + 'px'; t.style.top = y + 'px';
   }
   let tipTimer = null;
@@ -2878,7 +2955,7 @@
     if(active)src='<span class="lp-slotchip lp-effect-active">Actif</span>';
     else if(spent)src=`<span class="lp-slotchip off">${reason}</span>`;
     else if(slotPools.length>1||slotPools.length&&special.length){
-      src=`<select class="lp-pool" data-sp="${esc(key)}" aria-label="Emplacement ou source" title="${esc(cur.label||cur.s)}">${ps.map(p=>`<option value="${esc(p.k)}" ${p.k===cur.k?'selected':''}>${esc(poolLabel(p))}${p.k.startsWith('free:')?' / '+esc(resourceSource(c,resOf(c,p.k.slice(5)))):''}</option>`).join('')}</select>`;
+      src=`<select data-short="${esc(poolLabel(cur))}" class="lp-pool"  data-sp="${esc(key)}" aria-label="Emplacement ou source" title="${esc(cur.label||cur.s)}">${ps.map(p=>`<option value="${esc(p.k)}" ${p.k===cur.k?'selected':''}>${esc(poolLabel(p))}${p.k.startsWith('free:')?' / '+esc(resourceSource(c,resOf(c,p.k.slice(5)))):''}</option>`).join('')}</select>`;
     }else if(sp.cost){
       const r=resOf(c,sp.cost.res);
       src=`<span class="lp-slotchip" title="${esc(resetCaption(r))}">${['stones','echo'].includes(r.id)?'1/day':sp.cost.n+' ch. / '+left(c,st,r.id)}</span>`;
@@ -2906,14 +2983,24 @@
   function actionFilters(q, act, includeOut) {
     return `<div class="lp-hudfilters"><input type="search" id="lp-q" value="${esc(q)}" placeholder="Rechercher" aria-label="Rechercher"><div class="lp-chips" aria-label="Filtrer par type d'action">${['all'].concat(includeOut?ACTS:ACTS.slice(0,3)).map(a=>`<button type="button" class="lp-chip ${act===a?'on':''}" data-act="actf" data-v="${esc(a)}" aria-pressed="${act===a}">${ico(a)}${a==='all'?'Tout':esc(a)}</button>`).join('')}</div></div>`;
   }
+  function compactSpell(c,st,sp){
+    const key=esc(sp.n),editable=!!sp.lst,prepared=editable&&(st.prep||[]).includes(sp.n)
+    const inactive=!isEq(c,st,sp.src)||(editable&&!prepared)
+    const action=editable?(prepared?'Retirer':'Équiper'):'Détails'
+    return `<button type="button" class="compact-spell ${prepared?'prepared':''} ${inactive?'inactive':''}" data-act="${editable?'prep':'gopen'}" data-key="${key}" data-tip="s|${key}" aria-label="${action} ${key}" ${editable?'aria-pressed="'+prepared+'"':''}>
+      <span class="lp-cardtitle"><b>${key}</b>${sp.en?`<small class="lp-en">${esc(sp.en)}</small>`:''}</span>
+      <span class="marker" aria-label="${esc(displayAct(sp))}">${ico(displayAct(sp))}</span>
+      ${editable?`<span class="toggle-label">${action}</span>`:`<span class="fixed">${sp.loadoutHidden?'Hors liste':sp.src?(inactive?'Non porté':'Objet'):'Permanent'}</span>`}</button>`
+  }
   function spellsPanel(c,st){
+    const compact=true
+
     const nq=nrm0(view.q.trim()),list=c.spells.filter(s=>(view.act==='all'||displayAct(s)===view.act)&&(!nq||nrm0(s.n+' '+(s.en||'')+' '+s.d+' '+spellSource(c,s)).includes(nq)));
     const levels=[...new Set(list.map(s=>s.lv))].sort((a,b)=>a-b);
-    const available=s=>isEq(c,st,s.src)&&(!s.lst||(st.prep||[]).includes(s.n));
     const counters=(c.lists||[]).map(l=>{const selected=c.spells.filter(s=>s.lst===l.id&&(st.prep||[]).includes(s.n));return `<span><b>${esc(l.nom)}</b> : ${selected.filter(s=>s.lv===0).length}${l.cant?'/'+l.cant:''} cantrips / ${selected.filter(s=>s.lv>0).length}${l.max?'/'+l.max:''} sorts</span>`;}).join('');
     return `<div class="lp-loadoutsummary">${counters}</div>${actionFilters(view.q,view.act,true)}${levels.map(lv=>{
-      const ls=list.filter(s=>s.lv===lv).sort((a,b)=>Number(available(b))-Number(available(a))||a.n.localeCompare(b.n,'fr'));
-      return `<h4 class="lp-lvh">${lv===0?'Cantrips':'Niveau '+lv}</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${ls.map(s=>spellCard(c,st,s,false)).join('')}</div>`;
+      const ls=list.filter(s=>s.lv===lv).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+      return `<h4 class="lp-lvh">${lv===0?'Cantrips':'Niveau '+lv}</h4><div class="${compact?'compact-grid':'lp-grid lp-hotgrid lp-spellgrid'}">${ls.map(s=>compact?compactSpell(c,st,s):spellCard(c,st,s,false)).join('')}</div>`;
     }).join('')||'<p class="lp-empty">Aucun résultat.</p>'}`;
   }
   function featsPanel(c,st) {
@@ -2924,9 +3011,9 @@
       const l=r?left(c,st,r.id):null;
       const status=unlearned?'Non acquis':r?`${l}/${r.max}`:t||'Passif';
       const txt=unlearned?'Capacité future':r?REST_LABEL[r.reset]||r.reset:t?'Voir Actions':'Permanent';
-      return `<article class="lp-spell lp-hudcard lp-spellplain lp-featcard ${unlearned?'lp-inactive':''}">
-      <button type="button" class="lp-sname" data-act="detail" data-spec="f|${i}" data-tip="f|${i}" title="${esc(f.n+' | '+f.d)}"><span class="lp-cardtitle"><b>${esc(f.n)}</b>${f.en?`<small class="lp-en">${esc(f.en)}</small>`:''}</span>${cardTags(t,false,false,false)}</button>
-      <p class="lp-featsummary">${esc(f.d)}</p>${ctl(`<span class="lp-slotchip" title="${esc(txt)}">${esc(status)}</span>`,`<button type="button" class="lp-cast lp-detailbtn" data-act="detail" data-spec="f|${i}">Détails</button>`,'')}</article>`;
+      return `<article class="lp-spell lp-hudcard lp-spellplain lp-featcard ${unlearned?'lp-inactive':''}" data-tip="f|${i}">
+      <button type="button" class="lp-sname" data-act="detail" data-spec="f|${i}" data-tip="f|${i}"><span class="lp-cardtitle"><b>${esc(f.n)}</b>${f.en?`<small class="lp-en">${esc(f.en)}</small>`:''}</span>${cardTags(t,false,false,false)}</button>
+      <p class="lp-featsummary">${esc(f.d)}</p>${ctl(`<span class="lp-slotchip" title="${esc(txt)}">${esc(status)}</span>`,'','')}</article>`;
     };
     return `${searchBar(view.q)}${gs.map(g=>{const rows=fs.map((f,i)=>({f,i})).filter(({f})=>f.grp===g&&matches(f));return rows.length?`<h4 class="lp-lvh">${esc(g)}<small>${rows.length}</small></h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rows.map(({f,i})=>card(f,i)).join('')}</div>`:'';}).join('')||'<p class="lp-empty">Aucune capacité.</p>'}`;
   }
@@ -3473,7 +3560,7 @@
     });
     visRes(c,st).filter(r=>r.a&&!linked.has(r.id)).forEach(r=>{
       const l=r.max-(st.res[r.id]||0),t=typeOfPw(r.a),spec='r|'+r.id;
-      add(t,card(t,r.nom,'',`data-act="detail" data-spec="${esc(spec)}" data-tip="${esc(spec)}"`,`<span class="lp-meta">${esc(r.src||RESET_NAME[r.reset]||'')}</span>`,ctl(['ws','bardic'].includes(r.id)?`<span class="lp-wsinline">${gpips(c,r,st.res[r.id]||0,false)}</span>`:`<span class="lp-slotchip ${l<=0?'off':''}">${l}/${r.max}</span>`,`<button type="button" class="lp-cast" data-act="resd" data-key="${esc(r.id)}" data-d="1" ${l<=0?'disabled':''}>Utiliser</button>`,''),l<=0?'spent':'','magic'),r.nom+' '+(r.sub||''));
+      add(t,card(t,r.nom,'',`data-act="detail" data-spec="${esc(spec)}" data-tip="${esc(spec)}"`,`<span class="lp-meta">${esc(RESET_NAME[r.reset]||'')}</span>`,ctl(['ws','bardic'].includes(r.id)?`<span class="lp-wsinline">${gpips(c,r,st.res[r.id]||0,false)}</span>`:`<span class="lp-slotchip ${l<=0?'off':''}">${l}/${r.max}</span>`,`<button type="button" class="lp-cast" data-act="resd" data-key="${esc(r.id)}" data-d="1" ${l<=0?'disabled':''}>Utiliser</button>`,''),l<=0?'spent':'','magic'),r.nom+' '+(r.sub||''));
     });
     for(const g of (c.gear||[]).filter(g=>g.inventory&&g.act&&st.eq.includes(g.n)&&ownedGear(c,st,g.n))){
       const it=st.items.find(it=>it.n===g.n&&it.qty>0),t=typeOfPw(g.act),spec='w|'+g.n,spent=it.max&&it.used>=it.max;
@@ -3489,7 +3576,7 @@
         add(t,card(t,f.n,f.en,`data-act="detail" data-spec="${spec}" data-tip="${spec}"`,`<span class="lp-meta">${esc(f.grp||'')}</span>`,control,bard&&l<=0?'spent':'','book',bard?'Inspiration bardique':''),f.n+' '+(f.en||'')+' '+f.d);
       }
     });
-    const groups=rows=>[...new Set(rows.map(r=>r.group))].sort((a,b)=>a-b).map(g=>`<h4 class="lp-lvh lp-actionlevel">${g===-1?'Armes et capacités':g===0?'Cantrips':'Niveau '+g}${g>0?headerSlots(c,st,g):''}</h4><div class="lp-grid lp-hotgrid lp-spellgrid">${rows.filter(r=>r.group===g).map(r=>r.html).join('')}</div>`).join('');
+    const groups=rows=>[...new Set(rows.map(r=>r.group))].sort((a,b)=>a-b).map(g=>`<h4 class="lp-lvh lp-actionlevel">${g===-1?'Armes et capacités':g===0?'Cantrips':'Niveau '+g}${g>0?headerSlots(c,st,g):''}</h4><div class="lp-grid lp-hotgrid lp-spellgrid ${'compact-actions'}">${rows.filter(r=>r.group===g).map(r=>r.html).join('')}</div>`).join('');
     const selected=Object.keys(cols).filter(k=>filter==='all'||filter===k);
     const content=selected.filter(k=>cols[k].length).map(k=>`<section class="lp-actionband"><h3 class="lp-actionheading">${ico(k)}${esc(k)} <small>${cols[k].length}</small></h3>${groups(cols[k])}</section>`).join('');
     return `${actionFilters(view.q,view.act,true)}${content||'<p class="lp-empty">Aucune action disponible.</p>'}`;
@@ -3518,19 +3605,19 @@
     return `<section class="lp-mb lp-mb-ws"><h3>Forme sauvage<span>${left(c, st, 'ws')}/${r.max} charges, ${wsHours(c)} h</span></h3>${cur}<input type="search" id="lp-q" class="lp-msearch" value="${esc(view.q)}" placeholder="Rechercher une forme" aria-label="Rechercher une forme"><div class="lp-mlist">${rows || '<p class="lp-empty">Aucune forme.</p>'}</div></section>`;
   }
   function miniSheet(c, st, fm, ws, cv, ac, sp, hpNow, hpMax, pct, lostPct, hb) {
-    const tabs = [['fiche', 'Fiche'], ['actions', 'Actions']].concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : []);
+    const tabs = [['fiche', 'Fiche'], ['actions', 'Actions']].concat(fm?[]:[['sorts','Sorts'],['armes','Équipement']]).concat(ws ? [['shape', 'Shapeshift']] : [], c.id === 'philippa' ? [['arsenal', 'Arsenal']] : []);
     const tab = tabs.some(t => t[0] === view.tab) ? view.tab : 'fiche';
     const icOf = { 'Maîtrise': 'mai', 'Initiative': 'ini', 'Perc. passive': 'per' };
     const tile = (v, l, ic) => `<div class="lp-tile"><i class="ti">${({ ca: bg3('save'), vit: bg3('move'), ini: bg3('initiative'), att: bg3('target'), mai: bg3('experience'), dd: bg3('dc') })[ic] || '<svg class="lp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z"/></svg>'}</i><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
     const abil = (cv.abil || []).map((a, i) => `<div class="lp-tile ab${CK('abil', c, a[0])}"${CA('abil', i, ABN[a[0]] || a[0])}><span>${abIc(a[0])}${esc(a[0])}</span><b>${esc(a[1])}<em>(${esc(a[2])})</em></b></div>`).join('');
     const saves = (cv.saves || []).map((a, i) => `<div class="lp-tile sv ${a[2] ? 'p' : ''}${CK('saves', c, a[0])}"${CA('save', i, 'Sauvegarde de ' + (ABN[a[0]] || a[0]))}><span>${abIc(a[0])}${esc(a[0])}</span><b>${esc(a[1])}</b></div>`).join('');
     const skills = (cv.skills || []).map((k, i) => `<div class="lp-sk ${k[3] || 'n'}${CK('skills', c, k[0])}" title="${esc(k[0])} (${k[1]}). Cliquer pour lancer"${CA('skill', i, k[0])}><i class="pm"></i><span>${skIc(k[0])}${esc(k[0])}</span><b>${signed(k[2])}</b></div>`).join('');
-    const bubble = (cls, title, body) => `<section class="lp-mb ${cls}"><h3>${title}</h3>${body}</section>`;
+    const bubble = (cls, title, body) => `<section class="${cls==='act'?'lp-main mini5':'lp-mb '+cls}" ><h3>${title}</h3>${body}</section>`;
     const onMap = !!vttOf();
     const abBody = `<div class="lp-r6">${abil}</div><h4 class="lp-msub">Jets de sauvegarde</h4><div class="lp-r6">${saves}</div>`, skBody = `<div class="lp-sk6">${skills}</div>`, unified = rollBar(c, st) + abBody + '<h4 class="lp-msub">Compétences</h4>' + skBody, resBody = `<div class="lp-slots">${slotRows(c, st, false)}</div>`;
     const fiche = `${bubble('hp', 'Santé', hpBlock(c, st, fm, hpNow, hpMax, pct, lostPct) + `<div class="lp-mtiles">${tile(ac.v, 'CA', 'ca')}${tile(sp.v + ' ft', 'Vitesse', 'vit')}${(cv.bonus || []).map(b => tile(b[1], b[0], icOf[b[0]])).join('')}${fm ? '' : tile(c.dc, 'DD sorts', 'dd') + tile('+' + c.atk, 'Att. sort', 'att')}</div>`)}
       ${onMap ? bubble('res', 'Ressources', resBody) + bubble('sk', 'Caractéristiques et compétences', unified) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) : bubble('sk', 'Caractéristiques et compétences', unified) + bubble('gold', 'Monnaies', purse(S(c.id), c.id)) + bubble('res', 'Ressources', resBody)}`;
-    const body = tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
+    const body = tab === 'sorts' ? bubble('act','Sorts',spellsPanel(c,st)) : tab === 'armes' ? bubble('act','Équipement',equipPanel(c,st)) : tab === 'fiche' ? fiche : tab === 'actions' ? bubble('act', 'Actions disponibles', fm ? formActions(c, st, fm) : actionsPanel(c, st)) : tab === 'shape' ? miniShape(c, st) : arsenalPanel(c, st);
     const pill = fm ? `<span class="lp-formpill" title="Forme sauvage active">${wsIco('jungle')}${esc(fm.b.n)}<button type="button" data-act="ws-end" aria-label="Reprendre sa forme" title="Reprendre sa forme">×</button></span>` : '';
     return `<div class="lp-sheet lp-mini-sheet lp-char-${esc(c.id)}${(st.status || []).includes('paralyzed') ? ' lp-st-paralyzed' : ''}"><div class="lp-body"><header class="lp-mhead"><h1>${esc(c.nom)}</h1><p>${esc(c.classe)}${pill}</p></header>
       ${rollBanner()}${hb}
@@ -3617,7 +3704,7 @@
     const ae = document.activeElement, keep = ae && root.contains(ae) && ae.id ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
     const llist = root.querySelector('.lp-liblist'), lscroll = llist ? llist.scrollTop : 0, vals = {}; ['lp-hp-amt', 'lp-in-n', 'lp-in-q', 'lp-in-c', 'lp-debit-amt', 'lp-send-to'].forEach(i => { const e = root.querySelector('#' + i); if (e) vals[i] = e.value; });
     const body = view.mode === 'dm' ? dmView() : view.mode === 'player' ? playerView() : pickView();
-    root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}${elixPick()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
+    root.classList.add("dense5");root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}${elixPick()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
     decorateCards(root);
     Object.keys(vals).forEach(i => { const e = root.querySelector('#' + i); if (e) e.value = vals[i]; });
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
@@ -3640,7 +3727,7 @@
     if (sub === 'dm') view.mode = 'dm';
     else if (cfgOf(sub)) { if (view.char !== sub) { view.tab = null; view.gopen = null; } view.mode = 'player'; view.char = sub; }
     else view.mode = 'pick';
-    if (view.mini && !['fiche', 'actions', 'shape', 'arsenal'].includes(view.tab)) view.tab = 'fiche';
+    if (view.mini && !['fiche', 'actions', 'shape', 'arsenal','sorts','armes'].includes(view.tab)) view.tab = 'fiche';
     render();
     const page = root && root.closest('.livepage'); if (page) page.scrollTop = 0;
   }
