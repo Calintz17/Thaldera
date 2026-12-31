@@ -1478,3 +1478,18 @@ html[data-ui-theme] .lp-sheet .lp-rbar button.lp-rb.a.on, html[data-ui-theme] .l
 .lp-rbar .lp-rbtns button.lp-rb b:not(#_) { display: block !important; margin: 2px 0 0 !important; }
 .lp-tile.ab > span, .lp-tile.sv > span { justify-content: center; text-align: center; padding-left: 0; padding-right: 0; }
 .lp-stats .lp-tile.ab, .lp-stats .lp-tile.sv, .lp-quickabilities .lp-tile, .lp-mini-sheet .lp-tile.ab, .lp-mini-sheet .lp-tile.sv { padding-left: 8px !important; padding-right: 8px !important; }
+
+/* Vignettes des fiches et infobulles */
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art){--art:36px}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art.gear){--art:44px}
+.lp-sheet .lp-spellplain .lp-sname>.lex-art{position:absolute!important;top:0;left:0;width:var(--art)!important;height:var(--art)!important;pointer-events:none}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art) .lp-cardtitle{left:calc(var(--art) + 7px)!important;right:var(--space,22px)!important}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art) .lp-cardtype{display:flex!important;justify-content:flex-end;gap:1px;width:auto!important}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art) .lp-cardtype>span:empty{display:none!important}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art) .lp-cardtitle b{font-size:clamp(12px,1.03vw,15px);line-height:1.1;max-width:100%;overflow-wrap:anywhere;-webkit-line-clamp:2}
+.lp-sheet .lp-spellplain .lp-sname:has(>.lex-art) .lp-cardtitle .lp-en{max-width:100%}
+img.lex-art{display:block;object-fit:contain!important;padding:0!important;margin:0;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+:is(.lp-tip,.lp-pop)>.lex-art{float:left;width:60px;height:60px;margin:0 12px 6px 0!important}
+:is(.lp-tip,.lp-pop)>.lex-art.gear{width:72px;height:72px}
+:is(.lp-tip,.lp-pop):has(>.lex-art)>p:not(.lp-pm){clear:both}
+:is(.lp-tip,.lp-pop):has(>.lex-art):after{display:block;content:'';clear:both}

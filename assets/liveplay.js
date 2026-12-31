@@ -413,9 +413,1881 @@
     else if (c && k === 'f') { const f = (c.feats || [])[+a]; if (f) h = `<h3>${esc(f.n)}</h3>${f.en ? `<span class="lp-en">${esc(f.en)}</span>` : ''}<p>${nl(dcify(c, f.d))}</p>`; }
     return h;
   }
+  const decorateCards = (() => {
+    const entries = {
+  "Sorts|Décharge occulte": [
+    "Eldritch Blast",
+    "1e7638109bdb1c3b.webp"
+  ],
+  "Sorts|Moquerie cruelle": [
+    "Vicious Mockery",
+    "d989672ef9c75886.webp"
+  ],
+  "Sorts|Éclat mental": [
+    "Mind Sliver",
+    "0ff19e64a124483a.webp"
+  ],
+  "Sorts|Glas des morts": [
+    "Toll the Dead",
+    "56571cb16abe3d49.webp"
+  ],
+  "Sorts|Fléau": [
+    "Bane",
+    "59b21ed2db5174cb.webp"
+  ],
+  "Sorts|Murmures dissonants": [
+    "Dissonant Whispers",
+    "590155b596903873.webp"
+  ],
+  "Sorts|Représailles infernales": [
+    "Hellish Rebuke",
+    "633f80551f2b0afb.webp"
+  ],
+  "Sorts|Bouclier": [
+    "Shield",
+    "e4cd8cf232f065e5.webp"
+  ],
+  "Sorts|Armure d'Agathys": [
+    "Armor of Agathys",
+    "402f6486ef8e3174.webp"
+  ],
+  "Sorts|Maléfice": [
+    "Hex",
+    "b22d6d43aed6988c.webp"
+  ],
+  "Sorts|Lueurs féeriques": [
+    "Faerie Fire",
+    "f6ca0a0e025bd446.webp"
+  ],
+  "Sorts|Mot de guérison": [
+    "Healing Word",
+    "f29afe0bd8cac1f8.webp"
+  ],
+  "Sorts|Chauffer le métal": [
+    "Heat Metal",
+    "8528765cb598200f.webp"
+  ],
+  "Sorts|Force fantasmagorique": [
+    "Phantasmal Force",
+    "c9d8ea94a2edb1bf.webp"
+  ],
+  "Sorts|Silence": [
+    "Silence",
+    "753adaba154f47f7.webp"
+  ],
+  "Sorts|Apaisement des émotions": [
+    "Calm Emotions",
+    "352d37056dd75935.webp"
+  ],
+  "Sorts|Pointe mentale": [
+    "Mind Spike",
+    "c6360ea6b711ea5c.webp"
+  ],
+  "Sorts|Pas brumeux": [
+    "Misty Step",
+    "7e48bbe12f513816.webp"
+  ],
+  "Sorts|Ténèbres": [
+    "Darkness",
+    "1dfcdaf6bd171674.webp"
+  ],
+  "Sorts|Localisation d'objet": [
+    "Locate Object",
+    "55a395ff6fcac21d.webp"
+  ],
+  "Sorts|Contresort": [
+    "Counterspell",
+    "330c06b4bf702fcb.webp"
+  ],
+  "Sorts|Malédiction": [
+    "Bestow Curse",
+    "4399e14e184795d0.webp"
+  ],
+  "Sorts|Convocation de rejeton de l'ombre": [
+    "Summon Shadowspawn",
+    "43659a4ad479fe71.webp"
+  ],
+  "Sorts|Toucher du vampire": [
+    "Vampiric Touch",
+    "11ee92ada93031ac.webp"
+  ],
+  "Sorts|Châtiment étourdissant": [
+    "Staggering Smite",
+    "d5e7d032f4a04c58.webp"
+  ],
+  "Sorts|Ombre de Moil": [
+    "Shadow of Moil",
+    "5180f2a8363f4f20.webp"
+  ],
+  "Sorts|Acceptation": [
+    "Acceptance",
+    "2c3482eba0e8daec.webp"
+  ],
+  "Sorts|Clémence du Seuil": [
+    "Threshold's Mercy",
+    "a42c6d6fcc3a1a0f.webp"
+  ],
+  "Sorts|Mémoire de la Chair": [
+    "Memory of the Flesh",
+    "07f1a7125e6c7ee7.webp"
+  ],
+  "Sorts|Poids de l'Éternité": [
+    "Weight of Eternity",
+    "0e11b5b5a03e1eb5.webp"
+  ],
+  "Sorts|Équilibre Forcé": [
+    "Forced Balance",
+    "17addf8cafa0a9c4.webp"
+  ],
+  "Sorts|Mandat des Dunes Ardentes": [
+    "Mandate of the Blazing Dunes",
+    "340783158f5243e6.webp"
+  ],
+  "Sorts|Couronnement du Repos Noir": [
+    "",
+    "4a243185985259fa.webp"
+  ],
+  "Sorts|Procession de la Tombe": [
+    "",
+    "9362deebe49ad515.webp"
+  ],
+  "Sorts|Déni par la Garde": [
+    "",
+    "180566a75f2ef590.webp"
+  ],
+  "Sorts|Flétrissement": [
+    "Blight",
+    "ff56f7ba88ee0b4d.webp"
+  ],
+  "Sorts|Veil Shield, Quiet Passing": [
+    "",
+    "3ad562c81a929d6a.webp"
+  ],
+  "Sorts|Gravité Funèbre": [
+    "",
+    "9b055c26ab6abed7.webp"
+  ],
+  "Sorts|Orbite Brisée": [
+    "",
+    "0573324df70b825b.webp"
+  ],
+  "Sorts|Effondrement du Monde": [
+    "",
+    "649194ab351b02f0.webp"
+  ],
+  "Sorts|Invisibilité": [
+    "Invisibility",
+    "634b1f9c362cf73d.webp"
+  ],
+  "Sorts|Détection de l'invisibilité": [
+    "See Invisibility",
+    "464cc39215dd8a9d.webp"
+  ],
+  "Sorts|Modification d'apparence": [
+    "Alter Self",
+    "b1fabd3dc986dd9a.webp"
+  ],
+  "Sorts|Omen, Forme 1 : ruée": [
+    "",
+    "14e586000321b690.webp"
+  ],
+  "Sorts|Omen, Forme 2 : ligne": [
+    "",
+    "24ab9ecc0f0a366c.webp"
+  ],
+  "Sorts|Omen, Forme 3 : combo": [
+    "",
+    "69538b8316a302c8.webp"
+  ],
+  "Sorts|Ruée du Chariot": [
+    "",
+    "ad5b8fbc3a4b891d.webp"
+  ],
+  "Sorts|Prestidigitation": [
+    "Prestidigitation",
+    "389c7284cc824986.webp"
+  ],
+  "Sorts|Lumières dansantes": [
+    "Dancing Lights",
+    "f80ab262da0190b6.webp"
+  ],
+  "Sorts|Lumière": [
+    "Light",
+    "7ffb4c0fdef72aa6.webp"
+  ],
+  "Sorts|Main du mage": [
+    "Mage Hand",
+    "2daa48417cc8302a.webp"
+  ],
+  "Sorts|Réparation": [
+    "Mending",
+    "b57e2210eab48e2f.webp"
+  ],
+  "Sorts|Message": [
+    "Message",
+    "28412780bfdedb8a.webp"
+  ],
+  "Sorts|Illusion mineure": [
+    "Minor Illusion",
+    "da4fe2f82fa2dc7c.webp"
+  ],
+  "Sorts|Feu follet stellaire": [
+    "Starry Wisp",
+    "f80ab262da0190b6.webp"
+  ],
+  "Sorts|Frappe infaillible": [
+    "True Strike",
+    "e966614ef286a10b.webp"
+  ],
+  "Sorts|Amitié avec les animaux": [
+    "Animal Friendship",
+    "3d807b62fd667541.webp"
+  ],
+  "Sorts|Charme-personne": [
+    "Charm Person",
+    "fd81be7b84f23127.webp"
+  ],
+  "Sorts|Couleurs dansantes": [
+    "Color Spray",
+    "3bda23a410693965.webp"
+  ],
+  "Sorts|Injonction": [
+    "Command",
+    "28c2ab339b1d84ec.webp"
+  ],
+  "Sorts|Compréhension des langues": [
+    "Comprehend Languages",
+    "676e3bf18fabbbc9.webp"
+  ],
+  "Sorts|Soins": [
+    "Cure Wounds",
+    "62a51193ae1addcf.webp"
+  ],
+  "Sorts|Détection de la magie": [
+    "Detect Magic",
+    "c52560ab45d7f86b.webp"
+  ],
+  "Sorts|Déguisement": [
+    "Disguise Self",
+    "b1fabd3dc986dd9a.webp"
+  ],
+  "Sorts|Secousse sismique": [
+    "Earth Tremor",
+    "0573324df70b825b.webp"
+  ],
+  "Sorts|Chute amortie": [
+    "Feather Fall",
+    "b91b48b17ce42436.webp"
+  ],
+  "Sorts|Héroïsme": [
+    "Heroism",
+    "3d63234549062b8e.webp"
+  ],
+  "Sorts|Identification": [
+    "Identify",
+    "55a395ff6fcac21d.webp"
+  ],
+  "Sorts|Écriture illusoire": [
+    "Illusory Script",
+    "615a55a0332e79ca.webp"
+  ],
+  "Sorts|Grande foulée": [
+    "Longstrider",
+    "2b4608634cb5d0eb.webp"
+  ],
+  "Sorts|Image silencieuse": [
+    "Silent Image",
+    "d0cfea000bcca4bb.webp"
+  ],
+  "Sorts|Sommeil": [
+    "Sleep",
+    "1aa50b5454f92edd.webp"
+  ],
+  "Sorts|Communication avec les animaux": [
+    "Speak with Animals",
+    "fe8a40caa77a7e96.webp"
+  ],
+  "Sorts|Fou rire de Tasha": [
+    "Tasha's Hideous Laughter",
+    "acbf92b08b8ac4b1.webp"
+  ],
+  "Sorts|Vague tonnante": [
+    "Thunderwave",
+    "18b747a971e0db4c.webp"
+  ],
+  "Sorts|Serviteur invisible": [
+    "Unseen Servant",
+    "2daa48417cc8302a.webp"
+  ],
+  "Sorts|Aide": [
+    "Aid",
+    "aef847133c3d3266.webp"
+  ],
+  "Sorts|Messager animal": [
+    "Animal Messenger",
+    "bbe75809398d922d.webp"
+  ],
+  "Sorts|Cécité/Surdité": [
+    "Blindness/Deafness",
+    "d2f5d322f76169ff.webp"
+  ],
+  "Sorts|Détection des pensées": [
+    "Detect Thoughts",
+    "28412780bfdedb8a.webp"
+  ],
+  "Sorts|Amélioration de caractéristique": [
+    "Enhance Ability",
+    "a83cdc1196508f07.webp"
+  ],
+  "Sorts|Agrandir/Rétrécir": [
+    "Enlarge/Reduce",
+    "731e42525c8ea7ba.webp"
+  ],
+  "Sorts|Fascination": [
+    "Enthrall",
+    "67b1d7d22b0d4bbf.webp"
+  ],
+  "Sorts|Immobilisation de personne": [
+    "Hold Person",
+    "834fe4880c2774e4.webp"
+  ],
+  "Sorts|Ouverture": [
+    "Knock",
+    "c822d7656db484a4.webp"
+  ],
+  "Sorts|Restauration partielle": [
+    "Lesser Restoration",
+    "755742dcf66c65f1.webp"
+  ],
+  "Sorts|Localisation d'animaux ou de plantes": [
+    "Locate Animals or Plants",
+    "c19a52f7708729de.webp"
+  ],
+  "Sorts|Bouche magique": [
+    "Magic Mouth",
+    "acbf92b08b8ac4b1.webp"
+  ],
+  "Sorts|Image miroir": [
+    "Mirror Image",
+    "c45654bd9da07ada.webp"
+  ],
+  "Sorts|Pyrotechnie": [
+    "Pyrotechnics",
+    "30c8320069a65f7f.webp"
+  ],
+  "Sorts|Fracassement": [
+    "Shatter",
+    "0573324df70b825b.webp"
+  ],
+  "Sorts|Écriture céleste": [
+    "Skywrite",
+    "a325f35300d0efa1.webp"
+  ],
+  "Sorts|Suggestion": [
+    "Suggestion",
+    "67b1d7d22b0d4bbf.webp"
+  ],
+  "Sorts|Vent protecteur": [
+    "Warding Wind",
+    "59ecc115d105bc85.webp"
+  ],
+  "Sorts|Zone de vérité": [
+    "Zone of Truth",
+    "dcd1e86c9f2c6603.webp"
+  ],
+  "Sorts|Contact glacial": [
+    "Chill Touch",
+    "3db959656b8e5f82.webp"
+  ],
+  "Sorts|Création de feu de camp": [
+    "Create Bonfire",
+    "e99b4115ac3e88c0.webp"
+  ],
+  "Sorts|Gelure": [
+    "Frostbite",
+    "19d04eba854836d9.webp"
+  ],
+  "Sorts|Pierre magique": [
+    "Magic Stone",
+    "d21346330e1e4cfc.webp"
+  ],
+  "Sorts|Aspersion de poison": [
+    "Poison Spray",
+    "1895442ddf966f69.webp"
+  ],
+  "Sorts|Coup de tonnerre": [
+    "Thunderclap",
+    "45b1a7cc591c8530.webp"
+  ],
+  "Sorts|Retraite expéditive": [
+    "Expeditious Retreat",
+    "4c5961aeef6529a8.webp"
+  ],
+  "Sorts|Protection contre le mal et le bien": [
+    "Protection from Evil and Good",
+    "366c277809cb21b3.webp"
+  ],
+  "Sorts|Flou": [
+    "Blur",
+    "38d6b5e75d63b410.webp"
+  ],
+  "Sorts|Châtiment lumineux": [
+    "Branding Smite",
+    "c04098c034e8ebad.webp"
+  ],
+  "Sorts|Entrave terrestre": [
+    "Earthbind",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Sorts|Rayon d'affaiblissement": [
+    "Ray of Enfeeblement",
+    "bb0c137c509c8df2.webp"
+  ],
+  "Sorts|Pattes d'araignée": [
+    "Spider Climb",
+    "fdc04b5a8e537c86.webp"
+  ],
+  "Sorts|Clignotement": [
+    "Blink",
+    "f235db6b9c3049f4.webp"
+  ],
+  "Sorts|Dissipation de la magie": [
+    "Dispel Magic",
+    "e1a690b3a44b32fe.webp"
+  ],
+  "Sorts|Terreur": [
+    "Fear",
+    "e094f8cb24b1cdfa.webp"
+  ],
+  "Sorts|Vol": [
+    "Fly",
+    "909b559fa9bf3e56.webp"
+  ],
+  "Sorts|Forme gazeuse": [
+    "Gaseous Form",
+    "1d76ce00ab00e841.webp"
+  ],
+  "Sorts|Motif hypnotique": [
+    "Hypnotic Pattern",
+    "c30fc747306a808f.webp"
+  ],
+  "Sorts|Cercle magique": [
+    "Magic Circle",
+    "dcd1e86c9f2c6603.webp"
+  ],
+  "Sorts|Image majeure": [
+    "Major Image",
+    "da4fe2f82fa2dc7c.webp"
+  ],
+  "Sorts|Délivrance des malédictions": [
+    "Remove Curse",
+    "087395205229bb19.webp"
+  ],
+  "Sorts|Don des langues": [
+    "Tongues",
+    "590155b596903873.webp"
+  ],
+  "Sorts|Bannissement": [
+    "Banishment",
+    "d51c07a4b4766159.webp"
+  ],
+  "Sorts|Charme-monstre": [
+    "Charm Monster",
+    "1293dbeda44baa0b.webp"
+  ],
+  "Sorts|Porte dimensionnelle": [
+    "Dimension Door",
+    "6398d1d5dcd8a556.webp"
+  ],
+  "Sorts|Fléau élémentaire": [
+    "Elemental Bane",
+    "51a412fe876fe397.webp"
+  ],
+  "Sorts|Terrain hallucinatoire": [
+    "Hallucinatory Terrain",
+    "6eda4121b36bb9eb.webp"
+  ],
+  "Sorts|Tueur fantasmagorique": [
+    "Phantasmal Killer",
+    "6024977f8239f615.webp"
+  ],
+  "Sorts|Communication à distance": [
+    "Sending",
+    "590155b596903873.webp"
+  ],
+  "Capacités|Sorcier : Pacte de la Lame": [
+    "Pact of the Blade",
+    "c9220ae054bd6f04.webp"
+  ],
+  "Capacités|Malédiction du Hexblade": [
+    "Hexblade's Curse",
+    "b7a656debba37f15.webp"
+  ],
+  "Capacités|Guerrier maudit": [
+    "Hex Warrior",
+    "aef21c5c827f284b.webp"
+  ],
+  "Capacités|Magie de pacte": [
+    "Pact Magic",
+    "bc5bf102c5b79afb.webp"
+  ],
+  "Capacités|Vision du diable": [
+    "Devil's Sight",
+    "57d73deba53a1605.webp"
+  ],
+  "Capacités|Arme de pacte améliorée": [
+    "Improved Pact Weapon",
+    "69ef0b9edbd20b43.webp"
+  ],
+  "Capacités|Signe de mauvais augure": [
+    "Sign of Ill Omen",
+    "4399e14e184795d0.webp"
+  ],
+  "Capacités|Lame assoiffée": [
+    "Thirsting Blade",
+    "e9117770a6689b83.png"
+  ],
+  "Capacités|Spectre maudit": [
+    "Accursed Specter",
+    "80bf129bbc38e46c.webp"
+  ],
+  "Capacités|Inspiration bardique": [
+    "Bardic Inspiration",
+    "ac5a1dd398256b7a.webp"
+  ],
+  "Capacités|Touche-à-tout": [
+    "Jack of All Trades",
+    "154007c93a921b3a.webp"
+  ],
+  "Capacités|Langue d'argent": [
+    "Silver Tongue",
+    "ea8d19cf1f79ceac.webp"
+  ],
+  "Capacités|Paroles déstabilisantes": [
+    "Unsettling Words",
+    "d989672ef9c75886.webp"
+  ],
+  "Capacités|Magie drow": [
+    "Drow Magic",
+    "ca15432089c2fbb0.webp"
+  ],
+  "Capacités|Vision dans le noir": [
+    "Darkvision",
+    "1a674147f686befa.webp"
+  ],
+  "Capacités|Ascendance féerique": [
+    "Fey Ancestry",
+    "648ebfda462fbe64.webp"
+  ],
+  "Capacités|Lanceur de sorts aguerri": [
+    "War Caster",
+    "ff2cfd5852146f07.webp"
+  ],
+  "Capacités|Télékinésiste": [
+    "Telekinetic",
+    "21a2741e1cb85d54.webp"
+  ],
+  "Capacités|Touché par les fées": [
+    "Fey Touched",
+    "f6ca0a0e025bd446.webp"
+  ],
+  "Capacités|Musicienne formée au Lumenlid": [
+    "Lumenlid-Trained Musician",
+    "ac5a1dd398256b7a.webp"
+  ],
+  "Capacités|Loi de l'Équilibre": [
+    "Law of Equilibrium",
+    "dcd1e86c9f2c6603.webp"
+  ],
+  "Capacités|Cartographe (niveau 1)": [
+    "Cartographer (level 1)",
+    "eeb8a13174cb6b56.webp"
+  ],
+  "Capacités|Cartographe (niveau 2) : Magie cartographique": [
+    "Mapping Magic",
+    "55a395ff6fcac21d.webp"
+  ],
+  "Capacités|Cartographe (niveau 3) : Atlas supérieur": [
+    "Superior Atlas",
+    "e91b1f7b6ff4ca22.webp"
+  ],
+  "Armes|Requiem de la Reine-Morte": [
+    "",
+    "1fbb88f921137cb5.png"
+  ],
+  "Armes|La main du Reliquaire": [
+    "",
+    "f71dd839ee352428.png"
+  ],
+  "Armes|Omen, Broken Sky": [
+    "",
+    "0ec2023829cacda3.png"
+  ],
+  "Armes|Horizon Brûlée": [
+    "",
+    "60158500891bc203.png"
+  ],
+  "Armes|Caput Tauri": [
+    "",
+    "e42a2ecd33406239.png"
+  ],
+  "Armes|Balance et Entropie": [
+    "",
+    "a11961ccd3536ecb.png"
+  ],
+  "Armes|Scythe de la Lithurgie des Cendres": [
+    "",
+    "4f4c2f44b899818b.png"
+  ],
+  "Armes|Satellite du Monde Enseveli": [
+    "",
+    "3649b40c1a8454dc.png"
+  ],
+  "Armes|Rapier of the Drowned Corsair": [
+    "",
+    "139cff743263a830.png"
+  ],
+  "Équipement|Cuirasse Aurée": [
+    "",
+    "b8a01d0ad9290d2c.png"
+  ],
+  "Équipement|Hat of Refuge": [
+    "",
+    "3b3010863900f73a.png"
+  ],
+  "Équipement|Pyrrite Bracers": [
+    "",
+    "0ad9ca4dc91a9a07.png"
+  ],
+  "Équipement|Collier Anti-Magie": [
+    "",
+    "6f5a7b6b0b933376.png"
+  ],
+  "Objets|Potion of Healing": [
+    "",
+    "1637bda1963debae.png"
+  ],
+  "Objets|Potion of Regeneration": [
+    "",
+    "cbe2b54c7e75bb36.png"
+  ],
+  "Objets|Potion de l'Avant-Poste": [
+    "",
+    "dd95e7acf9ae939a.png"
+  ],
+  "Objets|Potion d'Entrées Dramatiques": [
+    "",
+    "adcd507712847dee.png"
+  ],
+  "Objets|Soft-Skin Potion": [
+    "",
+    "f0874e7e8774359a.png"
+  ],
+  "Objets|Potion de résistance à la chaleur": [
+    "",
+    "6a68483ac926f5aa.png"
+  ],
+  "Objets|Poudre de Corail Anesthésiante": [
+    "",
+    "7aa5c50afc47c1ca.png"
+  ],
+  "Objets|Bourse à Confettis Dramatiques": [
+    "",
+    "beec06dc958094d7.webp"
+  ],
+  "Objets|Interdimensional Chalk": [
+    "",
+    "b4d8615ddef1952d.png"
+  ],
+  "Objets|Bandle Scout Mushroom": [
+    "",
+    "2a02ae7ceb7d49c3.png"
+  ],
+  "Objets|Glove of Appreciation": [
+    "",
+    "2d6beb676c50833e.png"
+  ],
+  "Objets|Water-Breathing Orb": [
+    "",
+    "dced9bf36ca2ee6e.png"
+  ],
+  "Objets|Echo de Guédé Nibo": [
+    "",
+    "e4c97442a89cc67d.png"
+  ],
+  "Objets|Scry Totem": [
+    "",
+    "4c7bcd60a38d6fb8.png"
+  ],
+  "Objets|Magic Mustache": [
+    "",
+    "14f64ab944b8d244.png"
+  ],
+  "Objets|Masque Voile-Peste": [
+    "",
+    "550cb923f27734d3.png"
+  ],
+  "Objets|Pendentif du petit ronron": [
+    "",
+    "a1a7a6d42ae00c1d.png"
+  ],
+  "Objets|Fragment of Avarice's True Name (Flesh)": [
+    "",
+    "f722a9e3515072cc.png"
+  ],
+  "Objets|Sovereign Glue": [
+    "",
+    "7c886561e27403d7.png"
+  ],
+  "Objets|Botte d'aller faire un tour": [
+    "",
+    "4e350ce14effdb09.png"
+  ],
+  "Objets|Cuvée Lathandre": [
+    "",
+    "893e65812f4c414c.png"
+  ],
+  "Objets|Bocaux hermétiques de rations": [
+    "",
+    "4adbfd50883ff9c0.png"
+  ],
+  "Objets|Carte annotée de la Mer d'Émeraude": [
+    "",
+    "6f1808d7ce20a0cf.png"
+  ],
+  "Objets|Chevalière d'Or de Keras Tauroc": [
+    "",
+    "eca6ea428f79d7c6.png"
+  ],
+  "Objets|Médaille de Guerre de la Veyra": [
+    "",
+    "707a6beaf8c66934.webp"
+  ],
+  "Objets|Masque en papier mâché de Jane": [
+    "",
+    "9096b46f8925375c.png"
+  ],
+  "Objets|Masque d'Oni Gris du Tribunal": [
+    "",
+    "9096b46f8925375c.png"
+  ],
+  "Objets|Masque d'apparat Noir & Or": [
+    "",
+    "9096b46f8925375c.png"
+  ],
+  "Objets|Harnais de salamandre": [
+    "",
+    "80c6e70cf53ccdd6.png"
+  ],
+  "Objets|Boussole": [
+    "",
+    "48914faa6c4b8f32.png"
+  ],
+  "Objets|Pinceau du faussaire": [
+    "",
+    "441fa0ccb4333d77.png"
+  ],
+  "Objets|Bracelet de Cuivre": [
+    "",
+    "0ad9ca4dc91a9a07.png"
+  ],
+  "Objets|Miroir en acier poli": [
+    "",
+    "ac4d2e20ea403166.png"
+  ],
+  "Objets|Thieves' Tools": [
+    "",
+    "508ea31a783238e9.png"
+  ],
+  "Objets|Rope, Hempen (50 feet)": [
+    "",
+    "52f6a29f37b8ad45.png"
+  ],
+  "Objets|Tent": [
+    "",
+    "d9ea880a8f44694b.png"
+  ],
+  "Objets|Bedroll": [
+    "",
+    "c5f2ca2fc2adc3c4.webp"
+  ],
+  "Objets|Mess Kit": [
+    "",
+    "fc0c94c5920581bc.png"
+  ],
+  "Objets|Waterskin": [
+    "",
+    "646c01ab054167a9.png"
+  ],
+  "Objets|Soap": [
+    "",
+    "5973c2c7ba6196d7.png"
+  ],
+  "Objets|Perfume (vial)": [
+    "",
+    "cbe2b54c7e75bb36.png"
+  ],
+  "Sorts|Lame retentissante": [
+    "Booming Blade",
+    "e063594de3b3d4e8.webp"
+  ],
+  "Sorts|Rafale": [
+    "Gust",
+    "7b45672678658669.webp"
+  ],
+  "Sorts|Projectile magique": [
+    "Magic Missile",
+    "0fae14326407d190.webp"
+  ],
+  "Sorts|Shadow Double": [
+    "",
+    "d0cfea000bcca4bb.webp"
+  ],
+  "Sorts|Aspersion acide": [
+    "Acid Splash",
+    "036b621c8536aa88.webp"
+  ],
+  "Sorts|Contrôle des flammes": [
+    "Control Flames",
+    "30c8320069a65f7f.webp"
+  ],
+  "Sorts|Élémentalisme": [
+    "Elementalism",
+    "8462a162aef11fde.webp"
+  ],
+  "Sorts|Trait de feu": [
+    "Fire Bolt",
+    "9a5d562b445e320f.webp"
+  ],
+  "Sorts|Façonnage de la terre": [
+    "Mold Earth",
+    "299500ddf153b29f.webp"
+  ],
+  "Sorts|Rayon de givre": [
+    "Ray of Frost",
+    "19d04eba854836d9.webp"
+  ],
+  "Sorts|Façonnage de l'eau": [
+    "Shape Water",
+    "48dd5c6608420c7b.webp"
+  ],
+  "Sorts|Poigne électrique": [
+    "Shocking Grasp",
+    "11aecdb9267aead0.webp"
+  ],
+  "Sorts|Absorption des éléments": [
+    "Absorb Elements",
+    "ec6dc775f4e62093.webp"
+  ],
+  "Sorts|Alarme": [
+    "Alarm",
+    "daf23498d939ac18.webp"
+  ],
+  "Sorts|Mains brûlantes": [
+    "Burning Hands",
+    "30c8320069a65f7f.webp"
+  ],
+  "Sorts|Catapulte": [
+    "Catapult",
+    "21a2741e1cb85d54.webp"
+  ],
+  "Sorts|Orbe chromatique": [
+    "Chromatic Orb",
+    "8e9f406708428fd6.webp"
+  ],
+  "Sorts|Simulacre de vie": [
+    "False Life",
+    "c3dcf0643f5e0e9f.webp"
+  ],
+  "Sorts|Appel de familier": [
+    "Find Familiar",
+    "d32a630437f5f567.webp"
+  ],
+  "Sorts|Nappe de brouillard": [
+    "Fog Cloud",
+    "e20d8bd37c10c003.webp"
+  ],
+  "Sorts|Graisse": [
+    "Grease",
+    "29b6cf03cbdb6739.webp"
+  ],
+  "Sorts|Couteau de glace": [
+    "Ice Knife",
+    "ca541a4f8c8c2cc6.webp"
+  ],
+  "Sorts|Saut": [
+    "Jump",
+    "10ed2663c6b46c2c.webp"
+  ],
+  "Sorts|Armure du mage": [
+    "Mage Armor",
+    "d4424428b7ceb943.webp"
+  ],
+  "Sorts|Rayon empoisonné": [
+    "Ray of Sickness",
+    "a08ee20761b46b20.webp"
+  ],
+  "Sorts|Disque flottant de Tenser": [
+    "Tenser's Floating Disk",
+    "a95be1ba12f5ffb5.webp"
+  ],
+  "Sorts|Brûlure d'Aganazzar": [
+    "Aganazzar's Scorcher",
+    "947baac70405f86c.webp"
+  ],
+  "Sorts|Verrou magique": [
+    "Arcane Lock",
+    "b19b3a62f428b1fd.webp"
+  ],
+  "Sorts|Augure": [
+    "Augury",
+    "521ae622053e671a.webp"
+  ],
+  "Sorts|Flamme éternelle": [
+    "Continual Flame",
+    "9a5d562b445e320f.webp"
+  ],
+  "Sorts|Vision dans le noir": [
+    "Darkvision",
+    "125689b09f3075d5.webp"
+  ],
+  "Sorts|Souffle du dragon": [
+    "Dragon's Breath",
+    "42f90824af072c0e.webp"
+  ],
+  "Sorts|Diable de poussière": [
+    "Dust Devil",
+    "bc43c249bad7e18a.webp"
+  ],
+  "Sorts|Sphère de feu": [
+    "Flaming Sphere",
+    "e99b4115ac3e88c0.webp"
+  ],
+  "Sorts|Repos paisible": [
+    "Gentle Repose",
+    "2c3482eba0e8daec.webp"
+  ],
+  "Sorts|Bourrasque": [
+    "Gust of Wind",
+    "7b45672678658669.webp"
+  ],
+  "Sorts|Lévitation": [
+    "Levitate",
+    "a95be1ba12f5ffb5.webp"
+  ],
+  "Sorts|Arme magique": [
+    "Magic Weapon",
+    "1a7e480fb3ea555d.webp"
+  ],
+  "Sorts|Poigne de terre de Maximilien": [
+    "Maximilian's Earthen Grasp",
+    "08aebf903944162c.webp"
+  ],
+  "Sorts|Flèche acide de Melf": [
+    "Melf's Acid Arrow",
+    "cb8ccc5cdfcfecd3.webp"
+  ],
+  "Sorts|Aura magique de Nystul": [
+    "Nystul's Magic Aura",
+    "55a395ff6fcac21d.webp"
+  ],
+  "Sorts|Corde enchantée": [
+    "Rope Trick",
+    "6398d1d5dcd8a556.webp"
+  ],
+  "Sorts|Rayon ardent": [
+    "Scorching Ray",
+    "947baac70405f86c.webp"
+  ],
+  "Sorts|Nuée de boules de neige de Snilloc": [
+    "Snilloc's Snowball Swarm",
+    "c085836a7ca8f06b.webp"
+  ],
+  "Sorts|Toile d'araignée": [
+    "Web",
+    "fdc04b5a8e537c86.webp"
+  ],
+  "Capacités|Attaque sournoise": [
+    "Sneak Attack",
+    "785e9abc88cefc32.webp"
+  ],
+  "Capacités|Frappe sournoise": [
+    "Cunning Strike",
+    "46ca98e5bfe5bb6b.webp"
+  ],
+  "Capacités|Action rusée": [
+    "Cunning Action",
+    "d2953a63d66666c2.webp"
+  ],
+  "Capacités|Visée stable": [
+    "Steady Aim",
+    "e966614ef286a10b.webp"
+  ],
+  "Capacités|Esquive instinctive": [
+    "Uncanny Dodge",
+    "dfd631ae2ca33e08.webp"
+  ],
+  "Capacités|Dérobade": [
+    "Evasion",
+    "4781162be8711a16.webp"
+  ],
+  "Capacités|Talent fiable": [
+    "Reliable Talent",
+    "811714efff365158.webp"
+  ],
+  "Capacités|Expertise": [
+    "Expertise",
+    "a83cdc1196508f07.webp"
+  ],
+  "Capacités|Frappe sournoise améliorée": [
+    "Improved Cunning Strike",
+    "785e9abc88cefc32.webp"
+  ],
+  "Capacités|Maîtrise des armes": [
+    "Weapon Mastery",
+    "ddec1971f8011ce8.webp"
+  ],
+  "Capacités|Magie de la Main du mage": [
+    "Mage Hand Legerdemain",
+    "2daa48417cc8302a.webp"
+  ],
+  "Capacités|Embuscade magique": [
+    "Magical Ambush",
+    "743ab28128a4f94f.webp"
+  ],
+  "Capacités|Argot des voleurs": [
+    "Thieves' Cant",
+    "9a7519879744d338.webp"
+  ],
+  "Capacités|Touché par l'ombre": [
+    "Shadow Touched",
+    "1dfcdaf6bd171674.webp"
+  ],
+  "Capacités|Alerte": [
+    "Alert",
+    "c19a52f7708729de.webp"
+  ],
+  "Capacités|Polyvalence": [
+    "Skill Versatility",
+    "a83cdc1196508f07.webp"
+  ],
+  "Armes|Arc des Scories": [
+    "",
+    "3a6aabb46208ff77.png"
+  ],
+  "Armes|Croc du Gentleman": [
+    "",
+    "1fbb88f921137cb5.png"
+  ],
+  "Armes|Ruin, Hollow Reign": [
+    "",
+    "0ec2023829cacda3.png"
+  ],
+  "Armes|Flame Tongue Dagger": [
+    "",
+    "203de6a930fea36c.png"
+  ],
+  "Armes|Dagger of Venom": [
+    "",
+    "3666abf6fc22ed83.png"
+  ],
+  "Armes|Dagger of Absorption": [
+    "",
+    "dd7c012840f5c041.png"
+  ],
+  "Armes|Attaque à mains nues": [
+    "",
+    "950edd45603f1916.webp"
+  ],
+  "Armes|Attaque sournoise": [
+    "",
+    "785e9abc88cefc32.webp"
+  ],
+  "Équipement|Shadow-Cat Armor": [
+    "",
+    "7eb6e7913125bc02.png"
+  ],
+  "Équipement|Lathander's Relic": [
+    "",
+    "f3591781244a929e.png"
+  ],
+  "Équipement|Chaîne du Serpent de Fer": [
+    "",
+    "481a885619cc3692.png"
+  ],
+  "Équipement|Flèches Brasier": [
+    "",
+    "977eaee963df2368.png"
+  ],
+  "Équipement|Pickpocket l'Impératrice": [
+    "",
+    "88d125be25cd8751.png"
+  ],
+  "Objets|Potion of Flying": [
+    "",
+    "0a00704f0c52653e.png"
+  ],
+  "Objets|Potion de Reptation": [
+    "",
+    "869a5f2fb149e010.png"
+  ],
+  "Objets|Parchemin d'Invisibilité Supérieure": [
+    "",
+    "fa0b97e21f731e9d.png"
+  ],
+  "Objets|Parchemin de dissipation de la magie": [
+    "",
+    "fd4768d071974dbe.png"
+  ],
+  "Objets|Parchemin de restauration mineur": [
+    "",
+    "a82c85dcccbcf7e3.png"
+  ],
+  "Objets|Grimoire de Glyphe de Garde": [
+    "",
+    "b25fc354fd3b0554.png"
+  ],
+  "Objets|Sceau de silence portatif": [
+    "",
+    "2e6c8ef3d7b7f44c.png"
+  ],
+  "Objets|Pickpocket l'Impératrice": [
+    "",
+    "88d125be25cd8751.png"
+  ],
+  "Objets|Chaîne du Serpent de Fer": [
+    "",
+    "481a885619cc3692.png"
+  ],
+  "Objets|L'Étreinte de la Veuve": [
+    "",
+    "93b0fe06c3cfd3f1.webp"
+  ],
+  "Objets|Sending Stones": [
+    "",
+    "31760abfa4a38d8e.png"
+  ],
+  "Objets|Flèches Brasier": [
+    "",
+    "977eaee963df2368.png"
+  ],
+  "Objets|Arrows": [
+    "",
+    "ece6bd20ef780553.png"
+  ],
+  "Objets|Charge de Brèche Alchimique": [
+    "",
+    "4865450116c23094.png"
+  ],
+  "Objets|Orbe de Vision Distante": [
+    "",
+    "50123ccd3139698c.png"
+  ],
+  "Objets|Huile d'anguille électrique": [
+    "",
+    "7c886561e27403d7.png"
+  ],
+  "Objets|Huile de Scorpion Noir": [
+    "",
+    "209165fbdc36029c.png"
+  ],
+  "Objets|Bag of Holding": [
+    "",
+    "dc11bd0f3cc3b819.webp"
+  ],
+  "Objets|Fragment of Avarice's True Name (Blasphemy)": [
+    "",
+    "f722a9e3515072cc.png"
+  ],
+  "Objets|Boussole des Écumes": [
+    "",
+    "6f1808d7ce20a0cf.png"
+  ],
+  "Objets|Herbe de faille séchée": [
+    "",
+    "fea044cea6331c5f.png"
+  ],
+  "Objets|Lanterne des Profondeurs": [
+    "",
+    "81c8bc0d54b0c6d3.png"
+  ],
+  "Objets|Poudre de Diamant": [
+    "",
+    "3124634f80ace62a.png"
+  ],
+  "Objets|Potion jaune étrange": [
+    "",
+    "edc74235d43cf6ee.png"
+  ],
+  "Objets|Deuil-de-Mai": [
+    "",
+    "fea044cea6331c5f.png"
+  ],
+  "Objets|Répulsif d'insecte": [
+    "",
+    "940f9be96336128c.png"
+  ],
+  "Objets|Dé pipé": [
+    "",
+    "4df962827ae731c4.png"
+  ],
+  "Objets|Dé en os de poisson": [
+    "",
+    "c7a4ee46b8490708.png"
+  ],
+  "Objets|Jeu de 54 cartes usé": [
+    "",
+    "5d6730b22f53b14b.png"
+  ],
+  "Objets|Gemme rouge grenat": [
+    "",
+    "2b46a16c2bc5a9f5.png"
+  ],
+  "Objets|Statuette en jade": [
+    "",
+    "4c7bcd60a38d6fb8.png"
+  ],
+  "Objets|Plume de Roc": [
+    "",
+    "c4d5473703ad08b8.png"
+  ],
+  "Objets|Broche en or clan Anadori": [
+    "",
+    "99ac7889d4ef7d27.webp"
+  ],
+  "Objets|Clochette de seuil": [
+    "",
+    "f104ed01eba651f0.png"
+  ],
+  "Objets|Cape huilée": [
+    "",
+    "b12fa3d2339a2b19.png"
+  ],
+  "Objets|Bandes de cuir de réparation": [
+    "",
+    "01374d8323352c09.png"
+  ],
+  "Objets|Hache étrange": [
+    "",
+    "d99817e37d794e8a.png"
+  ],
+  "Objets|Veste Peau de Soleil": [
+    "",
+    "a09c50420da1a81f.png"
+  ],
+  "Objets|Masque coupe-sable": [
+    "",
+    "9096b46f8925375c.png"
+  ],
+  "Objets|Masque pourri de Philippa": [
+    "",
+    "9096b46f8925375c.png"
+  ],
+  "Objets|Uniforme de cérémonie Ordre de la Racine": [
+    "",
+    "01caae4e6c9f7881.png"
+  ],
+  "Objets|Armure légère de cérémonie à motifs d'écorce": [
+    "",
+    "9472b00ba6e876c5.png"
+  ],
+  "Objets|Symbole de culte en pierre gravée": [
+    "",
+    "6643e5c63bdde78c.png"
+  ],
+  "Objets|Grappling Hook": [
+    "",
+    "52f6a29f37b8ad45.png"
+  ],
+  "Objets|Torch": [
+    "",
+    "44ed8bb345fccd78.png"
+  ],
+  "Objets|Tente 2 places": [
+    "",
+    "4adbfd50883ff9c0.png"
+  ],
+  "Sorts|Assistance": [
+    "Guidance",
+    "521ae622053e671a.webp"
+  ],
+  "Sorts|Druidisme": [
+    "Druidcraft",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Sorts|Création ou destruction d'eau": [
+    "Create or Destroy Water",
+    "48dd5c6608420c7b.webp"
+  ],
+  "Sorts|Détection du poison et des maladies": [
+    "Detect Poison and Disease",
+    "a08ee20761b46b20.webp"
+  ],
+  "Sorts|Enchevêtrement": [
+    "Entangle",
+    "abd63a2ec926ed64.webp"
+  ],
+  "Sorts|Baies nourricières": [
+    "Goodberry",
+    "1433b11ba314d4a8.webp"
+  ],
+  "Sorts|Purification de nourriture et d'eau": [
+    "Purify Food and Drink",
+    "1433b11ba314d4a8.webp"
+  ],
+  "Sorts|Passage sans trace": [
+    "Pass without Trace",
+    "f76f61f2dd420545.webp"
+  ],
+  "Sorts|Peau d'écorce": [
+    "Barkskin",
+    "a06e05ff81e4bb34.webp"
+  ],
+  "Sorts|Sens animal": [
+    "Beast Sense",
+    "7dfcc8f059b96771.webp"
+  ],
+  "Sorts|Détection des pièges": [
+    "Find Traps",
+    "c52560ab45d7f86b.webp"
+  ],
+  "Sorts|Lame de feu": [
+    "Flame Blade",
+    "2a242155c482f839.webp"
+  ],
+  "Sorts|Rayon de lune": [
+    "Moonbeam",
+    "bbd9540ecf5ab0b8.webp"
+  ],
+  "Sorts|Protection contre le poison": [
+    "Protection from Poison",
+    "7a5e15ee7be6573c.webp"
+  ],
+  "Sorts|Croissance d'épines": [
+    "Spike Growth",
+    "720e1a88b373cd74.webp"
+  ],
+  "Sorts|Convocation de bête": [
+    "Summon Beast",
+    "4e1a9da4bdcddc2d.webp"
+  ],
+  "Sorts|Appel de la foudre": [
+    "Call Lightning",
+    "e4ecc70ceeec3b72.webp"
+  ],
+  "Sorts|Invocation d'animaux": [
+    "Conjure Animals",
+    "4e1a9da4bdcddc2d.webp"
+  ],
+  "Sorts|Retour à la vie": [
+    "Revivify",
+    "2bdc32c74469c075.webp"
+  ],
+  "Sorts|Boule de feu": [
+    "Fireball",
+    "a8c2eee1966489dd.webp"
+  ],
+  "Sorts|Mot de guérison de groupe": [
+    "Mass Healing Word",
+    "d560d4f97b11fb45.webp"
+  ],
+  "Sorts|Aura de vitalité": [
+    "Aura of Vitality",
+    "24dbe44bf92d5a7d.webp"
+  ],
+  "Sorts|Lumière du jour": [
+    "Daylight",
+    "a7c2784e97cb054d.webp"
+  ],
+  "Sorts|Arme élémentaire": [
+    "Elemental Weapon",
+    "0cac0bc65f60991c.webp"
+  ],
+  "Sorts|Mort simulée": [
+    "Feign Death",
+    "c7e94795b4abc531.webp"
+  ],
+  "Sorts|Fusion dans la pierre": [
+    "Meld into Stone",
+    "b6ff7e87120113b1.webp"
+  ],
+  "Sorts|Croissance végétale": [
+    "Plant Growth",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Sorts|Protection contre l'énergie": [
+    "Protection from Energy",
+    "7cc2155fa2635ac4.webp"
+  ],
+  "Sorts|Tempête de neige": [
+    "Sleet Storm",
+    "12ba9084b9a02e1d.webp"
+  ],
+  "Sorts|Communication avec les plantes": [
+    "Speak with Plants",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Sorts|Convocation de fée": [
+    "Summon Fey",
+    "79f050b17bb1542e.webp"
+  ],
+  "Sorts|Respiration aquatique": [
+    "Water Breathing",
+    "0503478ff8604e64.webp"
+  ],
+  "Sorts|Marche sur l'onde": [
+    "Water Walk",
+    "0503478ff8604e64.webp"
+  ],
+  "Sorts|Mur de vent": [
+    "Wind Wall",
+    "7b45672678658669.webp"
+  ],
+  "Sorts|Métamorphose": [
+    "Polymorph",
+    "d3a23d0a81d9f95e.webp"
+  ],
+  "Sorts|Confusion": [
+    "Confusion",
+    "13c939ecf0fddfe9.webp"
+  ],
+  "Sorts|Invocation d'élémentaires mineurs": [
+    "Conjure Minor Elementals",
+    "bc3064a56e9e18ca.webp"
+  ],
+  "Sorts|Invocation d'êtres sylvestres": [
+    "Conjure Woodland Beings",
+    "6597b26fd0ea34e4.webp"
+  ],
+  "Sorts|Contrôle de l'eau": [
+    "Control Water",
+    "48dd5c6608420c7b.webp"
+  ],
+  "Sorts|Divination": [
+    "Divination",
+    "521ae622053e671a.webp"
+  ],
+  "Sorts|Domination de bête": [
+    "Dominate Beast",
+    "7dfcc8f059b96771.webp"
+  ],
+  "Sorts|Bouclier de feu": [
+    "Fire Shield",
+    "4ba533fc8f2b25c4.webp"
+  ],
+  "Sorts|Fontaine de clair de lune": [
+    "Fount of Moonlight",
+    "bbd9540ecf5ab0b8.webp"
+  ],
+  "Sorts|Liberté de mouvement": [
+    "Freedom of Movement",
+    "cb711c59ded8072d.webp"
+  ],
+  "Sorts|Insecte géant": [
+    "Giant Insect",
+    "71317c93e5630493.webp"
+  ],
+  "Sorts|Liane avide": [
+    "Grasping Vine",
+    "15491d463341935f.webp"
+  ],
+  "Sorts|Tempête de grêle": [
+    "Ice Storm",
+    "c085836a7ca8f06b.webp"
+  ],
+  "Sorts|Localisation de créature": [
+    "Locate Creature",
+    "55a395ff6fcac21d.webp"
+  ],
+  "Sorts|Façonnage de la pierre": [
+    "Stone Shape",
+    "299500ddf153b29f.webp"
+  ],
+  "Sorts|Peau de pierre": [
+    "Stoneskin",
+    "b6ff7e87120113b1.webp"
+  ],
+  "Sorts|Convocation d'élémentaire": [
+    "Summon Elemental",
+    "cad5da5cec76b655.webp"
+  ],
+  "Sorts|Mur de feu": [
+    "Wall of Fire",
+    "b0066db45c4ae3c5.webp"
+  ],
+  "Sorts|Voyage par les arbres": [
+    "Tree Stride",
+    "e60b889ccf1e02c3.webp"
+  ],
+  "Sorts|Colonne de flamme": [
+    "Flame Strike",
+    "340783158f5243e6.webp"
+  ],
+  "Sorts|Restauration supérieure": [
+    "Greater Restoration",
+    "2282e88b97a41a8f.webp"
+  ],
+  "Sorts|Quête": [
+    "Geas",
+    "67b1d7d22b0d4bbf.webp"
+  ],
+  "Sorts|Scrutation": [
+    "Scrying",
+    "c19a52f7708729de.webp"
+  ],
+  "Sorts|Barrière antivie": [
+    "Antilife Shell",
+    "ae5af07cc59b69f2.webp"
+  ],
+  "Sorts|Éveil": [
+    "Awaken",
+    "5b51b435e81d1afb.webp"
+  ],
+  "Sorts|Communion avec la nature": [
+    "Commune with Nature",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Sorts|Cône de froid": [
+    "Cone of Cold",
+    "2e37c9517556b499.webp"
+  ],
+  "Sorts|Invocation d'élémentaire": [
+    "Conjure Elemental",
+    "cad5da5cec76b655.webp"
+  ],
+  "Sorts|Contagion": [
+    "Contagion",
+    "dbe8dfe98f74a71f.webp"
+  ],
+  "Sorts|Fléau d'insectes": [
+    "Insect Plague",
+    "71317c93e5630493.webp"
+  ],
+  "Sorts|Soins de groupe": [
+    "Mass Cure Wounds",
+    "24dbe44bf92d5a7d.webp"
+  ],
+  "Sorts|Contrat planaire": [
+    "Planar Binding",
+    "4de73e1bdb2a070b.webp"
+  ],
+  "Sorts|Réincarnation": [
+    "Reincarnate",
+    "2bdc32c74469c075.webp"
+  ],
+  "Sorts|Mur de pierre": [
+    "Wall of Stone",
+    "299500ddf153b29f.webp"
+  ],
+  "Sorts|Guérison": [
+    "Heal",
+    "9ab3bfe7768cc600.webp"
+  ],
+  "Sorts|Invocation de Miren": [
+    "Conjure Fey",
+    "c776728c082c439f.webp"
+  ],
+  "Sorts|Orientation": [
+    "Find the Path",
+    "521ae622053e671a.webp"
+  ],
+  "Sorts|Pétrification": [
+    "Flesh to Stone",
+    "f946cd06a0ecfe77.webp"
+  ],
+  "Sorts|Festin des héros": [
+    "Heroes' Feast",
+    "031da957837f20bb.webp"
+  ],
+  "Sorts|Glissement de terrain": [
+    "Move Earth",
+    "299500ddf153b29f.webp"
+  ],
+  "Sorts|Rayon de soleil": [
+    "Sunbeam",
+    "6c0cdc887b06dc47.webp"
+  ],
+  "Sorts|Voyage par les plantes": [
+    "Transport via Plants",
+    "e60b889ccf1e02c3.webp"
+  ],
+  "Sorts|Mur d'épines": [
+    "Wall of Thorns",
+    "711dc08c29ece2c4.webp"
+  ],
+  "Sorts|Marche sur le vent": [
+    "Wind Walk",
+    "0503478ff8604e64.webp"
+  ],
+  "Sorts|Création de flammes": [
+    "Produce Flame",
+    "bccd69248c1298ad.webp"
+  ],
+  "Sorts|Résistance": [
+    "Resistance",
+    "ff0f77ba3d3e7999.webp"
+  ],
+  "Sorts|Gourdin magique": [
+    "Shillelagh",
+    "4d1a79207750c4de.webp"
+  ],
+  "Sorts|Stabilisation": [
+    "Spare the Dying",
+    "2c3482eba0e8daec.webp"
+  ],
+  "Sorts|Lien bestial": [
+    "Beast Bond",
+    "323d5aa72b0199d5.webp"
+  ],
+  "Sorts|Cérémonie": [
+    "Ceremony",
+    "dcd1e86c9f2c6603.webp"
+  ],
+  "Sorts|Éruption de terre": [
+    "Erupting Earth",
+    "299500ddf153b29f.webp"
+  ],
+  "Sorts|Flèches enflammées": [
+    "Flame Arrows",
+    "2ad5bf673d43662a.webp"
+  ],
+  "Sorts|Raz-de-marée": [
+    "Tidal Wave",
+    "28e41ea453b8b9f9.webp"
+  ],
+  "Sorts|Mur d'eau": [
+    "Wall of Water",
+    "2cbc307429112182.webp"
+  ],
+  "Sorts|Sphère aqueuse": [
+    "Watery Sphere",
+    "efa95cfc82ab7faf.webp"
+  ],
+  "Sorts|Contrôle des vents": [
+    "Control Winds",
+    "0503478ff8604e64.webp"
+  ],
+  "Sorts|Liberté des vents": [
+    "Freedom of the Winds",
+    "0503478ff8604e64.webp"
+  ],
+  "Sorts|Maelström": [
+    "Maelstrom",
+    "5677ef34ea1d075c.webp"
+  ],
+  "Sorts|Transmutation de la roche": [
+    "Transmute Rock",
+    "b6ff7e87120113b1.webp"
+  ],
+  "Sorts|Os de la terre": [
+    "Bones of the Earth",
+    "1a3a6d848e9cc582.webp"
+  ],
+  "Sorts|Investiture de flammes": [
+    "Investiture of Flame",
+    "403d18d060effce5.webp"
+  ],
+  "Sorts|Investiture de glace": [
+    "Investiture of Ice",
+    "cfeeae47fb4e87a8.webp"
+  ],
+  "Sorts|Investiture de pierre": [
+    "Investiture of Stone",
+    "f1a9d62d39e49b03.webp"
+  ],
+  "Sorts|Investiture de vent": [
+    "Investiture of Wind",
+    "3b9a87a5e532a9c2.webp"
+  ],
+  "Sorts|Protection primordiale": [
+    "Primordial Ward",
+    "3ad562c81a929d6a.webp"
+  ],
+  "Capacités|Forme sauvage": [
+    "Wild Shape",
+    "4280350ed85ca164.webp"
+  ],
+  "Capacités|Compagnon sauvage": [
+    "Wild Companion",
+    "bbe75809398d922d.webp"
+  ],
+  "Capacités|Résurgence sauvage": [
+    "Wild Resurgence",
+    "2886d8f344f0bad9.webp"
+  ],
+  "Capacités|Fureur élémentaire": [
+    "Elemental Fury",
+    "8462a162aef11fde.webp"
+  ],
+  "Capacités|Ordre primordial : Magicien": [
+    "Primal Order: Magician",
+    "521ae622053e671a.webp"
+  ],
+  "Capacités|Druidique": [
+    "Druidic",
+    "99712e6b1fa30d45.webp"
+  ],
+  "Capacités|Cercle de la Chouette": [
+    "Circle of Owl",
+    "e5454aa2c6617e25.webp"
+  ],
+  "Capacités|Yeux de chouette": [
+    "Owl's Eyes",
+    "1a674147f686befa.webp"
+  ],
+  "Capacités|Murmures du lien": [
+    "Whispers of the Bond",
+    "7dbfdbe4618a4b31.webp"
+  ],
+  "Capacités|Hikari, l'Esprit éveillé": [
+    "Hikari, the Waking Spirit",
+    "8922e3959f57af54.webp"
+  ],
+  "Capacités|Seiran, l'Esprit enveloppant": [
+    "Seiran, the Enfolding Spirit",
+    "75b5caf685f4aae0.webp"
+  ],
+  "Capacités|Lignée des elfes des bois": [
+    "Wood Elf Lineage",
+    "08d4e6261b2f56c7.webp"
+  ],
+  "Capacités|Sens aiguisés": [
+    "Keen Senses",
+    "c19a52f7708729de.webp"
+  ],
+  "Capacités|Transe": [
+    "Trance",
+    "1aa50b5454f92edd.webp"
+  ],
+  "Capacités|Observateur": [
+    "Observant",
+    "c52560ab45d7f86b.webp"
+  ],
+  "Armes|Fukuro Kaen": [
+    "",
+    "6751cc510450a4c4.png"
+  ],
+  "Armes|Dague d'Honnêteté": [
+    "",
+    "a11961ccd3536ecb.png"
+  ],
+  "Armes|Bâton de l'Assistant": [
+    "",
+    "823a2d82d2ca59fa.png"
+  ],
+  "Équipement|Delegate's Plumage": [
+    "",
+    "0047910643e6b85f.png"
+  ],
+  "Équipement|Shield, +1": [
+    "",
+    "3fbf4cabd9c7621e.png"
+  ],
+  "Équipement|Pierres de communication": [
+    "",
+    "31760abfa4a38d8e.png"
+  ],
+  "Objets|Potion of Healing (Greater)": [
+    "",
+    "ff8565e384a4dddf.png"
+  ],
+  "Objets|Potion of Poison": [
+    "",
+    "f4ab80b304118d6c.png"
+  ],
+  "Objets|Carte au trésor de Fennick": [
+    "",
+    "6f1808d7ce20a0cf.png"
+  ],
+  "Objets|Carte des chemins de contrebandiers": [
+    "",
+    "137195aac2c1502f.png"
+  ],
+  "Objets|Fiole de Terre Natale": [
+    "",
+    "ae795083f3db5ba1.png"
+  ],
+  "Objets|Sifflet d'Os": [
+    "",
+    "9317a112495f1a29.png"
+  ],
+  "Objets|Hooded Lantern": [
+    "",
+    "81c8bc0d54b0c6d3.png"
+  ],
+  "Objets|Rations": [
+    "",
+    "4adbfd50883ff9c0.png"
+  ],
+  "Objets|Disguise Kit": [
+    "",
+    "14f64ab944b8d244.png"
+  ],
+  "Objets|Fine Clothes": [
+    "",
+    "a09c50420da1a81f.png"
+  ],
+  "Objets|Spyglass": [
+    "",
+    "fbc714bfea5fc55a.png"
+  ]
+}
+    const clean = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+    const lookup=new Map(), gear=['Armes','Équipement','Objets'], all=['Sorts','Capacités',...gear]
+    const categories={s:['Sorts'],f:['Capacités'],w:gear,i:['Objets','Équipement','Armes']}
+    for(const [key,[en]] of Object.entries(entries)){
+      const [cat,name]=key.split('|')
+      if(en)lookup.set(cat+'|'+clean(en),key)
+      lookup.set(cat+'|'+clean(name),key)
+    }
+    for(const [a,b] of [['Inspiration bardique (d6)','Inspiration bardique'],["Malédiction d'Hexblade",'Malédiction du Hexblade'],["Jauge d'âme (Hikari)","Hikari, l'Esprit éveillé"]])lookup.set('Capacités|'+clean(a),'Capacités|'+b)
+    function identify(name,type){
+      const n=clean(name)
+      for(const cat of categories[type]||all){
+        const k=lookup.get(cat+'|'+n)
+        if(k)return k
+      }
+      // New inventory names can reuse an existing family illustration.
+      if(type==='i'||type==='w'){
+        const family=[[/^(potion|elixir)/,'Potion of Healing'],[/^(dagger|dague)/,"Dague d'Honnêteté"],[/^(staff|baton)/,'Fukuro Kaen'],[/^(scroll|parchemin)/,"Parchemin de dissipation de la magie"],[/^(shield|bouclier)/,'Shield, +1'],[/^(arrows|fleches)/,'Arrows']]
+        const match=family.find(([rx])=>rx.test(n))
+        if(match)for(const cat of gear){const k=lookup.get(cat+'|'+clean(match[1]));if(k)return k}
+      }
+    }
+    function art(k){
+      if(!k)return
+      const img=new Image()
+      img.alt='';img.className='lex-art'+(gear.includes(k.split('|')[0])?' gear':'')
+      img.dataset.lexKey=k
+      img.onerror=()=>img.remove()
+      img.src='img/vignettes/'+entries[k][1]
+      return img
+    }
+    return function decorate(container,source){
+      const tooltip=container.matches('.lp-tip')
+      if(!tooltip)for(const h of container.querySelectorAll('.lp-spellplain .lp-sname')){
+        const name=h.querySelector('.lp-cardtitle b')?.textContent
+        const type=(h.dataset.tip||h.closest('[data-tip]')?.dataset.tip||'').split('|')[0]
+        const img=art(identify(name,type))
+        if(!img)continue
+        const tags=[...h.querySelectorAll('.lp-cardtype>span')].filter(el=>el.childElementCount||el.textContent.trim())
+        const reserve=h.closest('.lp-itemcard')?25:tags.reduce((a,t)=>a+(t.querySelector('.lp-casttime')?49:19),2)
+        h.style.setProperty('--space',reserve+'px');h.prepend(img)
+      }
+      for(const d of tooltip?[container]:container.querySelectorAll('.lp-pop')){
+        const title=d.querySelector('h3')
+        if(!title||title.parentElement!==d)continue
+        const type=tooltip?source?.dataset.tip?.split('|')[0]:view.popsp?'s':view.popdetail?.split('|')[0]
+        const key=source?.querySelector('.lex-art')?.dataset.lexKey
+        const img=art(key||identify(title.textContent,type))
+        if(img)title.before(img)
+      }
+    }
+  })()
+
   function showTip(el) {
     const t = document.querySelector('body > .lp-tip') || root.querySelector('.lp-tip'); if (!t) return; const h = tipHtml(el.dataset.tip); if (!h) return hideTip();
-    t.innerHTML = h; t.classList.add('on'); if(t.parentNode!==document.body)document.body.appendChild(t);
+    t.innerHTML = h; decorateCards(t,el); t.classList.add('on'); if(t.parentNode!==document.body)document.body.appendChild(t);
     const r = el.getBoundingClientRect(), tw = t.offsetWidth, th = t.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
     let x = Math.min(Math.max(8, r.left), vw - tw - 8), y = r.bottom + 8; if (y + th > vh - 8) y = Math.max(8, r.top - th - 8);
     t.style.left = x + 'px'; t.style.top = y + 'px';
@@ -1746,6 +3618,7 @@
     const llist = root.querySelector('.lp-liblist'), lscroll = llist ? llist.scrollTop : 0, vals = {}; ['lp-hp-amt', 'lp-in-n', 'lp-in-q', 'lp-in-c', 'lp-debit-amt', 'lp-send-to'].forEach(i => { const e = root.querySelector('#' + i); if (e) vals[i] = e.value; });
     const body = view.mode === 'dm' ? dmView() : view.mode === 'player' ? playerView() : pickView();
     root.innerHTML = `<a class="pn-back lp-back" href="#/">‹ Retour au Codex</a><span class="lp-state ${online ? 'on' : ''}">${online ? 'En direct' : 'Hors ligne'}</span>${body}${popup()}${popupX()}${libPopup()}${elixPick()}<div class="lp-tip" role="tooltip"></div><div class="lp-toast" role="status"></div>`;
+    decorateCards(root);
     Object.keys(vals).forEach(i => { const e = root.querySelector('#' + i); if (e) e.value = vals[i]; });
     { const nl2 = root.querySelector('.lp-liblist'); if (nl2) nl2.scrollTop = lscroll; }
     if (page) { page.scrollTop = top; root.style.setProperty('--lp-vh', page.clientHeight + 'px'); }
