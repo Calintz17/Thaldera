@@ -12,7 +12,7 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
-  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused'], ['fly', 'En vol']];
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused'], ['fly', 'En vol'], ['invisible','Invisible'], ['restrained','Restrained'], ['stunned','Stunned']];
   V.STATUS = STATUS;
   const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
@@ -49,6 +49,18 @@
   const FLYC = ['Invocation de Miren', 'Vol', 'Fly'];
   const isFly = d => { if (statusOf(d).includes('fly')) return true; const st = d.pj && S.chars[d.pj]; return !!(st && st.conc && FLYC.includes(st.conc)); };
   const statusOf = d => { const a = d.pj ? (S.chars[d.pj] || {}).status : d.st; return Array.isArray(a) ? a.filter(k => STATUS.some(x => x[0] === k)) : []; };
+  const actorState=d=>d.pj?(S.chars[d.pj]||{}):d
+  const hasStatus=(d,k)=>!!d&&statusOf(d).includes(k)
+  const playerSide=d=>!!d.pj||/^(?:olyssane|ink)(?:\s|$)/i.test((d.n||'').trim())||/player(?:%20|[ _-])(?:ink|olyssane)\b/i.test(d.src||'')
+  function invisible(d){
+    if(hasStatus(d,'invisible'))return true
+    if(!d.ow)return false
+    return hasStatus(S.tokens.get(d.ow)?.d,'invisible')||!!S.chars[d.ow]?.status?.includes('invisible')
+  }
+  V.statusHidden=id=>{
+    const d=S.tokens.get(id)?.d
+    return !!d&&!isGM()&&invisible(d)&&!playerSide(d)
+  }
   V.initOn = false;
   S.turn = null;
   V.shadowClone = pj => (view && view.cloneOf ? view.cloneOf(pj) : false);
@@ -108,7 +120,7 @@
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.tokens.delete(id) && view) view.drop(id); return; }
         const r = p.new; if (!r || r.map !== S.id) return;
         const cur = S.tokens.get(r.id); if (cur && (cur.rev >= r.rev || cur.dirty)) return; saved.add(r.id);
-        S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); if (view) view.paint(r.id);
+        S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); if (view) { view.paint(r.id); if(!isGM()&&hasStatus(cur?.d,'invisible')!==hasStatus(r.data,'invisible')) view.paintAll(); }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vtt_wall' }, p => {
         if (p.eventType === 'DELETE') { const id = p.old && p.old.id; if (id && S.walls.delete(id) && view) view.paintWalls(); return; }
@@ -593,6 +605,167 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   };
 
   /* ---------- vue ---------- */
+  // Overlay transparent. Le portrait, les PV et les interactions restent ceux du VTT.
+  function statusAnimator(){
+    const tau=Math.PI*2,{sin,cos,PI}=Math,clamp=x=>Math.min(1,Math.max(0,x))
+    const lite=matchMedia('(pointer:coarse)').matches, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const keys=['','heart','','poisoned','burning','grappled','restrained','stunned','','','','unsettled','','','','confused','fly']
+    const running=new Map()
+    let frame=0,last=0
+    function circle(c,x,y,r){c.beginPath();c.arc(x,y,r,0,tau)}
+    function light(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.save();c.globalAlpha*=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
+    function path(c,points,color,w){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+    function chain(c,t,angle,front,locked,age){
+     c.save();c.rotate(angle);const reach=clamp(age/.48),turn=lite?0:locked?.12*sin(t*1.6):t*.32
+     const points=[]
+     for(let i=0;i<32;i++){
+     const a=tau*i/32+turn,z=sin(a),x=61*cos(a),y=8*z
+     if((z>=0)!==front||x>122*reach-61)continue
+     points.push({x,y,z,i,a})}
+     for(const {x,y,z,i,a} of points){
+     c.save();c.translate(x,y);c.rotate(Math.atan2(8*cos(a),-61*sin(a)));c.scale(.48+.52*Math.abs(z),1)
+     const b=i%2?2.1:4.7
+     const metal=c.createLinearGradient(0,-b-1,0,b+1)
+     ;['#1a2e43','#d4f4ff','#66889e','#263448','#91bed7'].forEach((v,j)=>metal.addColorStop(j/4,v))
+     c.beginPath();c.roundRect(-8,-b,16,b*2,b)
+     c.strokeStyle='#07111d';c.lineWidth=5;c.stroke()
+     c.strokeStyle=metal;c.lineWidth=3.1;c.stroke()
+     if(locked||cos(a-t*2)>.72){c.globalAlpha*=.52+.42*sin(t*3+i*.4);c.strokeStyle='#63eaff';c.lineWidth=1;c.stroke()}
+     c.restore()}
+     if(front)for(const d of [-1,1]){if(d>0&&reach<.96)continue;light(c,d*56,3,18,'#2baaff',.75);light(c,d*56,3,6,'#a5ffff',.95)}
+     c.restore()
+    }
+    function sparkle(c,x,y,s,r){c.save();c.translate(x,y);c.rotate(r);c.beginPath();for(let j=0;j<10;j++){let a=j*PI/5-PI/2,b=j%2?s*.46:s;c.lineTo(cos(a)*b,sin(a)*b)}c.closePath();c.strokeStyle='#8c4c08';c.lineWidth=2;c.stroke();c.fillStyle='#ffdc43';c.fill();path(c,[[-s*.52,-s*.2],[-s*.15,-s*.26],[0,-s*.7]],'#fff9ba',1.4);c.restore()}
+    function ring(c,x,y,rx,ry,col,l=1,a=0,b=tau){
+     c.beginPath();c.ellipse(x,y,rx,ry,0,a,b);c.strokeStyle=col;c.lineWidth=l;c.stroke()
+    }
+    function glint(c,x,y,s,col){
+     light(c,x,y,s*2,col,.6)
+     c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s*.68,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s*.68,y);c.quadraticCurveTo(x,y,x,y-s);c.fillStyle='#fffcde';c.fill()
+    }
+    function heart(c,x,y,s,a){
+     c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)
+     light(c,0,0,2,'#ff2788',.8)
+     c.beginPath();c.moveTo(0,.92);c.bezierCurveTo(-2,-.37,-.64,-1.45,0,-.52);c.bezierCurveTo(.64,-1.45,2,-.37,0,.92)
+     const g=c.createLinearGradient(0,-1,0,1);g.addColorStop(0,'#ffd7fa');g.addColorStop(.33,'#ff71b8');g.addColorStop(1,'#e50056');c.fillStyle=g;c.fill();c.strokeStyle='#ffbfdf';c.lineWidth=.075;c.stroke();ring(c,-.52,-.37,.19,.16,'white',.11,PI,PI*1.6);c.restore()
+    }
+    function details(c,t,fx){
+     c.save();c.lineJoin='round';c.lineCap='round'
+     if(fx===1){
+     for(const [x,y,size,tilt,delay] of [[45,-34,6.6,-.19,0],[56,-43,4.2,.23,1.3],[59,-29,3.9,.35,2.4]]){
+     const pulse=sin(3*t-delay);heart(c,x,y-1.6*pulse,size*(1+.085*pulse),tilt+.07*pulse)}
+     }
+     if(fx===11){
+
+     path(c,[[-25,50],[-9,50],[-5,42],[1,62],[6,37],[10,50],[25,50]],'#4b160b',5)
+     path(c,[[-25,50],[-9,50],[-5,42],[1,62],[6,37],[10,50],[25,50]],'#ffac71',2)
+     }
+     if(fx===15){
+
+     for(let i=0;i<3;i++){let a=t*1.8+i*tau/3;c.save();c.translate(52*cos(a),-54+14*sin(a));c.rotate(.3*sin(a*3));c.font='bold 27px Georgia';c.textAlign='center';c.strokeStyle='#33134f';c.lineWidth=4;c.strokeText('?',0,6);c.fillStyle='#f3cbff';c.fillText('?',0,6);c.restore()}
+     }
+     c.restore()
+    }
+    function wings(c,t){
+     const p=3.1*t,beat=sin(p),lag=sin(p-.55)
+     for(const side of [-1,1]){
+     c.save();c.scale(side,1);c.translate(36,-3);c.rotate(-.30*beat)
+     function feather(x,y,X,Y,w,k,layer){
+     const L=Math.hypot(X-x,Y-y)
+     c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x))
+     c.beginPath();c.moveTo(0,-w*.45)
+     c.bezierCurveTo(L*.4,-w,L-w*.75,-w*1.04,L,-w*.24)
+     c.bezierCurveTo(L+w*.18,w*.66,L*.64,w*1.16,0,w*.58);c.closePath()
+     const g=c.createLinearGradient(0,0,L,0)
+     g.addColorStop(0,'#1c344b');g.addColorStop(.57,layer?'#58859e':'#8cb0ca');g.addColorStop(.91,layer?'#aacadd':'#e5f4fb');g.addColorStop(1,'#ffefd0')
+     c.fillStyle=g;c.fill();c.strokeStyle='#152a40';c.lineWidth=.85;c.stroke();c.clip()
+     if(!layer){
+     for(let d=5;d<L*.72;d+=8.7){
+     const a=L-d+.7*sin(k*2+d)
+     c.beginPath();c.moveTo(a-3,-w);c.quadraticCurveTo(a+1,0,a-3,w);c.lineTo(a+.7,w);c.quadraticCurveTo(a+4,0,a+.7,-w);c.fillStyle='#213951bc';c.fill()
+     }
+     }else{
+     c.fillStyle='#21334aae';c.beginPath();c.ellipse(L*.72,0,L*.13,w*.3,0,0,tau);c.fill()
+     }
+     path(c,[[0,0],[L*.55,0],[L*.97,-w*.16]],'#fff6de80',.55)
+     c.restore()
+     }
+     const fan=[[74,-36],[79,-29],[78,-21],[74,-13],[69,-5],[63,2],[58,9],[51,15],[43,20],[35,24],[27,27],[19,29],[11,30],[3,30]]
+     for(let i=fan.length-1;i>=0;i--){
+     const [x,y]=fan[i],f=Math.min(1,x/55)
+     feather(Math.min(37,x*.72)-6,-8-9*f,x,y-9*f*sin(p-.58-.038*i),i<3?5.4:6.4,i,0)
+     }
+     for(let j=0;j<2;j++)for(let i=8;i>=0;i--){
+     const f=i/8,x=5+f*(55-j*7),y=14-10*j-29*f*f-7*f*lag
+     feather(x*.59-6,-11-13*f,x,y,6.6-j*.9,i,1)
+     }
+     c.beginPath();c.moveTo(-2,-8);c.quadraticCurveTo(22,-30,42,-30-6*lag);c.lineTo(72,-35-9*lag);c.quadraticCurveTo(48,-22-7*lag,36,-19-6*lag);c.lineTo(0,-2);c.closePath()
+     const g=c.createLinearGradient(0,0,55,-25);g.addColorStop(0,'#365775');g.addColorStop(.55,'#789eb4');g.addColorStop(1,'#c7e4f3');c.fillStyle=g;c.fill()
+     for(let n=0;n<16;n++){const x=17+n*2.35,y=-12-16*(1-((x-52)/39)**2)-lag*x*.13+2*sin(4*n)
+     c.beginPath();c.ellipse(x,y+3,1.8,.85,-.35,0,tau);c.fillStyle='#21395192';c.fill()}
+     c.beginPath();c.moveTo(0,-9);c.quadraticCurveTo(22,-30,42,-30-6*lag);c.lineTo(72,-35-9*lag);c.strokeStyle='#ffdf9a';c.lineWidth=1.5;c.stroke()
+     c.restore()
+     }
+    }
+
+    function draw(obj,t,age){
+     const {c,has}=obj,alpha=1
+     c.setTransform(2,0,0,2,240,200);c.clearRect(-120,-100,240,200);c.save();c.translate(0,5)
+     c.globalAlpha=alpha
+     const chained=has(5)||has(6),burn=has(4),poison=has(3)
+     if(chained)for(const a of [PI/4,-PI/4])chain(c,t,a,false,has(6),age)
+     if(has(16))wings(c,t)
+     c.save();c.globalCompositeOperation='destination-out';circle(c,0,0,53);c.fill();c.restore()
+     const color=poison?'#8aef3b':'#ff741c'
+     c.save();circle(c,0,0,53);c.clip()
+     if(poison||burn){const g=c.createRadialGradient(0,0,4,0,0,54);g.addColorStop(0,color+'1c');g.addColorStop(.72,color+'49');g.addColorStop(1,color+'de');c.fillStyle=g;c.fillRect(-56,-56,112,112)}
+     c.restore()
+     for(const id of [1,11,15])if(has(id))details(c,t,id)
+     if(poison)for(let i=0;i<(lite?9:20);i++){const u=(t*(.33+i%5*.04)+i*.618)%1,x=sin(i*7.9)*52+sin(t*3+i)*3,y=53-119*u,r=(2+i%4)*(.55+u)
+     if(Math.abs(x)<32&&Math.abs(y)<35)continue
+     c.save();c.globalAlpha*=sin(PI*u);light(c,x,y,r*2.7,'#86ff18',.5);circle(c,x,y,r);c.strokeStyle='#bcff53';c.lineWidth=1;c.stroke();circle(c,x-r*.28,y-r*.4,r*.24);c.fillStyle='#eeff9b';c.fill();c.restore()}
+     if(burn){c.save();c.globalCompositeOperation='lighter'
+     for(let i=0;i<(lite?21:45);i++){let a=i*2.4,x=(poison?60:52)*cos(a),y=(poison?60:52)*sin(a),u=(i*.618+t*(.8+i%4*.11))%1,h=9+u*23,w=4+3*sin(i+t*5),drift=sin(i+t*6)*7
+     if(y>0&&Math.abs(x)<35)h*=.36
+     c.globalAlpha=alpha*(1-u)*(poison?.58:.86);light(c,x,y,15,'#f43906',.69)
+     c.beginPath();c.moveTo(x-w,y);c.bezierCurveTo(x-w*2,y-h*.4,x+drift+3,y-h*.6,x+drift,y-h);c.quadraticCurveTo(x+2*w,y-h*.25,x+w,y);c.fillStyle=i%3?'#d63005':'#fe880d';c.fill()
+     if(i%2===0)light(c,x+drift,y-h*1.4,2.4,'#ffb330',1)}
+     c.restore()}
+     if(chained)for(const a of [PI/4,-PI/4])chain(c,t,a,true,has(6),age)
+     if(has(7)){c.save();c.rotate(-.11);c.beginPath();c.ellipse(0,-59,52,13,0,0,tau);c.lineWidth=1.4;c.strokeStyle='#ffda65a8';c.stroke()
+     for(let i=0;i<3;i++){let a=t*(lite?1.5:3.1)+i*tau/3,x=52*cos(a),y=-59+13*sin(a);light(c,x,y,22,'#ffb224',.6);sparkle(c,x,y,10+3*sin(a),t*1.8+i)}
+     c.restore()}
+     c.restore()
+    }
+
+    function tick(now){
+      frame=0
+      if(now-last>=(lite?63:32)){
+        last=now
+        for(const [el,o] of running){
+          if(!el.isConnected){running.delete(el);continue}
+          if(!el.classList.contains('fogged')&&!el.classList.contains('st-far'))draw(o,now/1000,(now-o.start)/1000)
+        }
+      }
+      if(running.size)frame=requestAnimationFrame(tick)
+    }
+    function clear(el){running.delete(el);if(el._statusCanvas){el._statusCanvas.remove();el._statusCanvas=null}}
+    return {clear,stop(){cancelAnimationFrame(frame);running.clear()},update(el,sts,heart){
+      const ids=keys.map((k,i)=>k&&sts.includes(k)?i:0).filter(Boolean)
+      if(heart)ids.push(1)
+      if(!ids.length)return clear(el)
+      const key=ids.join()
+      if(el._statusCanvas?.dataset.key===key)return
+      clear(el)
+      const canvas=document.createElement('canvas')
+      el._statusCanvas=canvas;canvas.dataset.key=key;canvas.className='vtt-status-art'
+      canvas.width=480;canvas.height=400;canvas.setAttribute('aria-hidden','true')
+      el.insertBefore(canvas,el.querySelector('.vtt-nm'))
+      const o={c:canvas.getContext('2d'),has:id=>ids.includes(id),start:performance.now()}
+      draw(o,0,reduce?2:0)
+      if(!reduce){running.set(el,o);if(!frame)frame=requestAnimationFrame(tick)}
+    }}
+  }
   function build(host) {
     const gm = isGM();
     host.classList.add('vtt-host'); host.classList.toggle('vtt-gm', gm);
@@ -613,6 +786,109 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
     const tokenBoxes = new WeakMap();
+    const animator=statusAnimator()
+    const veil=document.createElement('div')
+    veil.className='vtt-blind-veil'
+    root.insertBefore(veil,tks)
+    const haze=document.createElement('canvas')
+    haze.className='vtt-status-haze'
+    img.after(haze)
+    function blurMap(pos){
+      if(!pos||vid||!img.naturalWidth){haze.hidden=true;return}
+      if(haze.dataset.map!==img.src){
+        const scale=Math.min(1,768/Math.max(img.naturalWidth,img.naturalHeight))
+        haze.width=Math.max(1,Math.round(img.naturalWidth*scale))
+        haze.height=Math.max(1,Math.round(img.naturalHeight*scale))
+        haze.getContext('2d').drawImage(img,0,0,haze.width,haze.height)
+        haze.dataset.map=img.src
+      }
+      haze.hidden=false
+      haze.style.setProperty('--cx',pos.x+'px')
+      haze.style.setProperty('--cy',pos.y+'px')
+      haze.style.setProperty('--range',cell()+'px')
+      haze.style.filter='blur('+Math.min(32,9/cam.k)+'px)'
+    }
+    let eye=null,disposed=false,queued=false,chooser=null,initKey=''
+    const changedPlayer=e=>{if(e.type!=='storage'||e.key==='lp-me')syncSight()}
+    window.addEventListener('codex:who',changedPlayer)
+    window.addEventListener('storage',changedPlayer)
+    function labels(el,size){
+      const list=el.querySelector('.vtt-st')
+      if(!list||!list.childElementCount)return
+      const r=size/2+7,n=list.childElementCount,gap=Math.max(20,Math.min(.61*r,1.52*r/Math.max(1,n-1)))
+      Array.from(list.children).forEach((tag,i)=>{
+        const dy=(i-(n-1)/2)*gap,dx=Math.sqrt(r*r-Math.min(Math.abs(dy),r*.81)**2)
+        tag.style.left='calc(50% + '+dx+'px)';tag.style.top='calc(50% + '+dy+'px)'
+      })
+    }
+    function distanceMask(el,box,origin){
+      const near=origin&&Math.hypot(box.x-origin.x,box.y-origin.y)<=cell()*1.01
+      el.classList.toggle('st-far',!!eye&&el!==eye&&(!near||el.classList.contains('fx')))
+      el.classList.toggle('st-near',!!eye&&el!==eye&&!!near)
+    }
+    function placeEye(){
+      const pos=eye&&tokenBoxes.get(eye)
+      blurMap(pos)
+      if(pos){
+        veil.style.setProperty('--sx',cam.x+pos.x*cam.k+'px')
+        veil.style.setProperty('--sy',cam.y+pos.y*cam.k+'px')
+        veil.style.setProperty('--step',cell()*cam.k+'px')
+      }
+      els.forEach(el=>{const box=tokenBoxes.get(el);if(box)distanceMask(el,box,pos)})
+    }
+    function syncSight(){
+      if(gm||queued)return
+      queued=true
+      queueMicrotask(()=>{
+        queued=false;if(disposed)return
+        const mine=me(),token=mine&&onMap(mine),d=token?.d
+        const blind=hasStatus(d,'blinded'),charmer=hasStatus(d,'charmed')&&actorState(d).charmSource
+        eye=blind?els.get(token.id):null
+        root.classList.toggle('st-blind',!!eye)
+        for(const [id,el] of els){
+          const data=S.tokens.get(id)?.d
+          if(!data)continue
+          const color=charmer===id?(playerSide(data)?'hostile':alOf(data)==='e'?'friendly':''):''
+          el.classList.toggle('st-self',el===eye)
+          if(el.dataset.charm!==color){
+            el.dataset.charm=color
+            if(!data.fx)animator.update(el,visualStatuses(data),!!color)
+          }
+        }
+        const nextKey=[...S.tokens.keys()].filter(V.statusHidden).join('|')
+        if(nextKey!==initKey){initKey=nextKey;V.hooks.statusInit?.()}
+        placeEye()
+      })
+    }
+    function visualStatuses(d){
+      const sts=statusOf(d)
+      if(!sts.includes('fly')&&isFly(d))sts.push('fly')
+      return sts
+    }
+    function chooseCharm(ids){
+      if(!gm)return
+      const choices=[...S.tokens.values()].filter(t=>!t.d.fx&&!ids.includes(t.id))
+      if(!choices.length){toast('Aucun autre token sur la carte');return}
+      closeMenu()
+      if(chooser)chooser.remove()
+      const box=chooser=document.createElement('dialog')
+      box.className='vtt-source-choice'
+      const form=document.createElement('form');form.method='dialog'
+      form.innerHTML='<label>Choisir le charmeur<select required></select></label><div><button value="cancel" type="button">Annuler</button><button value="ok">Charmer</button></div>'
+      const select=form.querySelector('select')
+      choices.forEach((t,i)=>select.add(new Option(t.d.n||t.d.pj||'Token '+(i+1),t.id)))
+      form.querySelector('button').onclick=()=>box.close('cancel')
+      form.onsubmit=e=>{e.preventDefault();box.close('ok')}
+      box.onclose=()=>{
+        box.remove();chooser=null
+        if(!disposed&&box.returnValue==='ok'&&S.tokens.has(select.value)){
+          ids.forEach(id=>setStatus(id,'charmed',true,select.value))
+          if(!drawer.hidden)paintDrawer()
+        }
+      }
+      box.append(form);document.body.append(box);box.showModal()
+    }
+
     /* Shadow-Cat Armor : le double d'ombre est une copie du token a 40 %, posee sur la case libre la plus proche */
     function onMap(pj) { return [...S.tokens.values()].find(t => t.d.pj === pj && !t.d.fx); }
     function freeSpot(src, w) {
@@ -673,7 +949,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     }
     /* o = { tk | pj, k: 'heal' | 'cast', e: element } : joue l'animation sur le token (par-dessus tout) */
     function sfx(o) {
-      const t = o && (o.tk ? S.tokens.get(o.tk) : o.pj && onMap(o.pj)), el = t && els.get(t.id); if (!el || !window.SpellFX) return false;
+      const t = o && (o.tk ? S.tokens.get(o.tk) : o.pj && onMap(o.pj)), el = t && els.get(t.id); if (!el || (!gm && (invisible(t.d)||eye)) || !window.SpellFX) return false;
       if (o.k === 'cast' && o.e === 'Necro' && (o.pj || t.d.pj) === 'philippa') {
         /* balance de Philippa derriere l'anneau : plateaux desequilibres qui se remettent d'aplomb au claquage */
         const b2 = document.createElement('div'); b2.className = 'vtt-spfx'; b2.innerHTML = '<canvas></canvas>'; b2._cast = true; b2._bal = true; b2.style.zIndex = 900; tks.appendChild(b2);
@@ -806,6 +1082,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       el.style.top = (cam.y + box.y * cam.k - hs / 2) + 'px';
       el.style.width = size + 'px';
       el.style.height = hs + 'px';
+      labels(el,size)
+      if(eye){if(el===eye)placeEye();else distanceMask(el,box,tokenBoxes.get(eye))}
       if (el._aus) auraPos(el, box);
       if (el._sfx) sfxPos(el, box);
     }
@@ -1180,15 +1458,22 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     /* zones du joueur : clic droit Supprimer ou touche Suppr ; invocations, clones et secondaires : clic droit */
     const pDel = d => !!d && !!d.fx && !!d.ow;
     const alOf = d => d.al || (d.pj || d.cl ? 'a' : 'e');
-    function visible(t) { return !t.d.gm || (gm && S.gmShow); }
+    function visible(t) { return (!t.d.gm || (gm && S.gmShow)) && (gm || !invisible(t.d) || playerSide(t.d)); }
     /* les zones s'empilent par ordre d'apparition (la plus recente dessus), toujours sous les tokens */
     function fxStack() {
       const l = [...S.tokens.values()].filter(t => t.d.fx).sort((a, b) => (a.d.z || 0) - (b.d.z || 0) || (a.id < b.id ? -1 : 1));
       l.forEach((t, i) => { const e = els.get(t.id); if (e) e.style.zIndex = 5 + Math.min(i, 900); });
     }
+    function releaseStatus(el){
+      animator.clear(el)
+      if(el._sfx)el._sfx.forEach(node=>node.remove())
+      if(el.dataset.id===dl.dataset.owner)dl.hidden=true
+      syncSight()
+    }
     function paint(id) {
+      syncSight()
       const t = S.tokens.get(id); let el = els.get(id);
-      if (!t || !visible(t)) { if (el) { auraRm(el); el.remove(); els.delete(id); sel.delete(id); } return; }
+      if (!t || !visible(t)) { if (el) { releaseStatus(el); auraRm(el); el.remove(); els.delete(id); sel.delete(id); } return; }
       const d = t.d; if (d.mur && d.fr === .96) d.fr = .92;
       if (!el) {
         el = document.createElement('div'); el.className = 'vtt-tk'; el.dataset.id = id;
@@ -1199,7 +1484,10 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       $('.vtt-nm', el).textContent = gm ? (d.n || '') : '';
       const hv = hpView(d, gm);
       { const hr = hpRaw(d); if (hr) { if (el._hk === hr.fk && el._hv != null && hr.cur > el._hv) sfx({ tk: id, k: 'heal', e: 'Soin' }); el._hk = hr.fk; el._hv = hr.cur; } else { el._hk = null; el._hv = null; } }
-      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d) && !isDead(d)); el.classList.toggle('turn', isTurn(t)); auraSync(el, d);
+      el.classList.toggle('hpv', !!hv); el.classList.toggle('hpe', !!hv && gm && !d.pj); el.classList.toggle('down', isDown(d) && !isDead(d)); el.classList.toggle('turn', isTurn(t));
+      const ghosted=!gm&&invisible(d)
+      el.classList.toggle('st-ghost',ghosted)
+      if(ghosted){auraRm(el);releaseStatus(el)}else auraSync(el,d);
       if (hv) {
         const hb = $('.hp', el); hb.classList.toggle('ok', hv.pct > .5); hb.classList.toggle('mid', hv.pct <= .5 && hv.pct > .25); hb.classList.toggle('low', hv.pct <= .25);
         $('.hp i', el).style.width = hv.pct * 100 + '%'; $('.hp s', el).style.width = hv.lost * 100 + '%'; $('.hp em', el).textContent = hv.unset ? 'PV' : hv.cur + (d.pj || d.sm ? '/' + hv.max : '');
@@ -1219,8 +1507,10 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
           if (up) setTimeout(() => { if (els.get(id) === el) paintAll(); }, 4100);
         }
       }
-      const sts = statusOf(d).filter(k => k !== 'fly'), stEl = $('.vtt-st', el), sk = sts.join(',');
+      const sts = visualStatuses(d), stEl = $('.vtt-st', el), sk = sts.join(',');
       if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
+      if(!d.fx&&!ghosted)animator.update(el,sts,!!el.dataset.charm)
+      el.classList.toggle('st-shake',!ghosted&&sts.includes('unsettled'))
       { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);
         if (fl && !sh) { sh = document.createElement('i'); sh.className = 'vtt-fsh'; el.insertBefore(sh, el.firstChild); }
         else if (!fl && sh) sh.remove(); }
@@ -1242,8 +1532,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       el.classList.toggle('pj', !!d.pj); el.classList.toggle('tr', !!(d.sm || d.tr)); ['a', 'n', 'e'].forEach(k => el.classList.toggle('al-' + k, !d.fx && alOf(d) === k)); el.classList.toggle('mj', !!d.gm); el.classList.toggle('sel', sel.has(id));
       if (d.pj || S.opt.vis) fogQ();
     }
-    const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { auraRm(el); el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
-    const drop = id => { const el = els.get(id); if (el) { auraRm(el); el.remove(); } els.delete(id); sel.delete(id); };
+    const paintAll = () => { els.forEach((el, id) => { if (!S.tokens.has(id)) { releaseStatus(el); auraRm(el); el.remove(); els.delete(id); } }); S.tokens.forEach((_, id) => paint(id)); };
+    const drop = id => { syncSight(); const el = els.get(id); if (el) { releaseStatus(el); auraRm(el); el.remove(); } els.delete(id); sel.delete(id); };
     function ghost(p) {
       if (!p || !p.id || (gesture && gesture.ids && gesture.ids.includes(p.id))) return;
       const t = S.tokens.get(p.id), el = els.get(p.id); if (!t || !el) return;
@@ -1405,7 +1695,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function focusTo(p) { centerOn(p.x, p.y); }
     /* recentrage leger : si le token du tour sort du carre central (60 %), on le ramene au bord de ce carre */
     function nudgeTurn() {
-      if (!S.turn) return; const t = [...S.tokens.values()].find(isTurn); if (!t) return;
+      if (!S.turn) return; const t = [...S.tokens.values()].find(isTurn); if (!t || (!gm && (invisible(t.d)||eye))) return;
       const r = rect(), sx = cam.x + t.d.x * cam.k, sy = cam.y + t.d.y * cam.k, mx = r.width * .2, my = r.height * .2;
       let dx = 0, dy = 0;
       if (sx < mx) dx = mx - sx; else if (sx > r.width - mx) dx = r.width - mx - sx;
@@ -1432,6 +1722,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         if (k === 'on') auSet({ on: !a.on }); else if (k === 'e') auSet({ e: b.dataset.v, on: true }); else auSet({ r: Math.max(5, Math.min(120, (+a.r || 20) + (k === '+' ? 5 : -5))) });
         g.innerHTML = auHtml(id); return; }
       const k = b.dataset.st, ids = sel.has(id) ? [...sel] : [id];
+      if(k==='charmed'&&!statusOf(t.d).includes(k))return chooseCharm(ids);
       if (k === 'rm') ids.forEach(i => setStatus(i, null, false)); else { const on = !statusOf(t.d).includes(k); ids.forEach(i => setStatus(i, k, on)); }
       g.innerHTML = stHtml(id);
     }
@@ -1503,18 +1794,20 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       menu.innerHTML = html; menuTk = tkId || '';
       menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
       menu.onmouseover = e => { const g = e.target.closest && e.target.closest('.mg'); if (!g || g._pl) return; const sm = g.querySelector('.mgs'); sm.style.top = '0px'; sm.classList.remove('lf'); const R = rect(), m = sm.getBoundingClientRect(); if (m.right > R.right - 4) sm.classList.add('lf'); const m2 = sm.getBoundingClientRect(); if (m2.bottom > R.bottom - 4) sm.style.top = Math.min(0, R.bottom - 4 - m2.bottom) + 'px'; };
-      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
+      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if(b.classList.contains('mgh')&&b.parentNode.querySelector('[data-st]')&&(rect().width<580||rect().height<440)){closeMenu();openDrawer(menuTk);return} if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
     /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */
-    function setStatus(id, key, on) {
+    function setStatus(id, key, on, source) {
       const t = S.tokens.get(id); if (!t) return;
       const cur = statusOf(t.d); let nx = key == null ? [] : on ? (cur.includes(key) ? cur : cur.concat(key)) : cur.filter(k => k !== key);
       if (t.d.pj) {
-        const pj = t.d.pj, ns = Object.assign({}, S.chars[pj] || {}, { status: nx }); S.chars[pj] = ns; paintAll();
+        const pj = t.d.pj, ns = Object.assign({}, S.chars[pj] || {}, { status: nx }); if(key==='charmed'||key==null){if(source)ns.charmSource=source;else delete ns.charmSource}
+        S.chars[pj] = ns; paintAll();
         if (sb) call('lp_save', { p_char: pj, p_state: ns, p_event: { kind: 'action', label: key == null ? 'Statuts retirés par le MJ' : (on ? 'Statut : ' : 'Fin du statut : ') + stName(key) }, p_actor: 'dm' }, 'statut');
         return;
       }
+      if(key==='charmed'||key==null){if(source)t.d.charmSource=source;else delete t.d.charmSource}
       t.d.st = nx; paint(id); saveTok(id);
     }
     /* volet de statuts : s'ouvre a droite de la map, liste a cocher */
@@ -1530,6 +1823,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.d;
       if (k === 'x') return closeDrawer();
       const ids = sel.has(drId) ? [...sel] : [drId], t = S.tokens.get(drId); if (!t) return;
+      if(k==='charmed'&&!statusOf(t.d).includes(k))return chooseCharm(ids);
       if (k === 'rm') ids.forEach(i => setStatus(i, null, false));
       else { const on = !statusOf(t.d).includes(k); ids.forEach(i => setStatus(i, k, on)); }
       paintDrawer();
@@ -1910,7 +2204,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     /* distance parcourue pendant le déplacement d'un token : trait depuis le point de départ et pastille au-dessus du token (1 case = 5 ft) */
     function showDrag(g) {
       const o = g.orig[0], t = o && S.tokens.get(o.id), el = t && els.get(o.id);
-      if (!t || !el) { dl.hidden = true; return; }
+      if (!t || !el || (!gm && invisible(t.d))) { dl.hidden = true; return; }
+      dl.dataset.owner=o.id;
       const r = rect(), er = el.getBoundingClientRect(), X = x => x * cam.k + cam.x, Y = y => y * cam.k + cam.y;
       const c = cell(), cases = Math.hypot(t.d.x - o.x, t.d.y - o.y) / c, ft = Math.round(cases * 5 / 5) * 5;
       const ax = X(o.x), ay = Y(o.y), bx = X(t.d.x), by = Y(t.d.y);
@@ -1924,7 +2219,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const r = rect(), X = x => x * cam.k + cam.x, Y = y => y * cam.k + cam.y; let svg = '', lab = '';
       list.forEach(m => {
         const sh = shapeOf(m), col = m.c || '#f2d78d'; let hits = 0;
-        if (!sh.line) S.tokens.forEach((t, id) => { const el = els.get(id); if (!el || t.d.fx) return; const hit = sh.circle ? Math.hypot(t.d.x - sh.circle.x, t.d.y - sh.circle.y) <= sh.circle.r : inPoly(t.d.x, t.d.y, sh.poly); if (hit) { hits++; el.classList.add('mh'); } });
+        if (!sh.line) S.tokens.forEach((t, id) => { const el = els.get(id); if (!el || t.d.fx || (!gm && invisible(t.d))) return; const hit = sh.circle ? Math.hypot(t.d.x - sh.circle.x, t.d.y - sh.circle.y) <= sh.circle.r : inPoly(t.d.x, t.d.y, sh.poly); if (hit) { hits++; el.classList.add('mh'); } });
         if (sh.circle) svg += `<circle cx="${X(sh.circle.x)}" cy="${Y(sh.circle.y)}" r="${sh.circle.r * cam.k}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
         else if (sh.poly) svg += `<polygon points="${sh.poly.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/>`;
         else svg += `<line x1="${X(m.ax)}" y1="${Y(m.ay)}" x2="${X(m.bx)}" y2="${Y(m.by)}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${X(m.ax)}" cy="${Y(m.ay)}" r="4" fill="${col}"/><circle cx="${X(m.bx)}" cy="${Y(m.by)}" r="4" fill="${col}"/>`;
@@ -2072,8 +2367,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const inst = {
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, nudgeTurn, endTurnFx, cloneOf, castFx, sfx, syncFx, roundEnd, fx: root, resize: () => { if (!fitted) fit(); },
-      reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
-      destroy: () => { clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
+      reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { releaseStatus(e); auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
+      destroy: () => { disposed=true;window.removeEventListener("codex:who",changedPlayer);window.removeEventListener("storage",changedPlayer);animator.stop();chooser?.remove();clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();
     return inst;

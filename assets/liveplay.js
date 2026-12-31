@@ -67,6 +67,10 @@
   const libOf = it => (it && (LIBID[it.lib] || LIBN[nrm0(it.n || '')])) || null;
   /* statuts de combat : poses par le MJ (clic droit sur le token), retirables a la main depuis la fiche */
   const STATUS_INFO = {
+    fly:['En vol','En vol sur la carte.'],
+    invisible:['Invisible','Visibilité réduite sur la carte.'],
+    stunned:['Stunned','Étourdi.'],
+    restrained:['Restrained','Entravé.'],
     bane: ['Bane', 'Malédiction de bénédiction inversée : retire 1d4 à chaque jet d\'attaque et de sauvegarde.'],
     cursed: ['Cursed', 'Maudit : suit les effets décidés par le MJ.'],
     blinded: ['Blinded', 'Aveuglé : échoue aux tests de vue, désavantage à tes attaques, avantage contre toi.'],
@@ -3782,7 +3786,7 @@
     if (a === 'kwx') { if (e.target.closest('.lp-pop') && !e.target.closest('.lp-px')) return; view.libopen = false; view.elix = null; view.pop = null; view.popsp = null; view.poppw = null; view.popdetail = null; return render(); }
     if (a === 'detail') { hideTip(); view.popsp = null; view.poppw = null; view.popdetail = b.dataset.spec; return render(); }
     if (!c) return;
-    if (a === 'endstatus') { const st = S(c), k = b.dataset.k; if (!(st.status || []).includes(k)) return; st.status = st.status.filter(x => x !== k); return say(c, `Fin du statut ${STATUS_INFO[k][0]}`, 'item'); }
+    if (a === 'endstatus') { const st = S(c), k = b.dataset.k; if (!(st.status || []).includes(k)) return; st.status = st.status.filter(x => x !== k); if(k==='charmed')delete st.charmSource; return say(c, `Fin du statut ${STATUS_INFO[k][0]}`, 'item'); }
     if (isBlocked(S(c), a)) { toast(`${STATUS_INFO.paralyzed[0]} : aucune action possible tant que le statut dure`); return; }
     if (a === 'endacx') { const st = S(c), x = (st.acx || []).find(y => y.id === b.dataset.id); if (!x) return; st.acx = st.acx.filter(y => y.id !== x.id); return say(c, `Fin de ${x.n}`, 'effect'); }
     if (a === 'endelix') { const st = S(c), x = (st.elixirs || []).find(y => y.id === b.dataset.id); if (!x) return; st.elixirs = st.elixirs.filter(y => y.id !== x.id); return say(c, `Fin de l'élixir ${x.n}`, 'item'); }

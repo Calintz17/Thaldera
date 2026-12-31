@@ -97,7 +97,7 @@
       try { PHASES = await fetch('data/map-phases.json?v=' + VER).then(r => r.json()); } catch (e) { PHASES = []; }
       await loadLib();
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.key, { auth: { persistSession: false } });
-      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.phases = () => (isMap() && scene.ph && scene.ph.l) ? { l: scene.ph.l, i: scene.ph.i | 0 } : null; window.__vtt.hooks.phaseSet = i => { const g = PHASES.find(x => scene.ph && x.id === scene.ph.g), s = g && phaseScene(g, i); if (!s) return toast('Phase introuvable'); if (i === (scene.ph.i | 0)) return; push(Object.assign({}, scene, { s: s.s, t: s.t, ph: s.ph })); }; window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
+      if (window.__vtt) { window.__vtt.attach({ sb, isGM, toast, cfg: CFG }); window.__vtt.hooks.statusInit = paintPlayerInit; window.__vtt.hooks.hp = () => paintInit(); window.__vtt.hooks.phases = () => (isMap() && scene.ph && scene.ph.l) ? { l: scene.ph.l, i: scene.ph.i | 0 } : null; window.__vtt.hooks.phaseSet = i => { const g = PHASES.find(x => scene.ph && x.id === scene.ph.g), s = g && phaseScene(g, i); if (!s) return toast('Phase introuvable'); if (i === (scene.ph.i | 0)) return; push(Object.assign({}, scene, { s: s.s, t: s.t, ph: s.ph })); }; window.__vtt.hooks.liteFx = fx => { if (isGM()) push(Object.assign({}, scene, { fx })); }; window.__vtt.hooks.initToggle = () => { init.on = !init.on; saveInit(); }; window.__vtt.setInitOn(init.on); window.__vtt.hooks.timer = { get: () => timer, fmt: () => tFmt(tElapsed()), act: tAct }; window.__vtt.hooks.addInit = list => { let n = 0; list.forEach(t => { if (init.l.some(x => x.tk === t.tk)) return; const ex = t.pj && init.l.find(x => x.pj === t.pj && !x.tk); if (ex) { ex.tk = t.tk; n++; return; } init.l.push({ id: newId(), n: t.n || 'Token', v: 0, pj: t.pj || '', tk: t.tk }); n++; }); if (!n) return toast('Déjà dans l\'initiative'); init.on = true; saveInit(); toast(n + ' ajouté' + (n > 1 ? 's' : '') + ' à l\'initiative'); }; }
       loadTracks();
       await refetch(); paintMsg();
       sb.channel('lp-scene').on('postgres_changes', { event: '*', schema: 'public', table: 'live_scene' }, p => p.new && (p.new.id === 'waiting' ? window.dispatchEvent(new CustomEvent('codex:waiting', { detail: p.new })) : p.new.id === 'msg' ? applyMsg(p.new) : p.new.id === 'music' ? applyMusic(p.new) : p.new.id === 'init' ? applyInit(p.new) : p.new.id === 'timer' ? applyTimer(p.new) : apply(p.new))).subscribe();
@@ -192,7 +192,7 @@
     ovEl.addEventListener('click', ev => {
       const b = ev.target.closest('[data-sc]'); if (!b) return;
       const a = b.dataset.sc;
-      if (a === 'who') { LS.set('lp-me', b.dataset.id); renderSide(); }
+      if (a === 'who') { LS.set('lp-me', b.dataset.id); renderSide(); window.dispatchEvent(new CustomEvent('codex:who')); }
       if (a === 'close') { closed = true; show(); return; }
       if (a === 'full') { full = !full; ovEl.classList.toggle('full', full); renderSide(); sizeFrame(); }
       if (a === 'go') nav(+b.dataset.d);
@@ -670,7 +670,7 @@
     let el = $('.sc-ini', ovEl);
     if (!(isMap() && init.on && init.l.length)) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.className = 'sc-ini'; $('.sc-main', ovEl).appendChild(el); bindInitiativeDrag(el, '.si-r', 'lp-ini-player-pos', () => true); }
-    el.innerHTML = `<div class="si-r" tabindex="0" aria-label="Déplacer l’initiative avec les flèches">Round ${init.r}</div>` + iSorted().map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
+    el.innerHTML = `<div class="si-r" tabindex="0" aria-label="Déplacer l’initiative avec les flèches">Round ${init.r}</div>` + iSorted().filter(x=>!window.__vtt?.statusHidden?.(x.tk)).map(x => `<div class="si-row${x.id === init.cur ? ' cur' : ''}${iDown(x) ? ' down' : ''}"><i></i><span>${esc(x.n)}</span></div>`).join('');
     restoreInitiative(el, 'lp-ini-player-pos');
   }
   function paintInit() {
