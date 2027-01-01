@@ -1891,6 +1891,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       menu.style.top = (y + (topLayer ? r.top : 0)) + 'px';
       function placeGroup(g) {
         const sm = g.querySelector('.mgs');
+        // Sur petit plateau, le clic ouvre le tiroir de statuts.
+        sm.style.display = sm.querySelector('[data-st]') && (rect().width < 580 || rect().height < 440) ? 'none' : '';
         if (!sm.offsetWidth) return;
         const R = rect(), anchor = g.getBoundingClientRect();
         sm.style.top = '0px';
