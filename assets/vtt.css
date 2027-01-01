@@ -34,7 +34,7 @@
 .vtt-pop input[type=range] { accent-color: var(--tdc-48); width: 100%; }
 .vtt-pop .pr { display: flex; gap: 6px; }
 .vtt-pop button { height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--tdc-720); background: var(--tdc-421); color: var(--tdc-721); font: 600 13px/1 'Inter',system-ui, sans-serif; cursor: pointer; }
-.vtt-pop .pr button { flex: 1; }
+
 .vtt-pop button.on { background: var(--tdc-48); color: var(--tdc-41); }
 .vtt-menu { position: absolute; z-index: 6; min-width: 200px; display: flex; flex-direction: column; padding: 4px; border-radius: 8px; border: 1px solid var(--tdc-374); background: var(--tdc-788); box-shadow: 0 8px 24px var(--tdc-86); }
 .vtt-menu button { height: 34px; padding: 0 10px; text-align: left; border: 0; border-radius: 5px; background: transparent; color: var(--tdc-372); font: 13px 'Inter',system-ui, sans-serif; cursor: pointer; }
@@ -114,7 +114,7 @@
   box-shadow:0 1px 3px rgba(0,0,0,.24);
 }
 .vtt > .vtt-tks .vtt-nm:empty {display:none;}
-.vtt > .vtt-tks .vtt-tk.hpv .vtt-nm {margin-top:26px;}
+
 
 /* v237 | PV des tokens, hors combat, statuts, menu de statuts */
 .vtt > .vtt-tks .vtt-hp { margin-top: 4px; gap: 3px; }
@@ -138,7 +138,7 @@
 .vtt-st i { --sc: #d6b676; font: 700 11px/1.25 'Inter', system-ui, sans-serif; font-style: normal; white-space: nowrap; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--sc); background: rgba(10, 18, 32, .92); color: #fff8e9; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 .vtt-st i::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--sc); vertical-align: 0; }
 .vtt-st i:nth-child(2) { margin-left: 6px; } .vtt-st i:nth-child(3) { margin-left: 8px; } .vtt-st i:nth-child(4) { margin-left: 6px; } .vtt-st i:nth-child(5) { margin-left: 2px; }
-.vtt-st .s-bane { --sc: #b58cff; } .vtt-st .s-cursed { --sc: #9b6bff; } .vtt-st .s-blinded { --sc: #9aa6b8; } .vtt-st .s-charmed { --sc: #ff82b8; } .vtt-st .s-paralyzed { --sc: #ffd24d; }
+ .vtt-st .s-cursed { --sc: #9b6bff; } .vtt-st .s-blinded { --sc: #9aa6b8; }  .vtt-st .s-paralyzed { --sc: #ffd24d; }
 .vtt-st .s-poisoned { --sc: #6fd96f; } .vtt-st .s-burning { --sc: #ff8a3d; } .vtt-st .s-unsettled { --sc: #7fd0ff; } .vtt-st .s-hex { --sc: #d06bff; }
 
 .vtt-menu .ms { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--tdc-374); }
@@ -169,7 +169,7 @@
 .vtt-drawer .dl button i { width: 9px; height: 9px; border-radius: 50%; background: var(--sc); flex: none; }
 .vtt-drawer .dl button.on { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 20%, transparent); }
 .vtt-drawer .dl button.on::after { content: '\2713'; margin-left: auto; color: var(--sc); }
-.vtt-drawer .s-bane { --sc: #b58cff; } .vtt-drawer .s-cursed { --sc: #9b6bff; } .vtt-drawer .s-blinded { --sc: #9aa6b8; } .vtt-drawer .s-charmed { --sc: #ff82b8; } .vtt-drawer .s-paralyzed { --sc: #ffd24d; }
+ .vtt-drawer .s-cursed { --sc: #9b6bff; } .vtt-drawer .s-blinded { --sc: #9aa6b8; }  .vtt-drawer .s-paralyzed { --sc: #ffd24d; }
 .vtt-drawer .s-poisoned { --sc: #6fd96f; } .vtt-drawer .s-burning { --sc: #ff8a3d; } .vtt-drawer .s-unsettled { --sc: #7fd0ff; } .vtt-drawer .s-hex { --sc: #d06bff; }
 .vtt-drawer .drm { height: 36px; border-radius: 8px; border: 1px solid #e0707f; background: transparent; color: #ff9aa6; font: 600 13px 'Inter', system-ui, sans-serif; cursor: pointer; margin-top: auto; }
 .vtt-drawer .drm:hover { background: #e0707f; color: #1b0509; }

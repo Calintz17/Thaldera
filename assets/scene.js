@@ -802,7 +802,7 @@
   const thumbOf = u => 'img/t/' + String(u || '').split('?')[0].replace(/^img\//, '').replace(/\//g, '__');
   const timg = (u, extra) => `<img ${extra || ''}loading="lazy" decoding="async" src="${esc(thumbOf(u))}" onerror="this.onerror=null;this.src='${esc(u || '')}'" alt="">`;
   function paintAssets(list, s, node) {
-    const q = nrm(s.q || ''), kind = s.tab, V = window.__vtt;
+    const q = nrm(s.q || ''), kind = s.tab;
     let items = ASSETS[kind].filter(it => !q || nrm(it.label + ' ' + it.city).includes(q));
     if (node && kind !== 'fx') { const ok = ancIds; items = items.filter(it => { const e = entOfCity(it.city); return e && ok(e).has(node.id); }); }
     const idx = it => ASSETS[kind].indexOf(it);

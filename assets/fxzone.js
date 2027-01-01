@@ -5,6 +5,23 @@
   'use strict';
   const FXZ_CLOSED = { water: 1, web: 1, acid: 1, fire: 1 };
   const items = new Set(); let raf = 0;
+  // Un seul observateur pour les deux vues. La marge prépare les effets avant leur entrée.
+  const zones = new WeakMap();
+  const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      const it = zones.get(target);
+      if (!it) continue;
+      if (isIntersecting) {
+        if (!items.has(it)) {
+          const now = performance.now();
+          if (it.last) it.tm += Math.max(0, now - it.last) * it.sp;
+          it.last = 0;
+          items.add(it);
+        }
+      } else items.delete(it);
+    }
+    kick();
+  }, {rootMargin:'96px'});
   function loop(t) { raf = 0; if (document.hidden) { if (items.size) raf = requestAnimationFrame(loop); return; } items.forEach(it => { try { const dt = it.last ? Math.min(100, t - it.last) : 0; it.last = t; it.tm += dt * it.sp; it.draw(it.tm); } catch (e) { /* ignore */ } }); if (items.size) raf = requestAnimationFrame(loop); }
   const kick = () => { if (!raf && items.size) raf = requestAnimationFrame(loop); };
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -184,8 +201,8 @@ void main(){vec2 q=gl_FragCoord.xy/res;float m=texture2D(mk,vec2(q.x,1.-q.y)).a;
     function update(nz) { z = Object.assign({}, nz); it.sp = Math.max(0, Math.min(100, z.sp == null ? 100 : +z.sp)) / 100; setup(); }
     function speed(v) { it.sp = Math.max(0, Math.min(100, v == null ? 100 : +v)) / 100; }
     function alpha(a) { cv.style.opacity = String(Math.max(0, Math.min(100, +a)) / 100); }
-    function destroy() { items.delete(it); if (cv.parentNode) cv.parentNode.removeChild(cv); freeTex(); GL = null; ctx = null; cv.width = cv.height = 0; }
-    update(z0); items.add(it); kick();
+    function destroy() { visibility?.unobserve(cv); zones.delete(cv); items.delete(it); if (cv.parentNode) cv.parentNode.removeChild(cv); freeTex(); GL = null; ctx = null; cv.width = cv.height = 0; }
+    update(z0); zones.set(cv, it); visibility?.observe(cv); items.add(it); kick();
     return it;
   }
 
@@ -234,10 +251,25 @@ void main(){vec2 q=gl_FragCoord.xy/res;float m=texture2D(mk,vec2(q.x,1.-q.y)).a;
         });
         g.globalCompositeOperation = 'source-over';
       }
-      raf2 = requestAnimationFrame(frame);
+      resume();
     }
-    size(); raf2 = requestAnimationFrame(frame);
-    return { set(f) { fx = f || {}; if (!raf2 && !dead) raf2 = requestAnimationFrame(frame); }, destroy() { dead = true; if (raf2) cancelAnimationFrame(raf2); if (ro) ro.disconnect(); cv.remove(); } };
+    let inView=true;
+    function resume(){
+      if(!dead && inView && !raf2 && (fx.g?.length || (fx.w?.t && +fx.w.i>0))) raf2=requestAnimationFrame(frame);
+    }
+    const io=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+      inView=entries[entries.length-1].isIntersecting;
+      if(inView)resume();
+      else if(raf2){cancelAnimationFrame(raf2);raf2=0;}
+    },{rootMargin:'96px'});
+    size(); io?.observe(cv);
+    return { set(f) {
+      fx=f||{};
+      if(!fx.g?.length && !(fx.w?.t && +fx.w.i>0)){
+        if(raf2)cancelAnimationFrame(raf2);
+        raf2=0;g.clearRect(0,0,w,h);
+      }else resume();
+    }, destroy() { dead = true; io?.disconnect(); if (raf2) cancelAnimationFrame(raf2); if (ro) ro.disconnect(); cv.remove(); } };
   }
   /* test de clic sur une zone : polygone ferme, trace de riviere (demi-largeur w), disque de lampe (rayon r) */
   function hit(k, p, x, y, w, r) {

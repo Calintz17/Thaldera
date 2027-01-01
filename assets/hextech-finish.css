@@ -47,7 +47,7 @@ html[data-ui-theme] .lp-block:not(.lp-att) > h3:first-child {margin-bottom:6px}
 
 /* 3. Poste MJ : deux cadres distincts, aucun panneau parasite */
 html[data-ui-theme] .mj-board .mj-mid.mj-pane.ctl {background:none;border:0;box-shadow:none;padding:0;gap:10px;border-radius:0}
-html[data-ui-theme] .mj-board .mj-mid .mj-pick {flex:1 1 0;min-height:250px}
+
 html[data-ui-theme] .mj-board .mj-mid .mj-music {flex:none;height:300px;border-top:1px solid var(--hx-frame-edge);background-color:var(--panel)}
 html[data-ui-theme] .mj-board .mj-side {background:none;border:0;padding:0;box-shadow:none}
 html[data-ui-theme] .mj-side .mj-pane.tour {padding:6px;overflow:hidden}

@@ -518,7 +518,7 @@
       T: T,
       draw: function (c, t) {
         curT = t;
-        var P = clamp(t / TH, 0, 1), tn = tens(t), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), lw = lwAt(t), k, p, q, u, e;
+        var tn = tens(t), hit = t >= TH, th = hit ? t - TH : 0, rad = ringR(t), lw = lwAt(t), k, p, q, u, e;
         c.clearRect(0, 0, N, N);
         /* fond : fumees sombres (necro, tenebres) */
         c.globalCompositeOperation = 'source-over';
@@ -631,7 +631,7 @@
   /* balance de Philippa : construite en polygones tres floues (halo large, coeur, contour fin, veines de marbre).
      Deseequilibree pendant la contraction de l'anneau, elle revient d'un coup a l'horizontale au claquage. */
   function balanceScene(N, seed) {
-    var R = N / 2, W = N * 0.46, T = 2.1, TH = 1.25, TH0 = -0.21, r = rng(seed + 5);
+    var R = N / 2, W = N * 0.46, T = 2.1, TH = 1.25, TH0 = -0.21;
     var C0 = '#d6ffee', C1 = '#22e08f', C2 = '#06613c', dpr = Math.min(2, window.devicePixelRatio || 1), BIG = 30000;
     var CH = 0.62 * W, L = 0.74 * W;
     function sprite(w, h, ox, oy, shapes, veins) {
@@ -649,7 +649,6 @@
       c.shadowColor = rgba(C1, 0.9); c.shadowBlur = W * 0.018 * dpr; c.strokeStyle = rgba(C0, 0.75); c.lineWidth = Math.max(1, W * 0.007); c.lineJoin = 'round'; path(); c.stroke();
       return cv;
     }
-    var tp = function (a, dy) { return a.map(function (p) { return [p[0], p[1] + dy]; }); };
     /* pied, colonne, bloc d'axe et fleuron (origine = axe de la balance) */
     var BASEY = 0.66 * W, TOPY = -0.04 * W;
     var stat = sprite(W * 1.2, W * 1.5, W * 0.6, W * 0.7, [
@@ -676,7 +675,7 @@
       T: T,
       draw: function (c, t) {
         c.clearRect(0, 0, N, N); var a = alpha(t); if (a <= 0.004) return;
-        var px = R, py = R - 0.02 * W, th = theta(t), cs = Math.cos(th), sn = Math.sin(th), k, s;
+        var px = R, py = R - 0.02 * W, th = theta(t), cs = Math.cos(th), sn = Math.sin(th);
         c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
         c.drawImage(stat, px - W * 0.6, py - W * 0.7);
         c.save(); c.translate(px, py); c.rotate(th); c.drawImage(beam, -L - W * 0.15, -W * 0.25); c.restore();

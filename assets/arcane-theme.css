@@ -254,7 +254,7 @@ a.wcrest:hover { transform:translateY(-6px); border-color:var(--tdc-261); backgr
 .map-labels.many .pin.k-lieu:not(.here):not(:hover):not(.hot) .pl { display:none; }
 .map-labels .pin:hover .pl { display:block !important; }
 .map-labels .pin.dim:not(:hover) .pl { display:none !important; }
-.map-labels .pin .rb { transform:none; }
+
 .reg .fill { fill:var(--tdc-274); }
 .reg.act .fill { fill:var(--tdc-275); }
 .reg .glow { stroke-width:12; stroke-opacity:.08; }

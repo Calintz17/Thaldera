@@ -603,7 +603,7 @@
     }
     function render(job,ms){
      const {skin,result,mods,formulas,labels,icons,mode,chk,END,FINAL}=job,{x:cx,y:cy,z}=slot(job)
-     const t=ms-READY+1440,clock=t+1440
+     const t=ms-READY+1440
      g.save();g.translate(cx,cy);g.scale(z,z);g.translate(-270,-330)
      let [name,c,d]=themes[skin],gold='#dfbb78',brass='#866840',ivory='#fff1cc'
      const reveal=ease((ms-DOCK)/740)
@@ -762,7 +762,6 @@
     if (N === 1 && !nat && !chips.length) nb.style.display = 'none';
     box.appendChild(nb);
     const tot = T + Math.max(...dice.map(d => d.delay));
-    const L = [-.45, .62, .64], ll = Math.hypot(...L);
     function stepPhys(D, dt) {
       const st = D.st, mgD = D.rr * 1.05; D.simT += dt;
       st.vh -= GR * dt; st.h += st.vh * dt;

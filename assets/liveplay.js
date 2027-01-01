@@ -424,7 +424,6 @@
     return '<section class="sort-infos">'+rows.join('')+'</section>'
   }
   function spellBody(c, sp, st, rich=false) {
-    const g = sp.gid && GL && GL[sp.gid];
     let h = `<h3>${esc(sp.n)}</h3>${sp.en ? `<span class="lp-en">${esc(sp.en)}</span>` : ''}<p class="lp-pm">${sp.lv ? 'Niveau ' + sp.lv : 'Cantrip'}<i class="gap"></i>${esc(sp.t==='Hors combat'?(sp.castTime||'Temps d’incantation variable'):sp.t)}${sp.p ? '<i class="gap"></i>' + esc(sp.p) : ''}${sp.c ? '<i class="gap"></i>Concentration' : ''}</p>`;
     if(rich){
       h=h.split('<p class="lp-pm">')[0]+`<p class="lp-pm">${sp.lv?'Niveau '+sp.lv:'Cantrip'} · ${esc(spellSource(c,sp))}</p>`
@@ -3195,7 +3194,7 @@
     if(!arsMotion()){arsHold=false;arsSync();return;}
     arsHold=true;arsLit=false;arsBusy=true;arsClear();
     arsLater(()=>{
-      const el=root&&root.querySelector('.lp-arx'),card=el&&el.querySelector('.ax-card.chosen'),stage=el&&el.querySelector('.ax-stage');
+      const el=root&&root.querySelector('.lp-arx'),card=el&&el.querySelector('.ax-card.chosen');
       if(!card){arsHold=false;arsBusy=false;arsSync();return;}
       el.classList.add('busy');card.classList.add('spin');
       const fl=card.querySelector('.ax-flipper'),ft=card.querySelector('.ax-float');
@@ -3490,7 +3489,6 @@
   function wsCard(c, st, b, fm) {
     const active = fm && fm.b.id === b.id, rem = left(c, st, 'ws'), ask = view.wsc === b.id, sp = spdParts(b.spd), fs = formStats(c, st, b);
     const mv = Object.keys(b.spd).map(k => `<span title="${esc(SPL[k])} ${b.spd[k]} ft">${k === 'walk' ? bg3('move') : wsIco(k === 'fly' ? 'fly' : k === 'swim' ? 'swim' : 'climb')}${b.spd[k]}</span>`).join('');
-    const tg = (b.tags || []).map(t => { const d = ((WSJ.terrains || []).find(x => x[0] === t) || [t, t])[1]; return `<span title="${esc(d)}">${wsIco(WSKEYICO[t])}</span>`; }).join('');
     const ctrl = active ? `<span class="lp-slotchip on">Forme active</span>` : ask
       ? `<div class="lp-wsask"><span>Brûle 1 Forme sauvage (reste ${rem - 1}/${resOf(c, 'ws').max})</span><div><button type="button" class="lp-cast go" data-act="ws-go" data-id="${esc(b.id)}">Confirmer</button><button type="button" class="ghost" data-act="ws-ask" data-id="${esc(b.id)}">Annuler</button></div></div>`
       : `<button type="button" class="lp-cast lp-wsmorph" data-act="ws-ask" data-id="${esc(b.id)}" ${rem <= 0 ? 'disabled' : ''}>${fm ? 'Changer de forme' : 'Morph'}</button>`;
@@ -3679,7 +3677,7 @@
   }
   function dmView() {
     const cards = CFG.chars.map(c => {
-      const st = S(c.id), eq = eqNames(c, st);
+      const st = S(c.id);
       return `<article class="lp-dmcard"><div class="lp-dmh"><img src="${esc(c.chibi)}" alt=""><div><h3>${esc(c.court)}</h3></div></div>
         <div class="lp-hp sm"><b class="n">${st.hp}</b><span>/ ${c.hp}</span><span class="tmpv${st.tmp ? ' on' : ''}" title="PV temporaires">${bg3('temp')}<b>${st.tmp}</b> temp</span>${st.conc ? `<button type="button" class="lp-cbadge" data-act="detail" data-spec="dm|${esc(c.id)}|s|${esc(st.conc)}" data-tip="dm|${esc(c.id)}|s|${esc(st.conc)}" title="Concentration">${bg3('concentration')}${esc(st.conc)}</button>` : ''}<span class="gold">${gpOf(st)} po</span></div>${hpBar(c, st)}${(st.elixirs||[]).length ? `<div class="lp-dmelix">${elixPills(st, true)}${acxPills(st, true)}</div>` : ''}${formOf(c, st) ? `<div class="lp-dmform" title="Forme sauvage active">${wsIco('jungle')}<b>${esc(formOf(c, st).b.n)}</b><span>${st.form.hp}/${st.form.max} PV de forme</span></div>` : ''}
         <div class="lp-tmph sm"><span>PV temporaires</span><b>${st.tmp}</b></div>${tmpBar(c, st)}
@@ -3691,7 +3689,7 @@
     return `<header class="lp-hero dm"><div class="lp-id"><span class="lp-kicker">Vue MJ</span><h1>Tour de contrôle</h1><p>${online ? 'Synchronisation en direct' : 'Hors ligne : seules les données de cet appareil sont visibles'}</p></div></header>
       <div class="lp-dmwrap"><div class="lp-dmgrid">${cards}</div>
       <section class="lp-block lp-log"><div class="lp-bar"><h3>Journal</h3><select id="lp-fc" aria-label="Filtrer par personnage"><option value="all">Tous</option>${CFG.chars.map(c => `<option value="${c.id}" ${view.filterChar === c.id ? 'selected' : ''}>${esc(c.court)}</option>`).join('')}</select></div>
-      <ul>${evs.map(e => `<li class="${esc(e.kind)}"><span class="who">${esc((cfgOf(e.char_id) || {}).court || e.char_id)}${e.actor === 'dm' ? ' (MJ)' : ''}</span> ${esc(e.label)}<time>${ago(e.at)}</time></li>`).join('') || '<li class="lp-empty">Aucune action pour le moment.</li>'}</ul></section></div>`;
+      <ul>${evs.map(e => `<li class="${esc(e.kind)}"><span class="who">${esc((cfgOf(e.char_id) || {}).court || e.char_id)}${e.actor === 'dm' ? ' (MJ)' : ''}</span> ${esc(e.label)}<time data-at="${esc(e.at)}">${ago(e.at)}</time></li>`).join('') || '<li class="lp-empty">Aucune action pour le moment.</li>'}</ul></section></div>`;
   }
 
   function pickView() {
@@ -3883,7 +3881,13 @@
     await connect(stale);
     if (stale()) return;
     render();
-    tick = setInterval(() => { if (view.mode === 'dm') render(); }, 30000);
+    tick = setInterval(() => {
+      if(view.mode!=='dm'||!root)return;
+      for(const el of root.querySelectorAll('.lp-log time[data-at]')){
+        const label=ago(el.dataset.at);
+        if(label!==el.textContent)el.textContent=label;
+      }
+    },30000);
   }
   function unmount() {
     const detachedTip=document.querySelector('body > .lp-tip'); if(detachedTip)detachedTip.remove();

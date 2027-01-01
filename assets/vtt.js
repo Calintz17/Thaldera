@@ -75,7 +75,8 @@
   V.isDown = (tk, pj) => { const t = tk && S.tokens.get(tk); if (t) return isDown(t.d); return pj ? isDown({ pj }) : false; };
   let hpTimer = 0; const hpNotify = () => { clearTimeout(hpTimer); hpTimer = setTimeout(() => { if (V.hooks.hp) V.hooks.hp(); }, 40); };
   /* etat d'un personnage recu d'ailleurs (realtime) : repeint, un soin declenche l'animation */
-  V.setChar = (id, st) => { S.chars[id] = st || {}; if (view) view.paintAll(); };
+  const charEpoch=new Map();
+  V.setChar = (id, st) => { charEpoch.set(id,(charEpoch.get(id)||0)+1); S.chars[id] = st || {}; if (view) view.paintAll(); };
   V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/' + encodeURIComponent(c.tok) : (c && c.chibi) || '';
   const ASV = ((document.querySelector('script[src*="vtt.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   const bust = u => ASV && /\/img\/fx\//.test(u || '') ? u.split('?')[0] + '?v=' + ASV : u;
@@ -133,7 +134,7 @@
         if (isGM() && (S.pend || Date.now() - (S.localT || 0) < 3000)) { S.mapRev = r.rev; return; }
         S.mapRev = r.rev; S.grid = Object.assign({}, DEF_GRID, (r.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (r.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); }
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; S.chars[r.id] = r.state || {}; if (view) view.paintAll(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { const r = p.new; if (!r) return; V.setChar(r.id,r.state); })
       .on('broadcast', { event: 'drag' }, m => { if (view) view.ghost(m.payload); })
       .on('broadcast', { event: 'meas' }, m => { if (view) view.meas(m.payload); })
       .on('broadcast', { event: 'ping' }, m => { const p = m.payload || {}; if (p.lite) { if (lite) lite.ping(p); } else if (view) view.ping(p); })
@@ -148,8 +149,18 @@
       .subscribe(status=>{if(status==='SUBSCRIBED')setTimeout(askChecks,0)});
     loadChars();
     fetch('data/wildshape.json').then(r => r.json()).then(j => { (j.beasts || []).forEach(b => { if (b.img) S.beasts[b.id] = b.file || b.id; }); if (view) view.paintAll(); }).catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadChars(); } });
-    setInterval(() => { if (!document.hidden) { load(); loadChars(); } }, 20000);
+    // Un retour au premier plan relance immédiatement la lecture et décale le prochain rappel.
+    let timer;
+    function schedule(){
+      clearTimeout(timer);
+      if(!document.hidden)timer=setTimeout(refresh,20000);
+    }
+    function refresh(){
+      if(!document.hidden){load();loadChars();}
+      schedule();
+    }
+    document.addEventListener('visibilitychange',refresh);
+    schedule();
   };
   const send = (event, payload) => { if (chan) try { chan.send({ type: 'broadcast', event, payload }); } catch (e) { /* ignore */ } };
 
@@ -302,7 +313,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'vtt-lsv'); sv.setAttribute('preserveAspectRatio', 'none'); stage.appendChild(sv);
     const pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop); pxAttach(pop, () => openPop('sel'));
     const KS = (window.FXZ && FXZ.KINDS) || {}, ZK = ['water', 'river', 'web', 'acid', 'fire'], ZA = 70, ZW = 36;
-    let lastEdit = 0, pendJ = '', tool = 'sel', fx = { w: null, g: [], z: [] }, selG = -1, selZ = '', gColor = '255,170,60', gEye = false, armed = '', tmI = 0, drag = null, draw = null, AR = .75, key = '', loaded = false, lastJ = '', saved = new Map(), zI = new Map(), updT = 0, menuEl = null;
+    let lastEdit = 0, pendJ = '', tool = 'sel', fx = { w: null, g: [], z: [] }, selG = -1, selZ = '', gColor = '255,170,60', armed = '', tmI = 0, drag = null, draw = null, AR = .75, key = '', loaded = false, lastJ = '', saved = new Map(), zI = new Map(), updT = 0, menuEl = null;
     const rr = () => stage.getBoundingClientRect();
     const clone = o => JSON.parse(JSON.stringify(o));
     const pt = ev => { const r = rr(), k = r.width / 1000 || 1; return [Math.round((ev.clientX - r.left) / k), Math.round((ev.clientY - r.top) / k)]; };
@@ -398,7 +409,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const b = ev.target.closest('button'); if (!b || !gm) return; const d = b.dataset;
       if (d.lw !== undefined) { fx.w = d.lw ? { t: d.lw, i: (fx.w && fx.w.i) || 50 } : null; popWx(); chg(true); return; }
       if (d.lt) { V.hooks.timer.act(d.lt); setTimeout(popTm, 120); return; }
-      if (d.la) { armed = armed === d.la ? '' : d.la; if (armed === 'lamp' || armed === 'eye') gEye = armed === 'eye'; popFx(); return; }
+      if (d.la) { armed = armed === d.la ? '' : d.la; popFx(); return; }
       if (d.wc) { const z0 = fx.z.find(x => x.id === selZ); if (z0) { z0.c = d.wc; updT = 0; zUpd(z0); popFx(); emit(); } return; }
       if (d.lc) { gColor = d.lc; if (fx.g[selG]) { fx.g[selG].c = d.lc; chg(); } return; }
       const z = fx.z.find(x => x.id === selZ);
@@ -485,7 +496,19 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   V.unmountLite = within => { if (lite && (!within || within.contains(lite.host))) { lite.destroy(); lite = null; } };
 
   async function loadChars() {
-    try { const { data } = await sb.from('characters').select('id,state'); (data || []).forEach(r => { S.chars[r.id] = r.state || {}; }); if (view) view.paintAll(); } catch (e) { /* ignore */ }
+    const epoch=new Map(charEpoch);
+    try {
+      const {data}=await sb.from('characters').select('id,state');
+      let changed=false;
+      for(const r of data||[]){
+        if(epoch.get(r.id)!==charEpoch.get(r.id))continue;
+        const next=r.state||{};
+        if(JSON.stringify(S.chars[r.id])===JSON.stringify(next))continue;
+        S.chars[r.id]=next;
+        changed=true;
+      }
+      if(changed && view)view.paintAll();
+    } catch (e) { /* hors ligne */ }
   }
   async function load() {
     if (!sb || !S.id) return;
@@ -495,15 +518,28 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         sb.from('vtt_token').select('id,data,rev').eq('map', S.id),
         sb.from('vtt_wall').select('id,data,rev').eq('map', S.wid || S.id)
       ]);
-      if(generation!==S.tokens)return; if (wallSet===S.walls && w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
+      if(generation!==S.tokens)return;
+      let wallsChanged=false, tokensChanged=false;
+      if(wallSet===S.walls && w?.data){
+        const wi=new Set();
+        for(const r of w.data){
+          wi.add(r.id);
+          const cur=S.walls.get(r.id);
+          if(cur && cur.rev>=r.rev)continue;
+          S.walls.set(r.id,{id:r.id,rev:r.rev,d:r.data||{}});
+          wallsChanged=true;
+        }
+        for(const id of S.walls.keys())if(!wi.has(id)){S.walls.delete(id);wallsChanged=true;}
+      }
       const row = (m.data || [])[0];
-      if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (row.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); } }
+      if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (row.data || {}).opt || {}); tokensChanged=wallsChanged=true; if(view){view.paintGrid();view.paintFog?.();} }
       if (t.data) {
         const ids = new Set(t.data.map(r => r.id));
-        t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) { S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); } });
-        [...S.tokens.keys()].forEach(id => { const c = S.tokens.get(id); if (!ids.has(id) && saved.has(id) && !(c && c.dirty)) { S.tokens.delete(id); saved.delete(id); } });
-        if (view) view.paintAll();
+        t.data.forEach(r => { const cur = S.tokens.get(r.id); saved.add(r.id); if (!cur || (cur.rev < r.rev && !cur.dirty)) { tokensChanged=true; S.tokens.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); hSnap(r.id); } });
+        [...S.tokens.keys()].forEach(id => { const c = S.tokens.get(id); if (!ids.has(id) && saved.has(id) && !(c && c.dirty)) { S.tokens.delete(id); saved.delete(id); tokensChanged=true; } });
       }
+      if(view && wallsChanged)view.paintWalls();
+      if(view && tokensChanged)view.paintAll();
     } catch (e) { /* ignore */ }
   }
   let saveT = 0;
@@ -614,7 +650,16 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const tau=Math.PI*2,{sin,cos,PI}=Math,clamp=x=>Math.min(1,Math.max(0,x))
     const lite=matchMedia('(pointer:coarse)').matches, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
     const keys=['','heart','','poisoned','burning','grappled','restrained','stunned','','','','unsettled','','','','confused','fly']
-    const running=new Map()
+    const running=new Map(), tracked=new WeakMap()
+    const visibility=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        const o=tracked.get(target)
+        if(!o || o.el._statusCanvas!==target)continue
+        if(isIntersecting)running.set(o.el,o)
+        else running.delete(o.el)
+      }
+      if(running.size&&!frame)frame=requestAnimationFrame(tick)
+    },{rootMargin:'96px'})
     let frame=0,last=0
     function circle(c,x,y,r){c.beginPath();c.arc(x,y,r,0,tau)}
     function light(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.save();c.globalAlpha*=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
@@ -758,8 +803,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       }
       if(running.size)frame=requestAnimationFrame(tick)
     }
-    function clear(el){running.delete(el);if(el._statusCanvas){el._statusCanvas.remove();el._statusCanvas=null}}
-    return {clear,stop(){cancelAnimationFrame(frame);running.clear()},update(el,sts,heart){
+    function clear(el){running.delete(el);if(el._statusCanvas){visibility?.unobserve(el._statusCanvas);tracked.delete(el._statusCanvas);el._statusCanvas.remove();el._statusCanvas=null}}
+    return {clear,stop(){visibility?.disconnect();cancelAnimationFrame(frame);running.clear()},update(el,sts,heart){
       const ids=keys.map((k,i)=>k&&sts.includes(k)?i:0).filter(Boolean)
       if(heart)ids.push(1)
       if(!ids.length)return clear(el)
@@ -772,7 +817,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       el.insertBefore(canvas,el.querySelector('.vtt-nm'))
       const o={c:canvas.getContext('2d'),has:id=>ids.includes(id),start:performance.now()}
       draw(o,0,reduce?2:0)
-      if(!reduce){running.set(el,o);if(!frame)frame=requestAnimationFrame(tick)}
+      if(!reduce){o.el=el;tracked.set(canvas,o);visibility?.observe(canvas);running.set(el,o);if(!frame)frame=requestAnimationFrame(tick)}
     }}
   }
   function build(host) {
@@ -1096,7 +1141,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (el._aus) auraPos(el, box);
       if (el._sfx) sfxPos(el, box);
     }
-    let wcT = 0; const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; world.style.willChange = 'transform'; clearTimeout(wcT); wcT = setTimeout(() => { world.style.willChange = 'auto'; }, 220); root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild) paintWalls(); if (meas || remoteM) renderMeas(); };
+    let wallScale=0, wcT = 0; const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; world.style.willChange = 'transform'; clearTimeout(wcT); wcT = setTimeout(() => { world.style.willChange = 'auto'; }, 220); root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild && wallScale!==cam.k) paintWalls(true); else fogQ(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
     function fit() {
@@ -1755,7 +1800,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (tk && gm && (S.tokens.get(tk.dataset.id) || { d: {} }).d.fx) {
         const id = tk.dataset.id; if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         const rot = a => () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.rot = (((+x.d.rot || 0) + a) % 360 + 360) % 360; paint(i); saveTok(i); } }); };
-        { const x0 = (S.tokens.get(id) || { d: {} }).d, fr = x0.fr || 1;
+        { const x0 = (S.tokens.get(id) || { d: {} }).d;
           if (x0.mur) { [10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Longueur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); paint(i); saveTok(i); } }); }])); [5, 10, 15, 20].forEach(ft => items.push(['Épaisseur ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.mur) { x.d.h = cell() * ft / 5 / .76; paint(i); saveTok(i); } }); }])); }
           else [5, 10, 15, 20, 30, 40, 60].forEach(ft => items.push(['Taille ' + ft + ' ft', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x && x.d.fx && !x.d.mur) { x.d.w = cell() * ft / 5 / (x.d.fr || 1); const q = snapD(x.d, x.d.x, x.d.y); x.d.x = q.x; x.d.y = q.y; paint(i); saveTok(i); } }); }])); }
         items.push(['Pivoter de 45°', rot(45)]); items.push(['Pivoter de -45°', rot(-45)]);
@@ -1803,7 +1848,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       menu.innerHTML = html; menuTk = tkId || '';
       menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
       menu.onmouseover = e => { const g = e.target.closest && e.target.closest('.mg'); if (!g || g._pl) return; const sm = g.querySelector('.mgs'); sm.style.top = '0px'; sm.classList.remove('lf'); const R = rect(), m = sm.getBoundingClientRect(); if (m.right > R.right - 4) sm.classList.add('lf'); const m2 = sm.getBoundingClientRect(); if (m2.bottom > R.bottom - 4) sm.style.top = Math.min(0, R.bottom - 4 - m2.bottom) + 'px'; };
-      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if(b.classList.contains('mgh')&&b.parentNode.querySelector('[data-st]')&&(rect().width<580||rect().height<440)){closeMenu();openDrawer(menuTk);return} if (b.classList.contains('mgh')) { const g = b.parentNode, on = g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
+      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if(b.classList.contains('mgh')&&b.parentNode.querySelector('[data-st]')&&(rect().width<580||rect().height<440)){closeMenu();openDrawer(menuTk);return} if (b.classList.contains('mgh')) { const g = b.parentNode; g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
     /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */
@@ -1858,7 +1903,6 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     }
     pop.addEventListener('click', ev => {
       const b = ev.target.closest('button[data-au]'); if (!b || !gm || !auEd) return; const k = b.dataset.au, t = S.tokens.get(auEd); if (!t) return;
-      const a = t.d.aura || {};
       if (k === 'e') auSet({ e: b.dataset.v, on: true });
       popAura(auEd);
     });
@@ -1927,7 +1971,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function addPin(w, label) { const id = rid(); S.walls.set(id, { id, rev: 0, d: { k: 'pin', x1: w.x, y1: w.y, x2: w.x, y2: w.y, n: label, gm: false, nx: +(w.x / (W || 1)).toFixed(4), ny: +(w.y / (H || 1)).toFixed(4) } }); saveWall(id); paintWalls(); }
     /* ---- zones d'effet libres (eau, riviere, toile, acide, feu, lampe) : calque sous les tokens, stockees dans S.walls (k:'zone') ---- */
     const fz = $('.vtt-fz', host), fzI = new Map(), FZA = { water: 70, river: 70, web: 70, acid: 70, fire: 70, lamp: 70 }, FZC = ['255,170,60', '255,225,150', '130,190,255', '130,255,160', '255,110,110'];
-    let updT2 = 0, fzKind = '', fzSel = '', fzDraw = null, fzRedo = '', fzT = {}, fzUT = 0;
+    let fzKind = '', fzSel = '', fzDraw = null, fzRedo = '', fzT = {}, fzUT = 0;
     const fzList = () => { const o = []; S.walls.forEach(w => { if (w.d.k === 'zone') o.push(w); }); return o; };
     function fzSync() { if(disposed)return;
       if (!window.FXZ) return; const seen = new Set();
@@ -2050,12 +2094,13 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       else if (k === 'fzr') { z.d.r = lt ? Math.round(+r.value * 5) : Math.round(+r.value * cell()); fzUpd(fzSel); set('.fzrv', r.value); paintWalls(); }
       else if (k === 'fzfl') { z.d.fl = +r.value; paintWalls(); set('.fzflv', r.value); }
       else if (k === 'fzcc') { const v = r.value, n = [1, 3, 5].map(x => parseInt(v.slice(x, x + 2), 16)); z.d.cc = n.join(','); paintWalls(); }
-      else if (k === 'fzwcc') { z.d.c = [1, 3, 5].map(x => parseInt(r.value.slice(x, x + 2), 16)).join(','); updT2 = 0; fzUpd(fzSel, true); }
-      else if (k === 'fzsz' || k === 'fzpe') { z.d[k === 'fzsz' ? 'sz' : 'pe'] = +r.value; updT2 = 0; fzUpd(fzSel, true); set(k === 'fzsz' ? '.fzszv' : '.fzpev', r.value); }
+      else if (k === 'fzwcc') { z.d.c = [1, 3, 5].map(x => parseInt(r.value.slice(x, x + 2), 16)).join(','); fzUpd(fzSel, true); }
+      else if (k === 'fzsz' || k === 'fzpe') { z.d[k === 'fzsz' ? 'sz' : 'pe'] = +r.value; fzUpd(fzSel, true); set(k === 'fzsz' ? '.fzszv' : '.fzpev', r.value); }
       else { z.d.sp = +r.value; if (o) o.it.speed(z.d.sp); set('.fzsv', r.value); }
       fzSave(fzSel);
     });
-    function paintWalls() {
+    function paintWalls(cameraOnly=false) {
+      wallScale=cam.k;
       wallsEl.setAttribute('width', W || 1); wallsEl.setAttribute('height', H || 1);
       let h = '';
       S.walls.forEach(w => {
@@ -2077,7 +2122,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       if (gm) h += (penPrev ? `<line x1="${penPrev.x1}" y1="${penPrev.y1}" x2="${penPrev.x2}" y2="${penPrev.y2}" stroke="${(WK[penKind] || WK.wall)[1]}" stroke-width="${5 / cam.k}" stroke-linecap="round" stroke-dasharray="${8 / cam.k} ${6 / cam.k}" opacity=".85"/>` : '') + (pen ? `<circle cx="${pen.x}" cy="${pen.y}" r="${6 / cam.k}" fill="${(WK[penKind] || WK.wall)[1]}"/>` : '');
       h += fzHandles();
       wallsEl.innerHTML = h;
-      fzSync();
+      if(!cameraOnly)fzSync();
       fogQ();
     }
     const paintPen = () => { penPrev = null; paintWalls(); };
@@ -2263,7 +2308,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       paintWalls();
     }
     function popGrid() {
-      const g = S.grid, c = cell();
+      const g = S.grid;
       pop.innerHTML = `<div class="pg"><b>Grille</b><label class="tg"><input type="checkbox" data-k="on" ${g.on ? 'checked' : ''}><span>Afficher</span></label></div>
         <label>Taille d'une case (px)<span class="st"><button type="button" data-k="szm" aria-label="Moins">-</button><input type="text" inputmode="numeric" data-k="size" value="${g.size}" autocomplete="off"><button type="button" data-k="szp" aria-label="Plus">+</button></span></label>
         <label>Opacité<input type="range" min="0.05" max="1" step="0.05" data-k="op" value="${g.op == null ? .35 : g.op}"></label>

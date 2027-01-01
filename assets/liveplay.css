@@ -1020,7 +1020,7 @@ body>.lp-tip p {margin:5px 0;}
 .lp-sheet .lp-itemcard .lp-featsummary .lp-wstat{display:inline!important;white-space:normal;}
 
 /* v192 : repasse UX */
-.lp-itemcard{position:relative;}
+
 .lp-xdel{position:absolute;top:5px;right:6px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--tdc-653);font:700 14px/18px var(--body);text-align:center;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s,color .15s;}
 .lp-xdel:hover,.lp-xdel:focus-visible{opacity:1;background:var(--tdc-654);color:var(--tdc-655);}
 .lp-sheet .lp-itemcard .lp-sname{padding-right:18px;}
@@ -1173,7 +1173,7 @@ body.live-reading .livepage { touch-action: manipulation !important; }
 .lp-stline { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .lp-stpill { --sc: #d6b676; margin-left: 0; border: 1px solid var(--sc); padding-left: 8px; cursor: help; }
 .lp-stpill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sc); flex: none; }
-.lp-stpill.s-bane { --sc: #b58cff; } .lp-stpill.s-cursed { --sc: #9b6bff; } .lp-stpill.s-blinded { --sc: #9aa6b8; } .lp-stpill.s-charmed { --sc: #ff82b8; } .lp-stpill.s-paralyzed { --sc: #e0a800; }
+ .lp-stpill.s-cursed { --sc: #9b6bff; } .lp-stpill.s-blinded { --sc: #9aa6b8; }  .lp-stpill.s-paralyzed { --sc: #e0a800; }
 .lp-stpill.s-poisoned { --sc: #4fb84f; } .lp-stpill.s-burning { --sc: #ff8a3d; } .lp-stpill.s-unsettled { --sc: #4aa8e0; } .lp-stpill.s-hex { --sc: #c04ee8; }
 .lp-stpill button { min-width: 24px; min-height: 24px; }
 .lp-st-paralyzed [data-act="cast"],

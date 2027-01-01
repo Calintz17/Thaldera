@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 
-const VER = '463';
+const VER = '464';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
@@ -964,7 +964,6 @@ function network(e) {
 }
 function parcours(e) {
   if (!e.etapes || !e.etapes.length) return '';
-  const pl = BY[e.lieu];
   return '<ol class="parc">' + e.etapes.map((f, i) => {
     const lp = f.lieu && BY[f.lieu] ? `<a href="#/${f.lieu}">${esc(BY[f.lieu].nom)}</a>` : (f.lieuNom ? esc(f.lieuNom) : '');
     const last = i === e.etapes.length - 1;
@@ -1045,8 +1044,6 @@ function relations(e) {
 
 function savoirItems(e) {
   const out = [];
-  const pl = e.lieu && BY[e.lieu] ? BY[e.lieu] : (e.parent && BY[e.parent] && ['lieu', 'ville'].includes(BY[e.parent].type) ? BY[e.parent] : null);
-  const vil = pl && pl.type === 'lieu' ? chain(pl).find(c => c.type === 'ville') : null;
   (e.connu || []).forEach(t => out.push(L(t, e.id)));
   if (e.type !== 'pj' && e.type !== 'evenement') (e.histoire || []).forEach(t => out.push(L(t, e.id)));
   // Discovered source texts are cited at their discovery site, not summarized as lore.
