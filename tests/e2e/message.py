@@ -1,4 +1,4 @@
-"""Banc du message MJ vers joueur : popup au centre avec croix rouge, ciblage par fiche, message deja ferme non reaffiche, envoi depuis le poste MJ.
+"""Banc du message MJ vers joueur : popup au centre avec fermeture Hextech, ciblage par fiche, message deja ferme non reaffiche, envoi depuis le poste MJ.
 Usage : PYTHONPATH=tests/e2e python3 tests/e2e/message.py <dossier>"""
 import sys, os, time
 from common import *
@@ -22,14 +22,44 @@ with sync_playwright() as p:
     check('carte au centre de l\'ecran', abs(box[0] - vw[0] / 2) < 8 and abs(box[1] - vw[1] / 2) < 120, str(box) + str(vw))
     check('le texte est affiche avec ses retours a la ligne', 'Ne te retourne pas.' in page.inner_text('.sc-msg-card p') and '\n' in page.inner_text('.sc-msg-card p'))
     page.evaluate("document.querySelector('.sc-msg-x').blur()"); page.wait_for_timeout(100)
-    col = page.evaluate("getComputedStyle(document.querySelector('.sc-msg-x')).color")
-    check('croix rouge', col.startswith('rgb(224, 112, 127)'), col)
+    # Le thème dessine le bouton via --hx-x, indépendamment de la couleur du texte.
+    close = page.get_by_role('button', name='Fermer le message', exact=True)
+    check('bouton de fermeture accessible', close.is_visible() and close.is_enabled())
+    icon = close.evaluate("""async el => {
+        const style = getComputedStyle(el);
+        const expected = getComputedStyle(document.documentElement).getPropertyValue('--hx-x').trim();
+        const bg = style.backgroundImage;
+        if (!expected || bg !== expected || !bg.startsWith('url("data:image/svg+xml')) return false;
+        const img = new Image();
+        img.src = bg.slice(5, -2);
+        try { await img.decode(); } catch { return false; }
+        return img.naturalWidth > 0 && img.naturalHeight > 0 && Number(style.opacity) > 0;
+    }""")
+    check('icône Hextech commune chargée', icon)
     page.screenshot(path=f'{OUT}/1_popup.png')
-    page.click('.sc-msg-x'); page.wait_for_timeout(200)
+    close.hover()
+    ring = close.evaluate("""el => {
+        const halo = getComputedStyle(el, '::after');
+        return halo.content !== 'none' && halo.display !== 'none' &&
+               halo.backgroundImage !== 'none' && halo.pointerEvents === 'none';
+    }""")
+    check('contour Hextech au survol sans interception du clic', ring)
+    close.click(); page.wait_for_timeout(200)
     check('la croix ferme le message', pop(page) == 0)
     page.reload(wait_until='load'); page.wait_for_timeout(1500)
     check('un message ferme ne revient pas', pop(page) == 0)
     check('aucune exception', not errs, str(errs))
+    b.close()
+    # Fermeture au toucher sur tablette, sans survol préalable.
+    b, ctx, page = browser(p, mobile=True, data={'live_scene': [row('philippa')]}, size=(820, 1180), dsf=1)
+    page.add_init_script("localStorage.setItem('lp-me','philippa')")
+    page.goto(base + 'index.html', wait_until='load')
+    close = page.get_by_role('button', name='Fermer le message', exact=True)
+    close.wait_for(state='visible', timeout=5000)
+    target = close.bounding_box()
+    check('cible tactile de 40 px minimum', min(target['width'], target['height']) >= 40)
+    close.tap()
+    check('le toucher ferme le message', pop(page) == 0)
     b.close()
     # 2. autre joueur, message vieux, message pour tous, echappement
     b, ctx, page = browser(p, gm=False, data={'live_scene': [row('philippa')]}, size=(1200, 800), dsf=1)
