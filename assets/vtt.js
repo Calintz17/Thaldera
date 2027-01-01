@@ -303,7 +303,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const pop = document.createElement('div'); pop.className = 'vtt-pop vtt-lpop'; pop.hidden = true; pop.style.left = '64px'; pop.style.top = '10px'; host.appendChild(pop); pxAttach(pop, () => openPop('sel'));
     const KS = (window.FXZ && FXZ.KINDS) || {}, ZK = ['water', 'river', 'web', 'acid', 'fire'], ZA = 70, ZW = 36;
     let lastEdit = 0, pendJ = '', tool = 'sel', fx = { w: null, g: [], z: [] }, selG = -1, selZ = '', gColor = '255,170,60', gEye = false, armed = '', tmI = 0, drag = null, draw = null, AR = .75, key = '', loaded = false, lastJ = '', saved = new Map(), zI = new Map(), updT = 0, menuEl = null;
-    const rr = () => stage.getBoundingClientRect(), U = () => rr().width / 1000 || 1;
+    const rr = () => stage.getBoundingClientRect();
     const clone = o => JSON.parse(JSON.stringify(o));
     const pt = ev => { const r = rr(), k = r.width / 1000 || 1; return [Math.round((ev.clientX - r.left) / k), Math.round((ev.clientY - r.top) / k)]; };
     /* le calque suit exactement l'image affichee (contain), identique chez le MJ et les joueurs */
@@ -490,12 +490,12 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   async function load() {
     if (!sb || !S.id) return;
     try {
-      const [m, t, w] = await Promise.all([
+      const generation=S.tokens, wallSet=S.walls; const [m, t, w] = await Promise.all([
         sb.from('vtt_map').select('id,data,rev').eq('id', S.id),
         sb.from('vtt_token').select('id,data,rev').eq('map', S.id),
         sb.from('vtt_wall').select('id,data,rev').eq('map', S.wid || S.id)
       ]);
-      if (w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
+      if(generation!==S.tokens)return; if (wallSet===S.walls && w && w.data) { const wi = new Set(w.data.map(r => r.id)); w.data.forEach(r => { const c = S.walls.get(r.id); if (!c || c.rev < r.rev) S.walls.set(r.id, { id: r.id, rev: r.rev, d: r.data || {} }); }); [...S.walls.keys()].forEach(id => { if (!wi.has(id)) S.walls.delete(id); }); if (view) view.paintWalls(); }
       const row = (m.data || [])[0];
       if (row && row.rev > S.mapRev) { S.mapRev = row.rev; S.grid = Object.assign({}, DEF_GRID, (row.data || {}).grid || {}); S.opt = Object.assign({ hp: false, vis: false, vr: 60 }, (row.data || {}).opt || {}); if (view) { view.paintGrid(); view.paintAll(); view.paintFog && view.paintFog(); } }
       if (t.data) {
@@ -511,7 +511,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   const call = (fn, args, what) => { if (!sb) return Promise.resolve(); return Promise.resolve(sb.rpc(fn, args)).then(r => { if (r && r.error) { toast('Sauvegarde impossible (' + what + ') : ' + (r.error.message || '')); } return r; }, e => { toast('Sauvegarde impossible (' + what + ')'); }); };
   V.call = call;
   const saved = new Set();
-  const saveMap = () => { S.pend = 1; S.localT = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { S.pend = 0; S.localT = Date.now(); if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); }, 250); };
+  const flushMap = () => { S.pend = 0; S.localT = Date.now(); if (S.id) call('vtt_map_set', { p_id: S.id, p_data: { grid: S.grid, opt: S.opt } }, 'grille'); };
+  const saveMap = () => { S.pend=1; S.localT=Date.now(); clearTimeout(saveT); saveT=setTimeout(flushMap,250); };
   /* annuler : journal des etats avant chaque sauvegarde de token (par lot de 350 ms) */
   const shadow = new Map(), hist = []; let histT = 0, undoing = false;
   const hSnap = id => { const t = S.tokens.get(id); if (t) shadow.set(id, JSON.stringify(t.d)); };
@@ -529,7 +530,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     } finally { undoing = false; }
     if (view) view.paintAll(); hUi();
   };
-  const saveTok = id => { const t = S.tokens.get(id); if (!t) return; if (!undoing) { const cur = JSON.stringify(t.d), prev = shadow.has(id) ? shadow.get(id) : null; if (prev !== cur) hPush({ id, prev }); } hSnap(id); t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n) { t.dirty = 0; saved.add(id); } }); };
+  const saveTok = id => { const t = S.tokens.get(id); if (!t) return; if (!undoing) { const cur = JSON.stringify(t.d), prev = shadow.has(id) ? shadow.get(id) : null; if (prev !== cur) hPush({ id, prev }); } hSnap(id); t.dirty = (t.dirty || 0) + 1; const n = t.dirty; call('vtt_token_set', { p_id: id, p_map: S.id, p_data: t.d }, 'token').then(r => { if (r && !r.error && t.dirty === n && S.tokens.get(id)===t) { t.dirty = 0; saved.add(id); } }); };
   const saveWall = id => { const w = S.walls.get(id); if (w) call('vtt_wall_set', { p_id: id, p_map: S.wid || S.id, p_data: w.d }, 'mur'); };
   const delWall = id => { S.walls.delete(id); if (view) view.paintWalls(); call('vtt_wall_del', { p_id: id }, 'mur'); };
   const delTok = id => { const t0 = S.tokens.get(id); if (!undoing && t0) hPush({ id, del: 1, prev: shadow.get(id) || JSON.stringify(t0.d) }); shadow.delete(id); S.tokens.delete(id); saved.delete(id); if (view) view.drop(id); call('vtt_token_del', { p_id: id }, 'token'); };
@@ -556,7 +557,10 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
   V.setMap = m => {
     if (!m || !m.id) return;
     const wid = m.wid || m.id, swap = m.id === S.id && S.src && m.src !== S.src;
-    if (m.id !== S.id) { S.id = m.id; S.wid = wid; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; S.opt = { hp: false, vis: false, vr: 60 }; if (view) view.reset(); load(); }
+    if (m.id !== S.id) {
+      if(S.pend){ clearTimeout(saveT); flushMap(); }
+      hist.length=0; histT=0; shadow.clear(); saved.clear(); hUi();
+      S.localT=0; S.id = m.id; S.wid = wid; S.tokens = new Map(); S.walls = new Map(); S.grid = Object.assign({}, DEF_GRID); S.mapRev = -1; S.opt = { hp: false, vis: false, vr: 60 }; if (view) view.reset(); load(); }
     else if (wid !== S.wid) { const prev = S.walls; S.wid = wid; S.walls = new Map(); if (view) view.paintWalls(); loadWalls(prev); }
     S.src = m.src; S.title = m.title || ''; if (swap) S.swap = 1; if (view) view.setSrc();
   };
@@ -638,10 +642,6 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function sparkle(c,x,y,s,r){c.save();c.translate(x,y);c.rotate(r);c.beginPath();for(let j=0;j<10;j++){let a=j*PI/5-PI/2,b=j%2?s*.46:s;c.lineTo(cos(a)*b,sin(a)*b)}c.closePath();c.strokeStyle='#8c4c08';c.lineWidth=2;c.stroke();c.fillStyle='#ffdc43';c.fill();path(c,[[-s*.52,-s*.2],[-s*.15,-s*.26],[0,-s*.7]],'#fff9ba',1.4);c.restore()}
     function ring(c,x,y,rx,ry,col,l=1,a=0,b=tau){
      c.beginPath();c.ellipse(x,y,rx,ry,0,a,b);c.strokeStyle=col;c.lineWidth=l;c.stroke()
-    }
-    function glint(c,x,y,s,col){
-     light(c,x,y,s*2,col,.6)
-     c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s*.68,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s*.68,y);c.quadraticCurveTo(x,y,x,y-s);c.fillStyle='#fffcde';c.fill()
     }
     function heart(c,x,y,s,a){
      c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)
@@ -742,9 +742,18 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       frame=0
       if(now-last>=(lite?63:32)){
         last=now
+        const shared=new Map()
         for(const [el,o] of running){
           if(!el.isConnected){running.delete(el);continue}
-          if(!el.classList.contains('fogged')&&!el.classList.contains('st-far'))draw(o,now/1000,(now-o.start)/1000)
+          if(!el.classList.contains('fogged')&&!el.classList.contains('st-far')){
+            const key=o.c.canvas.dataset.key, reusable=key==='3'||key==='4'||key==='3,4', src=reusable&&shared.get(key)
+            if(src){
+              o.c.resetTransform();o.c.clearRect(0,0,480,400);o.c.drawImage(src,0,0)
+            }else{
+              draw(o,now/1000,(now-o.start)/1000)
+              if(reusable)shared.set(key,o.c.canvas)
+            }
+          }
         }
       }
       if(running.size)frame=requestAnimationFrame(tick)
@@ -781,7 +790,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const dl = $('.vtt-dl', host), root = $('.vtt', host), world = $('.vtt-world', host), img = $('.vtt-img', host), gridEl = $('.vtt-grid', host), tks = $('.vtt-tks', host), wallsEl = $('.vtt-walls', host), fogC = $('.vtt-fog', host), maskC = document.createElement('canvas'), fx = $('.vtt-fx', host), wxEl = $('.vtt-wx', host), pop = $('.vtt-pop', host), drawer = $('.vtt-drawer', host), menu = $('.vtt-menu', host), rl = $('.vtt-rl', host), msg = $('.vtt-msg', host);
     pxAttach(pop, () => setTool('sel'));
     function $(s, r) { return (r || document).querySelector(s); }
-    let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map(), gest = null;
+    let cam = { x: 0, y: 0, k: 1 }, tool = 'sel', sel = new Set(), els = new Map(), W = 0, H = 0, fitted = false, ptrs = new Map();
 
     // Tokens remain in map coordinates in S; only the DOM is projected to screen space.
     // Avoid rasterizing their portraits and text into the zoomed map layer.
@@ -1102,7 +1111,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const isVid = u => /\.(mp4|webm)(\?|#|$)/i.test(u || '');
     let vid = null;
     function setSrc() {
-      const ready = (w, h) => { W = w; H = h; if (!gm) world.style.clipPath = 'inset(0)'; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
+      const ready = (w, h) => { if(disposed)return; W = w; H = h; if (!gm) world.style.clipPath = 'inset(0)'; world.style.width = W + 'px'; world.style.height = H + 'px'; wxEl.style.width = W + 'px'; wxEl.style.height = H + 'px'; gridEl.setAttribute('width', W); gridEl.setAttribute('height', H); msg.hidden = true; paintGrid(); fit(); paintAll(); paintWalls(); fogQ(); };
       if (img.dataset.src === S.src) return;
       if (S.swap && W && !isVid(S.src) && !vid && img.dataset.src) {
         S.swap = 0; const u = S.src; if (S.swapU === u) return; S.swapU = u; const pre = new Image();
@@ -1143,7 +1152,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     /* meteo procedurale (vue de dessus) : canvas ecran rogne sur la map, parametres {t, i (1-100), w (0-100)} dans S.opt.wp */
     const WX = { rain: 'Pluie', blood: 'Pluie de sang', acid: 'Pluie d\'acide', snow: 'Neige', sand: 'Tempête de sable', fog: 'Brume', sun: 'Soleil', ember: 'Braises' };
     const wxc = document.createElement('canvas'); wxc.className = 'vtt-wxc'; root.insertBefore(wxc, wxEl.nextSibling);
-    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxRings = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0, wxAcc = 0, wxSun = null, wxBolt = null, wxBoltLast = -99;
+    let wxP = null, wxRaf = 0, wxLast = 0, wxParts = [], wxRings = [], wxFlash = 0, wxNext = 0, wxClouds = [], wxT = 0, wxSun = null, wxBolt = null, wxBoltLast = -99;
     const rnd = (a, b) => a + Math.random() * (b - a);
     const DX = Math.cos(.35), DY = Math.sin(.35);
     function wxSet(p) {
@@ -1151,7 +1160,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const np = ok ? { t: p.t, i: Math.max(1, Math.min(100, +p.i || 50)), w: Math.max(0, Math.min(p.t === 'sun' ? 135 : 100, Math.abs(+p.w) || 0)) } : null;
       const chg = (np && wxP && np.t !== wxP.t) || (!!np !== !!wxP);
       wxP = np;
-      if (chg) { wxBolt = null; wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxAcc = 0; wxSun = null; }
+      if (chg) { wxBolt = null; wxParts = []; wxRings = []; wxClouds = []; wxFlash = 0; wxNext = 0; wxSun = null; }
       if (!wxP) { cancelAnimationFrame(wxRaf); wxRaf = 0; wxc.style.display = 'none'; return; }
       wxc.style.display = 'block';
       if (!wxRaf) { wxLast = performance.now(); wxRaf = requestAnimationFrame(wxTick); }
@@ -1278,13 +1287,14 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       pass(1.5 * sc, `rgba(255,255,255,${al})`, 4 * sc, `rgba(255,255,255,${al})`);
       g.restore();
     }
-    let wxLow = false, wxCost = 0;
+    let wxLow = false, wxCost = 0, rainBudget=1;
     function wxTick(now) {
       wxRaf = 0; if (!wxP || !wxc.isConnected) return;
       wxRaf = requestAnimationFrame(wxTick);
       /* machine lente : si une image de météo coûte plus de 10 ms de script, on passe à ~30 images/s (retour à 60 sous 5 ms) ; le mouvement suit le temps réel, rien ne ralentit */
-      if (wxLow && now - wxLast < 30) return;
-      const w0 = performance.now(); queueMicrotask(() => { wxCost = wxCost * .85 + (performance.now() - w0) * .15; if (wxCost > 10) wxLow = true; else if (wxCost < 5) wxLow = false; });
+      const raining=['rain','blood','acid'].includes(wxP.t);
+      if ((wxLow || raining) && now - wxLast < 30) return;
+      const w0 = performance.now(); queueMicrotask(() => { wxCost = wxCost * .85 + (performance.now() - w0) * .15; if(raining){if(wxCost>7)rainBudget=Math.max(.32,rainBudget-.05);else if(wxCost<3)rainBudget=Math.min(1,rainBudget+.01)} if (wxCost > 10) wxLow = true; else if (wxCost < 5) wxLow = false; });
       const dt = Math.min(.05, (now - wxLast) / 1000); wxLast = now; wxT += dt;
       const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = root.clientWidth, ch = root.clientHeight;
       if (wxc.width !== Math.round(cw * dpr) || wxc.height !== Math.round(ch * dpr)) { wxc.width = Math.round(cw * dpr); wxc.height = Math.round(ch * dpr); }
@@ -1295,12 +1305,11 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       g.save(); g.beginPath(); g.rect(x0, y0, bw, bh); g.clip();
       const t = wxP.t, I = wxP.i / 100, wl = wxP.w / 100, ws = .3 + wl * 2.4, area = Math.max(.75, bw * bh / 1e6), sc = Math.max(.7, Math.min(1.6, cam.k * 1.2 + .5));
       const wrap = q => { if (q.x > x1 + 40) q.x = x0 - 30; if (q.x < x0 - 40) q.x = x1 + 30; if (q.y > y1 + 40) q.y = y0 - 30; if (q.y < y0 - 40) q.y = y1 + 30; };
-      const cnt = n => Math.min(1100, Math.round(n * area));
       if (t === 'rain' || t === 'blood' || t === 'acid') {
         /* vue de dessus : les gouttes tombent vers la camera, donc partent du centre et grossissent vers les bords */
         const col = t === 'blood' ? '190,14,26' : t === 'acid' ? '104,225,34' : '222,234,250', al = t === 'rain' ? .55 : .75;
         if (I > .55) { g.fillStyle = `rgba(8,14,26,${(I - .55) * .5})`; g.fillRect(x0, y0, bw, bh); }
-        const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.min(1700, Math.round((250 + I * 1500) * area));
+        const cx = x0 + bw / 2, cy = y0 + bh / 2, R = Math.hypot(bw, bh) / 2 * 1.04, N = Math.round(rainBudget*Math.min(1700,(250+I*1500)*area));
         const mk = init => ({ a: rnd(0, 6.283), r: init ? rnd(0, R) : R * rnd(.96, 1.04), k: rnd(.6, 1.4), sz: rnd(.7, 1.5), al: rnd(.5, 1) });
         while (wxParts.length < N) wxParts.push(mk(true)); if (wxParts.length > N) wxParts.length = N;
         const sp = R * (.55 + wl * 1.3 + I * .35), bk = [];
@@ -1406,7 +1415,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     }
     pop.addEventListener('click', ev => { const b = ev.target.closest('[data-ph]'); if (!b || !gm || !V.hooks.phaseSet) return; V.hooks.phaseSet(+b.dataset.ph); setTimeout(popPh, 350); });
     async function popWx() {
-      const wp = S.opt.wp, cur = S.opt.wx || '', keepSl = pop.querySelector('.wxs input:active');
+      const wp = S.opt.wp, cur = S.opt.wx || '';
       if (!wxList) { pop.innerHTML = '<div class="pg"><b>Météo</b></div><p class="ph">Chargement…</p>'; wxList = (await V.list('effets')).filter(f => /^meteo/i.test(f.n)); }
       const nm = f => f.n.replace(/\.[^.]+$/, '').replace(/^meteo[\s_-]*/i, '') || f.n;
       pop.innerHTML = `<div class="pg"><b>Météo</b></div><div class="wxg"><button type="button" data-wp="" class="${!wp && !cur ? 'on' : ''}">Aucune</button>${Object.keys(WX).map(k => `<button type="button" data-wp="${k}" class="${wp && wp.t === k ? 'on' : ''}">${esc(WX[k])}</button>`).join('')}</div>
@@ -1920,7 +1929,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     const fz = $('.vtt-fz', host), fzI = new Map(), FZA = { water: 70, river: 70, web: 70, acid: 70, fire: 70, lamp: 70 }, FZC = ['255,170,60', '255,225,150', '130,190,255', '130,255,160', '255,110,110'];
     let updT2 = 0, fzKind = '', fzSel = '', fzDraw = null, fzRedo = '', fzT = {}, fzUT = 0;
     const fzList = () => { const o = []; S.walls.forEach(w => { if (w.d.k === 'zone') o.push(w); }); return o; };
-    function fzSync() {
+    function fzSync() { if(disposed)return;
       if (!window.FXZ) return; const seen = new Set();
       fzList().forEach(w => {
         const d = w.d; seen.add(w.id); const sig = JSON.stringify([d.z, d.pts, d.w, d.r, d.c, d.sz, d.pe]), spec = { k: d.z, pts: d.pts, w: d.w, r: d.r, c: d.c, a: d.a, sp: d.sp, sz: d.sz, pe: d.pe }; let o = fzI.get(w.id);
@@ -2368,7 +2377,12 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       host, paint, paintAll, paintGrid, paintWalls, paintFog: fogQ, meas: m => { remoteM = m && m.k ? m : null; renderMeas(); }, drop, ghost, add, setSrc,
       ping: pingFx, focus: focusTo, nudgeTurn, endTurnFx, cloneOf, castFx, sfx, syncFx, roundEnd, fx: root, resize: () => { if (!fitted) fit(); },
       reset: () => { sel = new Set(); pen = null; S.expl = null; paintWalls(); els.forEach(e => { releaseStatus(e); auraRm(e); e.remove(); }); els.clear(); paintGrid(); },
-      destroy: () => { disposed=true;window.removeEventListener("codex:who",changedPlayer);window.removeEventListener("storage",changedPlayer);animator.stop();chooser?.remove();clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
+      destroy: () => { disposed=true;
+        clearInterval(tmrI);
+        if(fogQd)cancelAnimationFrame(fogQd);
+        fzI.forEach(o=>o.it.destroy()); fzI.clear();
+        root.querySelectorAll('video').forEach(e=>{e.onloadedmetadata=e.onerror=null;e.pause();e.removeAttribute('src');e.load()});
+        window.removeEventListener("codex:who",changedPlayer);window.removeEventListener("storage",changedPlayer);animator.stop();chooser?.remove();clearInterval(fxTm); cancelAnimationFrame(wxRaf); wxRaf = 0; wxP = null; window.removeEventListener('keydown', onKey); ro.disconnect(); host.classList.remove('vtt-host', 'vtt-gm'); host.innerHTML = ''; }
     };
     setSrc(); paintGrid(); paintAll(); paintWalls();
     return inst;

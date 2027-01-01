@@ -8,7 +8,7 @@
   const CUR = { mi: ['ist', 'MI'], po: ['gp', 'PO'], pe: ['gp', 'PO'], pp: ['pp', 'PP'], pa: ['sp', 'PA'], sa: ['sp', 'PA'], pc: ['cp', 'PC'], sc: ['sc', 'SC'] };
   const parsePrice = s => { const m = /^\s*([\d\s.,]+?)\s*([A-Za-z]+)\s*$/.exec(String(s || '')); if (!m) return null; const k = m[2].toLowerCase(); if (!CUR[k]) return null; return { v: Math.round(+m[1].replace(/[\s.,]/g, '')), k: CUR[k][0], ab: CUR[k][1] }; };
   const abOf = k => (Object.values(CUR).find(x => x[0] === k) || [0, k.toUpperCase()])[1];
-  let note = '', LIB = null, byV = null, rows = {}, chan = null, open = false, vendor = null, btnEl = null, popEl = null, pend = null, lastSig = '';
+  let note = '', LIB = null, byV = null, rows = {}, chan = null, open = false, vendor = null, btnEl = null, popEl = null, pend = null;
 
   async function lib() {
     if (LIB) return LIB;

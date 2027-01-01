@@ -5,34 +5,6 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* v158 : langage visuel HUD, indépendant des mécaniques. */
   const bg3 = k => `<span class="lp-bg3 i-${k}" aria-hidden="true"></span>`;
-  const HUD = {
-    fire:'<path d="M12 2c1 5-4 6-3 10 2-1 3-3 3-5 4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-15Z"/><path d="M12 15c3 3 2 6 0 7-3-1-3-4 0-7Z"/>',
-    cold:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M4 14l4 1-1 4M20 10l-4-1 1-4"/>',
-    lightning:'<path d="m14 2-9 12h7l-2 8 9-12h-7z"/>',
-    necrotic:'<path d="M5 10a7 7 0 1 1 14 0c0 4-2 5-4 6v4H9v-4c-2-1-4-2-4-6Z"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="10" r="1.6"/><path d="M12 14v1m-1 5v-3m2 3v-3"/>',
-    poison:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="m9 13 6 5m0-5-6 5"/>',
-    radiant:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/>',
-    thunder:'<path d="M8 7a7 7 0 0 0 0 10m8-10a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/><circle cx="12" cy="12" r="2"/>',
-    acid:'<path d="M12 2c-3 6-7 10-7 14a7 7 0 0 0 14 0c0-4-4-8-7-14Z"/><path d="M8 17h3m2-4h2m-3 6h2"/>',
-    force:'<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/><circle cx="12" cy="12" r="2"/>',
-    psychic:'<path d="M4 12a8 8 0 1 1 8 8v-5h4v-3h-4V8H9v4z"/><path d="M2 5l3 2m15-4-2 3m4 5-3 1"/>',
-    slashing:'<path d="m5 19 3-7L20 3l-9 12-6 4Zm-2 2 5-5m-3-3 6 6"/>',
-    piercing:'<path d="m12 2 4 8-4 4-4-4 4-8Zm0 12v8M8 18h8"/>',
-    bludgeoning:'<path d="m4 5 5-3 5 5-3 5-5-1Zm7 7 9 8-2 2-9-9"/>',
-    magic:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/><path d="M4 4v4m-2-2h4m12 12v4m-2-2h4"/>',
-    heal:'<path d="M12 21 3 12C-1 7 6 2 12 8c6-6 13-1 9 4Z"/><path d="M12 10v7m-3-3.5h6"/>',
-    shield:'<path d="m12 2 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5z"/><path d="M12 6v12M7 11h10"/>',
-    nature:'<path d="M4 20C4 5 15 3 21 3c0 8-4 15-12 14m-5 3L17 7"/>',
-    move:'<path d="M3 7h13l-4-4m4 4-4 4M2 13h19l-4 4m4-4-4-4M4 19h8"/>',
-    target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>',
-    die:'<path d="m12 2 9 6v9l-9 5-9-5V8zM12 2l-5 14h10L12 2ZM3 8l4 8 5 6 5-6 4-8M3 8h18"/>',
-    use:'<path d="M8 13V5a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v5c0 4-3 6-7 6-3 0-5-2-7-5l-3-4c-1-2 1-4 3-2z"/>',
-    book:'<path d="M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 3-2-3-5-4-9-3zM12 7v15"/>',
-    bag:'<path d="m8 7-2-5h12l-2 5c4 3 5 6 5 10 0 4-4 5-9 5s-9-1-9-5c0-4 1-7 5-10zM8 7h8"/>',
-    person:'<circle cx="12" cy="6" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3z"/>',
-    concentration:'<circle cx="12" cy="12" r="9"/><path d="M16 7a6 6 0 1 0 0 10"/>',
-    ritual:'<circle cx="12" cy="12" r="9"/><path d="m12 5 6 11H6z"/>'
-  };
   const hud = k => ['fire','cold','lightning','necrotic','poison','radiant','thunder','acid','force','psychic','slashing','piercing','bludgeoning','heal','move','target','concentration','ritual','bag'].includes(k) ? bg3(k) : k==='shield' ? bg3('save') : k==='book' ? bg3('spells') : k==='magic' ? bg3('spells') : '';
   const DMG = {feu:'fire',fire:'fire',froid:'cold',cold:'cold',foudre:'lightning',lightning:'lightning',necrotique:'necrotic',necrotic:'necrotic',poison:'poison',radiant:'radiant',radiants:'radiant',radiante:'radiant',radiantes:'radiant',tonnerre:'thunder',thunder:'thunder',acide:'acid',acid:'acid',force:'force',psychique:'psychic',psychic:'psychic',tranchant:'slashing',tranchants:'slashing',slashing:'slashing',percant:'piercing',percants:'piercing',perforant:'piercing',perforants:'piercing',piercing:'piercing',contondant:'bludgeoning',contondants:'bludgeoning',bludgeoning:'bludgeoning',arme:'slashing',weapon:'slashing'};
   const damageRx = () => /(\b\d+d\d+(?:\s*[+-]\s*\d+(?![\dd]))?|\b\d+)(\s+(?:(?:points?\s+de\s+)?dégâts?\s+(?:de\s+|d['’])?|damage\s+of\s+)?)(feu|fire|froid|cold|foudre|lightning|nécrotiques?|necrotic|poison|radiants?|radiantes?|tonnerre|thunder|acide|acid|force|psychiques?|psychic|tranchants?|slashing|perçants?|perforants?|piercing|contondants?|bludgeoning|arme|weapon)\b/giu;
@@ -2828,14 +2800,6 @@
   }
 
   /* ---------- rendu : briques ---------- */
-  const GLY = {
-    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.2" cy="18" r="3.3" fill="currentColor"/><circle cx="17.2" cy="15" r="3.3" fill="currentColor"/></svg>',
-    die: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z" fill="currentColor"/></svg>',
-    paw: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="5.5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.5" cy="5.8" rx="2.3" ry="3"/><ellipse cx="14.5" cy="5.8" rx="2.3" ry="3"/><ellipse cx="18.5" cy="11" rx="2.3" ry="3"/><path d="M12 11c3.5 0 6 3.2 6 6 0 2.3-2 3.2-3.4 3-1.2-.2-1.6-.6-2.6-.6s-1.4.4-2.6.6c-1.4.2-3.4-.7-3.4-3 0-2.8 2.5-6 6-6z"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5L4.5 13.5h6.2l-1.4 9 9.2-12.5h-6.4z" fill="currentColor"/></svg>',
-    spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z" fill="currentColor"/></svg>',
-    gem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l8 10.5-8 10.5L4 12z" fill="currentColor"/></svg>'
-  };
   const RGL = { bardic: 'note', sup: 'die', ws: 'paw' };
   const glyphOf = (c, r) => RGL[r.id] || (r.reset === 'aube' ? 'bolt' : (c.spells || []).some(q => [].concat(q.res || []).includes(r.id)) ? 'spark' : 'gem');
   const gpips = (c, r, u, ro) => {

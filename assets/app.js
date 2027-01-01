@@ -4,13 +4,12 @@
 (() => {
 'use strict';
 
-const VER = '462';
+const VER = '463';
 const LEGACY_IDS = { 'bourre-piff':'bourpif', 'seravine':'solkah-barrow', 'tilda':'irna', 'cleff':'irna' };
 const EDIT = new URLSearchParams(location.search).has('edit');
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ');
-const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const TYPES = {
   continent: 'Continent', region: 'Région', faction: 'Faction', ville: 'Ville', lieu: 'Lieu',
