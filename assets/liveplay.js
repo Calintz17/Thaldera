@@ -2265,6 +2265,9 @@
     "",
     "a09c50420da1a81f.png"
   ],
+  "Objets|Longue-Vue d'Émeraude": ["", "fbc714bfea5fc55a.png"],
+  "Objets|Jarre pleine de champignons": ["", "champignons.png"],
+  "Objets|Nubée Séchée": ["", "nubee.png"],
   "Objets|Spyglass": [
     "",
     "fbc714bfea5fc55a.png"
@@ -3578,7 +3581,8 @@
     });
     const groups=rows=>[...new Set(rows.map(r=>r.group))].sort((a,b)=>a-b).map(g=>`<h4 class="lp-lvh lp-actionlevel">${g===-1?'Armes et capacités':g===0?'Cantrips':'Niveau '+g}${g>0?headerSlots(c,st,g):''}</h4><div class="lp-grid lp-hotgrid lp-spellgrid ${'compact-actions'}">${rows.filter(r=>r.group===g).map(r=>r.html).join('')}</div>`).join('');
     const selected=Object.keys(cols).filter(k=>filter==='all'||filter===k);
-    const content=selected.filter(k=>cols[k].length).map(k=>`<section class="lp-actionband"><h3 class="lp-actionheading">${ico(k)}${esc(k)} <small>${cols[k].length}</small></h3>${groups(cols[k])}</section>`).join('');
+    const rows=selected.flatMap(k=>cols[k]);
+    const content=rows.length ? '<section class="lp-actionband">'+groups(rows)+'</section>' : '';
     return `${actionFilters(view.q,view.act,true)}${content||'<p class="lp-empty">Aucune action disponible.</p>'}`;
   }
 

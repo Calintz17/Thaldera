@@ -615,3 +615,8 @@ video.vtt-img { object-fit: fill; }
 .vtt .vtt-menu [data-st=invisible],.vtt .vtt-drawer [data-d=invisible]{--sc:#97e4ed}
 .vtt .vtt-menu [data-st=restrained],.vtt .vtt-drawer [data-d=restrained]{--sc:#81c9fa}
 .vtt .vtt-menu [data-st=stunned],.vtt .vtt-drawer [data-d=stunned]{--sc:#ffde58}
+
+.vtt .vtt-menu.vtt-menu {z-index: 2147483646;overflow:visible}
+.vtt .vtt-menu[popover] {position:fixed;inset:auto;margin:0;color:inherit}
+.vtt .vtt-menu[popover]:not(:popover-open) {display:none}
+.vtt .vtt-menu .mgs {max-height:calc(100dvh - 12px);overflow-y:auto}

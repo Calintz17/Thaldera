@@ -177,3 +177,19 @@ html body .lp-sheet .lp-main h4.lp-lvh.prep7{display:flex!important;flex-wrap:wr
     & .lp-slotchip { --btn6:16px; }
   }
 }
+
+/* Garder la même largeur pour les compteurs et leur commande. */
+html[data-ui-theme] body .dense5 .lp-sheet .lp-main .lp-grid article.lp-hudcard.lp-spellplain.lp-itemcard:has(.lp-cnt) {
+ --cmd:106px!important;
+ & .lp-ctl .c1 .lp-cnt {min-width:5ch!important;width:max-content!important;flex:none!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+ & .lp-ctl .c1 .lp-stp {flex:1 1 0!important}
+}
+html[data-ui-theme] body .lp-sheet .lp-ctl .lp-wsinline button.lp-gp,
+html[data-ui-theme] body .lp-sheet .lp-gp:is([data-key="ws"],[data-key="bardic"]) {
+ border:none!important;background:none!important;box-shadow:none!important
+}
+html[data-ui-theme] body :is(.lp-sheet,.lp-dmcard) .lp-combatrow .lp-slotgems:has(>.lp-chargepip:is([data-key=fukuro],[title="Fukuro Kaen"]):nth-child(10)) {
+ display:grid!important;grid-template-columns:repeat(auto-fill,18px)!important;
+ justify-content:start!important;gap:2px 1px!important;
+ & > .lp-chargepip {width:18px!important;height:18px!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
+}

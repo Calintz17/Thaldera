@@ -77,7 +77,36 @@
   /* etat d'un personnage recu d'ailleurs (realtime) : repeint, un soin declenche l'animation */
   const charEpoch=new Map();
   V.setChar = (id, st) => { charEpoch.set(id,(charEpoch.get(id)||0)+1); S.chars[id] = st || {}; if (view) view.paintAll(); };
-  V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/' + encodeURIComponent(c.tok) : (c && c.chibi) || '';
+  const tokenBase = () => CFG.supabase.url.replace(/\/$/, '') + '/storage/v1/object/public/tokens/';
+  const tokenPath = path => path.split('/').map(encodeURIComponent).join('/');
+  V.tokUrl = c => c && c.tok && CFG && CFG.supabase ? tokenBase() + tokenPath(c.tok.includes('/') ? c.tok : 'Players/' + c.tok) : (c && c.chibi) || '';
+  // Anciennes URL conservées sur les cartes. Ne pas modifier les données enregistrées.
+  const movedFiles = new Map([
+    ["Azuren Kai - le passeur token.png", "Azuren Kai"],
+    ["Leyenmill - Landsknecht (3).png", "Leyenmill"],
+    ["Player Harfang Token.png", "Players"],
+    ["Player Ink token.png", "Players"],
+    ["Player Jane Token.png", "Players"],
+    ["Player Olyssane Token.png", "Players"],
+    ["Player Philippa Token.png", "Players"],
+    ["Uruzal - Chaxum Raffinerie.png", "Uruzal"],
+    ["Uruzal - Durmel Raffinerie.png", "Uruzal"],
+    ["Uruzal - Ismara - Raffinerie.png", "Uruzal"],
+    ["Uruzal - Mr Mallow.png", "Uruzal"],
+    ["Uruzal - Tiberan Raffinerie.png", "Uruzal"],
+    ["Uruzal - Zuyen Raffinerie.png", "Uruzal"]
+  ]);
+  function movedToken(url) {
+    if (!url || !CFG?.supabase) return url;
+    const base = tokenBase();
+    if (!url.startsWith(base)) return url;
+    const file = url.slice(base.length).split(/[?#]/)[0];
+    if (file.includes('/')) return url;
+    let name;
+    try { name = decodeURIComponent(file); } catch { return url; }
+    const dir = movedFiles.get(name);
+    return dir ? base + tokenPath(dir) + '/' + url.slice(base.length) : url;
+  }
   const ASV = ((document.querySelector('script[src*="vtt.js"]') || { src: '' }).src.split('v=')[1] || '').replace(/\W.*/, '');
   const bust = u => ASV && /\/img\/fx\//.test(u || '') ? u.split('?')[0] + '?v=' + ASV : u;
   const TKN = { 'main-du-mage': 'main-du-mage-r', 'rejeton-de-l-ombre': 'rejeton-r', 'chouette-geante': 'chouette-geante-r', 'chouette': 'chouette-r' };
@@ -85,7 +114,7 @@
   function srcOf(d) {
     const pc = d.pj && CFG && CFG.chars && CFG.chars.find(c => c.id === d.pj), tu = pc && pc.tok ? V.tokUrl(pc) : '';
     const st = d.pj && S.chars[d.pj], f = st && st.form;
-    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : (tu || bust(fixSrc(d.src)));
+    return f && S.beasts[f.id] ? 'img/liveplay/shapeshift/' + S.beasts[f.id] + '.webp' : (tu || bust(movedToken(fixSrc(d.src))));
   }
   const rid = () => Math.random().toString(36).slice(2, 12);
   const me = () => LS.get('lp-me') || '';
@@ -1760,7 +1789,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     let nudgeT = 0;
 
     /* menus */
-    function closeMenu() { menu.hidden = true; }
+    function closeMenu() { if (menu.popover && !menu.hidden) menu.hidePopover(); menu.hidden = true; }
     /* contenus des sous-menus Aura et Status : cellules de meme taille, alignees */
     function auHtml(id) {
       const t = S.tokens.get(id); if (!t) return ''; const a = t.d.aura || {}, e = a.e || 'Feu', rr = +a.r || 20;
@@ -1833,11 +1862,14 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const sub = (g, inner, cls) => `<div class="mg"><button type="button" class="mgh" aria-haspopup="true">${esc(g)}</button><div class="mgs${cls ? ' ' + cls : ''}">${inner}</div></div>`;
       let html = '';
       const tkId = tk && tk.dataset.id;
+      const target = tkId && S.tokens.get(tkId)?.d;
+      const enemy = gm && target && !target.fx && !target.cl && !playerSide(target) && alOf(target) === 'e';
       items.forEach((it, i) => {
         if (/^st/.test(it[2] || '')) return;
         if (tkId && gm && it[0] === 'Aura...') { html += sub('Aura', auHtml(tkId), 'wide'); return; }
         if (tkId && gm && it[0] === 'Status') { html += sub('Status', stHtml(tkId), 'wide'); return; }
         const g = grpOf(it);
+        if (enemy && (it[0] === 'Dupliquer' || g === 'Affichage')) return;
         if (!g) { html += mb(it, i); return; }
         if (seen[g]) return; seen[g] = 1;
         const mem = items.map((x, k) => [x, k]).filter(([x]) => grpOf(x) === g);
@@ -1846,9 +1878,36 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       });
       if (sts.length) html += sub('Status', `<div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}`, 'wide');
       menu.innerHTML = html; menuTk = tkId || '';
-      menu.hidden = false; menu.style.left = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6)) + 'px';
-      menu.onmouseover = e => { const g = e.target.closest && e.target.closest('.mg'); if (!g || g._pl) return; const sm = g.querySelector('.mgs'); sm.style.top = '0px'; sm.classList.remove('lf'); const R = rect(), m = sm.getBoundingClientRect(); if (m.right > R.right - 4) sm.classList.add('lf'); const m2 = sm.getBoundingClientRect(); if (m2.bottom > R.bottom - 4) sm.style.top = Math.min(0, R.bottom - 4 - m2.bottom) + 'px'; };
-      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if(b.classList.contains('mgh')&&b.parentNode.querySelector('[data-st]')&&(rect().width<580||rect().height<440)){closeMenu();openDrawer(menuTk);return} if (b.classList.contains('mgh')) { const g = b.parentNode; g.classList.toggle('open'); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
+      menu.hidden = false;
+      // Le calque supérieur évite les conflits avec le lecteur audio hors du VTT.
+      const topLayer = !!menu.showPopover;
+      if (topLayer) {
+        menu.popover = 'manual';
+        if (!menu.matches(':popover-open')) menu.showPopover();
+      }
+      const x = Math.max(4, Math.min(ev.clientX - r.left, r.width - menu.offsetWidth - 6));
+      const y = Math.max(6, Math.min(ev.clientY - r.top, r.height - menu.offsetHeight - 6));
+      menu.style.left = (x + (topLayer ? r.left : 0)) + 'px';
+      menu.style.top = (y + (topLayer ? r.top : 0)) + 'px';
+      function placeGroup(g) {
+        const sm = g.querySelector('.mgs');
+        if (!sm.offsetWidth) return;
+        const R = rect(), anchor = g.getBoundingClientRect();
+        sm.style.top = '0px';
+        sm.style.left = '';
+        sm.classList.remove('lf');
+        const m = sm.getBoundingClientRect();
+        if (m.right > R.right - 4) {
+          if (anchor.left - m.width >= R.left) sm.classList.add('lf');
+          else sm.style.left = Math.max(R.left + 4 - anchor.left, R.right - 4 - anchor.left - m.width) + 'px';
+        }
+        sm.style.top = Math.max(R.top + 4 - m.top, Math.min(0, R.bottom - 4 - m.bottom)) + 'px';
+      }
+      menu.onmouseover = e => {
+        const g = e.target.closest('.mg');
+        if (g && !g.contains(e.relatedTarget)) placeGroup(g);
+      };
+      menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if(b.classList.contains('mgh')&&b.parentNode.querySelector('[data-st]')&&(rect().width<580||rect().height<440)){closeMenu();openDrawer(menuTk);return} if (b.classList.contains('mgh')) { const g = b.parentNode; g.classList.toggle('open'); placeGroup(g); menu.querySelectorAll('.mg.open').forEach(x => { if (x !== g) x.classList.remove('open'); }); return; } if (b.dataset.au || b.dataset.st) return menuAct(b); if (b.dataset.i == null) return; closeMenu(); items[+b.dataset.i][1](); };
     }
 
     /* statuts : tokens non PJ = donnees du token ; PJ = etat Liveplay (visible et retirable depuis la fiche) */
