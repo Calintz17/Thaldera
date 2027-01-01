@@ -28,7 +28,15 @@ with sync_playwright() as p:
             page.evaluate(f"location.hash='#/live/{ch}'"); page.wait_for_timeout(1200)
             for t in TABS:
                 try: page.tap(f'[data-act="tab"]:has(span:text-is("{t}"))', timeout=900); chk(f'{ch}_{t}')
-                except Exception: pass
+                except Exception:
+                    if t in ('Actions', 'Sorts'):
+                        raise
+                    continue
+                if t == 'Actions':
+                    small = page.evaluate('''() => [...document.querySelectorAll('.compact-actions .lp-ctl :is(.lp-cast,.lp-pool,.lp-poolpick)')]
+                        .filter(e=>e.offsetWidth && e.getBoundingClientRect().height<36)
+                        .map(e=>[e.dataset.key,e.offsetHeight])''')
+                    if small: bad.append((tag, ch, 'commandes trop petites', small))
         page.evaluate("location.hash='#/live/jane'"); page.wait_for_timeout(1200)
         page.tap('[data-act="tab"]:has(span:text-is("Actions"))'); page.wait_for_timeout(500)
         btn = page.query_selector('[data-act="cast"]:not([disabled])')
@@ -37,16 +45,24 @@ with sync_playwright() as p:
             if bb['height'] < 36: bad.append((tag, 'cible Lancer trop petite', bb))
             btn.tap(); page.wait_for_timeout(500); print(tag, 'effet de sort present:', page.evaluate("document.querySelectorAll('canvas[class*=sfx],.sfx-cv,[class*=spellfx] canvas,canvas.lp-fx').length"), 'canvas;', 'classes canvas:', page.evaluate("[...new Set([...document.querySelectorAll('canvas')].map(c=>c.className))].join('|')")); page.wait_for_timeout(1000); page.screenshot(path=f'{OUT}/{tag}_cast.png')
             print(tag, 'Lancer tape: bouton desormais', page.evaluate("[...document.querySelectorAll('[data-act=cast],[data-act=unspend]')].slice(0,2).map(e=>e.dataset.act+':'+(e.disabled?'off':'on')).join(',')"))
-        else: print(tag, 'aucun bouton Lancer actif sur Actions de Jane')
+        else: bad.append((tag, 'aucun bouton Lancer actif sur Actions de Jane'))
         page.tap('[data-act="tab"]:has(span:text-is("Sorts"))'); page.wait_for_timeout(500)
-        d = page.query_selector('.lp-spell [data-act="gopen"]')
+        d = page.query_selector('.compact-spell[data-act="gopen"]')
         if d:
+            key = d.get_attribute('data-key')
             d.scroll_into_view_if_needed(); d.tap(); page.wait_for_timeout(700); n = page.evaluate("document.querySelectorAll('.lp-pop').length"); print(tag, 'detail sort apres tap:', n, 'overlay(s)'); page.screenshot(path=f'{OUT}/{tag}_detail.png')
             if not n: bad.append((tag, 'tap sort sans detail', 0))
-            else: chk('detail_ouvert')
+            else:
+                if key.casefold() not in page.locator('.lp-pop').first.inner_text().casefold():
+                    bad.append((tag, 'mauvais sort affiché', key))
+                chk('detail_ouvert')
+                page.locator('.lp-pop .lp-px').first.tap()
+                page.locator('.lp-pop').first.wait_for(state='hidden',timeout=2000)
         else: bad.append((tag, 'pas de cible detail', 0))
         # VTT : jeton deplacable au toucher
         page.evaluate("location.hash='#/'"); page.wait_for_timeout(500)
         page.evaluate("document.querySelectorAll('.sc-ov').forEach(e=>e.remove())")
+        if errs: bad.append((tag, 'erreurs JS', errs))
         b.close()
     print('ECHEC' if bad else 'OK', json.dumps(bad, default=str)[:1500])
+sys.exit(1 if bad else 0)

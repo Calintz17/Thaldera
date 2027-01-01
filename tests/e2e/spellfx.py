@@ -85,7 +85,9 @@ with sync_playwright() as p:
             check(f'{en} : taille {ft} ft', abs(dim - ft) < 0.6, f'{dim} ft')
             check(f'{en} : proprietaire et expiration', t.get('ow') == 'harfang' and (t.get('cc') == en or t.get('exp')), f"cc={t.get('cc')} exp={bool(t.get('exp'))}")
         else: check(f'{en} : zone posee', False)
-    zs = zones(); cw, ch = page.evaluate("[document.querySelector('.vtt-img').naturalWidth/2, document.querySelector('.vtt-img').naturalHeight/2]")
+    zs = [z for z in zones() if z.get('sp') in {case[0] for case in cases}]
+    check('une zone persistante par sort testé', len(zs) == len(cases))
+    cw, ch = page.evaluate("[document.querySelector('.vtt-img').naturalWidth/2, document.querySelector('.vtt-img').naturalHeight/2]")
     check('zones au centre de la map', all(abs(z['x'] - cw) < 40 and abs(z['y'] - ch) < 40 for z in zs), str([(z.get('sp'), round(z['x']), round(z['y'])) for z in zs]))
     # remplacement
     page.evaluate("__vtt.castFx({pj:'harfang',en:'Dust Devil'})"); page.wait_for_timeout(300)
@@ -95,9 +97,10 @@ with sync_playwright() as p:
     sp = {t.get('sp') for t in zones()}
     check('fin de concentration retire les zones concentration', 'Dust Devil' in sp and 'Call Lightning' not in sp and 'Dancing Lights' not in sp and 'Silence' not in sp and 'Wall of Fire' not in sp and 'Fog Cloud' not in sp and 'Grease' in sp, str(sp))
     page.screenshot(path=f'{OUT}/zones.png')
-    # sorts instantanes sans residu : aucune zone
-    nn = page.evaluate("(()=>{const n0=__vtt.fxList().length;['Fireball','Thunderwave','Gust of Wind','Shatter','Acid Splash','Earth Tremor','Flame Strike'].forEach(en=>__vtt.castFx({pj:'harfang',en}));return [n0,__vtt.fxList().length]})()")
-    check('sorts sans residu : pas de zone', nn[0] == nn[1], str(nn))
+    # Gust of Wind persiste sous concentration. Les gabarits instantanés sont distincts.
+    page.evaluate("__vtt.castFx({pj:'harfang',en:'Gust of Wind'})")
+    gust = [z for z in zones() if z.get('sp') == 'Gust of Wind']
+    check('Gust of Wind sous concentration', len(gust) == 1 and gust[0].get('cc') == 'Gust of Wind' and not gust[0].get('ins'))
     # fichiers de l'element Vent
     st = page.evaluate("Promise.all(['Cercle','Carre','Mur'].map(n=>fetch('img/fx/Vent - '+n+'.webp').then(r=>r.status)).concat(['Cercle','Carre','Mur'].map(n=>fetch('img/fx/th/Vent - '+n+'.png').then(r=>r.status))))")
     check('assets Vent presents', st == [200] * 6, str(st))
@@ -168,6 +171,18 @@ with sync_playwright() as p:
     check('tempete de glace retiree apres 2 rounds', 'Ice Storm' not in [t.get('sp') for t in zones()] and 'Mandate of the Blazing Dunes' in [t.get('sp') for t in zones()])
     page.evaluate("__vtt.setRound(13)"); page.wait_for_timeout(300)
     check('mandat retire apres 10 rounds', 'Mandate of the Blazing Dunes' not in [t.get('sp') for t in zones()])
+    # Seul le MJ purge les gabarits instantanés en fin de tour.
+    page.evaluate("__vtt.setTurn('tour-test','harfang'); __vtt.castFx({pj:'harfang',en:'Grease'})")
+    instant = ['Fireball','Thunderwave','Shatter','Acid Splash','Earth Tremor','Flame Strike']
+    page.evaluate("names=>names.forEach(en=>__vtt.castFx({pj:'harfang',en}))",instant)
+    shapes = [z for z in zones() if z.get('ins')]
+    check('un gabarit par sort instantané', sorted(z['sp'] for z in shapes) == sorted(instant))
+    check('gabarits liés au tour du lanceur', all(z.get('ti') == 'tour-test' and z.get('ow') == 'harfang' for z in shapes))
+    fire = next((z for z in shapes if z['sp'] == 'Fireball'),None)
+    check('Fireball sur le lanceur', fire and (fire['x'],fire['y']) == (400,400), str(fire and (fire['x'],fire['y'])))
+    page.evaluate("__vtt.setTurn('suivant','')")
+    check('aucun résidu instantané après le tour', not any(z.get('sp') in instant for z in zones()))
+    check('la zone persistante reste en place', any(z.get('sp') == 'Grease' for z in zones()))
     check('aucune erreur JS (MJ)', not errs, str(errs[:3]))
     b.close()
 print('ECHEC : ' + ', '.join(fails) if fails else 'TOUT OK'); sys.exit(1 if fails else 0)

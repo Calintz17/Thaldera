@@ -10,6 +10,7 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 index = json.loads((ROOT / "data/index.json").read_text(encoding="utf-8"))
@@ -26,7 +27,9 @@ def inspect(value):
     elif isinstance(value, dict):
         for key, val in value.items():
             if key in {"img", "fond", "vignette", "blason"} and isinstance(val, str):
-                if not val.startswith("http"): used.add(val)
+                # Compare the local path, not its browser cache key or fragment.
+                if not val.startswith("http"):
+                    used.add(urlsplit(val).path)
             else:
                 inspect(val)
 
