@@ -250,7 +250,17 @@
     const am = abOf(ab); let rem = total;
     if (kind === 'save' || kind === 'abil') { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (flag === 'P') { parts.push({ l: 'Maîtrise', v: pb, ic: 'ui/experience' }); rem -= pb; } if (rem) parts.push({ l: 'Bonus', v: rem, ic: 'ui/magic' }); }
     else { parts.push({ l: ABN[ab] || ab, v: am, ic: 'stats/' + ab.toLowerCase() }); rem = total - am; if (rem) parts.push({ l: flag === 'E' ? 'Expertise' : flag === 'P' ? 'Maîtrise' : flag === 'H' ? 'Demi-maîtrise' : 'Bonus', v: rem, ic: flag ? 'skills/' + slug(title) : 'ui/magic' }); }
-    const adv = effAdv(c, st, grp, key), rn = window.__dice ? window.__dice.rollN : rd, fxu = [];
+    const adv0 = effAdv(c, st, grp, key), rn = window.__dice ? window.__dice.rollN : rd, fxu = [];
+    /* etats du perso : desavantage (Empoisonne, Effraye...), des de Bane, Bless, Blesse ; avantage et desavantage s'annulent */
+    const SR = window.__bstRules, sts = st.status || [], sr = SR ? (kind === 'save' ? SR.save(sts, ab) : SR.check(sts)) : null;
+    let adv = adv0, stNote = '';
+    if (sr) {
+      const hasA = adv0 === 'a' || sr.adv.length > 0, hasD = adv0 === 'd' || sr.dis.length > 0;
+      adv = hasA && hasD ? '' : hasA ? 'a' : hasD ? 'd' : '';
+      if (sr.dis.length) stNote = (hasA ? 'avantage et désavantage se compensent' : 'désavantage') + ' : ' + sr.dis.join(', ');
+      SR.diceFx(sts, kind === 'save' ? 'save' : 'check').forEach(x => { const v = rn(x.die) * x.sign; parts.push({ l: x.n + ' d' + x.die, v, ic: '' }); });
+      if (sr.auto.length) sub += ' : ' + sr.auto[0];
+    }
     fxList(c, st).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v, ic: f.ic || '' }); fxu.push({ f, v }); } });
     let fl = null;
     if (kind === 'skill') {
@@ -262,7 +272,7 @@
     const nat = vals[keep], base = eff[keep], tot = base + parts.reduce((a, p) => a + p.v, 0);
     const chk = { title, sub, parts, keep, adv, floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
     const spec = { set: vals.map(v => ({ f: 20, v })), mod: parts.reduce((a, p) => a + p.v, 0), mods: parts.map(p => p.v), t: Date.now(), sty: STYOF[id] || 'gm', chk };
-    const txt = `d20 ${vals.join(', ')}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
+    const txt = `d20 ${vals.join(', ')}${stNote ? ' (' + stNote + ')' : ''}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
     return { fxu, spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };
   }
   let pendingCheck=null
@@ -2417,6 +2427,8 @@
   const PREV = {}, HIST = {};
   const S = id => { ST[id] = norm(cfgOf(id), ST[id]); if (PREV[id] == null) PREV[id] = JSON.stringify(ST[id]); return ST[id]; };
   /* CA d'un PJ a partir d'un etat donne (sert au bestiaire du MJ, ne modifie rien) */
+  /* crochet des bancs : pose des statuts et un mode de jet sur une fiche, sans passer par le MJ */
+  window.__lpSet = (id, status, mode) => { const st = S(id); st.status = status || []; if (mode) st.rollMode = mode; else delete st.rollMode; render(); };
   window.__lpAC = (id, st, cfg) => { try { const c = cfg || cfgOf(id); return c ? acOf(c, norm(c, JSON.parse(JSON.stringify(st || {})))).v : null; } catch (e) { return null; } };
 
   async function save(id, ev, noHist) {
@@ -3747,6 +3759,7 @@
     const p = view._press; if (!p || Date.now() - p.t > 450 || !root) return;
     const el = [...root.querySelectorAll('[data-act="cast"]')].find(x => x.dataset.key === p.key); if (el) el.classList.add('lp-pressed');
   }
+  let lastEnd = 0;
   function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     const a = b.dataset.act, c = view.char;
@@ -3881,7 +3894,9 @@
     root.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.act === 'rfxsk') { const id = view.char, st = S(id); if (st.rfx && st.rfx[t.dataset.f]) { st.rfx[t.dataset.f] = t.value; say(id, `Assistance : ${t.value}`, 'effect'); } } });
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('lp-click')) { e.preventDefault(); e.target.click(); } });
     root.addEventListener('input', e => { if (e.target && e.target.id === 'lp-note') view.noteDraft = e.target.value; });
-    root.addEventListener('mouseover', e => { if (window.matchMedia && matchMedia('(hover: none)').matches) return; const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
+    root.addEventListener('mouseover', e => { if (window.matchMedia && matchMedia('(hover: none)').matches) return; const t = e.target.closest && e.target.closest('[data-tip]'); if (t) { clearTimeout(tipTimer); const dl = +t.dataset.tipdelay || 0; if (dl) tipTimer = setTimeout(() => { if (t.isConnected) showTip(t); }, dl); else showTip(t); } }); root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) { clearTimeout(tipTimer); hideTip(); } }); root.addEventListener('focusin', e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);}); root.addEventListener('focusout',hideTip); /* la croix d'un statut agit des l'appui : un rendu entre l'appui et le relachement remplace le bouton et le clic se perdait */
+    root.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act="endstatus"]'); if (!b || !root.contains(b) || e.button > 0) return; e.preventDefault(); lastEnd = Date.now(); onClick(e); });
+    root.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act="endstatus"]') && Date.now() - lastEnd < 700) return; onClick(e); }); root.addEventListener('input', onInput); root.addEventListener('change', onInput);
     if (!WSJ) { try { WSJ = await fetch('data/wildshape.json?v=' + (window.__VER || '')).then(r => r.json()); WSM = {}; (WSJ.beasts || []).forEach(x => { WSM[x.id] = x; }); } catch (err) { WSJ = null; } }
     if (!ELX.length) { try { ELX = (await fetch('data/elixirs.json?v=' + (window.__VER || '')).then(r => r.json())).elixirs.map(e => Object.assign(e, { rx: new RegExp(e.m) })); } catch (err) { ELX = []; } }
     if (!LIBS.length) { try { buildLib(await (window.__itemsLib = window.__itemsLib || fetch('data/items-library.json?v=' + (window.__VER || '')).then(r => r.json()))); } catch (err) { LIBS = []; } }

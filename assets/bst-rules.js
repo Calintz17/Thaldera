@@ -9,8 +9,10 @@
   const norm = c => { c = String(c || '').toUpperCase().replace(/[^A-Z]/g, ''); return /^(FOR|STR)/.test(c) ? 'FOR' : /^DEX/.test(c) ? 'DEX' : /^(CON)/.test(c) ? 'CON' : /^(INT)/.test(c) ? 'INT' : /^(SAG|WIS)/.test(c) ? 'SAG' : /^(CHA)/.test(c) ? 'CHA' : c; };
   R.carac = norm;
 
-  /* des a ajouter ou retirer sur un jet d'attaque ou de sauvegarde (Bane, Bless, regle maison Blesse) */
-  const dice = s => { const o = []; if (has(s, 'bane')) o.push('-1d4 (maudit, Bane)'); if (has(s, 'blessed')) o.push('+1d4 (béni)'); if (has(s, 'wounded')) o.push('+1d4 (blessé, règle maison)'); return o; };
+  /* des a ajouter ou retirer : Bane et Bless sur attaque et sauvegarde, Blesse (regle maison) sur tous les jets (test de caracteristique compris) */
+  const dfx = (s, kind) => { const o = []; if (kind !== 'check') { if (has(s, 'bane')) o.push({ n: 'Bane', die: 4, sign: -1 }); if (has(s, 'blessed')) o.push({ n: 'Béni', die: 4, sign: 1 }); } if (has(s, 'wounded')) o.push({ n: 'Blessé', die: 4, sign: 1 }); return o; };
+  const dice = (s, kind) => dfx(s, kind).map(x => (x.sign < 0 ? '-' : '+') + '1d4 (' + (x.n === 'Bane' ? 'maudit, Bane' : x.n === 'Blessé' ? 'blessé, règle maison' : 'béni') + ')');
+  R.diceFx = dfx;
 
   /* jet d'attaque : etats de l'attaquant + etats de la cible. near = cible a 1,5 m ou moins (null si inconnu) */
   R.attack = (att, tgt, near) => {
@@ -27,7 +29,7 @@
       else { adv.push('à terre, si à 1,5 m ou moins'); dis.push('à terre, si plus loin'); }
     }
     if (near !== false && (has(tgt, 'paralyzed') || has(tgt, 'unconscious'))) crit.push(near ? 'touché = critique (1,5 m ou moins)' : 'critique si touché à 1,5 m ou moins');
-    return { adv, dis, crit, dice: dice(att), net: net(adv, dis, near == null && has(tgt, 'prone')) };
+    return { adv, dis, crit, dice: dice(att, 'atk'), net: net(adv, dis, near == null && has(tgt, 'prone')) };
   };
 
   /* jet de sauvegarde de la cible contre un sort : seuls Entrave et les etats qui font rater FOR/DEX comptent (Empoisonne n'y change rien) */
@@ -35,8 +37,11 @@
     tgt = tgt || []; const c = norm(carac), adv = [], dis = [], auto = [];
     if (c === 'DEX' && has(tgt, 'restrained')) dis.push('entravé (jet de DEX)');
     if (c === 'FOR' || c === 'DEX') ['paralyzed', 'stunned', 'unconscious'].forEach(k => { if (has(tgt, k)) auto.push(FR[k] + ' : échec automatique en ' + c); });
-    return { adv, dis, auto, dice: dice(tgt), net: net(adv, dis, false) };
+    return { adv, dis, auto, dice: dice(tgt, 'save'), net: net(adv, dis, false) };
   };
+
+  /* test de caracteristique ou de competence : Empoisonne et Effraye donnent le desavantage */
+  R.check = st => { st = st || []; const dis = []; ['poisoned', 'frightened'].forEach(k => { if (has(st, k)) dis.push(FR[k]); }); return { adv: [], dis, auto: [], dice: dice(st, 'check'), net: net([], dis, false) }; };
 
   /* avantage et desavantage s'annulent quel que soit leur nombre */
   function net(adv, dis, unsure) { if (unsure) return null; return adv.length && dis.length ? 'norm' : adv.length ? 'adv' : dis.length ? 'dis' : null; }

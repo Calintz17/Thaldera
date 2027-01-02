@@ -43,4 +43,12 @@ eq(R.speed(['grappled']).mult, 0);
 eq(R.speed(['restrained']).mult, 0);
 eq(R.speed(['prone']).mult, 0.5);
 eq(R.speed(['prone', 'grappled']).mult, 0);
+
+/* test de caracteristique ou de competence */
+assert(R.check(['poisoned']).net === 'dis', 'empoisonne : desavantage aux tests');
+assert(R.check(['frightened']).net === 'dis', 'effraye : desavantage aux tests');
+assert(R.check(['bane']).dice.length === 0, 'Bane ne touche pas les tests');
+assert(R.check(['wounded']).dice.length === 1, 'Blesse : +1d4 aussi sur les tests');
+assert(R.save(['bane'], 'DEX').dice.length === 1, 'Bane touche les sauvegardes');
+assert(R.diceFx(['bane', 'wounded'], 'save').map(x => x.sign).join() === '-1,1');
 console.log('Regles des etats OK');

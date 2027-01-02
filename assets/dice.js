@@ -260,6 +260,8 @@
         row.start=Math.max(p.at+CHECK_LEAD,slots[row.slot])
         row.end=slots[row.slot]=row.start+chkMs(p.chk)
         row.reveal=row.start+chkRevealMs(p.chk)
+        /* animation coupee par un clic : on saute a l'image finale (le total reste lisible 1,7 s) */
+        if(row.cutAt){row.start=row.cutAt-chkRevealMs(p.chk);row.reveal=row.cutAt;row.end=slots[row.slot]=row.cutAt+1700}
         if(row.job){row.job.slot=row.slot;row.job.start=row.start}
       }
     }
@@ -322,9 +324,16 @@
       identify(p);merge([p],host,done)
       const r=log.get(p.rollId)
       return {total:chkTotal(p.chk,p.set),label:p.chk.title,ms:r?r.end-now():0,
-        busy:()=>log.has(p.rollId)&&r.end>now(),stop:()=>{if(r)r.host=null}}
+        busy:()=>log.has(p.rollId)&&!r.cutAt&&r.end>now(),stop:()=>{if(r)r.host=null}}
     }
-    return {identify,submit,now,receive:p=>merge([p]),snapshot:()=>schedule.map(r=>r.p),
+    /* un clic n'importe ou coupe l'animation en cours chez ce joueur : le resultat est annonce tout de suite */
+    function skip(){
+      const t=now(),live=schedule.filter(r=>r.start<=t&&r.end>t); if(!live.length)return
+      live.forEach(r=>{r.cutAt=t})
+      plan();if(stage)stage.hide();update()
+    }
+    document.addEventListener('pointerdown',()=>{if(schedule.length)skip()},true)
+    return {identify,submit,now,receive:p=>merge([p]),skip,snapshot:()=>schedule.map(r=>r.p),
       sync:(rows,clock)=>{if(!log.size&&Number.isFinite(clock)&&Math.abs(clock-Date.now())<600000)offset=Math.round(clock-Date.now())
         if(Array.isArray(rows)&&rows.length)merge(rows)},
       clear:host=>{for(const r of schedule)if(r.host===host)r.host=null;if(stage)stage.hide()}}

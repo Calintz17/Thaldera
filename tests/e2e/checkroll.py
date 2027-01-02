@@ -17,7 +17,7 @@ def lp_with_adv(r):
     r.fulfill(status=200, content_type='application/json', body=json.dumps(d))
 def force(page, seq, wait=True):
     if wait:
-        try: page.wait_for_function("!document.querySelector('.vtt-d20')", timeout=25000)
+        try: page.wait_for_function("!document.querySelector('.vtt-d20') && !document.querySelector('.d20-eq2')", timeout=25000)
         except Exception: pass
         page.wait_for_timeout(700)
     page.evaluate("s=>{window.__seq=s.slice();window.__dice.rollN=()=>window.__seq.shift()}", seq)

@@ -56,6 +56,10 @@
 .s-restrained{--si:url(../img/icones/bg3/cond/restrained.webp)}
 .s-stunned{--si:url(../img/icones/bg3/cond/stunned.webp)}
 .s-confused{--si:url(../img/icones/bg3/cond/confused.webp)}
+.s-frightened{--si:url(../img/icones/bg3/cond/frightened.webp)}
+.s-unconscious{--si:url(../img/icones/bg3/cond/unconscious.webp)}
+.s-blessed{--si:url(../img/icones/bg3/cond/blessed.webp)}
+.s-wounded{--si:url(../img/icones/bg3/cond/wounded.webp)}
 
 .vtt-st i[class^="s-"]::before,.lp-stpill[class*=" s-"]::before{background:var(--si,none) center/contain no-repeat!important;border-radius:0!important;width:16px!important;height:16px!important}
 .vtt-st i[class^="s-"]::before{margin-right:4px!important;vertical-align:-4px}

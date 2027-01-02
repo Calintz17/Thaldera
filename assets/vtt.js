@@ -907,10 +907,11 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function labels(el,size){
       const list=el.querySelector('.vtt-st')
       if(!list||!list.childElementCount)return
-      const r=size/2+7,n=list.childElementCount,gap=Math.max(20,Math.min(.61*r,1.52*r/Math.max(1,n-1)))
+      /* pastilles rondes en arc : la premiere en haut a droite, les suivantes descendent autour du token */
+      const r=size/2+11,n=list.childElementCount,step=Math.min(.7,(25/r)),a0=-.92
       Array.from(list.children).forEach((tag,i)=>{
-        const dy=(i-(n-1)/2)*gap,dx=Math.sqrt(r*r-Math.min(Math.abs(dy),r*.81)**2)
-        tag.style.left='calc(50% + '+dx+'px)';tag.style.top='calc(50% + '+dy+'px)'
+        const a=a0+i*step
+        tag.style.left='calc(50% + '+Math.cos(a)*r+'px)';tag.style.top='calc(50% + '+Math.sin(a)*r+'px)'
       })
     }
     function distanceMask(el,box,origin){
@@ -1643,8 +1644,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
           if (up) setTimeout(() => { if (els.get(id) === el) paintAll(); }, 4100);
         }
       }
-      const sts = visualStatuses(d), stEl = $('.vtt-st', el), spd = !d.fx && window.__bstRules ? window.__bstRules.speed(sts) : null, sk = sts.join(',') + (spd ? '|' + spd.short : '');
-      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join('') + (spd ? `<i class="sp" title="${esc(spd.why)}">${esc(spd.short)}</i>` : ''); }
+      const sts = visualStatuses(d), stEl = $('.vtt-st', el), sk = sts.join(',');
+      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}" title="${esc(stName(k))}"></i>`).join(''); labels(el, el.offsetWidth || +d.w || cell()); }
       if(!d.fx&&!ghosted)animator.update(el,sts,!!el.dataset.charm)
       el.classList.toggle('st-shake',!ghosted&&sts.includes('unsettled'))
       { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);
@@ -1892,12 +1893,12 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         const id = tk.dataset.id, t = S.tokens.get(id); if (!t) return;
         if (!sel.has(id)) { sel = new Set([id]); paintSel(); }
         if (!t.d.pj) items.push(['Renommer', () => { const n = window.prompt('Nom du token', t.d.n || ''); if (n != null) { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.n = n.trim(); paint(i); saveTok(i); } }); } }]);
+        if (window.__bst && !t.d.pj && !t.d.fx && alOf(t.d) === 'e' && window.__bst.flyout(id)) items.push(['Attaques et sorts', () => {}, 'bstA']);
         if (V.hooks.addInit) items.push(['Ajouter à l\'initiative', () => { V.hooks.addInit([...sel].map(i => { const x = S.tokens.get(i); return x && { tk: i, n: x.d.n || '', pj: x.d.pj || '' }; }).filter(Boolean)); }]);
         items.push(['Dupliquer', () => { [...sel].forEach(i => { const x = S.tokens.get(i); if (x) { const c = cell(); add(Object.assign({}, x.d, { gm: x.d.gm, pj: '' }), { x: x.d.x + c, y: x.d.y + c }); } }); }]);
         items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Aura...', () => popAura(id)]);
-        if (window.__bst && alOf(t.d) === 'e') window.__bst.menu(t.d, id).forEach(x => items.push(x));
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
         if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (vert)', () => setAl('a'), alOf(t.d) === 'a' ? 'cur' : ''], ['Neutre (orange)', () => setAl('n'), alOf(t.d) === 'n' ? 'cur' : ''], ['Ennemi (rouge)', () => setAl('e'), alOf(t.d) === 'e' ? 'cur' : '']);
@@ -1920,10 +1921,12 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const enemy = gm && target && !target.fx && !target.cl && !playerSide(target) && alOf(target) === 'e';
       items.forEach((it, i) => {
         if (/^st/.test(it[2] || '') || it[2] === 'atk') return;
+        if (it[2] === 'bstA') { html += sub('Attaques et sorts', window.__bst.flyout(tkId), 'wide bstm'); return; }
         if (tkId && gm && it[0] === 'Aura...') { html += sub('Aura', auHtml(tkId), 'wide'); return; }
         if (tkId && gm && it[0] === 'Status') { html += sub('Status', stHtml(tkId), 'wide'); return; }
         const g = grpOf(it);
         if (enemy && (it[0] === 'Dupliquer' || g === 'Affichage')) return;
+        if (g === 'Affichage' && target && (target.pj || target.fx)) return;
         if (!g) { html += mb(it, i); return; }
         if (seen[g]) return; seen[g] = 1;
         const mem = items.map((x, k) => [x, k]).filter(([x]) => grpOf(x) === g);
