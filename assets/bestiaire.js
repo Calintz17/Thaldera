@@ -29,14 +29,6 @@
     return null;
   };
 
-  const roll = (expr, crit) => {
-    const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(String(expr).replace(/\s/g, '')); if (!m) return { v: 0, txt: expr };
-    const n = (+m[1]) * (crit ? 2 : 1), f = +m[2], k = +(m[3] || 0), ds = [];
-    for (let i = 0; i < n; i++) ds.push(1 + Math.floor(Math.random() * f));
-    return { v: ds.reduce((a, b) => a + b, 0) + k, txt: n + 'd' + f + (k ? (k > 0 ? '+' : '') + k : '') + ' [' + ds.join(', ') + ']' + (k ? (k > 0 ? ' +' : ' ') + k : '') };
-  };
-  const d20 = () => 1 + Math.floor(Math.random() * 20);
-
   const usesLeft = (d, a) => a.max ? a.max - ((d.cu || {})[a.id] || 0) : null;
 
   /* entrees du menu contextuel : [libelle, action, 'atk'] */
@@ -64,71 +56,116 @@
     const c = B.of(d); return c ? c.ca : null;
   };
 
+  /* lancer des des : prive (silencieux) ou public (animation a l'ecran via le moteur de des, vu des joueurs).
+     parts = [{des:'2d4+2', type}], renvoie [{v, txt, type}] par partie ; att = {bonus} pour un d20 */
+  const parse = e => { const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(String(e).replace(/\s/g, '')); return m ? { q: +m[1], f: +m[2], m: +(m[3] || 0) } : null; };
+  const rollRows = (rows, pub) => {
+    let vals = pub && api.rollPub ? api.rollPub(rows) : null;
+    const shown = !!vals;
+    if (!vals) { const rn = window.__dice && window.__dice.rollN; vals = []; rows.forEach(r => { for (let i = 0; i < r.q; i++) vals.push(rn ? rn(r.f) : 1 + Math.floor(Math.random() * r.f)); }); }
+    let k = 0; const out = rows.map(r => { const ds = vals.slice(k, k + r.q); k += r.q; return { ds, m: r.m, v: ds.reduce((a, b) => a + b, 0) + r.m }; });
+    return { out, shown };
+  };
+  const dmgParts = (a, crit, pub) => {
+    const ps = a.degats.map(x => Object.assign({ type: x.type }, parse(x.des)));
+    const r = rollRows(ps.map(p => ({ f: p.f, q: p.q * (crit ? 2 : 1), m: p.m })), pub);
+    return { parts: r.out.map((o, i) => ({ v: o.v, type: ps[i].type, txt: (ps[i].q * (crit ? 2 : 1)) + 'd' + ps[i].f + (ps[i].m ? (ps[i].m > 0 ? '+' : '') + ps[i].m : '') + ' [' + o.ds.join(', ') + ']' })), shown: r.shown };
+  };
+  const REVEAL = 3100;
+
   function close() {
-    if (P) { P.root.removeEventListener('pointerdown', P.pick, true); document.removeEventListener('keydown', P.key); P.el.remove(); P = null; }
+    if (P) { clearTimeout(P.tm); P.root.removeEventListener('pointerdown', P.pick, true); document.removeEventListener('keydown', P.key); if (P.off) P.off(); if (P.el.matches && P.el.matches(':popover-open')) P.el.hidePopover(); P.el.remove(); P = null; }
   }
 
+  /* flux complet dans un menu du meme style que le clic droit : cible au clic, jet prive ou public, Touche/Rate, degats prive ou public */
   function open(srcId, c, a) {
     close();
-    const el = document.createElement('div'); el.className = 'bst-panel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', c.nom + ' : ' + a.nom);
+    const el = document.createElement('div'); el.className = 'vtt-menu bst-menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', c.nom + ' : ' + a.nom);
+    const pos = api.menuPos();
     api.root.appendChild(el);
-    const st = { src: srcId, c, a, tg: [], res: null };
+    if (el.showPopover) { el.popover = 'manual'; el.showPopover(); }
+    el.style.left = pos.left || '120px'; el.style.top = pos.top || '120px';
+    /* apres le premier clic sur une cible, le menu se range a cote d'elle ; on peut aussi le deplacer par son titre */
+    const place = id => {
+      const r = api.tokRect(id); if (!r) return;
+      const w = el.offsetWidth || 260, h = el.offsetHeight || 200;
+      el.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.right + 12)) + 'px';
+      el.style.top = Math.max(6, Math.min(window.innerHeight - h - 6, r.top - 12)) + 'px';
+    };
+    let drag = null;
+    el.addEventListener('pointerdown', ev => { const h = ev.target.closest('.bst-h'); if (!h) return; drag = { x: ev.clientX, y: ev.clientY, l: el.offsetLeft, t: el.offsetTop }; ev.preventDefault(); });
+    const dmove = ev => { if (!drag) return; el.style.left = (drag.l + ev.clientX - drag.x) + 'px'; el.style.top = (drag.t + ev.clientY - drag.y) + 'px'; };
+    const dup = () => { drag = null; };
+    document.addEventListener('pointermove', dmove); document.addEventListener('pointerup', dup);
+    const st = { tg: [], atk: null, dmg: null, wait: false, used: false };
     const pick = ev => {
       const t = api.tokAt(ev.target); if (!t) return; ev.preventDefault(); ev.stopPropagation();
-      if (t === srcId) return;
+      if (t === srcId || st.wait) return;
       const i = st.tg.findIndex(x => x.id === t);
       if (i >= 0) st.tg.splice(i, 1); else { if (st.tg.length >= (a.cibles || 1)) st.tg.shift(); st.tg.push({ id: t }); }
-      st.res = null; draw();
+      if ((api.tok(t) || {}).pj) needLP();
+      st.atk = null; st.dmg = null; draw(); if (st.tg.length === 1 && !st.placed) { st.placed = true; place(st.tg[0].id); }
     };
     const key = ev => { if (ev.key === 'Escape') close(); };
-    P = { el, root: api.root, pick, key, st };
+    P = { el, root: api.root, pick, key, tm: 0, off: () => { document.removeEventListener('pointermove', dmove); document.removeEventListener('pointerup', dup); } };
     api.root.addEventListener('pointerdown', pick, true); document.addEventListener('keydown', key);
     el.addEventListener('pointerdown', ev => ev.stopPropagation());
-    el.addEventListener('contextmenu', ev => ev.stopPropagation());
-    const dmgOf = crit => a.degats.map(x => { const r = roll(x.des, crit); return { v: r.v, txt: r.txt + ' ' + x.type, type: x.type }; });
-    async function go() {
-      const d = api.tok(srcId); if (!d || !st.tg.length) return;
-      if (a.genre === 'attaque' && st.tg.some(t => (api.tok(t.id) || {}).pj)) await needLP();
-      if (a.max) { if (usesLeft(d, a) <= 0) { api.toast('Plus d\'utilisation pour ' + a.nom); return; } api.patch(srcId, x => { x.cu = Object.assign({}, x.cu); x.cu[a.id] = (x.cu[a.id] || 0) + 1; }); }
-      st.res = st.tg.map(t => {
-        const ac = acOfTarget(t.id), r = { id: t.id, ac: ac, ovr: null };
-        if (a.genre === 'attaque') { r.d = d20(); r.tot = r.d + a.bonus; r.hit = r.d === 20 ? true : r.d === 1 ? false : (ac == null ? null : r.tot >= ac); r.crit = r.d === 20; }
-        else r.hit = null;
-        r.dm = a.genre === 'attaque' ? dmgOf(r.crit) : null;
-        return r;
-      });
-      if (a.genre === 'sauvegarde') st.sv = dmgOf(false);
-      draw();
-    }
+    el.addEventListener('contextmenu', ev => { ev.stopPropagation(); ev.preventDefault(); });
+
+    const consume = () => {
+      if (!a.max || st.used) return true;
+      const d = api.tok(srcId); if (!d || usesLeft(d, a) <= 0) { api.toast('Plus d\'utilisation pour ' + a.nom); return false; }
+      api.patch(srcId, x => { x.cu = Object.assign({}, x.cu); x.cu[a.id] = (x.cu[a.id] || 0) + 1; }); st.used = true; return true;
+    };
+    const later = fn => { st.wait = true; draw(); P.tm = setTimeout(() => { st.wait = false; fn(); draw(); }, REVEAL); };
+    const rollAtk = async pub => {
+      if (!st.tg.length) return;
+      if ((api.tok(st.tg[0].id) || {}).pj) await needLP();
+      if (!consume()) return;
+      const t = st.tg[0], ac = acOfTarget(t.id), r = rollRows([{ f: 20, q: 1, m: a.bonus }], pub), d = r.out[0].ds[0];
+      const res = { id: t.id, ac, d, tot: d + a.bonus, crit: d === 20, ovr: null, hit: d === 20 ? true : d === 1 ? false : (ac == null ? null : d + a.bonus >= ac) };
+      const apply = () => { st.atk = res; };
+      r.shown ? later(apply) : (apply(), draw());
+    };
+    const rollDmg = pub => {
+      if (a.genre === 'sauvegarde' && !consume()) return;
+      const r = dmgParts(a, st.atk && st.atk.crit, pub), apply = () => { st.dmg = r.parts; };
+      r.shown ? later(apply) : (apply(), draw());
+    };
+    const nm = id => { const x = api.tok(id); return esc((x && x.n) || id); };
+    const btn = (lab, attr, on) => '<button type="button" ' + attr + (on ? ' class="on"' : '') + '>' + lab + '</button>';
+    const pair = (act, what) => '<div class="bst-2">' + btn('Privé', 'data-' + act + '="0"') + btn('Public, dés à l\'écran', 'data-' + act + '="1"') + '</div>';
+
     function draw() {
       const d = api.tok(srcId), left = usesLeft(d || {}, a);
-      const name = id => { const x = api.tok(id); return esc((x && x.n) || id); };
-      let h = '<div class="bst-h"><b>' + esc(c.nom) + ' : ' + esc(a.nom) + '</b><button type="button" data-x aria-label="Fermer">×</button></div>';
-      h += '<p class="bst-s">' + (a.genre === 'attaque' ? 'Attaque +' + a.bonus + ', ' + esc(a.portee) : 'Sauvegarde ' + esc(a.carac) + ' DD ' + a.dd) + (left != null ? ' · ' + left + '/' + a.max + ' restant' + (left > 1 ? 's' : '') : '') + ' · privé MJ</p>';
-      if (a.note) h += '<p class="bst-s">' + esc(a.note) + '</p>';
-      if (!st.res) {
-        h += '<p class="bst-s">Clique sur un token pour choisir ' + ((a.cibles || 1) > 1 ? 'les cibles (' + a.cibles + ' max)' : 'la cible') + '.</p>';
-        h += st.tg.map(t => '<div class="bst-r"><span>' + name(t.id) + '</span></div>').join('');
-        h += '<button type="button" data-go' + (st.tg.length ? '' : ' disabled') + '>Lancer</button>';
-      } else if (a.genre === 'attaque') {
-        st.res.forEach((r, i) => {
-          const hit = r.ovr != null ? r.ovr : r.hit;
-          h += '<div class="bst-r"><div><b>' + name(r.id) + '</b> · d20 ' + r.d + ' + ' + a.bonus + ' = <b>' + r.tot + '</b> vs CA ' + (r.ac == null ? '<input type="number" data-ac="' + i + '" placeholder="?" style="width:52px">' : r.ac) + (r.crit ? ' · critique' : '') + '</div>' +
-            '<div class="bst-b"><button type="button" data-h="' + i + '"' + (hit === true ? ' class="on"' : '') + '>Touché</button><button type="button" data-m="' + i + '"' + (hit === false ? ' class="on"' : '') + '>Raté</button></div>' +
-            (hit ? '<div class="bst-d">' + r.dm.map(x => esc(x.txt)).join(' + ') + ' = <b>' + r.dm.reduce((s, x) => s + x.v, 0) + '</b></div>' + (a.statut ? '<div class="bst-n">Rappel : ' + esc(a.note) + '</div>' : '') : '') + '</div>';
-        });
-      } else {
-        h += '<div class="bst-d">' + st.sv.map(x => esc(x.txt)).join(' + ') + ' = <b>' + st.sv.reduce((s, x) => s + x.v, 0) + '</b> (à subir sur jet raté)</div>';
-        h += st.res.map(r => '<div class="bst-r"><span>' + name(r.id) + '</span></div>').join('');
+      el.style.pointerEvents = st.tg.length ? '' : 'none';
+      let h = '<div class="bst-l bst-h"><b>' + esc(c.nom) + ' : ' + esc(a.nom) + '</b><br>' + (a.genre === 'attaque' ? 'Attaque +' + a.bonus + ', ' + esc(a.portee) : 'Sauvegarde ' + esc(a.carac) + ' DD ' + a.dd) + (left != null ? ' · ' + left + '/' + a.max : '') + (a.note ? '<br>' + esc(a.note) : '') + '</div>';
+      if (st.wait) { h += '<div class="bst-l">Dés en cours…</div>'; el.innerHTML = h; return; }
+      if (!st.tg.length) h += '<div class="bst-l">Clique sur un token pour choisir ' + ((a.cibles || 1) > 1 ? 'les cibles (' + a.cibles + ' max)' : 'la cible') + '.</div>';
+      else h += '<div class="bst-l">Cible' + (st.tg.length > 1 ? 's' : '') + ' : <b>' + st.tg.map(t => nm(t.id)).join(', ') + '</b></div>';
+      if (st.tg.length) {
+        if (a.genre === 'attaque') {
+          if (!st.atk) h += '<div class="bst-l">Jet d\'attaque</div>' + pair('a');
+          else {
+            const r = st.atk, hit = r.ovr != null ? r.ovr : r.hit;
+            h += '<div class="bst-l">d20 <b>' + r.d + '</b> + ' + a.bonus + ' = <b>' + r.tot + '</b> contre CA ' + (r.ac == null ? '<input type="number" data-ac placeholder="?" style="width:52px">' : '<b>' + r.ac + '</b>') + (r.crit ? ' · critique' : '') + '</div>';
+            h += '<div class="bst-2">' + btn('Touché', 'data-h', hit === true) + btn('Raté', 'data-m', hit === false) + '</div>';
+            if (hit && !st.dmg) h += '<div class="bst-l">Dégâts</div>' + pair('d');
+            if (hit && a.statut && a.note) h += '<div class="bst-l">Rappel : ' + esc(a.note) + '</div>';
+          }
+        } else if (!st.dmg) h += '<div class="bst-l">Dégâts</div>' + pair('d');
+        if (st.dmg) h += '<div class="bst-l">' + st.dmg.map(x => esc(x.txt) + ' ' + esc(x.type) + ' = <b>' + x.v + '</b>').join('<br>') + '<br>Total : <b>' + st.dmg.reduce((s, x) => s + x.v, 0) + '</b>' + (a.genre === 'sauvegarde' ? ' à subir sur jet raté' : '') + '</div>';
       }
-      if (st.res) h += '<button type="button" data-re>Relancer</button>';
+      if (st.atk || st.dmg) h += '<button type="button" data-re>Relancer</button>';
+      h += '<button type="button" data-x>Fermer</button>';
       el.innerHTML = h;
-      el.querySelector('[data-x]').onclick = close;
-      const g = el.querySelector('[data-go]'); if (g) g.onclick = go;
-      const re = el.querySelector('[data-re]'); if (re) re.onclick = () => { st.res = null; draw(); };
-      el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { st.res[+b.dataset.h].ovr = true; draw(); }; });
-      el.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => { st.res[+b.dataset.m].ovr = false; draw(); }; });
-      el.querySelectorAll('[data-ac]').forEach(b => { b.onchange = () => { const r = st.res[+b.dataset.ac]; r.ac = +b.value || null; if (r.ac != null && r.ovr == null && r.d !== 1 && r.d !== 20) r.hit = r.tot >= r.ac; draw(); }; });
+      el.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => rollAtk(b.dataset.a === '1'); });
+      el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => rollDmg(b.dataset.d === '1'); });
+      const X = el.querySelector('[data-x]'); if (X) X.onclick = close;
+      const re = el.querySelector('[data-re]'); if (re) re.onclick = () => { st.atk = null; st.dmg = null; draw(); };
+      const H = el.querySelector('[data-h]'); if (H) H.onclick = () => { st.atk.ovr = true; draw(); };
+      const M = el.querySelector('[data-m]'); if (M) M.onclick = () => { st.atk.ovr = false; draw(); };
+      const ac = el.querySelector('[data-ac]'); if (ac) ac.onchange = () => { const r = st.atk; r.ac = +ac.value || null; if (r.ac != null && r.d !== 1 && r.d !== 20) r.hit = r.tot >= r.ac; draw(); };
     }
     draw();
   }

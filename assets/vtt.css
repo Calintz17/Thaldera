@@ -620,15 +620,11 @@ video.vtt-img { object-fit: fill; }
 .vtt .vtt-menu[popover] {position:fixed;inset:auto;margin:0;color:inherit}
 .vtt .vtt-menu[popover]:not(:popover-open) {display:none}
 .vtt .vtt-menu .mgs {max-height:calc(100dvh - 12px);overflow-y:auto}
-
-/* bestiaire du MJ (menu Attaques) */
-.bst-panel { position: absolute; z-index: 7; left: 62px; bottom: 16px; width: 320px; max-height: 70%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; border: 1px solid var(--tdc-738); background: var(--tdc-282); color: var(--tdc-372); font-size: 13px; }
-.bst-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bst-h button { width: 28px; height: 28px; padding: 0; }
-.bst-s { margin: 0; font-size: 12px; opacity: .85; }
-.bst-r { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--tdc-738); border-radius: 8px; }
-.bst-b { display: flex; gap: 6px; }
-.bst-b button { flex: 1; height: 30px; }
-.bst-b button.on { border-color: var(--tdc-738); font-weight: 700; }
-.bst-d, .bst-n { font-size: 12px; }
-.bst-panel button { cursor: pointer; }
+/* bestiaire du MJ : le flux d'attaque reprend le style du menu clic droit */
+.vtt-menu.bst-menu { min-width: 250px; max-width: 300px; }
+.bst-menu .bst-l { padding: 6px 10px; font-size: 12px; line-height: 1.45; color: var(--tdc-372); }
+.bst-menu .bst-l b { font-weight: 700; }
+.bst-menu .bst-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.bst-menu .bst-2 button { text-align: center; }
+.bst-menu input { height: 26px; border-radius: 5px; }
+.bst-menu .bst-h { cursor: move; user-select: none; }

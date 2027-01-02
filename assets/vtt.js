@@ -219,6 +219,15 @@
     const p = { set, mod: mods.reduce((a, b) => a + b, 0), mods, t: now, sty: styOf() };
     send('roll', p); d.play(fx, p); return true;
   }
+  /* jet public du bestiaire : memes des a l'ecran pour tout le monde (diffuses comme les des de la barre), renvoie les valeurs tirees dans l'ordre des lignes */
+  V.rollPub = rows => {
+    const d = window.__dice, fx = view && view.fx; if (!d || !fx) return null;
+    const set = [], mods = [], need = rows.reduce((n, r) => n + r.q, 0);
+    rows.forEach(r => { for (let i = 0; i < r.q && set.length < 40; i++) set.push({ f: r.f, v: d.rollN(r.f) }); if (r.m) mods.push(r.m | 0); });
+    if (!set.length || set.length < need) return null;
+    const p = { set, mod: mods.reduce((x, y) => x + y, 0), mods, t: Date.now(), sty: styOf() };
+    send('roll', p); d.play(fx, p); return set.map(x => x.v);
+  };
   function tossCoin(fx) {
     const d = window.__dice; if (!d || !fx) return false;
     const now = Date.now(); if (now < diceCool) return false; diceCool = now + 350;
@@ -1178,7 +1187,9 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       tok: id => { const x = S.tokens.get(id); return x ? x.d : null; },
       tokAt: t => { const tk = t && t.closest && t.closest('.vtt-tk'); return tk ? tk.dataset.id : ''; },
       patch: (id, fn) => { const x = S.tokens.get(id); if (!x) return; fn(x.d); paint(id); saveTok(id); },
-      alive: () => !disposed };
+      menuPos: () => ({ left: menu.style.left, top: menu.style.top }),
+      rollPub: rows => V.rollPub(rows),
+      tokRect: id => { const e = root.querySelector('.vtt-tk[data-id="' + id + '"]'); return e ? e.getBoundingClientRect() : null; }, alive: () => !disposed };
     if (gm && window.__bst) window.__bst.init(V.bstApi);
     function fit() {
       const r = rect(); if (!W || !r.width) return;
