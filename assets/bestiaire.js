@@ -31,16 +31,10 @@
 
   const usesLeft = (d, a) => a.max ? a.max - ((d.cu || {})[a.id] || 0) : null;
 
-  /* entrees du menu contextuel : [libelle, action, 'atk'] */
+  /* entree du menu contextuel : ouvre la fenetre Attaques et sorts, deployee sur ce token */
   B.menu = (d, id) => {
     const c = B.of(d); if (!c || !c.menu) return [];
-    const out = c.menu.map(a => {
-      const left = usesLeft(d, a);
-      const lab = a.nom + (a.genre === 'attaque' ? ' (+' + a.bonus + ')' : ' (DD ' + a.dd + ' ' + a.carac + ')') + (left != null ? ' ' + left + '/' + a.max : '');
-      return [lab, () => open(id, c, a), 'atk'];
-    });
-    if (c.menu.some(a => a.max && usesLeft(d, a) < a.max)) out.push(['Réinitialiser les usages', () => api.patch(id, x => { x.cu = {}; }), 'atk']);
-    return out;
+    return [['Attaques et sorts', () => dock(id)]];
   };
 
   /* le calcul de CA des PJ vit dans liveplay.js et utilise la config complete (data/liveplay.json) : les deux sont charges au premier besoin */
@@ -207,5 +201,142 @@
       q('[data-ac]', i => { i.onchange = () => { const r = st.atk; r.ac = +i.value || null; if (r.ac != null && r.d !== 1 && r.d !== 20) { r.hit = r.tot >= r.ac; r.ovr = null; const v = verdict(); if (v && !st.dmg) rollDamage(() => hurt(r.id, total())); else if (!v) { revert(); st.dmg = null; } } draw(); }; });
     }
     draw();
+  }
+  /* ---------- fenetre Attaques et sorts : tous les tokens ennemis de la carte, detail a droite ----------
+     Aide-memoire seulement : aucun jet, aucun PV retire. Les des restent ceux de la table. */
+  const RU = () => window.__bstRules || null;
+  const lab = d => { if (d.n) return d.n; const cr = B.of(d); if (cr) return cr.nom; const n = norm(d.src); return n ? n.replace(/\b\w/, m => m.toUpperCase()) : 'Token'; };
+  const pluralDes = des => { const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(String(des).replace(/\s/g, '')); return m ? (m[1] * 2) + 'd' + m[2] + (m[3] || '') : des; };
+  const speedTxt = (c, sp) => {
+    if (!c.vit) return '';
+    const m = /^(\d+(?:[.,]\d+)?)\s*(m|pi|ft)/i.exec(String(c.vit)); const base = 'Vitesse ' + esc(c.vit);
+    if (!sp) return base;
+    if (!m || !sp.mult) return base + ' : <b>' + (sp.mult ? '' : '0') + '</b>';
+    const v = Math.round(parseFloat(m[1].replace(',', '.')) * sp.mult * 10) / 10;
+    return base + ' : <b>' + String(v).replace('.', ',') + ' ' + m[2] + '</b>';
+  };
+  let D = null;
+
+  function roster() {
+    const out = api.all().filter(t => !t.d.pj).map(t => ({ id: t.id, d: t.d, hp: t.hp, c: B.of(t.d) })).filter(o => o.c && o.c.menu && o.c.menu.length);
+    const cnt = {}, idx = {}; out.forEach(o => { o.n = lab(o.d); cnt[o.n] = (cnt[o.n] || 0) + 1; });
+    out.forEach(o => { if (cnt[o.n] > 1) o.n += ' ' + (idx[o.n] = (idx[o.n] || 0) + 1); });
+    return out;
+  }
+
+  /* lignes de rappel selon les etats des tokens de la carte : avantage, desavantage, des, echec automatique */
+  function modLines(o, a) {
+    const R = RU(), lines = []; if (!R) return lines;
+    const att = api.states(o.id), strip = x => x.replace(/ \((cible|attaquant)\)$/, '');
+    const others = api.all().filter(t => t.id !== o.id).sort((x, y) => (y.d.pj ? 1 : 0) - (x.d.pj ? 1 : 0));
+    if (a.genre === 'attaque') {
+      const own = R.attack(att, [], null);
+      if (own.dis.length) lines.push(['dis', 'Désavantage pour ' + esc(o.n) + ' : ' + esc(own.dis.map(strip).join(', '))]);
+      if (own.adv.length) lines.push(['adv', 'Avantage pour ' + esc(o.n) + ' : ' + esc(own.adv.map(strip).join(', '))]);
+      if (own.dice.length) lines.push(['dice', esc(o.n) + ' : ' + esc(own.dice.join(', '))]);
+      others.forEach(t => {
+        const tg = api.states(t.id), near = api.near(o.id, t.id);
+        if (!(R.attack([], tg, near).adv.length + R.attack([], tg, near).dis.length + R.attack([], tg, near).crit.length)) return;
+        const r = R.attack(att, tg, near), nm = esc(lab(t.d)), why = (r.net === 'norm' ? r.adv.concat(r.dis) : r.net === 'adv' ? r.adv : r.net === 'dis' ? r.dis : r.adv.concat(r.dis)).map(r.net === 'norm' ? x => x : strip).join(', ');
+        const head = r.net === 'adv' ? ['adv', 'Avantage sur ' + nm] : r.net === 'dis' ? ['dis', 'Désavantage sur ' + nm] : r.net === 'norm' ? ['norm', 'Jet normal sur ' + nm + ' (avantage et désavantage se compensent)'] : ['norm', nm];
+        lines.push([head[0], head[1] + ' : ' + esc(why) + (r.crit.length ? '. ' + esc(r.crit.join(', ')) : '')]);
+      });
+    } else {
+      others.forEach(t => {
+        const r = R.save(api.states(t.id), a.carac), bits = [];
+        if (r.auto.length) bits.push(r.auto.join(', '));
+        if (r.dis.length) bits.push('désavantage : ' + r.dis.join(', '));
+        if (r.dice.length) bits.push(r.dice.join(', '));
+        if (bits.length) lines.push([r.auto.length ? 'auto' : r.dis.length ? 'dis' : 'dice', esc(lab(t.d)) + ' : ' + esc(bits.join(' · '))]);
+      });
+    }
+    return lines;
+  }
+
+  function dock(srcId) {
+    close();
+    const el = document.createElement('div'); el.className = 'vtt-menu bst-menu bst-dock'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Attaques et sorts');
+    api.root.appendChild(el);
+    if (el.showPopover) { el.popover = 'manual'; el.showPopover(); }
+    let drag = null;
+    el.addEventListener('pointerdown', ev => { const h = ev.target.closest('.bst-h'); if (!h || ev.target.closest('button')) return; drag = { x: ev.clientX, y: ev.clientY, l: el.offsetLeft, t: el.offsetTop }; ev.preventDefault(); });
+    const dmove = ev => { if (!drag) return; el.style.left = (drag.l + ev.clientX - drag.x) + 'px'; el.style.top = (drag.t + ev.clientY - drag.y) + 'px'; };
+    const dup = () => { drag = null; };
+    document.addEventListener('pointermove', dmove); document.addEventListener('pointerup', dup);
+    P = { el, key: ev => { if (ev.key === 'Escape') close(); }, tm: 0, hi: null, off: () => { document.removeEventListener('pointermove', dmove); document.removeEventListener('pointerup', dup); clearInterval(D && D.iv); D = null; } };
+    document.addEventListener('keydown', P.key);
+    el.addEventListener('pointerdown', ev => ev.stopPropagation());
+    el.addEventListener('contextmenu', ev => { ev.stopPropagation(); ev.preventDefault(); });
+    D = { open: new Set([srcId]), sel: null, key: '', iv: 0 };
+
+    const place = () => {
+      const r = api.tokRect(srcId), w = el.offsetWidth || 300, h = el.offsetHeight || 300, vw = window.innerWidth, vh = window.innerHeight;
+      let l = r ? r.right + 14 : 120; if (r && l + w > vw - 8) l = r.left - w - 14;
+      el.style.left = Math.max(8, Math.min(vw - w - 8, l)) + 'px';
+      el.style.top = Math.max(8, Math.min(vh - Math.min(h, vh - 16) - 8, r ? r.top - 20 : 120)) + 'px';
+    };
+    const fit = () => { const vw = window.innerWidth, w = el.offsetWidth; if (el.offsetLeft + w > vw - 8) el.style.left = Math.max(8, vw - w - 8) + 'px'; };
+
+    const stamp = () => { const R = roster(); return JSON.stringify([R.map(o => [o.id, api.states(o.id), o.hp && o.hp.cur, o.d.cu]), api.all().map(t => [t.id, api.states(t.id)])]); };
+    const find = () => { if (!D.sel) return null; const o = roster().find(x => x.id === D.sel.tid); const a = o && o.c.menu.find(x => x.id === D.sel.aid); return a ? { o, a } : null; };
+
+    function draw() {
+      const R = RU(), rs = roster(); let h = '<div class="bst-hd bst-h"><div><b>Attaques et sorts</b><span>' + rs.length + ' créature' + (rs.length > 1 ? 's' : '') + ' sur la carte</span></div><button type="button" class="lp-px bst-x" data-x aria-label="Fermer">&times;</button></div>';
+      const f = find(); if (!f) D.sel = null;
+      h += '<div class="bst-dk' + (f ? ' two' : '') + '"><div class="bst-cl">';
+      if (!rs.length) h += '<p class="bst-note">Aucune créature avec fiche sur la carte.</p>';
+      rs.forEach(o => {
+        const op = D.open.has(o.id), sts = api.states(o.id), sp = R && R.speed(sts), usedAny = o.c.menu.some(a => a.max && usesLeft(o.d, a) < a.max);
+        h += '<div class="bst-cr' + (op ? ' open' : '') + '"><button type="button" class="bst-ch" data-c="' + esc(o.id) + '" aria-expanded="' + op + '"><span>' + esc(o.n) + '</span><small>' + (o.hp && !o.hp.unset ? o.hp.cur + '/' + o.hp.max : '') + '</small></button>';
+        if (op) {
+          if (sts.length || sp) h += '<p class="bst-stl">' + (sts.length ? sts.map(k => esc(R ? R.name(k) : k)).join(', ') : '') + (sp ? (sts.length ? ' · ' : '') + esc(sp.short) : '') + '</p>';
+          o.c.menu.forEach(a => {
+            const left = usesLeft(o.d, a), on = D.sel && D.sel.tid === o.id && D.sel.aid === a.id;
+            h += '<button type="button" class="bst-ar' + (on ? ' on' : '') + (left === 0 ? ' out' : '') + '" data-a="' + esc(o.id) + '|' + esc(a.id) + '"><span>' + esc(a.nom) + '</span><small>' + (a.genre === 'attaque' ? '+' + a.bonus : 'DD ' + a.dd + ' ' + esc(a.carac)) + (left != null ? ' · ' + left + '/' + a.max : '') + '</small></button>';
+          });
+          if (usedAny) h += '<button type="button" class="bst-ru" data-ru="' + esc(o.id) + '">Réinitialiser les usages</button>';
+        }
+        h += '</div>';
+      });
+      h += '</div>';
+      if (f) {
+        const { o, a } = f, att = a.genre === 'attaque', sts = api.states(o.id), sp = R && R.speed(sts), left = usesLeft(o.d, a), lines = modLines(o, a);
+        h += '<div class="bst-dt"><h4>' + esc(a.nom) + '</h4><p class="bst-sb">' + esc(o.n) + (a.usage ? ' · ' + esc(a.usage) : '') + '</p>';
+        h += '<div class="bst-fig">' + (att ? '<b>+' + a.bonus + '</b><span>pour toucher' + (a.portee ? ', ' + esc(a.portee) : '') + '</span>' : '<b>DD ' + a.dd + '</b><span>jet de ' + esc(a.carac) + (a.cibles > 1 ? ', ' + a.cibles + ' cibles' : '') + '</span>') + '</div>';
+        if (a.degats && a.degats.length) {
+          h += '<div class="bst-dd"><div class="bst-dl"><span>Dégâts</span>' + a.degats.map(x => '<b>' + esc(x.des) + ' <i>' + esc(x.type) + '</i></b>').join('') + '</div>';
+          if (att) h += '<div class="bst-dl crit"><span>Critique (dés doublés)</span>' + a.degats.map(x => '<b>' + esc(pluralDes(x.des)) + ' <i>' + esc(x.type) + '</i></b>').join('') + '</div>';
+          h += '</div>';
+        }
+        if (a.note) h += '<p class="bst-rap">' + esc(a.note) + '</p>';
+        if (sts.length) h += '<p class="bst-rap">États de ' + esc(o.n) + ' : ' + sts.map(k => esc(R ? R.name(k) : k)).join(', ') + (speedTxt(o.c, sp) ? ' · ' + speedTxt(o.c, sp) : (sp ? ' · ' + esc(sp.why) : '')) + '</p>';
+        else if (speedTxt(o.c, null)) h += '<p class="bst-rap">' + speedTxt(o.c, null) + '</p>';
+        if (lines.length) h += '<div class="bst-md"><span>Sur la carte</span>' + lines.map(l => '<p class="' + l[0] + '">' + l[1] + '</p>').join('') + '</div>';
+        if (left != null) h += '<div class="bst-us"><span>Usages : ' + left + '/' + a.max + '</span><button type="button" data-u="1"' + (left <= 0 ? ' disabled' : '') + '>Utilisé</button></div>';
+        h += '<button type="button" class="bst-go alt" data-roll>Lancer les dés ici</button></div>';
+      }
+      h += '</div>';
+      const keep = [...el.querySelectorAll('.bst-cl,.bst-dt')].map(x => x.scrollTop);
+      el.innerHTML = h;
+      [...el.querySelectorAll('.bst-cl,.bst-dt')].forEach((x, i) => { if (keep[i]) x.scrollTop = keep[i]; });
+      if (!el.dataset.placed) { el.dataset.placed = '1'; place(); } else fit();
+      bind();
+    }
+    function bind() {
+      const q = (s, fn) => el.querySelectorAll(s).forEach(fn);
+      q('[data-x]', b => { b.onclick = close; });
+      q('[data-c]', b => {
+        b.onclick = () => { const id = b.dataset.c; if (D.open.has(id)) D.open.delete(id); else D.open.add(id); D.key = ''; draw(); };
+        b.onmouseenter = () => { if (P.hi) api.hi(P.hi, false); P.hi = b.dataset.c; api.hi(P.hi, true); };
+        b.onmouseleave = () => { api.hi(b.dataset.c, false); P.hi = null; };
+      });
+      q('[data-a]', b => { b.onclick = () => { const [t, a] = b.dataset.a.split('|'); D.sel = D.sel && D.sel.tid === t && D.sel.aid === a ? null : { tid: t, aid: a }; draw(); }; });
+      q('[data-ru]', b => { b.onclick = () => { api.patch(b.dataset.ru, x => { x.cu = {}; }); draw(); }; });
+      q('[data-u]', b => { b.onclick = () => { const f = find(); if (!f || usesLeft(f.o.d, f.a) <= 0) return; api.patch(f.o.id, x => { x.cu = Object.assign({}, x.cu); x.cu[f.a.id] = (x.cu[f.a.id] || 0) + 1; }); draw(); }; });
+      q('[data-roll]', b => { b.onclick = () => { const f = find(); if (f) { const id = f.o.id, c = f.o.c, a = f.a; close(); open(id, c, a); } }; });
+    }
+    draw();
+    D.key = stamp();
+    D.iv = setInterval(() => { if (!P || P.el !== el) return; const k = stamp(); if (k !== D.key) { D.key = k; draw(); } }, 1000);
   }
 })();

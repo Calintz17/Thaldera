@@ -12,7 +12,7 @@
   V.hooks = {};
   let view = null;
   const clamp01 = x => Math.max(0, Math.min(1, x || 0));
-  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused'], ['fly', 'En vol'], ['invisible','Invisible'], ['restrained','Restrained'], ['stunned','Stunned']];
+  const STATUS = [['bane', 'Bane'], ['cursed', 'Cursed'], ['blinded', 'Blinded'], ['charmed', 'Charmed'], ['paralyzed', 'Paralyzed'], ['poisoned', 'Poisonned'], ['burning', 'Burning'], ['unsettled', 'Unsettled'], ['hex', 'Hex'], ['grappled', 'Grappled'], ['prone', 'Prone'], ['morphed', 'Morphed'], ['confused', 'Confused'], ['fly', 'En vol'], ['invisible','Invisible'], ['restrained','Restrained'], ['stunned','Stunned'], ['frightened','Frightened'], ['unconscious','Unconscious'], ['blessed','Blessed'], ['wounded','Wounded']];
   V.STATUS = STATUS;
   const stName = k => (STATUS.find(x => x[0] === k) || [k, k])[1];
   function hpOf(pj) {
@@ -1186,6 +1186,9 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     V.bstApi = { gm, root, sb, toast, cfgChars: () => (CFG && CFG.chars) || [], chars: () => S.chars,
       tok: id => { const x = S.tokens.get(id); return x ? x.d : null; },
       tokAt: t => { const tk = t && t.closest && t.closest('.vtt-tk'); return tk ? tk.dataset.id : ''; },
+      /* etats d'un token (PJ : fiche Liveplay) et proximite (a 1,5 m ou moins, bord a bord) */
+      states: id => { const x = S.tokens.get(id); return x ? statusOf(x.d) : []; },
+      near: (a, b) => { const p = root.querySelector('.vtt-tk[data-id="' + a + '"]'), q = root.querySelector('.vtt-tk[data-id="' + b + '"]'); if (!p || !q) return null; const r = p.getBoundingClientRect(), t = q.getBoundingClientRect(), gx = Math.max(0, r.left - t.right, t.left - r.right), gy = Math.max(0, r.top - t.bottom, t.top - r.bottom); return Math.max(gx, gy) <= cell() * cam.k * .6; },
       patch: (id, fn) => { const x = S.tokens.get(id); if (!x) return; fn(x.d); paint(id); saveTok(id); },
       menuPos: () => ({ left: menu.style.left, top: menu.style.top }),
       rollPub: rows => V.rollPub(rows),
@@ -1640,8 +1643,8 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
           if (up) setTimeout(() => { if (els.get(id) === el) paintAll(); }, 4100);
         }
       }
-      const sts = visualStatuses(d), stEl = $('.vtt-st', el), sk = sts.join(',');
-      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); }
+      const sts = visualStatuses(d), stEl = $('.vtt-st', el), spd = !d.fx && window.__bstRules ? window.__bstRules.speed(sts) : null, sk = sts.join(',') + (spd ? '|' + spd.short : '');
+      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join('') + (spd ? `<i class="sp" title="${esc(spd.why)}">${esc(spd.short)}</i>` : ''); }
       if(!d.fx&&!ghosted)animator.update(el,sts,!!el.dataset.charm)
       el.classList.toggle('st-shake',!ghosted&&sts.includes('unsettled'))
       { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);

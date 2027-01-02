@@ -55,7 +55,11 @@
     grappled: ['Grappled', 'Agrippé : vitesse à 0 tant que l\'agrippeur te tient. Tu t\'échappes avec une action (Athlétisme ou Acrobaties contre son DD).'],
     prone: ['Prone', 'À terre : tu rampes ou tu dépenses la moitié de ta vitesse pour te relever. Désavantage à tes attaques. Les attaques à 1,5 m contre toi ont l\'avantage, les autres ont le désavantage.'],
     morphed: ['Morphed', 'Métamorphosé : ta forme ou ton apparence est transformée, effets décidés par le MJ.'],
-    confused: ['Confused', 'Confus : tu agis de façon imprévisible, effets décidés par le MJ.']
+    confused: ['Confused', 'Confus : tu agis de façon imprévisible, effets décidés par le MJ.'],
+    frightened: ['Frightened', 'Effrayé : désavantage aux attaques et aux tests de caractéristique tant que la source de ta peur est en vue. Tu ne peux pas t\'en rapprocher volontairement.'],
+    unconscious: ['Unconscious', 'Inconscient : aucune action, tu lâches ce que tu tiens et tu tombes à terre. Jets de Force et Dextérité ratés, avantage contre toi, critique si l\'attaquant est à 1,5 m.'],
+    blessed: ['Blessed', 'Béni : ajoute 1d4 à tes jets d\'attaque et de sauvegarde.'],
+    wounded: ['Wounded', 'Blessé : ajoute 1d4 à tes jets (règle de la table).']
   };
   const BLOCKED_BY = { paralyzed: ['cast', 'bjet', 'bonce', 'jetsp', 'ituse', 'itjet', 'use', 'pwuse', 'rollx', 'rhit', 'rdmg', 'rsk', 'rpw', 'libdrink', 'actf', 'wsf', 'elixpick'] };
   const isBlocked = (st, act) => (st.status || []).some(k => (BLOCKED_BY[k] || []).includes(act));
