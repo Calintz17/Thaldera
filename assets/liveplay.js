@@ -270,7 +270,7 @@
     const vals = adv ? [rn(20), rn(20)] : [rn(20)];
     const eff = vals.map(v => fl && v < fl.to ? fl.to : v), keep = adv === 'a' ? (eff[1] > eff[0] ? 1 : 0) : adv === 'd' ? (eff[1] < eff[0] ? 1 : 0) : 0;
     const nat = vals[keep], base = eff[keep], tot = base + parts.reduce((a, p) => a + p.v, 0);
-    const chk = { title, sub, parts, keep, adv, floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
+    const chk = { title, sub, parts, keep, adv, src: adv === 'd' && sr && sr.dis.length ? sr.dis.join(', ') : adv === 'a' && sr && sr.adv.length ? sr.adv.join(', ') : '', floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
     const spec = { set: vals.map(v => ({ f: 20, v })), mod: parts.reduce((a, p) => a + p.v, 0), mods: parts.map(p => p.v), t: Date.now(), sty: STYOF[id] || 'gm', chk };
     const txt = `d20 ${vals.join(', ')}${stNote ? ' (' + stNote + ')' : ''}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
     return { fxu, spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };

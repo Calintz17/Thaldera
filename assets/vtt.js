@@ -907,11 +907,11 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     function labels(el,size){
       const list=el.querySelector('.vtt-st')
       if(!list||!list.childElementCount)return
-      /* pastilles rondes en arc : la premiere en haut a droite, les suivantes descendent autour du token */
-      const r=size/2+11,n=list.childElementCount,step=Math.min(.7,(25/r)),a0=-.92
+      /* pastilles a texte sur le flanc droit, la premiere en haut du token, les suivantes descendent */
+      const r=size/2+7,n=list.childElementCount,gap=Math.max(20,Math.min(.61*r,1.52*r/Math.max(1,n-1)))
       Array.from(list.children).forEach((tag,i)=>{
-        const a=a0+i*step
-        tag.style.left='calc(50% + '+Math.cos(a)*r+'px)';tag.style.top='calc(50% + '+Math.sin(a)*r+'px)'
+        const dy=-r*.95+i*gap,dx=Math.sqrt(Math.max(0,r*r-Math.min(Math.abs(dy),r*.95)**2))
+        tag.style.left='calc(50% + '+dx+'px)';tag.style.top='calc(50% + '+dy+'px)'
       })
     }
     function distanceMask(el,box,origin){
@@ -1645,7 +1645,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         }
       }
       const sts = visualStatuses(d), stEl = $('.vtt-st', el), sk = sts.join(',');
-      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}" title="${esc(stName(k))}"></i>`).join(''); labels(el, el.offsetWidth || +d.w || cell()); }
+      if (stEl.dataset.k !== sk) { stEl.dataset.k = sk; stEl.innerHTML = sts.map(k => `<i class="s-${k}">${esc(stName(k))}</i>`).join(''); labels(el, el.offsetWidth || +d.w || cell()); }
       if(!d.fx&&!ghosted)animator.update(el,sts,!!el.dataset.charm)
       el.classList.toggle('st-shake',!ghosted&&sts.includes('unsettled'))
       { const fl = !d.fx && isFly(d); el.classList.toggle('fly', fl); let sh = $('.vtt-fsh', el);

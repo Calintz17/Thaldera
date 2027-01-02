@@ -876,6 +876,74 @@
     "couleur": "#f0b323"
   },
   {
+    "id": "banlieue-de-leyenmil",
+    "type": "lieu",
+    "nom": "Banlieue de Leyenmil",
+    "titre": "Les terres au sud du village",
+    "parent": "consortium",
+    "resume": "Terres au sud de Leyenmil où l'homme de Vespera a disparu.",
+    "connu": [
+      "Vespera a envoyé un de ses hommes fouiller le sud de Leyenmil. Il n'est pas revenu.",
+      "Des mercenaires sous une bannière que personne ne reconnaît rôdent autour de Port Doëlan.",
+      "Vespera demande au groupe un petit roadtrip jusqu'à Leyenmil pour le retrouver."
+    ],
+    "histoire": [],
+    "chapeau": "Au sud de Leyenmil, la plaine jaunie file jusqu'à un piton de roche noire. Dessus, une église gothique s'effondre par morceaux : une flèche encore debout, des arcs de fenêtres sans vitraux, un pan de mur ouvert sur le ciel. Une nuée d'oiseaux tourne autour du clocher et leurs cris portent jusqu'à la route. La mer bat le pied de la falaise, sur la gauche, et le vent apporte le sel et le lichen mouillé. Les nuages ont la couleur de l'ardoise, avec une déchirure de lumière blanche au-dessus des arcs. Au loin, une montagne tachée de neige se noie dans la brume. Au pied du piton, les maisons du village sont closes, les cheminées froides. Aucun chien n'aboie.",
+    "galerie": [
+      {
+        "img": "img/paysages/banlieue-de-leyenmil/village-abandonne.webp",
+        "legende": "Le village abandonné"
+      }
+    ],
+    "cartes": [
+      {
+        "id": "camp-altera",
+        "img": "img/cartes/banlieue-leyenmil-camp-altera.webp",
+        "legende": "Banlieue de Leyenmil, le camp d'Altéra",
+        "cache": true
+      },
+      {
+        "id": "ordre-altera",
+        "img": "img/cartes/ordre-d-altera.webp",
+        "legende": "Ordre d'Altéra",
+        "cache": true
+      }
+    ],
+    "relations": [
+      {
+        "cible": "vespera-merigold",
+        "type": "Destination demandée par",
+        "ton": "neutre"
+      }
+    ]
+  },
+  {
+    "id": "mercenaires-de-leyenmil",
+    "type": "pnj",
+    "nom": "Mercenaires inconnus",
+    "titre": "Bannière inconnue",
+    "parent": "banlieue-de-leyenmil",
+    "lieu": "banlieue-de-leyenmil",
+    "statut": "vivant",
+    "resume": "Cinq soldats en tenue de reîtres, bannière inconnue.",
+    "connu": [
+      "Cinq mercenaires en habits bouffants et hallebardes, d'une bannière que personne à Port Doëlan ne reconnaît, rôdent autour de la ville et de Leyenmil."
+    ],
+    "tailleAsset": "groupe",
+    "img": "img/pnj/mercenaires-de-leyenmil.webp",
+    "attitude": "neutre",
+    "teinte": "#5a4a2a",
+    "histoire": [],
+    "galerie": [
+      {
+        "img": "img/paysages/banlieue-de-leyenmil/village-abandonne.webp",
+        "legende": "Le village abandonné"
+      }
+    ],
+    "pres": "img/presentations/mercenaires-de-leyenmil.webp",
+    "ovl": "img/presentations/ovl/mercenaires-de-leyenmil.webp"
+  },
+  {
     "id": "repos-des-epees",
     "type": "region",
     "nom": "Le Repos des Épées",
@@ -3990,6 +4058,17 @@
         "lieux": [],
         "statut": "vivant",
         "teinte": "#752519"
+      },
+      {
+        "label": "Cheffe de Port Doëlan, au château en ruine",
+        "lieu": "camp-de-vespera",
+        "attitude": "allie",
+        "img": "img/pnj/madame-vespera-gouvernement.webp",
+        "fond": "img/paysages/port-doelan/chateau-en-ruine.webp",
+        "texte": "Elle gouverne depuis les ruines du château, entourée de Tina, Nina, Kralik et Nesk. Son homme envoyé au sud de Leyenmil n'est pas revenu, et elle demande au groupe un petit roadtrip pour le retrouver.",
+        "lieux": [],
+        "statut": "vivant",
+        "teinte": "#752519"
       }
     ],
     "attitude": "allie",
@@ -4031,6 +4110,18 @@
         "statut": "vivant",
         "teinte": "#752519",
         "ovl": "img/presentations/ovl/vespera-merigold__2.webp"
+      },
+      {
+        "label": "Cheffe de Port Doëlan, au château en ruine",
+        "lieu": "camp-de-vespera",
+        "attitude": "allie",
+        "img": "img/pnj/madame-vespera-gouvernement.webp",
+        "fond": "img/paysages/port-doelan/chateau-en-ruine.webp",
+        "texte": "Elle gouverne depuis les ruines du château, entourée de Tina, Nina, Kralik et Nesk. Son homme envoyé au sud de Leyenmil n'est pas revenu, et elle demande au groupe un petit roadtrip pour le retrouver.",
+        "lieux": [],
+        "statut": "vivant",
+        "teinte": "#752519",
+        "ovl": "img/presentations/ovl/vespera-merigold__3.webp"
       }
     ],
     "teinte": "#752519"
@@ -6737,16 +6828,21 @@
     },
     "galerie": [
       {
+        "img": "img/paysages/port-doelan/chateau-en-ruine.webp",
+        "legende": "Le château en ruine"
+      },
+      {
         "img": "img/paysages/port-doelan/ancien-quartier-brule.webp",
         "legende": "L'ancien quartier brûlé"
       }
     ],
-    "img": "img/pnj/port-doe-lan-malka.webp",
+    "img": "img/pnj/malka-wererat-sur-le-pont.webp",
     "attitude": "allie",
     "teinte": "#193c75",
     "histoire": [],
     "pres": "img/presentations/malka.webp",
-    "ovl": "img/presentations/ovl/malka.webp"
+    "ovl": "img/presentations/ovl/malka.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "tina-et-nina",
@@ -6757,7 +6853,7 @@
     "lieu": "camp-de-vespera",
     "statut": "vivant",
     "resume": "Deux sœurs liées à Jane.",
-    "img": "img/pnj/tina-nina-garde-de-port-doelan.webp",
+    "img": "img/pnj/tina-nina-working-girls.webp",
     "formes": [
       {
         "label": "À la maison de Vespera, avant la chute de Spezza",
@@ -6773,8 +6869,8 @@
         "label": "Garde de Vespera à Port Doëlan",
         "lieu": "port-doelan",
         "attitude": "positif",
-        "img": "img/pnj/tina-nina-garde-de-port-doelan.webp",
-        "fond": "img/paysages/port-doelan/ancien-quartier-brule.webp",
+        "img": "img/pnj/tina-nina-working-girls.webp",
+        "fond": "img/paysages/port-doelan/chateau-en-ruine.webp",
         "texte": "Elles montent la garde autour de Vespera, en armure de fortune, pendant la reconstruction.",
         "lieux": [],
         "statut": "vivant",
@@ -6825,7 +6921,8 @@
       }
     ],
     "teinte": "#753c19",
-    "histoire": []
+    "histoire": [],
+    "tailleAsset": "grand"
   },
   {
     "id": "quartier-general-griffe",
@@ -7415,11 +7512,15 @@
     "resume": "Veut attaquer immédiatement et reprendre ce qui est à eux.",
     "galerie": [
       {
+        "img": "img/paysages/port-doelan/chateau-en-ruine.webp",
+        "legende": "Le château en ruine"
+      },
+      {
         "img": "img/paysages/port-doelan/terrier-des-wererats.webp",
         "legende": "Le terrier des wererats"
       }
     ],
-    "img": "img/pnj/port-doe-lan-wererat-kralik-nesk.webp",
+    "img": "img/pnj/kralik-nesk-honore-une-dette.webp",
     "relations": [
       {
         "cible": "malka",
@@ -7439,7 +7540,8 @@
     "teinte": "#195275",
     "histoire": [],
     "pres": "img/presentations/kralik.webp",
-    "ovl": "img/presentations/ovl/kralik.webp"
+    "ovl": "img/presentations/ovl/kralik.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "nesk",
@@ -7452,11 +7554,15 @@
     "resume": "Veut du sang et attaquer tout de suite, avec Kralik.",
     "galerie": [
       {
+        "img": "img/paysages/port-doelan/chateau-en-ruine.webp",
+        "legende": "Le château en ruine"
+      },
+      {
         "img": "img/paysages/port-doelan/terrier-des-wererats.webp",
         "legende": "Le terrier des wererats"
       }
     ],
-    "img": "img/pnj/port-doe-lan-wererat-kralik-nesk.webp",
+    "img": "img/pnj/kralik-nesk-honore-une-dette.webp",
     "relations": [
       {
         "cible": "malka",
@@ -7471,7 +7577,8 @@
     "teinte": "#195275",
     "histoire": [],
     "pres": "img/presentations/nesk.webp",
-    "ovl": "img/presentations/ovl/nesk.webp"
+    "ovl": "img/presentations/ovl/nesk.webp",
+    "tailleAsset": "grand"
   },
   {
     "id": "krelia",

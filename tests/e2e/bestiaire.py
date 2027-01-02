@@ -81,12 +81,12 @@ with sync_playwright() as p:
     check('empoisonne : aucun effet sur une sauvegarde de CON', not any('Garde' in l for l in md), str(md))
     tokst('x1', ['paralyzed']); md = lines('h1', 'Acid')
     check('paralyse : echec automatique en DEX', any('échec automatique' in l for l in md), str(md))
-    # pastilles de statut : icones seules, en arc, de haut en bas a partir de la droite
+    # pastilles de statut : pastilles a texte, de haut en bas a partir du haut du token
     tokst('h1', ['bane', 'cursed', 'confused', 'prone', 'hex']); page.mouse.click(1200, 100); page.wait_for_timeout(500)
     pins = page.evaluate("(()=>{const t=document.querySelector('.vtt-tk[data-id=h1]').getBoundingClientRect();const cx=t.x+t.width/2,cy=t.y+t.height/2;return [...document.querySelectorAll('.vtt-tk[data-id=h1] .vtt-st i')].map(i=>{const r=i.getBoundingClientRect();return {k:i.className,txt:i.textContent,dx:Math.round(r.x+r.width/2-cx),dy:Math.round(r.y+r.height/2-cy),w:Math.round(r.width)}})})()")
     print('pins', pins)
     page.screenshot(path=f'{OUT}/pastilles.png', clip={'x': 200, 'y': 130, 'width': 260, 'height': 260})
-    check('5 pastilles rondes, sans texte, sans puce de vitesse', len(pins) == 5 and all(p['txt'] == '' and 'sp' not in p['k'] for p in pins), str(pins))
+    check('5 pastilles a texte, sans puce de vitesse', len(pins) == 5 and all(p['txt'] != '' and 'sp' not in p['k'] for p in pins), str(pins))
     check('la premiere pastille est en haut a droite', pins[0]['dx'] > 0 and pins[0]['dy'] < 0, str(pins[0]))
     check('les suivantes descendent le long du token', all(pins[k]['dy'] > pins[k - 1]['dy'] for k in range(1, 5)), str([q['dy'] for q in pins]))
     check('aucune erreur JS', not errs, str(errs))

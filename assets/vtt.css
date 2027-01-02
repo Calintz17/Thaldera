@@ -662,8 +662,6 @@ video.vtt-img { object-fit: fill; }
 .vtt-st .s-wounded, .vtt-drawer .s-wounded, .vtt-drawer .dl button.s-wounded, .vtt-menu .mc.s-wounded { --sc: #e0705a; }
 
 /* v475 : statuts en pastilles rondes, en arc depuis le haut a droite */
-.vtt .vtt-tk .vtt-st i:nth-child(n){position:absolute;margin:0;transform:translate(-50%,-50%);width:22px;height:22px;padding:0!important;border-radius:50%;display:block;border:2px solid var(--sc);background:rgba(10,18,32,.92)}
-.vtt .vtt-tk .vtt-st i::before{content:''!important;display:block!important;position:absolute;inset:1px;width:auto!important;height:auto!important;margin:0!important;vertical-align:0!important;background:var(--si,var(--sc)) center/contain no-repeat!important}
 
 /* v475 : sous-menu Attaques et sorts (survol), detail deplie a droite */
 .vtt-menu .mgs.bstm { overflow: visible; max-height: none; min-width: 200px; }

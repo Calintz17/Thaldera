@@ -260,8 +260,8 @@
         row.start=Math.max(p.at+CHECK_LEAD,slots[row.slot])
         row.end=slots[row.slot]=row.start+chkMs(p.chk)
         row.reveal=row.start+chkRevealMs(p.chk)
-        /* animation coupee par un clic : on saute a l'image finale (le total reste lisible 1,7 s) */
-        if(row.cutAt){row.start=row.cutAt-chkRevealMs(p.chk);row.reveal=row.cutAt;row.end=slots[row.slot]=row.cutAt+1700}
+        /* animation coupee par un clic : on saute a l'image finale (le panneau disparait aussitot, le resultat est annonce) */
+        if(row.cutAt){row.start=row.cutAt-chkRevealMs(p.chk);row.reveal=row.cutAt;row.end=slots[row.slot]=row.cutAt+40}
         if(row.job){row.job.slot=row.slot;row.job.start=row.start}
       }
     }
@@ -651,7 +651,7 @@
 
      if(ms<READY){g.restore();return}
      burst(270,324,(t-1370)/495,c)
-     lettering(mode==='Normal'?'D20':mode.toUpperCase(),270,375,14,d)
+     lettering(mode==='Normal'?'D20':mode.toUpperCase()+(chk.src?' : '+chk.src.toUpperCase():''),270,375,14,d)
      const signed=n=>n<0?'−'+Math.abs(n):'+'+n
      const first=Math.max(0,Math.min(mods.length-3,Math.floor((ms-FIRE+170)/STEP)-1))
      let total=result,hit=0,previous=result,progress=1,added=0
