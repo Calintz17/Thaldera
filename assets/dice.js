@@ -469,7 +469,8 @@
      const labels=parts.map(p=>p.l.replace(/ d[1-9][0-9]?$/i,''))
      const icons=parts.map(p=>{const im=new Image();if(p.ic)im.src='img/icones/bg3/'+p.ic+'.webp';return im})
      const mode=chk.adv==='a'?'Avantage':chk.adv==='d'?'Désavantage':'Normal'
-     const a=row.job={skin,mode,keep,slot,result:values[keep],mods:parts.map(p=>p.v),start:now,bodies:[],
+     const srcIcon=chk.srcK?new Image():null;if(srcIcon)srcIcon.src='img/icones/bg3/cond/'+chk.srcK+'.webp'
+     const a=row.job={srcIcon,skin,mode,keep,slot,result:values[keep],mods:parts.map(p=>p.v),start:now,bodies:[],
        formulas,labels,icons,chk,END:chkMs(chk),FINAL:chkRevealMs(chk)}
      const sign=slot?-1:1,landscape=w>=h
      for(const [index,n] of values.entries()){
@@ -651,7 +652,7 @@
 
      if(ms<READY){g.restore();return}
      burst(270,324,(t-1370)/495,c)
-     lettering(mode==='Normal'?'D20':mode.toUpperCase()+(chk.src?' : '+chk.src.toUpperCase():''),270,375,14,d)
+     {const lt=mode==='Normal'?'D20':mode.toUpperCase()+(chk.src?' : '+chk.src.toUpperCase():'');lettering(lt,270,375,14,d);const si=job.srcIcon;if(si&&si.complete&&si.naturalWidth){const w=Math.min(460,g.measureText(lt).width);g.drawImage(si,270-w/2-30,375-13,26,26)}}
      const signed=n=>n<0?'−'+Math.abs(n):'+'+n
      const first=Math.max(0,Math.min(mods.length-3,Math.floor((ms-FIRE+170)/STEP)-1))
      let total=result,hit=0,previous=result,progress=1,added=0

@@ -258,7 +258,7 @@
       const hasA = adv0 === 'a' || sr.adv.length > 0, hasD = adv0 === 'd' || sr.dis.length > 0;
       adv = hasA && hasD ? '' : hasA ? 'a' : hasD ? 'd' : '';
       if (sr.dis.length) stNote = (hasA ? 'avantage et désavantage se compensent' : 'désavantage') + ' : ' + sr.dis.join(', ');
-      SR.diceFx(sts, kind === 'save' ? 'save' : 'check').forEach(x => { const v = rn(x.die) * x.sign; parts.push({ l: x.n + ' d' + x.die, v, ic: '' }); });
+      SR.diceFx(sts, kind === 'save' ? 'save' : 'check').forEach(x => { const v = rn(x.die) * x.sign; parts.push({ l: x.n + ' d' + x.die, v, ic: 'cond/' + x.k }); });
       if (sr.auto.length) sub += ' : ' + sr.auto[0];
     }
     fxList(c, st).forEach(f => { if (fxHit(f, st, kind, ab, title) && fxAvail(c, st, f)) { const v = f.die ? rn(f.die) : f.flat; parts.push({ l: f.n + (f.die ? ' d' + f.die : ''), v, ic: f.ic || '' }); fxu.push({ f, v }); } });
@@ -270,7 +270,7 @@
     const vals = adv ? [rn(20), rn(20)] : [rn(20)];
     const eff = vals.map(v => fl && v < fl.to ? fl.to : v), keep = adv === 'a' ? (eff[1] > eff[0] ? 1 : 0) : adv === 'd' ? (eff[1] < eff[0] ? 1 : 0) : 0;
     const nat = vals[keep], base = eff[keep], tot = base + parts.reduce((a, p) => a + p.v, 0);
-    const chk = { title, sub, parts, keep, adv, src: adv === 'd' && sr && sr.dis.length ? sr.dis.join(', ') : adv === 'a' && sr && sr.adv.length ? sr.adv.join(', ') : '', floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
+    const chk = { title, sub, parts, keep, adv, src: adv === 'd' && sr && sr.dis.length ? sr.dis.join(', ') : adv === 'a' && sr && sr.adv.length ? sr.adv.join(', ') : '', srcK: adv === 'd' && sr && sr.disK && sr.disK.length ? sr.disK[0] : '', floor: fl && nat < fl.to ? fl : null, who: c.court || c.nom };
     const spec = { set: vals.map(v => ({ f: 20, v })), mod: parts.reduce((a, p) => a + p.v, 0), mods: parts.map(p => p.v), t: Date.now(), sty: STYOF[id] || 'gm', chk };
     const txt = `d20 ${vals.join(', ')}${stNote ? ' (' + stNote + ')' : ''}${adv ? ` (${adv === 'a' ? 'avantage' : 'désavantage'}, ${nat} gardé)` : ''}${fl && nat < fl.to ? ` → ${fl.to} (${fl.l})` : ''}${parts.map(p => ' ' + signed(p.v) + ' ' + p.l.toLowerCase()).join('')}`;
     return { fxu, spec, tot, nat, title: kind === 'skill' ? `${title} (${sub})` : `${sub} : ${title}`, txt, label: `${title} : ${tot}${nat === 20 ? ' (20 naturel)' : nat === 1 ? ' (1 naturel)' : ''}` };

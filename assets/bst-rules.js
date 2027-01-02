@@ -10,7 +10,7 @@
   R.carac = norm;
 
   /* des a ajouter ou retirer : Bane et Bless sur attaque et sauvegarde, Blesse (regle maison) sur tous les jets (test de caracteristique compris) */
-  const dfx = (s, kind) => { const o = []; if (kind !== 'check') { if (has(s, 'bane')) o.push({ n: 'Bane', die: 4, sign: -1 }); if (has(s, 'blessed')) o.push({ n: 'Béni', die: 4, sign: 1 }); } if (has(s, 'wounded')) o.push({ n: 'Blessé', die: 4, sign: 1 }); return o; };
+  const dfx = (s, kind) => { const o = []; if (kind !== 'check') { if (has(s, 'bane')) o.push({ n: 'Bane', k: 'bane', die: 4, sign: -1 }); if (has(s, 'blessed')) o.push({ n: 'Béni', k: 'blessed', die: 4, sign: 1 }); } if (has(s, 'wounded')) o.push({ n: 'Blessé', k: 'wounded', die: 4, sign: 1 }); return o; };
   const dice = (s, kind) => dfx(s, kind).map(x => (x.sign < 0 ? '-' : '+') + '1d4 (' + (x.n === 'Bane' ? 'maudit, Bane' : x.n === 'Blessé' ? 'blessé, règle maison' : 'béni') + ')');
   R.diceFx = dfx;
 
@@ -41,7 +41,7 @@
   };
 
   /* test de caracteristique ou de competence : Empoisonne et Effraye donnent le desavantage */
-  R.check = st => { st = st || []; const dis = []; ['poisoned', 'frightened'].forEach(k => { if (has(st, k)) dis.push(FR[k]); }); return { adv: [], dis, auto: [], dice: dice(st, 'check'), net: net([], dis, false) }; };
+  R.check = st => { st = st || []; const dis = [], disK = []; ['poisoned', 'frightened'].forEach(k => { if (has(st, k)) { dis.push(FR[k]); disK.push(k); } }); return { adv: [], dis, disK, auto: [], dice: dice(st, 'check'), net: net([], dis, false) }; };
 
   /* avantage et desavantage s'annulent quel que soit leur nombre */
   function net(adv, dis, unsure) { if (unsure) return null; return adv.length && dis.length ? 'norm' : adv.length ? 'adv' : dis.length ? 'dis' : null; }

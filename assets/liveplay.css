@@ -1501,7 +1501,7 @@ html[data-ui-theme] .lp-sheet .lp-itemcard.lp-spellplain .lp-sname:has(>.lex-art
   grid-template-columns:minmax(0,1fr);
 }
 
-/* v476 : croix de statut intégrée à la pastille arrondie, sans cadre */
-.lp-stpill button[data-act="endstatus"]{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;cursor:pointer;margin-left:6px;padding:0 2px;min-width:14px;min-height:14px;font-size:16px;line-height:1;opacity:.65;border-radius:50%}
-.lp-stpill button[data-act="endstatus"]:hover{opacity:1;background:rgba(255,255,255,.16)}
-.lp-stpill button[data-act="endstatus"]:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+/* v476 : croix de statut rouge, centree dans la partie droite de la pastille ovale, sans cadre */
+html .lp-stpill button[data-act="endstatus"]{all:unset!important;box-sizing:border-box!important;display:inline-grid!important;place-items:center!important;cursor:pointer!important;width:18px!important;height:18px!important;margin:0 -3px 0 6px!important;padding:0!important;font:700 15px/1 system-ui,sans-serif!important;color:#e5584a!important;border:0!important;border-radius:50%!important;box-shadow:none!important;background:transparent!important;opacity:.9}
+html .lp-stpill button[data-act="endstatus"]:hover{background:rgba(229,88,74,.22)!important;opacity:1}
+html .lp-stpill button[data-act="endstatus"]:focus-visible{outline:2px solid #e5584a!important;outline-offset:1px}
