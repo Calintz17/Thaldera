@@ -729,7 +729,9 @@
     const V = window.__vtt; if (!V || !sb) { setTimeout(loadAssets, 800); return; }
     const [m0, t, f] = await Promise.all([V.list('maps'), V.list('tokens'), V.list('effets')]);
     const m = m0.filter(x => !MAP_HIDE.includes(x.n)); /* doublons retires du selecteur (le fichier reste dans le stockage) */
-    const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
+    /* regroupement d'affichage (sans toucher au stockage) : tokens rattaches a un autre lieu que leur dossier */
+    const REGROUP = [[/landsknecht/i, 'Banlieue de Leyenmil']];
+    const fix = (x, kind) => { Object.assign(x, parseAsset(x.n, kind), { kind }); if (kind === 'tok') { const g = REGROUP.find(([re]) => re.test(x.n)); if (g) x.city = g[1]; } const id = entOfCity(x.city), e = id && CX().BY[id]; if (e) x.city = e.nom; return x; };
     ASSETS = { map: m.concat(cmapItems().filter(x => !m.some(y => y.n === x.n))).map(x => fix(x, 'map')), tok: t.filter(x => !/^Player /i.test(x.n)).concat(TOKB.filter(([f, n]) => !t.some(y => y.n === n)).map(([f, n]) => ({ n, url: new URL('img/tokens/' + f, location.href).href, size: 0, th: '' }))).map(x => fix(x, 'tok')), fx: f.filter(x => !/^meteo/i.test(x.n)).concat(FXB.filter(n => !f.some(x => x.n === n)).map(n => ({ n, url: new URL('img/fx/' + encodeURIComponent(n), location.href).href + '?v=' + FXV, size: 0, th: new URL('img/fx/th/' + encodeURIComponent(n.replace(/\.webp$/, '.png')), location.href).href }))).map(x => Object.assign(x, parseAsset(x.n, 'fx'), { kind: 'fx' })) };
     if (boardEl) paintList();
   }
