@@ -2412,6 +2412,8 @@
   const gainTmp = (st, a) => { a = Math.max(0, Math.floor(+a || 0)); if (a > (st.tmp || 0)) { st.tmp = a; st.tmpMax = a; } };
   const PREV = {}, HIST = {};
   const S = id => { ST[id] = norm(cfgOf(id), ST[id]); if (PREV[id] == null) PREV[id] = JSON.stringify(ST[id]); return ST[id]; };
+  /* CA d'un PJ a partir d'un etat donne (sert au bestiaire du MJ, ne modifie rien) */
+  window.__lpAC = (id, st, cfg) => { try { const c = cfg || cfgOf(id); return c ? acOf(c, norm(c, JSON.parse(JSON.stringify(st || {})))).v : null; } catch (e) { return null; } };
 
   async function save(id, ev, noHist) {
     const st = S(id);

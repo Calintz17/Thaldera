@@ -1173,6 +1173,13 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
     let wallScale=0, wcT = 0; const apply = () => { world.style.transform = wxEl.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; world.style.willChange = 'transform'; clearTimeout(wcT); wcT = setTimeout(() => { world.style.willChange = 'auto'; }, 220); root.style.setProperty('--k', cam.k); if (!gm) { const r = rect(); tks.style.clipPath = W ? `inset(${cam.y}px ${r.width - cam.x - W * cam.k}px ${r.height - cam.y - H * cam.k}px ${cam.x}px)` : 'inset(100%)'; } els.forEach(el => positionToken(el)); if (wallsEl.firstChild && wallScale!==cam.k) paintWalls(true); else fogQ(); if (meas || remoteM) renderMeas(); };
     const rect = () => root.getBoundingClientRect();
     const toWorld = (cx, cy) => { const r = rect(); return { x: (cx - r.left - cam.x) / cam.k, y: (cy - r.top - cam.y) / cam.k }; };
+    /* bestiaire : petite API pour assets/bestiaire.js (menu Attaques des ennemis, MJ seulement) */
+    V.bstApi = { gm, root, sb, toast, cfgChars: () => (CFG && CFG.chars) || [], chars: () => S.chars,
+      tok: id => { const x = S.tokens.get(id); return x ? x.d : null; },
+      tokAt: t => { const tk = t && t.closest && t.closest('.vtt-tk'); return tk ? tk.dataset.id : ''; },
+      patch: (id, fn) => { const x = S.tokens.get(id); if (!x) return; fn(x.d); paint(id); saveTok(id); },
+      alive: () => !disposed };
+    if (gm && window.__bst) window.__bst.init(V.bstApi);
     function fit() {
       const r = rect(); if (!W || !r.width) return;
       const k = Math.min(r.width / W, r.height / H) * .98;
@@ -1844,6 +1851,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         items.push([t.d.ff ? 'Remettre en rond' : 'Forme libre (sans rond)', () => { const on = !t.d.ff; sel.forEach(i => { const x = S.tokens.get(i); if (x && !x.d.fx) { x.d.ff = on ? 1 : 0; if (!on) x.d.rot = 0; paint(i); saveTok(i); } }); }]);
         items.push([t.d.gm ? 'Montrer aux joueurs' : 'Cacher aux joueurs (couche MJ)', () => { sel.forEach(i => { const x = S.tokens.get(i); if (x) { x.d.gm = !t.d.gm; paint(i); saveTok(i); } }); }]);
         items.push(['Aura...', () => popAura(id)]);
+        if (window.__bst && alOf(t.d) === 'e') window.__bst.menu(t.d, id).forEach(x => items.push(x));
         items.push(['Supprimer', () => { [...sel].forEach(delTok); sel = new Set(); }, 'danger']);
         items.splice(items.length - 1, 0, ['Status', () => openDrawer(id)]);
         if (![...sel].some(i => (S.tokens.get(i) || { d: {} }).d.fx)) items.splice(items.length - 1, 0, ['Allié (vert)', () => setAl('a'), alOf(t.d) === 'a' ? 'cur' : ''], ['Neutre (orange)', () => setAl('n'), alOf(t.d) === 'n' ? 'cur' : ''], ['Ennemi (rouge)', () => setAl('e'), alOf(t.d) === 'e' ? 'cur' : '']);
@@ -1865,7 +1873,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       const target = tkId && S.tokens.get(tkId)?.d;
       const enemy = gm && target && !target.fx && !target.cl && !playerSide(target) && alOf(target) === 'e';
       items.forEach((it, i) => {
-        if (/^st/.test(it[2] || '')) return;
+        if (/^st/.test(it[2] || '') || it[2] === 'atk') return;
         if (tkId && gm && it[0] === 'Aura...') { html += sub('Aura', auHtml(tkId), 'wide'); return; }
         if (tkId && gm && it[0] === 'Status') { html += sub('Status', stHtml(tkId), 'wide'); return; }
         const g = grpOf(it);
@@ -1877,6 +1885,7 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
         html += sub(g, mem.map(([x, k]) => mb(x, k)).join(''));
       });
       if (sts.length) html += sub('Status', `<div class="sg">${sts.filter(([it]) => it[2] !== 'strm').map(([it, i]) => mb(it, i)).join('')}</div>${sts.filter(([it]) => it[2] === 'strm').map(([it, i]) => mb(it, i)).join('')}`, 'wide');
+      { const ats = items.map((it, i) => [it, i]).filter(([it]) => it[2] === 'atk'); if (ats.length) html = sub('Attaques', ats.map(([it, i]) => mb(it, i)).join('')) + html; }
       menu.innerHTML = html; menuTk = tkId || '';
       menu.hidden = false;
       // Le calque supérieur évite les conflits avec le lecteur audio hors du VTT.

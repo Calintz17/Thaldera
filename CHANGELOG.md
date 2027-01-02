@@ -168,3 +168,4 @@ Resume par tranche de versions (les commits du depot portent le detail).
 - v457 : carte de l'auberge d'Onaya a Uruzal
 - v458 : les joueurs ne voient plus rien en dehors du cadre de la map (effets, jetons, sorts), donnees des maps inchangees
 - v459 : icones de porte et fenetre nettes apres un zoom (la couche de la map est re-rasterisee une fois le zoom termine)
+- v468 : bestiaire light du MJ : fiche Hellspawn en base (table creatures, hors du depot), liaison token -> fiche par le nom ou l image, menu Attaques (Griffe, Acid Splash, Poison Spray, Ray of Sickness 3/jour), jets prives, aucun degat applique tout seul
