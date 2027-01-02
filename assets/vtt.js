@@ -1189,7 +1189,39 @@ const WATC = ['112,204,224', '70,150,150', '110,140,90', '150,110,80', '70,100,1
       patch: (id, fn) => { const x = S.tokens.get(id); if (!x) return; fn(x.d); paint(id); saveTok(id); },
       menuPos: () => ({ left: menu.style.left, top: menu.style.top }),
       rollPub: rows => V.rollPub(rows),
-      tokRect: id => { const e = root.querySelector('.vtt-tk[data-id="' + id + '"]'); return e ? e.getBoundingClientRect() : null; }, alive: () => !disposed };
+      tokRect: id => { const e = root.querySelector('.vtt-tk[data-id="' + id + '"]'); return e ? e.getBoundingClientRect() : null; },
+      /* tokens de la carte (hors effets et minuteurs), avec leurs PV visibles du MJ */
+      all: () => [...S.tokens.values()].filter(t => !t.d.fx && !t.d.lt).map(t => ({ id: t.id, d: t.d, hp: hpView(t.d, true) })),
+      hp: id => { const x = S.tokens.get(id); return x ? hpView(x.d, true) : null; },
+      hi: (id, on) => { const e = root.querySelector('.vtt-tk[data-id="' + id + '"]'); if (e) e.classList.toggle('bst-hi', !!on); },
+      /* retire des PV : token (PV poses a la main) ou PJ (fiche Liveplay : PV temporaires, forme, jets de mort). Renvoie { name, before, after, max, undo() } ou { err } */
+      damage: (id, amt, phys, why) => {
+        const x = S.tokens.get(id); if (!x) return { err: 'Token introuvable' };
+        amt = Math.max(0, Math.floor(+amt) || 0); const d = x.d, name = d.n || 'Token';
+        if (!d.pj) {
+          if (d.hc == null || d.hc === '') return { err: 'PV non fixés pour ' + name };
+          const b0 = Math.max(0, Math.floor(+d.hc) || 0), hc0 = d.hc, hm0 = d.hm, ds0 = d.ds, a1 = Math.max(0, b0 - amt);
+          d.hc = a1; paint(id); saveTok(id);
+          return { name, before: b0, after: a1, max: Math.max(1, b0, Math.floor(+d.hm) || 1), undo: () => { const y = S.tokens.get(id); if (!y || y.d.hc !== a1) return false; y.d.hc = hc0; y.d.hm = hm0; if (ds0) y.d.ds = ds0; else delete y.d.ds; paint(id); saveTok(id); return true; } };
+        }
+        const pj = d.pj, st0 = S.chars[pj], h0 = hpOf(pj); if (!st0 || !h0) return { err: 'Fiche de ' + name + ' non chargée' };
+        const ns = JSON.parse(JSON.stringify(st0)); let rest = amt, note = '';
+        const tk = () => { const t = Math.min(Math.max(0, +ns.tmp || 0), rest); ns.tmp = (+ns.tmp || 0) - t; rest -= t; };
+        if (ns.form && ns.form.max) {
+          tk(); const hit = Math.min(ns.form.hp, rest); ns.form.hp -= hit; rest -= hit;
+          if (ns.form.hp <= 0) { ns.form = null; note = 'forme perdue'; } else rest = 0;
+        }
+        const was = +ns.hp || 0;
+        if (!ns.form && rest > 0) { tk(); ns.hp = Math.max(0, was - rest); }
+        const label = (why || 'Dégâts') + ' : ' + amt + ' dégâts' + (note ? ' (' + note + ')' : '');
+        V.setChar(pj, ns); call('lp_save', { p_char: pj, p_state: ns, p_event: { kind: 'hp', label }, p_actor: 'dm' }, 'dégâts');
+        if (!ns.form && was === 0 && rest > 0) { dsMark(pj, 's'); if (phys) dsMark(pj, 's'); }
+        const h1 = hpOf(pj), after = S.chars[pj];
+        return { name, before: h0.cur, after: h1 ? h1.cur : 0, max: h1 ? h1.max : h0.max, note, undo: () => {
+          if (JSON.stringify(S.chars[pj]) !== JSON.stringify(after)) return false; /* la fiche a bougé depuis : on ne l'écrase pas */
+          V.setChar(pj, st0); call('lp_save', { p_char: pj, p_state: st0, p_event: { kind: 'hp', label: 'Dégâts annulés par le MJ' }, p_actor: 'dm' }, 'annulation'); return true; } };
+      },
+      alive: () => !disposed };
     if (gm && window.__bst) window.__bst.init(V.bstApi);
     function fit() {
       const r = rect(); if (!W || !r.width) return;
