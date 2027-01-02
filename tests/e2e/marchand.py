@@ -100,6 +100,12 @@ with sync_playwright() as p:
     ok(page.locator('.shop468').is_hidden(), 'fermeture')
     page.click('.sc-shopbtn'); page.wait_for_timeout(500)
     ok(page.locator('.shop468 .s4-row').count() == 11, 'reouverture')
+    # scene non affichee (changement de fenetre) : la croix doit quand meme fermer
+    page.evaluate("window.__fr0 = window.__shopHost.frame; window.__shopHost.frame = () => null")
+    page.evaluate("document.querySelector('.shop468 [data-act=x]').click()"); page.wait_for_timeout(200)
+    ok(page.locator('.shop468').is_hidden(), 'croix : ferme meme sans scene affichee')
+    page.evaluate("window.__shopHost.frame = window.__fr0"); page.evaluate("window.__shop.paint()"); page.click('.sc-shopbtn'); page.wait_for_timeout(300)
+    ok(page.locator('.shop468').is_visible(), 'reouverture apres retour de la scene')
     ok(not errs, f'aucune erreur JS {errs}')
     # responsive
     page.evaluate("window.__gm = false; window.__shop.paint()"); page.wait_for_timeout(300)

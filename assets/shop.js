@@ -10,8 +10,8 @@
   const abOf = k => (Object.values(CUR).find(x => x[0] === k) || [0, k.toUpperCase()])[1];
   let note = '', LIB = null, byV = null, rows = {}, chan = null, open = false, vendor = null, vEnt = null, btnEl = null, popEl = null, pend = null;
   let sel = null, query = '', rank = '', reading = false, busy = 0, gen = 0, listKey = '', detKey = '';
-  /* icones de boutique livrees dans img/items/shop/<id>.webp (les autres objets : pastille neutre) */
-  const SHOPIMG = new Set(['armure-matelassee-padded', 'armure-de-cuir-leather', 'cuir-cloute-studded-leather', 'peau-hide', 'chemise-de-mailles-chain-shirt', 'ecaille-scale-mail', 'cuirasse-breastplate', 'bouclier-shield', 'bandes-de-cuir-de-reparation', 'graisse-d-ecaille-pot', 'gants-de-cuir-renforce']);
+  /* icones de boutique : data/shop-icons.json = liste des ids ayant img/items/shop/<id>.webp (voir tools/build_shop_icons.py) */
+  let SHOPIMG = new Set();
   const RAR = { common: ['Commun', '#a6b5c5'], uncommon: ['Peu commun', '#53a96d'], rare: ['Rare', '#548de6'], veryrare: ['Très rare', '#a979e4'], legendary: ['Légendaire', '#e3a84b'], artifact: ['Artefact', '#a6987b'] };
   const rarOf = it => RAR[it.rarity] || ['', RAR.common[1]];
   const fmt = x => Number(x).toLocaleString('fr-FR');
@@ -24,6 +24,7 @@
       LIB = j.items || []; byV = {};
       LIB.forEach(it => (it.vendors || []).forEach(v => { (byV[v.n] = byV[v.n] || []).push({ it, v }); }));
     } catch (e) { LIB = []; byV = {}; }
+    try { SHOPIMG = new Set(await fetch('data/shop-icons.json?v=' + (window.__VER || '')).then(r => r.json())); } catch (e) { SHOPIMG = new Set(); }
     return LIB;
   }
   /* marchand de la scene : le nom du PNJ (avant la virgule) = debut du nom de marchand */
@@ -90,8 +91,8 @@
     const hd = ev.target.closest('.sc-shh'); if (!hd || ev.target.closest('button')) return;
     const r = popEl.getBoundingClientRect(); drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; ev.preventDefault(); document.body.style.userSelect = 'none';
     const mv = e => { if (!drag) return; popEl.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - drag.dx)) + 'px'; popEl.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - drag.dy)) + 'px'; };
-    const up = () => { drag = null; document.body.style.userSelect = ''; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    const up = () => { drag = null; document.body.style.userSelect = ''; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('blur', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('blur', up);
   }
 
   /* ---- rendu (design C "Grand marché") ---- */
@@ -172,10 +173,11 @@
     popEl.addEventListener('input', onInput); popEl.addEventListener('focusin', onFocusIn); popEl.addEventListener('focusout', onFocusOut); popEl.addEventListener('keydown', onKey);
   }
   function paintPop() {
-    const h = H(), frame = h && h.frame(); if (!frame || !vendor) return;
+    const h = H(), frame = h && h.frame(); if (!h || !vendor) return;
+    if (!open) { if (popEl) popEl.hidden = true; return; } /* la fermeture marche meme si la scene n'est pas affichee */
+    if (!frame && (!popEl || !popEl.isConnected)) return;
     const gm0 = h.isGM();
-    if (popEl && (popEl.dataset.gm === '1') !== gm0) { popEl.remove(); popEl = null; }
-    if (!open) { if (popEl) popEl.hidden = true; return; }
+    if (popEl && (popEl.dataset.gm === '1') !== gm0) { popEl.remove(); popEl = null; if (!frame) return; }
     const fresh = !popEl || !popEl.isConnected;
     if (fresh) build(gm0);
     popEl.hidden = false;
