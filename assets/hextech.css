@@ -1107,8 +1107,7 @@ html[data-ui-theme] .sc-tabs button.on {background:#30271e;color:#ffe4ae;border-
 @media(max-width:520px){html[data-ui-theme] .sc-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 html[data-ui-theme] .sc-shop {border-radius:2px;background:#111a25;border-color:var(--frame-border)}
-html[data-ui-theme] .sc-shop th {letter-spacing:normal}
-html[data-ui-theme] .sc-shop tbody tr {background:linear-gradient(90deg,color-mix(in srgb,var(--rarity) 13%,#111a25),#111a25 57%)}
+html[data-ui-theme] .sc-shop.shop468 {background:#0a131e}
 html[data-ui-theme] .sc-buy {min-height:var(--control);border-radius:2px}
 
 /* le sac prend la hauteur du cadre porte et defile en interne : il reste a portee pendant un glisser-deposer */
